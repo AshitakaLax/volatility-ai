@@ -448,6 +448,18 @@ STRATEGY_DEFAULTS["forecast_harvest"] = {
     "reversal_max_lots": 2,
 }
 
+# daily_harvest_dd: Forecast Harvest under a drawdown budget -- the 60% book
+# the daily-harvest sweep refined (docs/research/daily-harvest.md,
+# config/daily_harvest_60_dd_forecast_tqqq.yaml) without the forecast
+# database, pinned to that profile by research/tests/test_daily_harvest_dd.py.
+STRATEGY_DEFAULTS["daily_harvest_dd"] = {
+    **STRATEGY_DEFAULTS["forecast_harvest"],
+    "day_target_min": 0.001,
+    "harvest_min_gain": 0.001,
+    "dd_budget": 0.6,
+    "dd_multiplier": 1.64,
+}
+
 # ultimate_rsp: the recommended configuration of docs/research/ultimate-rsp.md
 # (config/ultimate_rsp.yaml), which is also the constructor's defaults --
 # listed so the form shows them as the strategy's primary fields.
@@ -561,6 +573,8 @@ _PARAM_ENUMS: dict[str, list[str]] = {
     ],
     # research/strategies/ultimate_sizing.TURBULENT_MODES (pinned there).
     "turbulent_mode": ["reversal", "cash"],
+    # research/strategies/daily_harvest_dd_sizing.REGIME_EXITS (pinned there).
+    "regime_exit": ["all", "profitable", "none"],
     # research/strategies/signal_gates.py, hf_signal_gated only; each list
     # is pinned to its gate's `modes` by research/tests/test_signal_gates.py.
     "high52_gate": ["off", "near_high"],

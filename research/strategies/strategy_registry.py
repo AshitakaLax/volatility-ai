@@ -24,6 +24,7 @@ from research.ml.regime_scaled_sizing import MLRegimeScaledSizing
 from research.ml.tft_sizing import TemporalFusionTransformerSizer
 from research.strategies.bayesian_sizing_calculators import BayesianDualScaleSizing
 from research.strategies.catalog_exposure_sizing import CatalogExposureSizing
+from research.strategies.daily_harvest_dd_sizing import DailyHarvestDrawdownSizing
 from research.strategies.daily_ultimate_sizing import DailyUltimateSizing
 from research.strategies.forecast_harvest_sizing import ForecastHarvestSizing
 from research.strategies.gated_local_reference_sizing import GatedLocalReferenceSizing
@@ -87,6 +88,17 @@ STRATEGIES: dict[str, type[SizingStrategy]] = {
     # nightly report, and an optional seed ladder for starting after a deep
     # fall. Same regime exit, so the same allow_signal_exit requirement.
     "forecast_harvest": ForecastHarvestSizing,
+    # Daily Harvest, drawdown-budgeted (docs/research/daily-harvest.md):
+    # Forecast Harvest with a drawdown budget -- a Grossman-Zhou floor that
+    # caps buys at a multiple of the cushion over (1 - budget) x the peak,
+    # the multiple optionally set by the forecast's 5% tail -- and ways to
+    # spend it: a calm-regime core holding (sized, and trimmed in profit, by
+    # the morning forecast's sigma), a turbulent-regime grid, a choice of
+    # regime exit, forecast volatility targeting and forecast-driven selling.
+    # The daily-harvest-{40,50,60,70}-dd-forecast profiles. Its regime exit
+    # "all" is Ultimate's (a core goes with the calm lots), so
+    # allow_signal_exit.
+    "daily_harvest_dd": DailyHarvestDrawdownSizing,
     # Ultimate-RSP (docs/research/ultimate-rsp.md): not a grid. A daily
     # exposure target for RSP from two uncorrelated vote families --
     # PLUS_DM (upside volatility) and Chaikin ADOSC (money flow), each
@@ -201,6 +213,7 @@ SIGNAL_EXIT_STRATEGIES: frozenset[str] = frozenset(
         "ultimate",
         "daily_ultimate",
         "forecast_harvest",
+        "daily_harvest_dd",
         "ultimate_rsp",
         "ultimate_ursp",
         "catalog_exposure",

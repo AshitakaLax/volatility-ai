@@ -589,3 +589,50 @@ def test_ultimate_and_the_grids_say_their_grid():
         {"strategy_id": "fixed", "strategy_params": {}, "step": 0.01, "profit_target": 0.005}
     )
     assert grid == "buys each 1% dip, sells each lot at +0.5%"
+
+
+def test_daily_harvest_says_its_core_and_its_budget():
+    from research.strategies.live_algorithm import algorithm_summary
+
+    params = {
+        "day_fraction": 0.75,
+        "day_target_min": 0.002,
+        "day_close_minute": 375,
+        "swing_target": 0.2,
+        "calm_core": 0.55,
+        "core_vol_target": 0.03,
+        "core_trim": True,
+        "dd_budget": 0.5,
+        "dd_multiplier": 2.5,
+    }
+    text = algorithm_summary(
+        {
+            "strategy_id": "daily_harvest_dd",
+            "strategy_params": params,
+            "step": 0.002,
+            "profit_target": 0.2,
+        },
+        "TQQQ",
+    )
+    assert "75% of each lot at the session's forecast level" in text
+    assert "holds 55% of equity in TQQQ while calm" in text and "wider than 3%" in text
+    assert "50% drawdown" in text and "2.5x" in text
+    assert "its calm lots are sold at minute 60" in text
+    floored = algorithm_summary(
+        {
+            "strategy_id": "daily_harvest_dd",
+            "strategy_params": {"buy_floor_k": 2.0},
+            "step": 0.002,
+            "profit_target": 0.2,
+        }
+    )
+    assert "stops buying for the session 2.0x the forecast's 5% quantile" in floored
+    kept = algorithm_summary(
+        {
+            "strategy_id": "daily_harvest_dd",
+            "strategy_params": {"regime_exit": "none"},
+            "step": 0.002,
+            "profit_target": 0.2,
+        }
+    )
+    assert "its calm lots are kept" in kept and "holds" not in kept and "drawdown" not in kept

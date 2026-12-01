@@ -1,0 +1,128 @@
+# DAILY HARVEST, 60% DRAWDOWN, on TQQQ: daily-harvest-60-dd-forecast's
+# algorithm, chosen by tools/probe_daily_harvest.py (docs/research/
+# daily-harvest.md -- read its caveats before using this for anything but a
+# backtest). A pinned single-point config, not a deployment: there is no
+# `live:` section.
+#
+# The ask: a drawdown of at most 60% -- on the history and for $250,000
+# started at the worst moments, a 60% crash on a calm session among them --
+# daily profits from TQQQ's volatility, and the morning forecast setting how
+# much is bought and sold. The rule: the highest daily return inside 60%,
+# preferring the books that bank a profit on at least half their invested
+# sessions.
+#
+# Forecast Harvest (config/forecast_harvest_tqqq.yaml) with five changes,
+# nothing else (research/tests/test_daily_harvest_dd.py holds it there):
+#
+#   dd_budget         - -> 0.6        a Grossman-Zhou floor at 40% of the
+#   dd_multiplier     - -> 1.64       peak: no buy past 1.64x the cushion over
+#                                     it, so a fall of 61% in one session
+#                                     leaves the book above its floor
+#   day_target_min    0.002 -> 0.001  a day part sells from +0.1% over its
+#   harvest_min_gain  0.002 -> 0.001  cost (and at the market from minute 375
+#                                     once up that much)
+#   forecast_from_db  false -> true   read each session's report from the
+#                                     forecast database (warehouse/forecasts/)
+#
+# The forecast sets the day part's level (the previous close x (1 + 0.25 x
+# the report's p75)) and the event-day lot sizes as in Forecast Harvest; the
+# floor decides how much may be held at all.
+#
+# tools/probe_daily_harvest.py --stage refine --budget 60 (intrabar causal
+# fills, dynamic slippage, no cash yield, $250,000, whole shares, bars from
+# 2016-01-04 to 2026-11-27 scored from 2017-01-03, Chronos-2's report for
+# every session):
+#
+#                          per session  CAGR   max DD  Calmar  invested sessions
+#                                                              banking a profit
+#   this configuration       0.142%     42.8%   23.0%   1.86        50%
+#     2017-2021              0.203%
+#     2022 onward            0.079%
+#   the floor at 1.6x, day
+#     parts from +0.2%       0.138%     41.6%   23.5%   1.77        48%
+#   day parts 60% of a lot   0.146%     44.5%   24.6%   1.80        43%
+#   no floor (Forecast
+#     Harvest, 10% x 2)      0.144%     43.4%   24.4%   1.78        54%
+#
+# Started fresh with $250,000, the drawdown from the start (and x the start a
+# year on): the 2021 peak 32.9% (0.71x), made deeper 36.5% (0.64x), as a grind
+# 33.6% (0.75x); the 2020 peak made fast 36.6% (1.43x); the calm crash's eve
+# 59.1% (0.43x), three months before it 59.7% (0.53x). Without the floor the
+# crash takes 67.6%.
+#
+# Its neighbours (the floor at 1.62x, day parts from +0.05% or +0.15%, a 70%
+# day part, the closing sale from minute 360) all land within 0.0035% a
+# session of it; the one ahead by more than 0.002% banks 48%.
+# Against reports of chosen accuracy (synthetic, from the causal proxy):
+#   wrong (rho -0.3) 0.142% / DD 23.2%; none (rho 0) 0.142% / 23.2%;
+#   rho 0.3 0.141% / 23.3%; rho 0.6 0.143% / 22.7%. Like Forecast Harvest,
+#   it does not lean on the report being right.
+# Under paper-ultimate's own drawdown throttle (as that deployment would
+#   trade it): 0.132% a session, DD 19.0%, banking 47%.
+# Started with $250,000 at each close 43% below TQQQ's high (2018-12-17,
+#   2020-03-09, 2022-02-18, 2025-04-03): never below 0.84x, at most 33.1%
+#   down from a peak, 1.32-2.40x a year on but 0.88x from 2022.
+#
+# A crash that spends the budget leaves the floor almost no room: the book
+# holds its cash, neither losing nor recovering, until the drawdown baseline
+# is reset (the Live page's resume with reset_drawdown_baseline), which starts
+# a new 60% budget from there.
+#
+strategy:
+  strategy_id: daily_harvest_dd
+  strategy_params:
+    bars_per_day: 387
+    per_lot_pct: 0.008
+    lookback_days: 0.02
+    event_day_boost_multiplier: 2.5
+    earnings_day_boost_multiplier: 1.5
+    vol_scale_exponent: -1.5
+    vol_fast_days: 0.25
+    vol_slow_days: 10.0
+    vol_scale_min: 0.25
+    vol_scale_max: 3.0
+    vol_measure: stdev
+    volume_scale_exponent: -1.0
+    natr_period: 14
+    natr_lookback: 100
+    regime_min_hold: 5
+    bear_dd: 0.5
+    bear_window: 250
+    turbulent_mode: reversal
+    reversal_threshold: -0.08
+    reversal_target: 0.08
+    reversal_lot_pct: 0.1
+    reversal_max_lots: 2
+    liquidate_minute: 60
+    compound_lots: false
+    daily_goal: 0.001
+    goal_pause_buys: false
+    goal_lock: false
+    harvest_min_gain: 0.001
+    whole_shares: true
+    day_fraction: 0.75
+    day_quantile: p75
+    day_k: 0.25
+    day_target_min: 0.001
+    day_target_max: 0.04
+    day_close_minute: 375
+    swing_target: 0.2
+    dd_budget: 0.6
+    dd_multiplier: 1.64
+    forecast_from_db: true
+grid:
+  steps: [0.002]
+  profit_targets: [0.2]
+backtest: {symbol: TQQQ, initial_cash: 250000.0}
+costs: {model_type: dynamic_slippage, commission_per_trade: 0.0, base_bps: 0.5, vol_multiplier: 0.3}
+risk: {}
+search: {strategy: grid, rank_by: Total Return %, direction: maximize, seed: 42}
+execution:
+  on_flat_reentry: stale_reference
+  intrabar_priority: sell_first
+  fill_model: intrabar
+  intrabar_fill: causal
+  enforce_no_loss: true
+  allow_signal_exit: true
+  cash_yield_pct: 0.0
+output: {return_full_results: false}

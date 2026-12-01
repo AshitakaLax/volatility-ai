@@ -23,6 +23,15 @@ the real bars continue from wherever the scenario left the price:
            in a twelfth of the time. A regime read from daily volatility
            is slowest to turn on a crash like this one.
 
+One shock, kept out of SCENARIOS (the other probes' plans iterate that):
+
+  crash    a 1987 on a 3x fund, inside a CALM session: 2024-12-18 (a calm
+           regime; it fell 10.9%) falling steadily from its open, its own
+           bars' wiggles kept, to close 60% below the previous close -- what
+           the index's 20% circuit-breaker day does to TQQQ. A regime read at
+           the close cannot turn until the next session, so a grid buys the
+           whole fall unless something caps it.
+
 Not a price change, but the same question (`top_start`): an account that
 opens at the 2021 peak, its bars starting WARMUP_SESSIONS before so the
 regime is warm when the bear begins, has no profit cushion when it does.
@@ -54,6 +63,11 @@ GRIND_FALL = 0.95
 WARMUP_SESSIONS = 252
 
 SCENARIOS = ("deeper", "grind", "twice", "fast")
+# The calm-session crash (module docstring), on its own: not in SCENARIOS.
+CALM_CRASH_PEAK = "2024-12-17"
+CALM_CRASH_DAY = "2024-12-18"
+CALM_CRASH_FALL = 0.6
+SHOCKS = ("crash",)
 
 
 def _day(bars: pd.DataFrame) -> pd.DatetimeIndex:
@@ -149,6 +163,36 @@ def twice(bars: pd.DataFrame, peak: str = BEAR_PEAK, trough: str = BEAR_TROUGH) 
     return pd.concat([bars.iloc[:seg_end], copy, later])
 
 
+def calm_crash(
+    bars: pd.DataFrame,
+    fall: float = CALM_CRASH_FALL,
+    peak: str = CALM_CRASH_PEAK,
+    day: str = CALM_CRASH_DAY,
+) -> pd.DataFrame:
+    """`day` falling steadily from its open to close `fall` below `peak`'s
+    regular close: an extra fall spread evenly over the session's regular
+    bars, each bar's own wiggle kept (as `grind` spreads one over a bear --
+    scaling the day's moves instead would turn its quiet morning into 4%
+    swings); every later price scaled to continue."""
+    local = bars.index.tz_convert(TZ).tz_localize(None)
+    minutes = local.hour * 60 + local.minute
+    regular = (minutes >= 570) & (minutes < 960)
+    on_peak = np.flatnonzero(regular & (local.normalize() == pd.Timestamp(peak)))
+    on_day = np.flatnonzero(regular & (local.normalize() == pd.Timestamp(day)))
+    if len(on_peak) == 0 or len(on_day) == 0:
+        raise ValueError(f"bars do not cover the sessions {peak} and {day}")
+    r0, r1 = int(on_day[0]), int(on_day[-1])
+    ratio = float(bars["close"].iloc[r1]) / float(bars["close"].iloc[int(on_peak[-1])])
+    if not 0 < fall < 1 or ratio <= 1.0 - fall:
+        raise ValueError(f"{day} already closes {1 - ratio:.1%} down, past {fall:.0%}")
+    extra = math.log(ratio / (1.0 - fall))
+    n = r1 - r0 + 1
+    factor = np.ones(len(bars))
+    factor[r0 : r1 + 1] = np.exp(-extra * np.arange(1, n + 1) / n)
+    factor[r1 + 1 :] = math.exp(-extra)
+    return _scaled(bars, factor)
+
+
 def stressed(bars: pd.DataFrame, scenario: str | None) -> pd.DataFrame:
     """`bars` under `scenario` (module docstring); None is history."""
     if scenario is None:
@@ -161,7 +205,9 @@ def stressed(bars: pd.DataFrame, scenario: str | None) -> pd.DataFrame:
         return twice(bars)
     if scenario == "fast":
         return deeper(bars, DEEPER_FACTOR, CRASH_PEAK, CRASH_TROUGH)
-    raise ValueError(f"unknown stress scenario {scenario!r}: {', '.join(SCENARIOS)}")
+    if scenario == "crash":
+        return calm_crash(bars)
+    raise ValueError(f"unknown stress scenario {scenario!r}: {', '.join(SCENARIOS + SHOCKS)}")
 
 
 def crash_window(
@@ -171,6 +217,8 @@ def crash_window(
     from the history `bars`."""
     if scenario == "fast":
         return CRASH_PEAK, CRASH_TROUGH
+    if scenario == "crash":
+        return CALM_CRASH_PEAK, CALM_CRASH_DAY
     if scenario != "twice":
         return peak, trough
     end = pd.Timestamp(trough) + pd.Timedelta(days=twice_shift_days(bars, peak, trough))

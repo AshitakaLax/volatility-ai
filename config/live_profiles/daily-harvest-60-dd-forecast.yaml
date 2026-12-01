@@ -1,0 +1,88 @@
+# Daily Harvest at a 60% drawdown on TQQQ: config/daily_harvest_60_dd_forecast_tqqq.yaml's
+# algorithm, for paper-ultimate to switch to from the Live page.
+# research/strategies/live_profiles.py describes the format;
+# research/tests/test_daily_harvest_dd.py holds it to that config.
+#
+# It reads each session's report from the forecast database, which
+# paper-ultimate mounts read-only at /app/warehouse/forecasts. A session with
+# no report uses TQQQ's own volatility instead.
+#
+# The budget is measured from the deployment's own peak equity (the ledger's,
+# kept across sessions): switched in on a ledger already in a drawdown, it
+# starts with less room. paper-ultimate's own risk section (a drawdown
+# throttle from 5% to 20%) stays when a profile is switched in, and holds
+# buys back long before this book's floor would.
+#
+# Not promoted: real money needs evidence.promotion naming a passing paper
+# trial.
+id: daily-harvest-60-dd-forecast
+label: Daily Harvest 60% DD, TQQQ (whole shares, day parts from +0.1%, floor at 1.64x the cushion)
+symbols:
+- TQQQ
+strategy_id: daily_harvest_dd
+strategy_params:
+  bars_per_day: 387
+  per_lot_pct: 0.008
+  lookback_days: 0.02
+  event_day_boost_multiplier: 2.5
+  earnings_day_boost_multiplier: 1.5
+  vol_scale_exponent: -1.5
+  vol_fast_days: 0.25
+  vol_slow_days: 10.0
+  vol_scale_min: 0.25
+  vol_scale_max: 3.0
+  vol_measure: stdev
+  volume_scale_exponent: -1.0
+  natr_period: 14
+  natr_lookback: 100
+  regime_min_hold: 5
+  bear_dd: 0.5
+  bear_window: 250
+  turbulent_mode: reversal
+  reversal_threshold: -0.08
+  reversal_target: 0.08
+  reversal_lot_pct: 0.1
+  reversal_max_lots: 2
+  liquidate_minute: 60
+  compound_lots: false
+  daily_goal: 0.001
+  goal_pause_buys: false
+  goal_lock: false
+  harvest_min_gain: 0.001
+  whole_shares: true
+  day_fraction: 0.75
+  day_quantile: p75
+  day_k: 0.25
+  day_target_min: 0.001
+  day_target_max: 0.04
+  day_close_minute: 375
+  swing_target: 0.2
+  dd_budget: 0.6
+  dd_multiplier: 1.64
+  forecast_from_db: true
+step: 0.002
+profit_target: 0.2
+evidence:
+  note: >-
+    config/daily_harvest_60_dd_forecast_tqqq.yaml, chosen by tools/probe_daily_harvest.py
+    --stage refine --budget 60 (docs/research/daily-harvest.md). Forecast Harvest in whole
+    shares under a drawdown floor: no buy past 1.64x the cushion over 40% of the peak, so a
+    61% fall in one session leaves it inside its 60% budget. Day parts (three quarters of
+    each calm lot) sell from +0.1% at the session's forecast level or at the market from
+    minute 375; swing parts at +20%; 10% x 2 reversal lots. The worst case measured is a
+    fresh account through a 60% crash on a calm session (59.7%). A crash that spends the
+    budget leaves almost no room to buy: the book holds its cash until an operator resumes
+    with reset_drawdown_baseline, which starts a new budget from there. Needs
+    execution.allow_signal_exit and a regular-hours deployment.
+  backtest:
+    source: tools/probe_daily_harvest.py --stage refine --budget 60 (refine b60 m1.64 min0.001)
+    window: 2016-01-04 to 2026-11-27, scored from 2017-01-03
+    fills: intrabar causal, dynamic slippage, no cash yield
+    reports: Chronos-2 for every session (tools/backfill_chronos_reports.py)
+    per_session_pct: 0.142
+    cagr_pct: 42.8
+    max_drawdown_pct: 23.0
+    fresh_account_worst_drawdown_pct: 59.7
+    invested_sessions_banking_a_profit_pct: 50
+    shares: whole
+    initial_cash: 250000.0
