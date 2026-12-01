@@ -829,7 +829,62 @@ def algorithm_summary(algorithm: dict, symbol: str | None = None) -> str:
             f"ones: no grid buys, only reversal lots, and its calm lots are sold at minute "
             f"{minute} of the first turbulent session{seeded}"
         )
+    if strategy_id == "daily_harvest_dd":
+        return _describe_daily_harvest(algorithm, params, step, target, what)
     return f"buys each {_percent(step)} dip, sells each lot at +{_percent(target)}"
+
+
+def _describe_daily_harvest(algorithm: dict, params: dict, step, target, what: str) -> str:
+    """daily_harvest_dd: Forecast Harvest's line, then what it adds -- the calm
+    core, the drawdown budget, the turbulent grid and the regime exit."""
+    sid = "daily_harvest_dd"
+    text = algorithm_summary({**algorithm, "strategy_id": "forecast_harvest"})
+    exit_ = _param(sid, params, "regime_exit") or "all"
+    if exit_ != "all":
+        kept = (
+            "only its calm lots in profit are sold, at minute"
+            if exit_ == "profitable"
+            else "its calm lots are kept, not sold, from minute"
+        )
+        text = text.replace("its calm lots are sold at minute", kept)
+    if float(_param(sid, params, "turbulent_grid_scale") or 0.0) > 0:
+        text = text.replace(
+            "no grid buys, only reversal lots",
+            f"a grid at {_percent(_param(sid, params, 'turbulent_grid_scale'))} size beside "
+            "reversal lots",
+        )
+    extra = []
+    floor_k = _param(sid, params, "buy_floor_k")
+    if floor_k is not None:
+        extra.append(
+            f"its grid stops buying for the session {floor_k}x the forecast's 5% quantile "
+            "below the previous close"
+        )
+    core = float(_param(sid, params, "calm_core") or 0.0)
+    if core > 0:
+        part = f"holds {_percent(core)} of equity in {what} while calm"
+        managed = _param(sid, params, "core_vol_target")
+        if managed is not None:
+            part += f", less on a day forecast wider than {_percent(managed)}"
+        if _param(sid, params, "core_trim"):
+            part += " (trimmed in profit when over that)"
+        part += (
+            f", each core lot sold at +{_percent(_param(sid, params, 'core_target'))} and "
+            "with the calm lots at the regime exit"
+        )
+        extra.append(part)
+    budget = _param(sid, params, "dd_budget")
+    if budget is not None:
+        mult = (
+            "a multiple set by the forecast's 5% tail"
+            if _param(sid, params, "dd_tail_k") is not None
+            else f"{_param(sid, params, 'dd_multiplier')}x"
+        )
+        extra.append(
+            f"buys nothing that would hold more than {mult} its cushion over a "
+            f"{_percent(budget)} drawdown from its peak"
+        )
+    return text + "".join(f"; {part}" for part in extra)
 
 
 def _describe_change(change: dict) -> str:

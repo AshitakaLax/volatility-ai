@@ -1,5 +1,58 @@
 # Changelog
 
+## Research: Daily Harvest, four TQQQ books at drawdown budgets of 40, 50, 60 and 70%
+
+**Asked for four algorithms that hold a drawdown of 40, 50, 60 and 70%, take
+daily profits from TQQQ's volatility and let the forecast set how much is
+bought and sold.** In a cash account the history never comes near those
+budgets: the whole Forecast Harvest family tops out at about 0.15% a session
+with a 25–30% drawdown. Every way found to spend more budget bought drawdown,
+not return: bigger or compounding lots, holding through turbulence, a
+turbulent grid, a calm-regime core, bigger capitulation bets.
+
+The budgets bind for an account started fresh at the worst moment. The worst
+measured is a 60% crash inside a session the regime reads as calm, which takes
+Forecast Harvest 67.6% from a fresh start. A Grossman–Zhou floor holds each
+budget: no buy past a multiple of the cushion over (1 − B) × the peak.
+`docs/research/daily-harvest.md` has the whole study.
+
+| Profile | Floor | Per session | CAGR | History DD | Worst fresh account | Banking |
+|---|---|---|---|---|---|---|
+| `daily-harvest-40-dd-forecast` | 40% at 1.6× | 0.087% | 24.5% | 21.3% | 39.4% | 33% |
+| `daily-harvest-50-dd-forecast` | 50% at 1.6× | 0.116% | 33.7% | 22.1% | 49.3% | 41% |
+| `daily-harvest-60-dd-forecast` | 60% at 1.64×, day parts from +0.1% | 0.142% | 42.8% | 23.0% | 59.7% | 50% |
+| `daily-harvest-70-dd-forecast` | 70% at 1.6× | 0.144% | 43.4% | 24.4% | 66.5% | 54% |
+
+Banking is the share of invested sessions that bank a profit.
+
+- **New strategy `daily_harvest_dd`** (`research/strategies/daily_harvest_dd_sizing.py`):
+  Forecast Harvest plus a drawdown budget (`dd_budget`, `dd_multiplier`, `dd_tail_k`), with
+  every addition off by default (all off is Forecast Harvest, blotter for blotter). The
+  additions measured: a calm core (plain and forecast-managed), a buy floor from the
+  forecast's 5% quantile, a turbulent grid, regime-exit variants, forecast volatility
+  targeting, banking ahead of a wide day, and a day-fraction tilt. The budget only stops
+  buying. The one loss path is still the regime exit behind `allow_signal_exit`.
+- **The 60% book was refined** (`--stage refine --budget 60`, 161 runs, each in its own
+  fresh accounts). Day parts sold from +0.1% rather than +0.2% hand cash back to the grid
+  sooner, which helps return, banking and drawdown together. A floor at 1.64× (survives a
+  61% day) buys a little more. A smaller day part earns up to 0.0055% a session more but
+  banks on far fewer sessions. None of the choice's six neighbours beats it by more than
+  0.002% a session.
+- **The forecast sizes the day, not the direction.** Chronos-2 was backfilled for 2,490
+  sessions (`tools/backfill_chronos_reports.py`). Its direction calls carry no skill, and its
+  σ ranks like the VXN proxy but runs narrow. No book depends on it being right: wrong,
+  useless and good synthetic reports move the 60% book by at most 0.001% a session.
+- **`tools/probe_daily_harvest.py`** has the stages frontier, core, budget, fresh, forecast,
+  refine and robust. Every run is scored to 2026-11-27 (`END`): the warehouse gains a
+  session a day, and stages run on different days must compare.
+- **`tools/stress_paths.py`** gains the `crash` shock: a 60% fall spread through a calm
+  session.
+- **A spent budget is a stop.** After a crash takes a book to its floor it holds its cash
+  until an operator resumes with `reset_drawdown_baseline`.
+- **paper-ultimate's own drawdown throttle stays when a profile is switched in.** Under it the
+  60% book trades at 0.132% with a 19% drawdown. Widening it is the owner's call.
+- **Not promoted:** paper only until a paper trial passes.
+
 ## Feature: the Forecast tab shows every horizon ahead and every report's record
 
 **The tab showed one report, the last made in this browser, and forgot it on a

@@ -127,3 +127,24 @@ def test_top_start_is_the_warmup_before_the_peak():
     sessions = list(_closes(bars).index)
     at = sessions.index(pd.Timestamp(PEAK))
     assert sp.top_start(bars, PEAK) == str(sessions[at - sp.WARMUP_SESSIONS].date())
+
+
+def test_the_calm_crash_falls_steadily_through_its_day_and_keeps_what_follows():
+    bars = _bars()
+    day, prev = "2021-09-15", "2021-09-14"  # inside the falling stretch: it closes down
+    out = sp.calm_crash(bars, 0.6, prev, day)
+    closes, made = _closes(bars), _closes(out)
+    assert made[pd.Timestamp(day)] / made[pd.Timestamp(prev)] == pytest.approx(0.4)
+    before = out.index < _ts(f"{day} 09:30")
+    pd.testing.assert_frame_equal(out[before], bars[before])
+    # Each bar's own range is kept; the fall is spread over the session.
+    assert np.allclose(out["high"] / out["low"], bars["high"] / bars["low"])
+    on_day = (out.index >= _ts(f"{day} 09:30")) & (out.index <= _ts(f"{day} 16:00"))
+    assert (out["close"][on_day] / bars["close"][on_day]).is_monotonic_decreasing
+    after = out.index > _ts(f"{day} 16:00")
+    one_day = closes[pd.Timestamp(day)] / closes[pd.Timestamp(prev)]
+    assert np.allclose(out["close"][after] / bars["close"][after], 0.4 / one_day)
+    # A shock, not one of the bears every other probe iterates.
+    assert "crash" in sp.SHOCKS and "crash" not in sp.SCENARIOS
+    with pytest.raises(ValueError, match="already closes"):
+        sp.calm_crash(bars, 0.01, prev, day)  # it already falls further than that
