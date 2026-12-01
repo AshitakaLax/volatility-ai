@@ -55,8 +55,9 @@ part (the app's PROTOCOL.md).
 - **Light and dark.** Every colour comes from the app's tokens, so both
   themes work.
 - **Checked off-device.** The Android SDK cannot be fetched here, so the app
-  module was compiled against Robolectric's Android 15 framework jar with a
-  generated `R`. Its News and Forecast pages were rendered with Robolectric's
+  module was compiled against Robolectric's Android 15 framework jar, with a
+  generated `R` and core as a jar of its own: the module boundary the real
+  build has, where a core property is never smart-cast. Its News and Forecast pages were rendered with Robolectric's
   native graphics: light and dark, the $ view, the empty states, a borrowed
   forecast and a failing feed. CI's `assembleDebug` / `assembleRelease` is
   the authoritative build.

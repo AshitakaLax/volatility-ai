@@ -104,11 +104,13 @@ class ForecastScreen(
                 letterSpacing = 0.04f
             },
         )
+        // Read into locals: a property of core's classes (another module) is
+        // never smart-cast after a null check.
         val move = report.expectedMove
+        val close = report.basePrice
         addView(ui.text(move?.let { "±" + Format.plainPercent(it) } ?: "—", size = 34f, color = R.color.on_fill, bold = true))
-        val dollars = move?.let { m -> report.basePrice?.let { it * m / 100 } }
-        if (dollars != null && report.basePrice != null) {
-            addView(ui.text(ui.string(R.string.fc_hero_price, Format.money(dollars), Format.money(report.basePrice)), color = R.color.on_fill))
+        if (move != null && close != null) {
+            addView(ui.text(ui.string(R.string.fc_hero_price, Format.money(close * move / 100), Format.money(close)), color = R.color.on_fill))
         }
         val small = listOfNotNull(
             report.day?.probUp?.let { ui.string(R.string.fc_hero_up, Format.share(it)) },
