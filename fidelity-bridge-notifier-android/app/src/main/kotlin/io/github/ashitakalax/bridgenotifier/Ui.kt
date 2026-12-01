@@ -78,11 +78,15 @@ class Ui(val context: Context) {
         color: Int = R.color.ink,
         bold: Boolean = false,
         mono: Boolean = false,
+        // Figures in the sans-serif face with digits of one width, so columns
+        // line up without a monospace face's wide punctuation.
+        tabular: Boolean = false,
     ): TextView = TextView(context).apply {
         text = value
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         setTextColor(this@Ui.color(color))
         typeface = Typeface.create(if (mono) Typeface.MONOSPACE else Typeface.SANS_SERIF, if (bold) Typeface.BOLD else Typeface.NORMAL)
+        if (tabular) fontFeatureSettings = "tnum"
         setLineSpacing(0f, 1.15f)
     }
 

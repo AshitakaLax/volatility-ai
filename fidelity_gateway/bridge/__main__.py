@@ -19,7 +19,8 @@ python -m fidelity_gateway.bridge keygen | serve | host | notifier | check | bui
   notifier The same app's notifications for Alpaca deployments, which no
            bridge sees (trader_notifier.py, the trader-notifier service):
            read-only from each trader's status, fill and order journals and
-           ledger, one path per deployment.
+           ledger, one path per deployment -- and each fund's forecast and
+           the day's calendar, relayed from the web server (--web-url).
   check    Read-only end-to-end proof: wait for the extension, show what
            it reports about its recent orders, then read the account's
            orders, positions and settled cash through it.
@@ -47,6 +48,7 @@ from pathlib import Path
 
 from engine.core.exceptions import ConfigurationError
 from fidelity_gateway.bridge import DEFAULT_ALLOWED_CLIENTS, build_notifier, open_bridge
+from fidelity_gateway.bridge.forecast_feed import DEFAULT_WEB_URL, WEB_URL_ENV
 from fidelity_gateway.bridge.ip_policy import AddressPolicy
 from fidelity_gateway.bridge.keys import (
     API_KEY_ENV_VAR,
@@ -306,6 +308,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help=f"Where {NOTIFIER_KEY_ENV_VAR} is read from when it is not in the environment.",
     )
+    notifier.add_argument(
+        "--web-url",
+        default=None,
+        help="The web server the forecast and the day's calendar are read from, GETs only. "
+        f"Default: ${WEB_URL_ENV}, else {DEFAULT_WEB_URL}.",
+    )
+    notifier.add_argument(
+        "--no-forecast",
+        action="store_true",
+        help="Relay no forecast: the app's News and Forecast pages stay empty.",
+    )
 
     build = commands.add_parser(
         "build-extension",
@@ -543,6 +556,7 @@ def _addresses(entries: list[str] | None) -> list[str]:
 
 def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) -> int:
     """Until SIGTERM or Ctrl-C (or `stop`): the trader notifier."""
+    from fidelity_gateway.bridge.forecast_feed import ForecastFeed
     from fidelity_gateway.bridge.trader_notifier import (
         TraderNotifier,
         load_deployments,
@@ -560,6 +574,15 @@ def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) 
 
     deployments = load_deployments(args.deployments, only=tuple(args.deployment))
     allowed = _addresses(args.allow_client) or list(DEFAULT_ALLOWED_CLIENTS)
+    forecasts = (
+        None
+        if args.no_forecast
+        else ForecastFeed(
+            args.web_url or os.environ.get(WEB_URL_ENV),
+            [deployment.symbol for deployment in deployments],
+            log=_stderr,
+        )
+    )
     notifier = TraderNotifier(
         deployments,
         load_notifier_key(env_file=args.env_file),
@@ -568,6 +591,7 @@ def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) 
         policy=AddressPolicy.from_entries(allowed, _addresses(args.block_client)),
         events=args.events,
         log=_stderr,
+        forecasts=forecasts,
     )
     _stderr(f"[notifier] allowed clients: {', '.join(allowed)}")
     notifier.run(stop)

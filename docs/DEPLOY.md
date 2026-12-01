@@ -263,6 +263,17 @@ It tells only what changes after it starts: fills already journaled are
 history, not news. Like the bridge's port, never forward 8767 from the
 router; away from home, use a VPN.
 
+It also feeds the app's **News** and **Forecast** pages: each fund's coming
+session -- the FOMC decision, megacap earnings reaction and CPI, jobs, PPI
+and PCE releases scheduled for it, and the risk report in force -- relayed
+from `web`'s own read routes (`fidelity_gateway/bridge/forecast_feed.py`,
+GETs only, every minute). It reaches `web` at `127.0.0.1:8000`, where `web`
+publishes; with `VAI_WEB_BIND` set to one address, set
+`VAI_NOTIFIER_WEB_URL=http://<that address>:8000` in `.env` too. With `web`
+down, the pages keep the last forecast read and say since when it has not
+refreshed. A Fidelity account in the app shows the forecast an Alpaca
+account sends for the same fund.
+
 ---
 
 ## 7. Backups

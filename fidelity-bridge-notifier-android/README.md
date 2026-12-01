@@ -34,9 +34,9 @@ the engine starting, pausing and stopping, a trading window's summary, and a
 trader that stops reporting -- read from the files the trader keeps, so
 nothing has to change in the trader itself.
 
-Four pages, each for the account shown. With more than one account, a chip
+Six pages, each for the account shown. With more than one account, a chip
 per account over the page switches between them, and an **All** chip opens
-the fifth.
+the seventh.
 
 - **Connect**, until an account is set (or at every start, if switched on
   there): your accounts, each
@@ -68,6 +68,24 @@ the fifth.
 - **Activity**: the last 200 notifications, filtered to trades, problems or
   the connection. Kept on the phone, so it is still there after Android
   restarts the app. Tapping a notification opens this page.
+- **News**: what is scheduled for the fund's coming session -- an FOMC
+  decision, a megacap earnings reaction (the companies, once SEC filings name
+  them the evening before), the CPI, jobs, PPI and PCE releases -- each at its
+  New York time with how much it moves the index; how the day's events
+  widened or narrowed the forecast, and the evidence measured on the fund's
+  own history; the market readings the forecast was made from; and the next
+  four sessions.
+- **Forecast**: the risk report in force for the coming session, as the web
+  UI's Forecast tab shows it: the expected move in percent and dollars, the
+  day's range (5%, median, 95%) drawn about zero, the regime, volatility, gap
+  risk and skew, every horizon from a day to a year (as returns or prices),
+  and which model made it, when, and from which close. Before the morning's
+  report it says one is to come.
+
+  Both come from the trader notifier, which relays them from the web server.
+  A Fidelity account shows the forecast an Alpaca account sends for the same
+  fund, and says which; with no trader notifier running, both pages say how
+  to get them.
 - **Connect**, behind the gear on Home (and the first page until the bridge
   is set): the bridge's address and key, a three-step check that they work
   (reachable, key accepted, a test notification received), the **Watch the
@@ -160,6 +178,12 @@ read-only, and serves each on port 8767.
 
 Or by hand, to try it out:
 `python -m fidelity_gateway.bridge notifier --host 0.0.0.0 --allow-client 192.168.1.0/24`.
+
+It also sends each fund's forecast and the day's calendar for the **News**
+and **Forecast** pages, read from the web server on the same computer
+(`http://127.0.0.1:8000`, GETs only). When `web` is bound to another address
+(`VAI_WEB_BIND`), set `VAI_NOTIFIER_WEB_URL` in `.env` to reach it; `--no-forecast`
+leaves the two pages empty.
 
 ## Install the app
 
@@ -287,7 +311,8 @@ page turns watching off and on.
 | `core/src/main/.../History.kt` | Each account's profit day by day: the listener's `days` merged into what the app kept. |
 | `core/src/main/.../DailySummary.kt` | When an account's end-of-day note is due, and for which day. |
 | `core/src/main/.../Updates.kt` | The latest release on GitHub, and whether its APK is a newer app. |
-| `app/` | The Android app: a foreground service (`MonitorService.kt`) holding one `BridgeClient` per account, the phone's notifications (`Alerts.kt`), settings (`Prefs.kt`), each account's Activity list on disk (`Recents.kt`), each broker's colours (`BrokerLook.kt`), the lock (`LockGate.kt`: BiometricPrompt on Android 10+, the screen-lock check before), a notification's Mute 1 h (`AlertActions.kt`), the update check (`UpdateChecker.kt`), the history chart (`HistoryChart.kt`) and one screen (`MainActivity.kt`) with five pages (`OverviewScreen.kt` is All accounts). Plain framework views; no AndroidX. Colours are named in `res/values/colors.xml`, with their dark counterparts in `res/values-night/`. |
+| `core/src/main/.../Forecast.kt` | The status's `forecast`: the coming session's calendar and the report in force, and which account's forecast a page shows (`Forecasts.pick`). `vectors/forecast-part-v1.json` is the shape the trader notifier's tests make. |
+| `app/` | The Android app: a foreground service (`MonitorService.kt`) holding one `BridgeClient` per account, the phone's notifications (`Alerts.kt`), settings (`Prefs.kt`), each account's Activity list on disk (`Recents.kt`), each broker's colours (`BrokerLook.kt`), the lock (`LockGate.kt`: BiometricPrompt on Android 10+, the screen-lock check before), a notification's Mute 1 h (`AlertActions.kt`), the update check (`UpdateChecker.kt`), the history chart (`HistoryChart.kt`) and one screen (`MainActivity.kt`) with seven pages (`OverviewScreen.kt` is All accounts; `NewsScreen.kt` and `ForecastScreen.kt` the fund's coming session, drawn from `ForecastViews.kt`, whose `RangeBar` is the day's range). Plain framework views; no AndroidX. Colours are named in `res/values/colors.xml`, with their dark counterparts in `res/values-night/`. |
 
 ## Develop
 

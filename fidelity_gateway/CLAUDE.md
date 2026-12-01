@@ -48,7 +48,7 @@ python -m fidelity_gateway.recon --cdp-url http://localhost:9222 --account <numb
 | `recon.py` | Reconnaissance, not reconciliation: with `--cdp-url`, records your browser's traffic while you use it. Its launched-browser modes are kept for the record; Fidelity refuses them. |
 | `quotes.py` | `FidelityQuotes`: Fidelity's real-time quote (`getquote`, read-only) as the engine's second data source (`engine/core/quotes.QuoteSource`, `live.secondary_feed`). Its time fields (the bid and ask's, and the last trade's, separately: before the open Fidelity's last is yesterday's close) are not captured yet, so no quote is used until they are. |
 | `place_test_order.py` | Places one small order through the gated adapter — the manual end-to-end check. `--check-only` is the recovery report; `--bridge` goes through the extension instead of a debugging port. |
-| `bridge/` | The browser-extension route. `BridgeServer` (WebSocket, client allow/block lists, HMAC handshake), `BridgePage` (stands in for a Playwright page, so `FidelitySession` is unchanged), `OrderReports` (the extension's order confirmations), the API key in `.env`, and `python -m fidelity_gateway.bridge keygen \| serve \| host \| check`. `host.py` is the deployment's bridge host (below), `attach.py` a trader's end of it, `local.py` the line between them, `readiness.py` the ready-or-why checklist, `signin.py` when the sign-in began, when Fidelity ends it and what to say. The notifications apps hear: `Notifications` (`notifications.py`), served by `NotificationServer` (`notify_server.py`, `notify_protocol.py`), which the host runs. `book.py` reads the trading book apps are shown (open lots, last sales, today's profit, each journal day's totals as `days`, and the ledger's cash, settling, available and value as `funds`) from the trader's ledger and fill journal, read-only. `trader_notifier.py` tells the same app about Alpaca deployments, which no bridge sees, from their traders' journals (below). |
+| `bridge/` | The browser-extension route. `BridgeServer` (WebSocket, client allow/block lists, HMAC handshake), `BridgePage` (stands in for a Playwright page, so `FidelitySession` is unchanged), `OrderReports` (the extension's order confirmations), the API key in `.env`, and `python -m fidelity_gateway.bridge keygen \| serve \| host \| check`. `host.py` is the deployment's bridge host (below), `attach.py` a trader's end of it, `local.py` the line between them, `readiness.py` the ready-or-why checklist, `signin.py` when the sign-in began, when Fidelity ends it and what to say. The notifications apps hear: `Notifications` (`notifications.py`), served by `NotificationServer` (`notify_server.py`, `notify_protocol.py`), which the host runs. `book.py` reads the trading book apps are shown (open lots, last sales, today's profit, each journal day's totals as `days`, and the ledger's cash, settling, available and value as `funds`) from the trader's ledger and fill journal, read-only. `trader_notifier.py` tells the same app about Alpaca deployments, which no bridge sees, from their traders' journals (below), and `forecast_feed.py` relays each fund's forecast and the day's calendar to it from the web server. |
 | `tests/` | This section's own suite. `test_broker_selection.py`/`test_broker_contract.py` (the engine↔fidelity_gateway seam) live in the ROOT `tests/` instead — see `tests/CLAUDE.md`. |
 
 ## The browser-extension bridge
@@ -337,6 +337,22 @@ the compose `trader-notifier` service (`notifier` profile).
   was down is missed rather than replayed.
 - **Its own key,** `VAI_NOTIFIER_KEY`; `load_notifier_key` refuses
   `FIDELITY_BRIDGE_API_KEY` and `FIDELITY_BRIDGE_NOTIFY_KEY`.
+- **The forecast** (`forecast_feed.py`): each deployment's status also
+  carries `forecast` -- its fund's coming session: the calendar (FOMC,
+  megacap earnings, CPI / jobs / PPI / PCE) and the risk report in force,
+  for the app's News and Forecast pages. Relayed from the web server's own
+  read routes (`/api/forecast/status`, `/api/live/risk-forecasts/reports`
+  and `.../report`), **GETs only and over HTTP, never an import**: this
+  package imports nothing from `research/` or `server/`, and the server is
+  the forecast database's one owner. `ForecastFeed` refreshes every 60 s on
+  a thread of its own, so a slow web server never holds up the journals'
+  poll; a failure keeps what was read and says since when. `--web-url`
+  (`$VAI_WEB_URL`, default `http://127.0.0.1:8000`: the service shares the
+  host's network, where `web` publishes), `--no-forecast` to relay none.
+  The app's `core/src/test/resources/vectors/forecast-part-v1.json` is the
+  part's shape: `test_forecast_feed.py` makes exactly it, and the root
+  `tests/test_notifier_forecast_seam.py` runs the feed against the real
+  routes.
 - **Read-only:** it writes nothing, holds no broker key and imports no
   broker. `ControlInbox`'s readers never create a directory, so a `:ro`
   mount is enough.

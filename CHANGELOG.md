@@ -1,5 +1,67 @@
 # Changelog
 
+## Feature: News and Forecast pages in the Android app
+
+**Asked for a News tab with the day's items that move the forecast, and a
+Forecast tab with the day's forecast, in the Android app, looking clean.**
+The app hears only its listeners, never the web server, so the trader
+notifier now relays both in each deployment's status, as a new `forecast`
+part (the app's PROTOCOL.md).
+
+- **The notifier's forecast feed** (`fidelity_gateway/bridge/forecast_feed.py`).
+  It relays the coming session's calendar (FOMC, megacap earnings, CPI, jobs,
+  PPI, PCE) and the risk report in force for each deployment's fund. That is
+  the same report and calendar the web UI's Forecast tab shows.
+  - It reads them from `web`'s own read routes, GETs only and over HTTP.
+    `fidelity_gateway` still imports nothing from `research/` or `server/`,
+    and the server stays the forecast database's one owner.
+  - It refreshes every 60 s on a thread of its own, so a slow web server never
+    delays the journals' poll.
+  - A failure keeps the last forecast read and says since when it failed.
+  - Nothing in the part changes with the clock alone, so the phone is sent
+    the status again only when the forecast changes.
+  - `--web-url` / `VAI_WEB_URL` sets the address (default
+    `http://127.0.0.1:8000`; compose's `VAI_NOTIFIER_WEB_URL`), and
+    `--no-forecast` turns the relay off.
+- **One shape, two sides.** `core/src/test/resources/vectors/forecast-part-v1.json`
+  holds the part. `test_forecast_feed.py` checks that the feed makes exactly
+  it, and the app's `ForecastTest.kt` reads it. The root
+  `tests/test_notifier_forecast_seam.py` runs the feed against the real server
+  routes, with a report the real generator made.
+- **News page.**
+  - The coming session's events, each at its New York time, with its kind
+    and impact.
+  - How the FOMC / earnings factor widened or narrowed that day's forecast,
+    with the effect measured on the fund's history.
+  - The market readings the forecast was made from.
+  - The next four sessions. A later day is never called quiet when its
+    megacap earnings are not known yet.
+- **Forecast page.**
+  - The expected move in percent and dollars.
+  - The day's range: 5%, median and 95%, drawn about zero by a small
+    `RangeBar` view.
+  - The regime, volatility, gap risk and skew.
+  - Every horizon from a day to a year, as returns or prices.
+  - The model that made it, when, and from which close.
+  - Before the morning's report, it says one is to come.
+- **Accounts without a forecast.** A Fidelity account, whose bridge sends no
+  forecast, shows the one an Alpaca account sends for the same fund, and
+  says which.
+- **Two new tabs**, News and Forecast, after Activity, with icons drawn like
+  the others.
+- **Figures** on the new pages use the sans-serif face with tabular digits
+  (`Ui.text(tabular = true)`): columns line up without monospace's wide
+  punctuation. The existing pages are unchanged.
+- **Light and dark.** Every colour comes from the app's tokens, so both
+  themes work.
+- **Checked off-device.** The Android SDK cannot be fetched here, so the app
+  module was compiled against Robolectric's Android 15 framework jar, with a
+  generated `R` and core as a jar of its own: the module boundary the real
+  build has, where a core property is never smart-cast. Its News and Forecast pages were rendered with Robolectric's
+  native graphics: light and dark, the $ view, the empty states, a borrowed
+  forecast and a failing feed. CI's `assembleDebug` / `assembleRelease` is
+  the authoritative build.
+
 ## Feature: the forecast knows the day's events: FOMC, megacap earnings, CPI, jobs, PPI and PCE
 
 **Asked whether TQQQ's earnings could be a factor in the forecast, and for the

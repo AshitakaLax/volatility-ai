@@ -196,6 +196,51 @@ network.
     trader notifier's `engine` is the loop's state in the bridge's words
     (`running`, `paused`, `stopped`, …), `null` between sessions; it sends no
     `extension` and no `bridge`.
+  - `forecast` is the deployment's fund's coming session, from the trader
+    notifier only (`forecast_feed.py`, which relays volatility-ai's web
+    server, GETs only): what is scheduled for it, and the risk report in
+    force for it, as the web UI's Forecast tab shows them. Absent from a
+    listener that relays none; `null` until its first read. The app's News
+    and Forecast pages show it, and a Fidelity account borrows the one an
+    Alpaca account sends for the same fund.
+    ```json
+    "forecast": {"symbol": "TQQQ", "session": "2026-12-04",
+      "calendar": {"session": "2026-12-04",
+        "events": [{"kind": "jobs", "event": "Employment Situation jobs report (November 2026)",
+                    "impact": "high", "timeEt": "08:30", "timeUtc": "2026-12-04T13:30:00Z",
+                    "detail": "…", "source": "…"}],
+        "unknown": [], "notes": [],
+        "ahead": [{"session": "2026-12-07", "events": [], "unknown": ["earnings"]}]},
+      "report": {"sha256": "…", "session": "2026-12-04", "madeAt": "…", "model": "Chronos-2",
+        "modelDetail": "…", "keptBy": "kept by the forecast service", "basePrice": 52.13,
+        "expectedMove": 6.5, "regime": "mean_reverting_range", "volatility": "normal",
+        "gapRisk": "moderate", "skew": "neutral", "confidence": 1.0, "coverage": "mixed",
+        "horizons": [{"key": "tomorrow", "label": "Tomorrow (1D)", "days": 1, "median": 0.1,
+                      "mean": 0.2, "p05": -6.6, "p25": -2.0, "p75": 2.1, "p95": 6.4,
+                      "probUp": 0.52, "es5": -8.4}, …],
+        "catalysts": [{"event": "…", "impact": "high", "timeUtc": "…"}],
+        "factor": {"label": "earnings", "multiplier": 1.14, "windowSessions": 1260,
+                   "classes": {"earnings": {"sessions": 130, "rawRatio": 1.18, "ratio": 1.14}}},
+        "readings": [{"field": "overnight_futures_change_pct", "label": "NQ=F since the close",
+                      "value": 0.42, "kind": "change"}]},
+      "error": null, "errorSince": null}
+    ```
+    `session` is the coming one (New York): today before the 16:00 close,
+    else the next. An event's `kind` is `fomc`, `earnings`, `cpi`, `jobs`,
+    `ppi` or `pce` (others may come: show them); `impact` is `low`, `medium`
+    or `high`; `timeEt` is `null` for an earnings reaction, whose move is the
+    open. `unknown` names what no calendar can rule in or out for a day
+    (`earnings`, `fomc`, `macro`): an empty day is quiet only when it is
+    empty. `report` is `null` until one is kept for the session; its
+    `horizons` are in order (a day, week, month, quarter, year), in percent,
+    with `probUp` 0 to 1; `expectedMove` is half the 1-day 90% range;
+    `factor` (the FOMC / earnings factor its run measured: `label` `fomc`,
+    `earnings`, `none`, `not_fomc` or `null`) and `readings` (`kind`
+    `change`, `level` or `percent`) are absent for a report made elsewhere.
+    `error` says why the last refresh failed, `errorSince` since when; what
+    was read before stays. Nothing in it changes with the clock alone.
+    `core/src/test/resources/vectors/forecast-part-v1.json` is one in full:
+    the notifier's tests make exactly it, and the app's read it.
 - **goodbye**, `{"type": "goodbye", "reason": "…"}`: the bridge is
   stopping on purpose. The host runs all the time, so this is a restart (a
   deploy, a config change) and it is back within seconds. The connection

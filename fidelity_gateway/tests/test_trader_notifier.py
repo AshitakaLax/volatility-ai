@@ -589,3 +589,78 @@ def test_a_path_it_does_not_serve_is_not_found(served):
     with pytest.raises(InvalidStatus) as refused, connect(url, proxy=None):
         pass
     assert refused.value.response.status_code == 404
+
+
+# -- the forecast ---------------------------------------------------------------------
+
+
+def test_a_deployment_relays_its_funds_forecast_as_a_status_part(tmp_path):
+    clock = Clock()
+    trader = Trader(tmp_path / "control", clock)
+    trader.status("trading")
+    hub = Notifications(EVENT_KINDS, clock=clock)
+    said = {"part": {"symbol": "TQQQ", "session": "2025-11-18", "report": None}}
+    watch = TraderWatch(
+        _deployment(tmp_path), hub, book=lambda *a, **k: None, forecast=lambda: said["part"]
+    )
+    watch.poll(clock())
+    assert hub.status["forecast"] == {"symbol": "TQQQ", "session": "2025-11-18", "report": None}
+    sent: list[dict] = []
+    hub.subscribe(lambda kind, payload: sent.append(payload) if kind == "status" else None)
+    clock.t += 2
+    watch.poll(clock())
+    assert sent == []  # the same forecast: nothing to resend
+    said["part"] = {**said["part"], "report": {"expectedMove": 3.4}}
+    clock.t += 2
+    watch.poll(clock())
+    assert len(sent) == 1 and sent[0]["forecast"]["report"] == {"expectedMove": 3.4}
+
+
+def test_without_a_forecast_feed_the_status_has_no_forecast(setup):
+    clock, _, hub, watch, _ = setup
+    watch.poll(clock())
+    assert "forecast" not in hub.status
+
+
+def test_an_app_is_shown_its_funds_forecast_in_its_hello(tmp_path):
+    pytest.importorskip("websockets")
+    from fidelity_gateway.bridge.forecast_feed import ForecastFeed
+
+    def web(url: str):
+        if url.endswith("/api/forecast/status"):
+            return {
+                "calendar": {
+                    "session": "2025-11-18",
+                    "events": [],
+                    "notes": [],
+                    "unknown": [],
+                    "ahead": [],
+                }
+            }
+        return {"upcoming_session": "2025-11-18", "reports": []}
+
+    clock = Clock()
+    Trader(tmp_path / "u", clock).status("trading")
+    forecasts = ForecastFeed("http://127.0.0.1:8000", ["TQQQ"], get=web, clock=clock)
+    notifier = TraderNotifier(
+        [_deployment(tmp_path, control_dir=tmp_path / "u")],
+        BridgeApiKey(NOTIFY_KEY),
+        host="127.0.0.1",
+        port=0,
+        policy=AddressPolicy(["127.0.0.1"]),
+        events=tuple(EVENT_KINDS),
+        clock=clock,
+        book=lambda *a, **k: None,
+        forecasts=forecasts,
+    )
+    forecasts.refresh()  # what its own thread does first, done here so the hello has it
+    notifier.start()
+    try:
+        app = _connect(notifier, "/notifications/paper-ultimate")
+        forecast = app.hello["status"]["forecast"]
+        assert forecast["symbol"] == "TQQQ" and forecast["session"] == "2025-11-18"
+        assert forecast["calendar"]["events"] == [] and forecast["report"] is None
+        app.close()
+    finally:
+        forecasts.stop()
+        notifier.server.stop()
