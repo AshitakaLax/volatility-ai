@@ -99,7 +99,10 @@ export interface SessionCalendar {
   /** Where a calendar cannot speak for the session (it has run out, or the
    * EDGAR earnings refresh has not run since the last close). */
   notes: string[];
-  ahead: { session: string; events: ScheduledEvent[] }[];
+  /** What no calendar here can rule in or out for the session ("earnings",
+   * "fomc", "macro"): an empty day is quiet only when this is empty. */
+  unknown?: string[];
+  ahead: { session: string; events: ScheduledEvent[]; unknown?: string[] }[];
 }
 
 /** The FOMC / megacap-earnings session classes the event factor measures. */

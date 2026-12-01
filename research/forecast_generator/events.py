@@ -270,6 +270,23 @@ def session_events(session: date, earnings: EarningsKnown | None = None) -> list
     return sorted(found, key=_order)
 
 
+def unknown_kinds(session: date, earnings: EarningsKnown | None = None) -> list[str]:
+    """The kinds of event no calendar here can rule in or out for `session`:
+    "earnings" (almost always, past the next session: EDGAR names a reaction
+    session only the evening before), "fomc" past its list, "macro" outside
+    the CPI / jobs / PPI / PCE list. An empty day is "nothing scheduled" only
+    when this is empty."""
+    earnings = earnings if earnings is not None else EarningsKnown.read()
+    found = []
+    if not earnings.known_for(session):
+        found.append("earnings")
+    if session > FOMC_ENDS:
+        found.append("fomc")
+    if not macro_calendar.covers(session):
+        found.append("macro")
+    return found
+
+
 def calendar_notes(session: date, earnings: EarningsKnown | None = None) -> list[str]:
     """Where a calendar cannot speak for `session`: an empty list there would
     otherwise read as nothing scheduled."""
@@ -456,4 +473,5 @@ __all__ = [
     "measure",
     "session_events",
     "shrunk",
+    "unknown_kinds",
 ]

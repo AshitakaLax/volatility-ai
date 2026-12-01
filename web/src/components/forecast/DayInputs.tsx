@@ -9,6 +9,7 @@ import {
   measuredText,
   reportEvents,
   scheduledRows,
+  unknownText,
   type EventRow,
 } from "@/lib/forecast";
 import { sessionDay } from "@/lib/riskReport";
@@ -25,6 +26,9 @@ import type { KeptInputs } from "@/types/riskReport";
 
 const NOTHING =
   "Nothing scheduled: no FOMC decision, megacap earnings reaction, or CPI, jobs, PPI or PCE release.";
+// When a calendar cannot speak for the day (the notes say which), an empty
+// list is not a quiet day.
+const NOTHING_LISTED = "Nothing listed by the calendars that cover this session; see below.";
 
 export function EventList({ rows, empty }: { rows: EventRow[]; empty: string }) {
   if (!rows.length) return <p className="text-xs text-muted-foreground">{empty}</p>;
@@ -70,14 +74,19 @@ export function ComingSessions({ calendar }: { calendar: SessionCalendar | undef
         <CalendarDays className="size-3.5" />
         On the calendar · {sessionDay(calendar.session)}
       </p>
-      <EventList rows={scheduledRows(calendar.events)} empty={NOTHING} />
+      <EventList
+        rows={scheduledRows(calendar.events)}
+        empty={
+          calendar.unknown?.length ? `Nothing listed; ${unknownText(calendar.unknown)}.` : NOTHING
+        }
+      />
       {calendar.ahead.length ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-border/60 pt-2 text-xs">
           {calendar.ahead.map((day) => (
             <div key={day.session} className="contents">
               <dt className="whitespace-nowrap text-muted-foreground">{sessionDay(day.session)}</dt>
               <dd className={day.events.length ? "text-foreground" : "text-muted-foreground"}>
-                {eventSummary(day.events)}
+                {eventSummary(day.events, day.unknown)}
               </dd>
             </div>
           ))}
@@ -123,7 +132,13 @@ export function DayInputs({
       <p className="text-sm font-medium">The day's inputs · {sessionDay(session)}</p>
       <EventList
         rows={events.rows}
-        empty={events.from === "calendar" ? NOTHING : "This report lists no catalysts."}
+        empty={
+          events.from === "report"
+            ? "This report lists no catalysts."
+            : notes.length
+              ? NOTHING_LISTED
+              : NOTHING
+        }
       />
       {events.from === "report" && events.rows.length ? (
         <p className="text-xs text-muted-foreground">As the report itself lists them.</p>

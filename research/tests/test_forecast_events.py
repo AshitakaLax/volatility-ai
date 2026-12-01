@@ -122,6 +122,17 @@ def test_without_a_fresh_reaction_file_the_session_is_unknown():
     assert not early.known_for(session)
 
 
+def test_what_no_calendar_can_rule_out():
+    from research.forecast_generator.events import unknown_kinds
+
+    # Written the evening before Dec 2: that session is known, Dec 3 is not.
+    known = EarningsKnown(refreshed_at=datetime(2026, 12, 2, 1, 45, tzinfo=UTC))
+    assert unknown_kinds(date(2026, 12, 2), known) == []
+    assert unknown_kinds(date(2026, 12, 3), known) == ["earnings"]
+    assert unknown_kinds(date(2028, 1, 4), known) == ["earnings", "fomc", "macro"]
+    assert unknown_kinds(date(2026, 10, 22), NOTHING) == ["macro"]
+
+
 def test_inside_the_committed_list_earnings_are_always_known():
     assert NOTHING.known_for(LIST_ENDS)
     assert NOTHING.is_reaction(date(2026, 11, 3))

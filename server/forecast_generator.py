@@ -167,10 +167,14 @@ def calendar(now: datetime) -> dict[str, Any]:
             "session": first.isoformat(),
             "events": [event.to_dict() for event in events.session_events(first, earnings)],
             "notes": events.calendar_notes(first, earnings),
+            "unknown": events.unknown_kinds(first, earnings),
+            # A later session's earnings are not known until the evening
+            # before it: `unknown` keeps an empty row from reading as quiet.
             "ahead": [
                 {
                     "session": day.isoformat(),
                     "events": [event.to_dict() for event in events.session_events(day, earnings)],
+                    "unknown": events.unknown_kinds(day, earnings),
                 }
                 for day in days[1:]
             ],
@@ -180,6 +184,7 @@ def calendar(now: datetime) -> dict[str, Any]:
             "session": None,
             "events": [],
             "notes": [f"The calendar could not be read: {type(exc).__name__}: {str(exc)[:200]}"],
+            "unknown": ["earnings", "fomc", "macro"],
             "ahead": [],
         }
 

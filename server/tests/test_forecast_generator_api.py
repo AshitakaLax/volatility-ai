@@ -179,6 +179,9 @@ def test_status_lists_the_coming_sessions_calendar(client, harness):
     by_day = {day["session"]: [e["kind"] for e in day["events"]] for day in calendar["ahead"]}
     assert by_day["2026-12-09"] == ["fomc"]
     assert by_day["2026-12-10"] == ["cpi"]
+    # Later sessions' earnings are not known yet: an empty row is not "quiet".
+    assert all(day["unknown"] == ["earnings"] for day in calendar["ahead"])
+    assert calendar["unknown"] == ["earnings"]
     # No EDGAR reaction file in the test's external directory: said, not hidden.
     assert any("EDGAR refresh" in note for note in calendar["notes"])
 

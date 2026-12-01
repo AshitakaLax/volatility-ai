@@ -20,6 +20,7 @@ import {
   scheduledRows,
   shownRun,
   takeHandedOffReport,
+  unknownText,
 } from "@/lib/forecast";
 import type {
   EventFactor,
@@ -274,6 +275,19 @@ describe("the day's inputs", () => {
     expect(catalystKind("Nonfarm payrolls")).toBe("jobs");
     expect(catalystKind("PPI release")).toBe("cpi");
     expect(catalystKind("Treasury auction")).toBe("other");
+  });
+
+  it("never calls a day quiet when its earnings are not known yet", () => {
+    expect(eventSummary([], ["earnings"])).toBe(
+      "no FOMC decision or CPI, jobs, PPI or PCE release; megacap earnings not known yet",
+    );
+    expect(eventSummary([cpi], ["earnings"])).toBe(
+      "CPI inflation report (November 2026) 08:30 ET · megacap earnings not known yet",
+    );
+    expect(eventSummary([], ["earnings", "fomc", "macro"])).toBe(
+      "megacap earnings, FOMC, CPI, jobs, PPI and PCE not known yet",
+    );
+    expect(unknownText([])).toBe("");
   });
 
   it("summarises a coming session in one line", () => {

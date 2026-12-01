@@ -253,12 +253,40 @@ export function reportEvents(
   return { rows: catalystRows(report.execution_signals?.next_day_catalysts ?? []), from: "report" };
 }
 
-/** "CPI inflation report (November 2026) 08:30 ET · FOMC … 14:00 ET". */
-export function eventSummary(events: readonly ScheduledEvent[]): string {
-  if (!events.length) return "nothing scheduled";
-  return scheduledRows(events)
+const UNKNOWN_TEXT: Record<string, string> = {
+  earnings: "megacap earnings",
+  fomc: "FOMC",
+  macro: "CPI, jobs, PPI and PCE",
+};
+
+/** What a calendar cannot speak for, in words: "megacap earnings not known
+ * yet". Empty when every calendar covers the session. */
+export function unknownText(unknown: readonly string[] | undefined): string {
+  const named = (unknown ?? []).map((kind) => UNKNOWN_TEXT[kind] ?? kind);
+  return named.length ? `${named.join(", ")} not known yet` : "";
+}
+
+/** "CPI inflation report (November 2026) 08:30 ET · FOMC … 14:00 ET". A day
+ * with nothing listed reads "nothing scheduled" only when every calendar
+ * covers it; otherwise it says what is not known (a later session's
+ * earnings, almost always: EDGAR names one only the evening before). */
+export function eventSummary(
+  events: readonly ScheduledEvent[],
+  unknown?: readonly string[],
+): string {
+  const gap = unknownText(unknown);
+  if (!events.length) {
+    if (!gap) return "nothing scheduled";
+    const covered = (["fomc", "macro"] as const).filter((kind) => !unknown?.includes(kind));
+    const none = covered.length
+      ? `no ${covered.map((kind) => (kind === "fomc" ? "FOMC decision" : "CPI, jobs, PPI or PCE release")).join(" or ")}; `
+      : "";
+    return `${none}${gap}`;
+  }
+  const listed = scheduledRows(events)
     .map((row) => (row.when ? `${row.event} ${row.when}` : row.event))
     .join(" · ");
+  return gap ? `${listed} · ${gap}` : listed;
 }
 
 const CLASS_TEXT: Record<EventClass, string> = {
