@@ -161,3 +161,40 @@ def test_another_sites_page_cannot_start_one(client, harness):
 
 def test_health_lists_the_forecast_capability(client):
     assert "forecast" in client.get("/api/health").json()["caps"]
+
+
+def test_status_lists_the_coming_sessions_calendar(client, harness):
+    # Thursday 2026-12-03, 20:00 ET: the coming session is Friday's jobs report.
+    harness["now"] = datetime(2026, 12, 4, 1, 0, tzinfo=UTC)
+    calendar = client.get("/api/forecast/status").json()["calendar"]
+    assert calendar["session"] == "2026-12-04"
+    [jobs] = calendar["events"]
+    assert jobs["kind"] == "jobs" and jobs["time_et"] == "08:30" and jobs["impact"] == "high"
+    assert [day["session"] for day in calendar["ahead"]] == [
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+    ]
+    by_day = {day["session"]: [e["kind"] for e in day["events"]] for day in calendar["ahead"]}
+    assert by_day["2026-12-09"] == ["fomc"]
+    assert by_day["2026-12-10"] == ["cpi"]
+    # No EDGAR reaction file in the test's external directory: said, not hidden.
+    assert any("EDGAR refresh" in note for note in calendar["notes"])
+
+
+def test_inside_regular_hours_the_calendar_is_todays(client, harness):
+    harness["now"] = REGULAR_HOURS
+    body = client.get("/api/forecast/status").json()
+    assert body["can_generate"] is False
+    assert body["calendar"]["session"] == "2026-11-24"
+
+
+def test_a_calendar_fault_never_fails_the_status(client, harness, monkeypatch):
+    def broken(*_args, **_kwargs):
+        raise OSError("disk gone")
+
+    monkeypatch.setattr(routes.events.EarningsKnown, "read", broken)
+    body = client.get("/api/forecast/status").json()
+    assert body["calendar"]["events"] == []
+    assert "disk gone" in body["calendar"]["notes"][0]

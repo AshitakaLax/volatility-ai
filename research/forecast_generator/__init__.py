@@ -9,6 +9,9 @@ page's RiskReportPanel takes (engine/core/risk_report.py).
   model.py          Chronos-2 (optional, requirements-dl.txt) or the
                     historical baseline
   scenarios.py      daily quantiles -> correlated paths -> binned horizons
+  events.py         the session's scheduled events (FOMC, megacap earnings,
+                    CPI, jobs, PPI, PCE) as the report's catalysts, and the
+                    measured FOMC / earnings-session factor on the quantiles
 
 Served by server/forecast_generator.py and the web UI's Forecast tab. It
 writes nothing: a report is kept only when the page's Check sends it to

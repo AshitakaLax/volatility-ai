@@ -422,6 +422,9 @@ services:
   # applies it to every PAPER deployment that takes that fund's reports and
   # is up. Both go through `web`'s own routes, as the Live page's Check and
   # Apply do, so it mounts nothing it writes; real money is never applied to.
+  # It reads ./data/external read-only: the EDGAR earnings reaction file
+  # market-inputs writes at 20:45 and 07:30, so the report knows a megacap
+  # reaction session (research/forecast_generator/events.py).
   # A run that does not finish is tried again every 10 minutes until 09:15,
   # and a report already made that morning is left as it is. Its own image
   # target (the Dockerfile's `forecast`: torch on CPU + chronos-forecasting);
@@ -442,8 +445,10 @@ services:
       VAI_WEB_URL: http://web:8000
       VAI_FORECAST_SYMBOLS: ${VAI_FORECAST_SYMBOLS:-TQQQ}
       VAI_FORECAST_ENGINE: ${VAI_FORECAST_ENGINE:-chronos}
+      VAI_EXTERNAL_DIR: /app/data/external
     volumes:
       - hf_cache:/app/hf-cache
+      - ./data/external:/app/data/external:ro
     restart: unless-stopped
     # Chronos-2 on CPU for a minute or two a morning: below the traders, who
     # are up then, in memory and in CPU weight.

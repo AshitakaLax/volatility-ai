@@ -31,6 +31,12 @@ four threads each):
         -v volatility-ai_hf_cache:/app/hf-cache:ro --entrypoint python \
         volatility-ai:forecast /backfill.py run /out --part $i/6; done
 
+Reports from generator v2 on (prompt_version "forecast-generator-v2") carry
+the FOMC / megacap-earnings factor (research/forecast_generator/events.py);
+the 2,490 scored in docs/research/daily-harvest.md are v1. A run skips the
+sessions OUT already holds, so give a v2 backfill an OUT of its own rather
+than mixing the two.
+
 A backfill is not quite the live service: Chronos-2 may have seen these years
 in pre-training (its record here is in-sample to the model, not to this
 repo), the Yahoo histories are today's (adjusted), and no report has the

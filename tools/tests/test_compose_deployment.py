@@ -333,15 +333,21 @@ def test_the_market_inputs_service_writes_where_the_traders_read(compose):
 def test_the_forecast_service_writes_only_through_the_live_pages_own_routes(compose):
     """It makes each morning's risk report on its own image (Chronos-2), and
     keeps and applies it through `web`'s routes -- the Live page's Check and
-    Apply -- so it mounts nothing but the model's weights: no ledger, no
-    control directory, no warehouse, no key file. Its command is one its own
+    Apply -- so it mounts nothing it writes but the model's weights: no
+    ledger, no control directory, no warehouse, no key file. It reads the
+    outside data read-only, for the EDGAR earnings reaction file
+    (research/forecast_generator/events.py). Its command is one its own
     parser takes, before the last try."""
     from tools.forecast_morning import LAST_TRY, build_parser
 
     service = compose["services"]["forecast"]
     assert service["build"]["target"] == "forecast"
     assert service["image"] == "volatility-ai:forecast" != compose["services"]["web"]["image"]
-    assert service["volumes"] == ["hf_cache:/app/hf-cache"]
+    assert service["volumes"] == [
+        "hf_cache:/app/hf-cache",
+        "./data/external:/app/data/external:ro",
+    ]
+    assert service["environment"]["VAI_EXTERNAL_DIR"] == "/app/data/external"
     assert "hf_cache" in compose["volumes"]
     assert "env_file" not in service and "profiles" not in service
     assert service["environment"]["VAI_WEB_URL"] == "http://web:8000"

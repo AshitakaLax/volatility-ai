@@ -77,6 +77,46 @@ export interface GeneratedReport {
   horizons: Record<HorizonKey, ReportHorizon>;
 }
 
+/** One scheduled event on a session: research/forecast_generator/events.py
+ * ScheduledEvent.to_dict. FOMC, a megacap earnings reaction, or an 08:30 ET
+ * macro release (engine/data/macro_calendar.py). */
+export interface ScheduledEvent {
+  kind: "fomc" | "earnings" | "cpi" | "jobs" | "ppi" | "pce" | string;
+  event: string;
+  impact: "low" | "medium" | "high" | string;
+  session: string;
+  time_utc: string | null;
+  /** "08:30"; null for an earnings reaction, whose move is the open. */
+  time_et: string | null;
+  source: string;
+  detail: string | null;
+}
+
+/** GET /api/forecast/status's calendar: the coming session and the next few. */
+export interface SessionCalendar {
+  session: string | null;
+  events: ScheduledEvent[];
+  /** Where a calendar cannot speak for the session (it has run out, or the
+   * EDGAR earnings refresh has not run since the last close). */
+  notes: string[];
+  ahead: { session: string; events: ScheduledEvent[] }[];
+}
+
+/** The FOMC / megacap-earnings session classes the event factor measures. */
+export type EventClass = "fomc" | "earnings" | "none" | "not_fomc";
+
+/** diagnostics.event_factor: each class's dispersion against the window's,
+ * and what it made of the report's own session (events.py EventFactor). */
+export interface EventFactor {
+  window_sessions: number;
+  classes: Record<EventClass, { sessions: number; raw_ratio: number | null; ratio: number }>;
+  /** null: past the FOMC calendar, unscaled. */
+  target_label: EventClass | null;
+  target_multiplier: number;
+  fomc_sessions_ahead: string[];
+  unknown_from: string | null;
+}
+
 /** Where and when one snapshot value was read. */
 export interface InputObservation {
   field: string;
@@ -131,6 +171,9 @@ export interface ForecastSnapshot {
   source_coverage: string;
   notes: string[];
   input_observations: InputObservation[];
+  /** From generator v2 on; a snapshot kept before it has neither. */
+  scheduled_events?: ScheduledEvent[];
+  calendar_notes?: string[];
 }
 
 export interface ForecastResult {
@@ -151,6 +194,8 @@ export interface ForecastResult {
     base_session: string;
     target_session: string;
     calibration_status: string;
+    /** null when the run left the factor out; absent before generator v2. */
+    event_factor?: EventFactor | null;
   };
 }
 
@@ -178,6 +223,7 @@ export interface ForecastStatus {
   why_not: string | null;
   /** Newest first. */
   runs: ForecastRun[];
+  calendar?: SessionCalendar;
 }
 
 export interface StartedForecast {

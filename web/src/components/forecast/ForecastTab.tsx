@@ -19,6 +19,7 @@ import { sessionDay } from "@/lib/riskReport";
 import type { ForecastEngineId, ForecastRun } from "@/types/forecast";
 import type { KeptReport, KeptReportDetail, RiskReportEntry } from "@/types/riskReport";
 
+import { ComingSessions } from "./DayInputs";
 import { ReportView, type Shown } from "./ReportView";
 import { TrackRecord } from "./TrackRecord";
 
@@ -29,8 +30,10 @@ import { TrackRecord } from "./TrackRecord";
  *   Next session   the report the traders will read for the coming session
  *                  (the forecast database's newest for it: the forecast
  *                  service's 07:45 ET one, yours, or none yet) -- where it
- *                  came from and which traders it went to -- and Generate,
- *                  which runs research/forecast_generator here
+ *                  came from and which traders it went to -- what is on the
+ *                  calendar for it and the few sessions after (FOMC, megacap
+ *                  earnings, CPI, jobs, PPI, PCE: the status's calendar), and
+ *                  Generate, which runs research/forecast_generator here
  *                  (server/forecast_generator.py; writes nothing).
  *   The report     whichever is open: the next session's by default, a run
  *                  made here and not kept yet, or one picked below. Its
@@ -264,6 +267,7 @@ export function ForecastTab({ onOpenLive }: { onOpenLive: () => void }) {
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
+          <ComingSessions calendar={status.data?.calendar} />
           <div className="flex flex-wrap items-end gap-3">
             <div className="w-40">
               <Field label="Fund">

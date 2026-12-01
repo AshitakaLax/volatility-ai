@@ -37,8 +37,10 @@ THE RULES (proxy v1, frozen with mapping v1)
   skew_bias              SKEW's 252-session percentile: above 80 bearish_tail,
                          below 20 bullish_tail, else neutral
   next_day_catalysts     FOMC decisions and megacap earnings reaction sessions
-                         from the engine's calendars (a CPI, payrolls or UMich
-                         calendar does not exist yet -- a known gap)
+                         from the engine's calendars (engine/data/
+                         macro_calendar.py lists CPI, payrolls, PPI and PCE
+                         only from 2026-12-01, with no history to replay, and
+                         there is no UMich calendar -- a known gap)
   data_quality           the share of its inputs fresh at the cutoff
 
 POINT IN TIME: a session reads every outside series as the risk governor

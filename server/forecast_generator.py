@@ -6,7 +6,13 @@ report from public market data, and WRITES NOTHING.
                               requirements-dl.txt; the historical baseline
                               always), the funds with a profile, whether a
                               report can be made now and for which session,
-                              and the last runs
+                              the last runs, and the calendar: what is
+                              scheduled for the coming session (FOMC, a
+                              megacap earnings reaction, CPI, jobs, PPI, PCE)
+                              and the CALENDAR_AHEAD sessions after it
+                              (research/forecast_generator/events.py; read
+                              from the engine's calendars and the EDGAR
+                              reaction file, no network)
   POST /api/forecast/runs     {symbol, engine}: start one run in the
                               background, 202 with the run. 409 while
                               another runs: one at a time, a Chronos-2 run
@@ -37,13 +43,15 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from research.forecast_generator import generator, model
+from engine.core.trading_calendar import next_session, upcoming_session
+from research.forecast_generator import events, generator, model
 from server.live_control import same_origin
 
 router = APIRouter(prefix="/api/forecast", tags=["forecast"])
 
 RUNS_KEPT = 5
 PROGRESS_KEPT = 40
+CALENDAR_AHEAD = 4
 
 
 def _now() -> datetime:
@@ -146,6 +154,36 @@ def _work(run_id: str, symbol: str, engine: str) -> Callable[[], None]:
     return work
 
 
+def calendar(now: datetime) -> dict[str, Any]:
+    """The coming session's scheduled events and the next few sessions'.
+    Never fails the status: a calendar that cannot be read says so."""
+    try:
+        first = upcoming_session(now)
+        earnings = events.EarningsKnown.read()
+        days = [first]
+        while len(days) <= CALENDAR_AHEAD:
+            days.append(next_session(days[-1]))
+        return {
+            "session": first.isoformat(),
+            "events": [event.to_dict() for event in events.session_events(first, earnings)],
+            "notes": events.calendar_notes(first, earnings),
+            "ahead": [
+                {
+                    "session": day.isoformat(),
+                    "events": [event.to_dict() for event in events.session_events(day, earnings)],
+                }
+                for day in days[1:]
+            ],
+        }
+    except Exception as exc:  # a calendar fault is shown, never a failed status
+        return {
+            "session": None,
+            "events": [],
+            "notes": [f"The calendar could not be read: {type(exc).__name__}: {str(exc)[:200]}"],
+            "ahead": [],
+        }
+
+
 @router.get("/status")
 def status() -> dict[str, Any]:
     session, why_not = generator.window_check(_now())
@@ -165,6 +203,7 @@ def status() -> dict[str, Any]:
         "target_session": session.isoformat() if session else None,
         "why_not": why_not,
         "runs": RUNS.snapshot(),
+        "calendar": calendar(_now()),
     }
 
 
