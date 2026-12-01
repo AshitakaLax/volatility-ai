@@ -299,6 +299,11 @@ services:
   # VAI_NOTIFIER_ALLOW to the phone's network (192.168.1.0/24; commas for
   # more). Host networking, as fidelity-bridge, so it sees the phone's real
   # address for that list. Never forward 8767 from the router.
+  #
+  # It also relays each fund's forecast and the day's calendar (the app's
+  # News and Forecast pages) from `web`'s own read routes, GETs only
+  # (fidelity_gateway/bridge/forecast_feed.py): at 127.0.0.1:8000, where web
+  # publishes; VAI_NOTIFIER_WEB_URL when web is bound elsewhere (VAI_WEB_BIND).
   trader-notifier:
     <<: *app
     profiles: [notifier]
@@ -317,6 +322,7 @@ services:
         required: false
     environment:
       <<: *env
+      VAI_WEB_URL: ${VAI_NOTIFIER_WEB_URL:-http://127.0.0.1:8000}
     volumes:
       - ./config:/app/config:ro
       - state:/app/state:ro

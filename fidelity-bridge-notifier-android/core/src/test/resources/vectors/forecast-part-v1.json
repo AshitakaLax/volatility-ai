@@ -1,0 +1,200 @@
+{
+  "about": "The status's `forecast` part as the trader notifier sends it (fidelity_gateway/bridge/forecast_feed.py; PROTOCOL.md). fidelity_gateway/tests/test_forecast_feed.py checks the feed makes exactly this; core/src/test/.../ForecastTest.kt reads it.",
+  "forecast": {
+    "symbol": "TQQQ",
+    "session": "2026-12-04",
+    "calendar": {
+      "session": "2026-12-04",
+      "events": [
+        {
+          "kind": "jobs",
+          "event": "Employment Situation jobs report (November 2026)",
+          "impact": "high",
+          "timeEt": "08:30",
+          "timeUtc": "2026-12-04T13:30:00Z",
+          "detail": "before the open: the move lands in the opening print",
+          "source": "BLS release schedule (engine/data/macro_calendar.py)"
+        },
+        {
+          "kind": "earnings",
+          "event": "Megacap earnings reaction: AVGO",
+          "impact": "high",
+          "timeEt": null,
+          "timeUtc": null,
+          "detail": "AVGO reported after the previous close; the move lands at the open",
+          "source": "SEC EDGAR 8-K filings (data/external/earnings_reaction_days.csv)"
+        }
+      ],
+      "unknown": [],
+      "notes": [
+        "The FOMC calendar ends 2027-12-08; a decision on 2027-12-20 would not be listed."
+      ],
+      "ahead": [
+        {
+          "session": "2026-12-07",
+          "events": [],
+          "unknown": [
+            "earnings"
+          ]
+        },
+        {
+          "session": "2026-12-10",
+          "events": [
+            {
+              "kind": "cpi",
+              "event": "CPI inflation report (November 2026)",
+              "impact": "high",
+              "timeEt": "08:30",
+              "timeUtc": "2026-12-10T13:30:00Z",
+              "detail": "before the open: the move lands in the opening print",
+              "source": "BLS release schedule (engine/data/macro_calendar.py)"
+            }
+          ],
+          "unknown": [
+            "earnings"
+          ]
+        }
+      ]
+    },
+    "report": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "session": "2026-12-04",
+      "madeAt": "2026-12-02T12:45:03Z",
+      "model": "Chronos-2",
+      "modelDetail": "amazon/chronos-2 zero-shot (direct 64-session quantiles; FOMC and megacap-earnings sessions scaled)",
+      "keptBy": "kept by the forecast service",
+      "basePrice": 52.13,
+      "expectedMove": 6.5,
+      "regime": "mean_reverting_range",
+      "volatility": "normal",
+      "gapRisk": "moderate",
+      "skew": "neutral",
+      "confidence": 1.0,
+      "coverage": "mixed",
+      "horizons": [
+        {
+          "key": "tomorrow",
+          "label": "Tomorrow (1D)",
+          "days": 1,
+          "median": 0.1,
+          "mean": 0.2,
+          "p05": -6.6,
+          "p25": -2.0,
+          "p75": 2.1,
+          "p95": 6.4,
+          "probUp": 0.52,
+          "es5": -8.4
+        },
+        {
+          "key": "next_week",
+          "label": "Next Week (5D)",
+          "days": 5,
+          "median": 0.4,
+          "mean": 0.5,
+          "p05": -14.52,
+          "p25": -4.4,
+          "p75": 4.62,
+          "p95": 14.08,
+          "probUp": 0.53,
+          "es5": -18.48
+        },
+        {
+          "key": "next_month",
+          "label": "Next Month (21D)",
+          "days": 21,
+          "median": 1.0,
+          "mean": 1.1,
+          "p05": -20.46,
+          "p25": -6.2,
+          "p75": 6.51,
+          "p95": 19.84,
+          "probUp": 0.54,
+          "es5": -26.04
+        },
+        {
+          "key": "next_quarter",
+          "label": "Next Quarter (63D)",
+          "days": 63,
+          "median": 2.6,
+          "mean": 2.7,
+          "p05": -29.04,
+          "p25": -8.8,
+          "p75": 9.24,
+          "p95": 28.16,
+          "probUp": 0.55,
+          "es5": -36.96
+        },
+        {
+          "key": "next_year",
+          "label": "Next Year (252D)",
+          "days": 252,
+          "median": 9.8,
+          "mean": 9.9,
+          "p05": -40.92,
+          "p25": -12.4,
+          "p75": 13.02,
+          "p95": 39.68,
+          "probUp": 0.58,
+          "es5": -52.08
+        }
+      ],
+      "catalysts": [
+        {
+          "event": "Employment Situation jobs report (November 2026)",
+          "impact": "high",
+          "timeUtc": "2026-12-04T13:30:00Z"
+        },
+        {
+          "event": "Megacap earnings reaction: AVGO",
+          "impact": "high",
+          "timeUtc": null
+        }
+      ],
+      "factor": {
+        "label": "earnings",
+        "multiplier": 1.14,
+        "windowSessions": 1260,
+        "classes": {
+          "earnings": {
+            "sessions": 130,
+            "rawRatio": 1.18,
+            "ratio": 1.14
+          },
+          "fomc": {
+            "sessions": 40,
+            "rawRatio": 1.21,
+            "ratio": 1.12
+          }
+        }
+      },
+      "readings": [
+        {
+          "field": "overnight_futures_change_pct",
+          "label": "NQ=F since the close",
+          "value": 0.42,
+          "kind": "change"
+        },
+        {
+          "field": "vxn_level",
+          "label": "VXN",
+          "value": 27.3,
+          "kind": "level"
+        },
+        {
+          "field": "vix_level",
+          "label": "VIX",
+          "value": 18.9,
+          "kind": "level"
+        },
+        {
+          "field": "us_10y_yield_pct",
+          "label": "10-year yield",
+          "value": 4.12,
+          "kind": "percent"
+        }
+      ]
+    },
+    "error": null,
+    "errorSince": null
+  }
+}

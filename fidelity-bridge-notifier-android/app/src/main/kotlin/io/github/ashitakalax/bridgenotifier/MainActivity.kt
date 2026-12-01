@@ -23,19 +23,21 @@ import android.widget.TextView
 
 /**
  * The app's pages. Connect is the settings page; Overview, all accounts at
- * once, is there with more than one; the other three have tabs.
+ * once, is there with more than one; the other five have tabs.
  */
-enum class Tab { CONNECT, OVERVIEW, HOME, LOTS, ACTIVITY }
+enum class Tab { CONNECT, OVERVIEW, HOME, LOTS, ACTIVITY, NEWS, FORECAST }
 
 /**
- * Four pages over a tab bar: Connect at start-up (until switched off there),
- * then Home, Lots and Activity -- and, with more than one account, All
- * accounts first. Each page redraws from MonitorState's snapshot, for the
- * account shown: the whole screen wears that account's broker colour (Alpaca
- * yellow, Fidelity green), and a chip each over the page switches between
- * them. A notification tapped opens its account on the page it is about.
- * LockGate asks for the owner's fingerprint, face or screen lock before any
- * of it shows.
+ * Pages over a tab bar: Connect at start-up (until switched off there), then
+ * Home, Lots, Activity, News and Forecast -- and, with more than one account,
+ * All accounts first. News and Forecast are the fund's coming session: what
+ * is scheduled, and the forecast in force (the trader notifier's `forecast`).
+ * Each page redraws from MonitorState's snapshot, for the account shown: the
+ * whole screen wears that account's broker colour (Alpaca yellow, Fidelity
+ * green), and a chip each over the page switches between them. A
+ * notification tapped opens its account on the page it is about. LockGate
+ * asks for the owner's fingerprint, face or screen lock before any of it
+ * shows.
  */
 class MainActivity : Activity() {
     private lateinit var prefs: Prefs
@@ -90,6 +92,8 @@ class MainActivity : Activity() {
             Tab.HOME to HomeScreen(ui, prefs, ::show),
             Tab.LOTS to lots,
             Tab.ACTIVITY to ActivityScreen(ui),
+            Tab.NEWS to NewsScreen(ui, prefs, ::show),
+            Tab.FORECAST to ForecastScreen(ui, prefs, ::show),
         )
         container = findViewById(R.id.screen)
         accountBar = findViewById(R.id.account_bar)
@@ -101,6 +105,8 @@ class MainActivity : Activity() {
             Tab.HOME to findViewById(R.id.nav_home),
             Tab.LOTS to findViewById(R.id.nav_lots),
             Tab.ACTIVITY to findViewById(R.id.nav_activity),
+            Tab.NEWS to findViewById(R.id.nav_news),
+            Tab.FORECAST to findViewById(R.id.nav_forecast),
         )
         tabs.forEach { (tab, view) -> view.setOnClickListener { show(tab) } }
 

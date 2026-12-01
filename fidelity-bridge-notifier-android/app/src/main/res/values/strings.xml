@@ -6,6 +6,8 @@
     <string name="nav_home">Home</string>
     <string name="nav_lots">Lots</string>
     <string name="nav_activity">Activity</string>
+    <string name="nav_news">News</string>
+    <string name="nav_forecast">Forecast</string>
     <string name="chip_all">All</string>
 
     <!-- Connect: the settings and connection page -->
@@ -318,4 +320,106 @@
     </plurals>
     <string name="summary_open_unrealised">%1$s, %2$s unrealised.</string>
     <string name="summary_not_heard">The listener is out of reach: these are the figures last heard.</string>
+
+    <!-- News and Forecast: the fund's coming session, from the status's `forecast`
+         (the trader notifier relays the web server's calendar and report). Every
+         string goes through String.format, so a literal percent sign is %%. -->
+    <string name="news_title">News</string>
+    <string name="forecast_title">Forecast</string>
+    <string name="fc_via">%1$s · from %2$s</string>
+    <string name="fc_failing_since">Not refreshed since %1$s</string>
+    <string name="fc_failing">Not refreshed</string>
+    <string name="fc_none_title">No forecast yet</string>
+    <string name="fc_none_body">The trader notifier sends each fund\'s forecast and the day\'s calendar, read from the web server. Update it and keep the web service running, and they show here.</string>
+    <string name="event_pill">%1$s · %2$s impact</string>
+    <string name="kind_fomc">Fed</string>
+    <string name="kind_earnings">Earnings</string>
+    <string name="kind_inflation">Inflation</string>
+    <string name="kind_jobs">Jobs</string>
+    <string name="kind_other">Event</string>
+    <string name="impact_high">high</string>
+    <string name="impact_medium">medium</string>
+    <string name="impact_low">low</string>
+    <string name="h_day">1 day</string>
+    <string name="h_week">1 week</string>
+    <string name="h_month">1 month</string>
+    <string name="h_quarter">1 quarter</string>
+    <string name="h_year">1 year</string>
+    <string name="range_description">Median %1$s; half its scenarios between %2$s and %3$s; 90%% of them between %4$s and %5$s</string>
+
+    <string name="news_no_calendar_title">No calendar yet</string>
+    <string name="news_no_calendar_body">The web server has not sent the day\'s calendar. It shows here within a minute of the server answering.</string>
+    <string name="news_nothing">Nothing scheduled: no FOMC decision, megacap earnings reaction, or CPI, jobs, PPI or PCE release.</string>
+    <string name="news_nothing_listed">Nothing listed for this session.</string>
+    <string name="news_unknown_earnings">Megacap earnings for this session are not known yet: they come from SEC filings the evening before.</string>
+    <plurals name="news_events">
+        <item quantity="one">%1$d event</item>
+        <item quantity="other">%1$d events</item>
+    </plurals>
+    <string name="news_quiet">Quiet</string>
+    <string name="news_not_all_known">Not all known</string>
+    <string name="news_at_open">at the open</string>
+    <string name="news_et">ET</string>
+    <string name="news_at_open_spoken">At the open</string>
+    <string name="news_effect_header">How it moves the forecast</string>
+    <string name="news_effect_range">the day\'s range, against a usual day</string>
+    <string name="news_effect_unscaled">Past the end of the FOMC calendar, so the day\'s range is not scaled.</string>
+    <string name="class_fomc">An FOMC decision day</string>
+    <string name="class_earnings">A megacap earnings reaction</string>
+    <string name="class_none">No FOMC decision or megacap earnings</string>
+    <string name="class_not_fomc">No FOMC decision, and megacap earnings not known yet</string>
+    <string name="news_effect_wider">%1$s: the forecast\'s 1-day range is %2$s wider than on a usual day.</string>
+    <string name="news_effect_narrower">%1$s: the forecast\'s 1-day range is %2$s narrower than on a usual day.</string>
+    <string name="news_effect_same">%1$s: the forecast\'s 1-day range is as on a usual day.</string>
+    <string name="news_measured">Measured on %1$s\'s last %2$s sessions: %3$s.</string>
+    <string name="news_measured_earnings">earnings reactions %1$s (%2$s days)</string>
+    <string name="news_measured_fomc">FOMC days %1$s (%2$s)</string>
+    <string name="news_measured_quiet">quiet days %1$s (%2$s)</string>
+    <string name="news_the_fund">the fund</string>
+    <string name="news_markets_header">Markets it read</string>
+    <string name="news_markets_note">As the forecast read them at %1$s.</string>
+    <string name="news_ahead_header">Coming up</string>
+    <string name="news_ahead_none">No scheduled release</string>
+    <string name="news_ahead_earnings">Megacap earnings are known only the evening before, so none is listed for these days yet.</string>
+    <string name="news_ahead_unknown">Not known yet: %1$s</string>
+    <string name="unknown_fomc">an FOMC decision</string>
+    <string name="unknown_macro">CPI, jobs, PPI or PCE releases</string>
+    <string name="news_none_title">No news yet</string>
+    <string name="news_ahead_line">%1$s · %2$s</string>
+
+    <string name="fc_no_report_title">No forecast for %1$s yet</string>
+    <string name="fc_the_session">this session</string>
+    <string name="fc_no_report_body">The forecast service makes one each trading morning at 07:45 ET. What is scheduled for the day is on News.</string>
+    <string name="fc_hero_tag_day">Expected move · %1$s</string>
+    <string name="fc_hero_tag">Expected move</string>
+    <string name="fc_hero_price">About ±%1$s from the %2$s close</string>
+    <string name="fc_hero_up">%1$s chance it closes up</string>
+    <string name="fc_hero_earnings">%1$s for the earnings reaction</string>
+    <string name="fc_hero_fomc">%1$s for the FOMC decision</string>
+    <string name="fc_range_header">The day\'s range</string>
+    <string name="fc_low">Low (5%%)</string>
+    <string name="fc_median">Median</string>
+    <string name="fc_high">High (95%%)</string>
+    <string name="fc_range_legend">Shaded: 90%% of its scenarios. Solid: the middle half. The line is the median.</string>
+    <string name="fc_es">The worst 5%% of its scenarios average %1$s.</string>
+    <string name="fc_regime">Regime</string>
+    <string name="fc_volatility">Volatility</string>
+    <string name="fc_gap">Overnight gap risk</string>
+    <string name="fc_skew">Skew</string>
+    <string name="fc_ahead_header">Looking ahead</string>
+    <string name="fc_ahead_caption">The median, and the range 90%% of its scenarios fall in</string>
+    <string name="fc_between">%1$s to %2$s</string>
+    <string name="fc_up_share">%1$s up</string>
+    <string name="fc_unit_percent">%%</string>
+    <string name="fc_unit_price">$</string>
+    <string name="fc_unit_percent_spoken">Show as percent returns</string>
+    <string name="fc_unit_price_spoken">Show as prices</string>
+    <plurals name="fc_events">
+        <item quantity="one">%1$d event in this forecast</item>
+        <item quantity="other">%1$d events in this forecast</item>
+    </plurals>
+    <string name="fc_see_news">News</string>
+    <string name="fc_made_at">made %1$s</string>
+    <string name="fc_from_close">From the %1$s close</string>
+    <string name="fc_confidence">%1$s of its sources read</string>
 </resources>

@@ -80,5 +80,17 @@
             style="@style/NavTab"
             android:drawableTop="@drawable/ic_nav_activity"
             android:text="@string/nav_activity" />
+
+        <TextView
+            android:id="@+id/nav_news"
+            style="@style/NavTab"
+            android:drawableTop="@drawable/ic_nav_news"
+            android:text="@string/nav_news" />
+
+        <TextView
+            android:id="@+id/nav_forecast"
+            style="@style/NavTab"
+            android:drawableTop="@drawable/ic_nav_forecast"
+            android:text="@string/nav_forecast" />
     </LinearLayout>
 </LinearLayout>

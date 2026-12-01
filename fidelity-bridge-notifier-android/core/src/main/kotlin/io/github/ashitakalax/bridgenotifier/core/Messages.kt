@@ -461,8 +461,9 @@ data class TraderStatus(
 /**
  * What the bridge shows apps: the extension's side, a trading session's
  * engine (null between sessions), the bridge host's readiness (null
- * without a host), the trading book (null without a trader to read) and
- * the trader's own report (only from the trader notifier).
+ * without a host), the trading book (null without a trader to read), the
+ * trader's own report and the fund's forecast (both only from the trader
+ * notifier).
  */
 data class BridgeStatus(
     val extension: ExtensionStatus?,
@@ -470,7 +471,11 @@ data class BridgeStatus(
     val bridge: HostStatus? = null,
     val book: Book? = null,
     val trader: TraderStatus? = null,
+    val forecast: Forecast? = null,
 ) {
+    /** The fund this account trades, from whichever part says. */
+    val symbol: String? get() = forecast?.symbol ?: bridge?.symbol ?: book?.symbol ?: engine?.symbol
+
     companion object {
         val UNKNOWN = BridgeStatus(null, null, null)
 
@@ -480,6 +485,7 @@ data class BridgeStatus(
             bridge = HostStatus.parse(obj?.get("bridge") as? JsonObject),
             book = Book.parse(obj?.get("book") as? JsonObject),
             trader = TraderStatus.parse(obj?.get("trader") as? JsonObject),
+            forecast = Forecast.parse(obj?.get("forecast") as? JsonObject),
         )
     }
 }

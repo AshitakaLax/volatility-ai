@@ -25,6 +25,9 @@ own:
   book     open lots, the last sales, today's profit (book.py)
   trader   the trader's own report, loop or supervisor: its state word,
            whether it is still reporting, the next open
+  forecast the coming session's calendar and the risk report in force for
+           the deployment's fund, relayed from the web server's own read
+           routes (forecast_feed.py): the app's News and Forecast pages
 
 TraderNotifier serves every watched deployment through ONE NotificationServer,
 each at /notifications/<id> and the first also at /notifications, each hello
@@ -32,7 +35,7 @@ naming its account (id, label, broker, paper or real money), so an app can
 tell an Alpaca stream from a Fidelity one by itself.
 
 Read-only by construction: it writes no file, holds no broker key and reaches
-no broker. What it says is what the trader journaled, a poll later
+no broker; the forecast is GETs to the web server on this host. What it says is what the trader journaled, a poll later
 (POLL_SECONDS). It announces only what changes after it starts -- the
 journals' lines already there are history, not news -- so a notifier
 restarting (a new stream, as the bridge's hub is new per run) tells a phone
@@ -59,6 +62,7 @@ import yaml
 from engine.core.exceptions import ConfigurationError
 from engine.trading.control_inbox import ControlInbox
 from fidelity_gateway.bridge.book import BOOK_SECONDS, read_book
+from fidelity_gateway.bridge.forecast_feed import ForecastFeed
 from fidelity_gateway.bridge.ip_policy import AddressPolicy
 from fidelity_gateway.bridge.keys import (
     API_KEY_ENV_VAR,
@@ -384,11 +388,15 @@ class TraderWatch:
         *,
         log: Callable[[str], None] | None = None,
         book: Callable[..., dict | None] = read_book,
+        forecast: Callable[[], dict | None] | None = None,
     ) -> None:
         self.deployment = deployment
         self.notifications = notifications
         self._log = log or (lambda _message: None)
         self._read_book = book
+        # The deployment's fund's forecast as last fetched (ForecastFeed.part);
+        # None: this notifier relays none, and the status has no `forecast`.
+        self._forecast = forecast
         self._inbox = ControlInbox(deployment.control_dir)
         self._fills = JournalTail(deployment.control_dir / "fills")
         self._orders = JournalTail(deployment.control_dir / "orders")
@@ -425,7 +433,10 @@ class TraderWatch:
                 self._next_book = 0.0  # the book changed: send it now
         if report is not None and not report["stale"]:
             self._last_fresh = report
-        self.notifications.update_status(engine=engine, trader=report)
+        parts: dict[str, Any] = {"engine": engine, "trader": report}
+        if self._forecast is not None:
+            parts["forecast"] = self._forecast()
+        self.notifications.update_status(**parts)
         if now >= self._next_book:
             self._next_book = now + BOOK_SECONDS
             self.notifications.update_status(book=self._book(now))
@@ -618,11 +629,13 @@ class TraderNotifier:
         log: Callable[[str], None] | None = None,
         clock: Callable[[], float] = time.time,
         book: Callable[..., dict | None] = read_book,
+        forecasts: ForecastFeed | None = None,
     ) -> None:
         if not deployments:
             raise ConfigurationError("The trader notifier needs at least one deployment.")
         self._log = log or (lambda _message: None)
         self._clock = clock
+        self.forecasts = forecasts
         events = tuple(events)
         self.watches = [
             TraderWatch(
@@ -630,6 +643,11 @@ class TraderNotifier:
                 Notifications(events, clock=clock, log=self._log),
                 log=self._log,
                 book=book,
+                forecast=(
+                    None
+                    if forecasts is None
+                    else (lambda symbol=deployment.symbol: forecasts.part(symbol))
+                ),
             )
             for deployment in deployments
         ]
@@ -660,7 +678,10 @@ class TraderNotifier:
 
     def start(self) -> None:
         """Read where each deployment stands, then listen: the first app to
-        connect is shown the status, not an empty one."""
+        connect is shown the status, not an empty one. The forecast is
+        fetched on its own thread and joins the status within seconds."""
+        if self.forecasts is not None:
+            self.forecasts.start()
         self.poll()
         self.server.start()
         for watch in self.watches:
@@ -672,6 +693,9 @@ class TraderNotifier:
         self._log(
             f"[notifier] {self.server.url_for(NOTIFY_PATH)} is {self.watches[0].deployment.label}"
         )
+        if self.forecasts is not None:
+            symbols = ", ".join(self.forecasts.symbols) or "no fund"
+            self._log(f"[notifier] the forecast for {symbols}: from {self.forecasts.base_url}")
 
     def run(self, stop: threading.Event, *, poll_seconds: float = POLL_SECONDS) -> None:
         self.start()
@@ -679,6 +703,8 @@ class TraderNotifier:
             while not stop.wait(poll_seconds):
                 self.poll()
         finally:
+            if self.forecasts is not None:
+                self.forecasts.stop()
             self.server.stop("the trader notifier is restarting")
 
 
