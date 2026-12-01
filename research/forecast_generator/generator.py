@@ -25,6 +25,11 @@ WHAT ONE RUN DOES
   4. Daily quantiles from the engine (model.py): Chronos-2 through its
      native horizon, extended to 252 sessions with the historical
      standardised-innovation model; or the historical baseline.
+  4b. The event factor (events.py): each session's quantiles widened or
+     narrowed by how its FOMC / megacap-earnings class has moved the fund
+     over the same five years, measured on this run's history. The target
+     session's scheduled events -- FOMC, an earnings reaction, CPI, jobs,
+     PPI, PCE -- become the report's next_day_catalysts.
   5. 10,000 correlated paths (scenarios.py, a five-session circular block
      bootstrap), seeded by symbol and session so a rerun reproduces itself.
   6. The snapshot: what was observable at the run -- the pre-market window,
@@ -63,6 +68,7 @@ from engine.core.trading_calendar import (
     next_session,
     previous_session,
 )
+from research.forecast_generator import events as scheduled
 from research.forecast_generator import model as engines
 from research.forecast_generator.market_data import (
     MarketData,
@@ -88,13 +94,15 @@ from research.forecast_generator.scenarios import (
 )
 
 SCHEMA_VERSION = "1.2.0"  # engine/core/risk_report.py's: target_session, model, prompt_version
-GENERATOR_VERSION = "forecast-generator-v1"
+# v2: the event factor and the calendar's catalysts (events.py).
+GENERATOR_VERSION = "forecast-generator-v2"
 SIMULATIONS = max(1000, int(os.getenv("VAI_FORECAST_SIMULATIONS", "10000")))
 BLOCK_LENGTH = 5
 MIN_HISTORY = 300
 MAX_HORIZON = 252
 CLOSE_SETTLES = clock_time(16, 15)
 PREMARKET_WINDOW = (clock_time(4, 0), clock_time(4, 5))  # end exclusive; fully elapsed by 04:05
+EVENT_TEXT = "; FOMC and megacap-earnings sessions scaled"
 SYMBOL = re.compile(r"^[A-Z0-9][A-Z0-9.^=-]{0,11}$")
 
 # Each fund's underlying, leverage, options index and index future -- the
@@ -721,13 +729,19 @@ def build_snapshot(
 
 
 def execution_signals(
-    training: pd.DataFrame, snapshot: dict[str, Any], distributions: dict[str, dict[str, Any]]
+    training: pd.DataFrame,
+    snapshot: dict[str, Any],
+    distributions: dict[str, dict[str, Any]],
+    catalysts: list[dict[str, Any]] | None = None,
+    earnings_session: bool = False,
 ) -> dict[str, Any]:
     """The generator's rules: volatility state from 20-session realised vol
     against its last year, regime from 20-session momentum, skew from the
-    1-day tails, gap risk from the pre-market move. Position sizing stays
-    off (kelly 0, all cash-defensive) until the model is walk-forward
-    calibrated."""
+    1-day tails, gap risk from the pre-market move -- or, with no pre-market
+    move read, high on a megacap earnings reaction session (the proxy's
+    rule: the reaction is in the open). `catalysts` are the session's
+    scheduled events (events.py). Position sizing stays off (kelly 0, all
+    cash-defensive) until the model is walk-forward calibrated."""
     returns = training["target"].to_numpy(dtype=np.float64)
     rv = (training["target"].rolling(20).std() * np.sqrt(252)).dropna().tail(252).to_numpy()
     current = float(rv[-1]) if len(rv) else 0.0
@@ -766,7 +780,7 @@ def execution_signals(
 
     gap = snapshot.get("pre_market_change_pct")
     gap_risk = (
-        "moderate"
+        ("high" if earnings_session else "moderate")
         if gap is None
         else "high"
         if abs(gap) >= 2.0
@@ -790,7 +804,7 @@ def execution_signals(
         "skew_bias": skew,
         "overnight_gap_risk": gap_risk,
         "kelly_fraction_cap": 0.0,
-        "next_day_catalysts": [],
+        "next_day_catalysts": list(catalysts or []),
         "suggested_strategy_weights": {
             "momentum_trend": 0.0,
             "mean_reversion": 0.0,
@@ -891,9 +905,14 @@ def generate(
     progress: Progress | None = None,
     pipeline: Any | None = None,
     simulations: int | None = None,
+    earnings: scheduled.EarningsKnown | None = None,
+    scale_events: bool = True,
 ) -> Generated:
     """One forecast for `symbol` (module docstring). ForecastRefused when no
-    honest report can be made now; the message is meant for the page."""
+    honest report can be made now; the message is meant for the page.
+    `earnings` is what is known of megacap reaction sessions (default: the
+    engine's list and data/external/earnings_reaction_days.csv);
+    `scale_events` False leaves out the event factor."""
     say = progress or (lambda _message: None)
     symbol = (symbol or "").strip().upper()
     if not SYMBOL.match(symbol):
@@ -912,6 +931,7 @@ def generate(
         raise ForecastRefused(why_not or "No report can be made now.")
     data = data or MarketData()
     profile = profile_for(symbol)
+    earnings = earnings if earnings is not None else scheduled.EarningsKnown.read()
 
     say(f"Fetching daily history for {symbol} and its covariates")
     tickers = [
@@ -953,12 +973,13 @@ def generate(
     target_values = training["target"].to_numpy(dtype=np.float64)
     history = target_values[-min(len(target_values), 1260) :]
 
+    ahead = future_sessions(base_session, MAX_HORIZON)
     if engine == "chronos":
         say(
             f"Running {engines.MODEL_ID}"
             + ("" if pipeline is not None else " (the first run loads the model)")
         )
-        future = calendar_covariates(future_sessions(base_session, MAX_HORIZON))
+        future = calendar_covariates(ahead)
         quantiles = engines.chronos_quantiles(
             target_values,
             {name: training[name].to_numpy() for name in covariates},
@@ -970,6 +991,18 @@ def generate(
         say("Computing the historical baseline")
         quantiles = engines.bootstrap_quantiles(history, MAX_HORIZON)
     daily, extension = extend_daily_quantiles(quantiles.values, history, MAX_HORIZON)
+
+    factor: scheduled.EventFactor | None = None
+    if scale_events:
+        say("Measuring how FOMC and megacap earnings sessions have moved it")
+        factor = scheduled.event_factor(
+            [stamp.date() for stamp in training.index[-len(history) :]],
+            history,
+            [stamp.date() for stamp in ahead],
+            earnings,
+        )
+        daily = factor.apply(daily)
+    events = scheduled.session_events(session, earnings)
 
     paths_n = int(simulations or SIMULATIONS)
     say(f"Simulating {paths_n:,} scenarios")
@@ -996,18 +1029,23 @@ def generate(
         now,
         session,
     )
+    snapshot = {
+        **snapshot,
+        "scheduled_events": [event.to_dict() for event in events],
+        "calendar_notes": scheduled.calendar_notes(session, earnings),
+    }
 
     say("Assembling and auditing the report")
     if quantiles.engine == "chronos":
         model_text = (
             f"{quantiles.model} zero-shot (direct {quantiles.direct_steps}-session quantiles + "
             f"historical extension to {MAX_HORIZON}; {BLOCK_LENGTH}-session block bootstrap; "
-            f"{paths_n:,} scenarios)"
+            f"{paths_n:,} scenarios{EVENT_TEXT if factor else ''})"
         )
     else:
         model_text = (
             f"historical-bootstrap baseline, no model ({BLOCK_LENGTH}-session block bootstrap; "
-            f"{paths_n:,} scenarios)"
+            f"{paths_n:,} scenarios{EVENT_TEXT if factor else ''})"
         )
     report = {
         "schema_version": SCHEMA_VERSION,
@@ -1018,7 +1056,13 @@ def generate(
         "return_type": "simple_pct",
         "model": model_text,
         "prompt_version": GENERATOR_VERSION,
-        "execution_signals": execution_signals(training, snapshot, distributions),
+        "execution_signals": execution_signals(
+            training,
+            snapshot,
+            distributions,
+            catalysts=[event.catalyst() for event in events],
+            earnings_session=any(event.kind == "earnings" for event in events),
+        ),
         "horizons": {key: rounded_horizon(value) for key, value in distributions.items()},
     }
     audit = parse_report(report)
@@ -1044,6 +1088,7 @@ def generate(
             "base_session": base_session.isoformat(),
             "target_session": session.isoformat(),
             "calibration_status": "uncalibrated",
+            "event_factor": factor.to_dict() if factor else None,
         },
     )
 

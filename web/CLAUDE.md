@@ -35,8 +35,10 @@ src/
 │   │                      #   RiskReportPanel (paste, check and apply the nightly risk report -- lib/riskReport.ts; Check also keeps it
 │   │                      #   in the forecast database, and ForecastChart charts each forecast against its close -- lib/forecastChart.ts)
 │   │                      #   and RiskReportHistory,
-│   ├── forecast/           # ForecastTab: the next session's report in force, Generate (server/forecast_generator.py; lib/forecast.ts),
-│   │                      #   ReportView (one report: FanChart through a year, DistributionChart for one horizon, what came of
+│   ├── forecast/           # ForecastTab: the next session's report in force, its calendar (DayInputs' ComingSessions: FOMC, earnings,
+│   │                      #   CPI, jobs, PPI, PCE), Generate (server/forecast_generator.py; lib/forecast.ts),
+│   │                      #   ReportView (one report: the day's inputs -- DayInputs: its events, the FOMC / earnings factor, the
+│   │                      #   market readings -- FanChart through a year, DistributionChart for one horizon, what came of
 │   │                      #   each horizon, what it read; Keep, or hand it to Live's RiskReportPanel -- sessionStorage, taken
 │   │                      #   once) and TrackRecord (every report kept, how often each horizon landed in its ranges) --
 │   │                      #   server/risk_forecasts.py's .../reports and .../report; lib/forecastReview.ts

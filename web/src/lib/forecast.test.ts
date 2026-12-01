@@ -3,17 +3,33 @@ import { describe, expect, it } from "vitest";
 import {
   POLL_IDLE_MS,
   POLL_RUNNING_MS,
+  catalystKind,
+  catalystRows,
+  eventFactorText,
+  eventSummary,
   handOffReport,
   horizonRows,
+  inputDigest,
   inputRows,
+  measuredText,
   observedText,
   pct,
   pollEvery,
+  reportEvents,
   reportFileName,
+  scheduledRows,
   shownRun,
   takeHandedOffReport,
+  unknownText,
 } from "@/lib/forecast";
-import type { ForecastRun, ForecastSnapshot, GeneratedReport, ReportHorizon } from "@/types/forecast";
+import type {
+  EventFactor,
+  ForecastRun,
+  ForecastSnapshot,
+  GeneratedReport,
+  ReportHorizon,
+  ScheduledEvent,
+} from "@/types/forecast";
 
 function horizon(label: string, days: number, median: number): ReportHorizon {
   return {
@@ -181,5 +197,128 @@ describe("handing the report to the Live page", () => {
 
   it("names the download by fund and session", () => {
     expect(reportFileName(report)).toBe("tqqq_2026-11-25_forecast.json");
+  });
+});
+
+const cpi: ScheduledEvent = {
+  kind: "cpi",
+  event: "CPI inflation report (November 2026)",
+  impact: "high",
+  session: "2026-12-10",
+  time_utc: "2026-12-10T13:30:00Z",
+  time_et: "08:30",
+  source: "BLS release schedule (engine/data/macro_calendar.py)",
+  detail: "before the open: the move lands in the opening print",
+};
+
+const reaction: ScheduledEvent = {
+  kind: "earnings",
+  event: "Megacap earnings reaction: NVDA",
+  impact: "high",
+  session: "2026-12-10",
+  time_utc: null,
+  time_et: null,
+  source: "SEC EDGAR 8-K filings",
+  detail: "NVDA reported after the previous close; the move lands at the open",
+};
+
+const factor: EventFactor = {
+  window_sessions: 1260,
+  classes: {
+    fomc: { sessions: 40, raw_ratio: 1.21, ratio: 1.12 },
+    earnings: { sessions: 130, raw_ratio: 1.18, ratio: 1.14 },
+    none: { sessions: 1090, raw_ratio: 0.97, ratio: 0.97 },
+    not_fomc: { sessions: 1220, raw_ratio: 0.99, ratio: 0.99 },
+  },
+  target_label: "earnings",
+  target_multiplier: 1.14,
+  fomc_sessions_ahead: [],
+  unknown_from: null,
+};
+
+describe("the day's inputs", () => {
+  it("lists the calendar's events with their Eastern time, an earnings move at the open", () => {
+    const rows = scheduledRows([cpi, reaction]);
+    expect(rows.map((r) => r.when)).toEqual(["08:30 ET", "at the open"]);
+    expect(rows[1]).toMatchObject({ kind: "earnings", impact: "high", detail: reaction.detail });
+  });
+
+  it("prefers the generator's calendar, even an empty one, to the report's catalysts", () => {
+    const withCatalyst = {
+      ...report,
+      execution_signals: {
+        next_day_catalysts: [{ event: "FOMC rate decision", impact: "high", time_utc: "19:00" }],
+      },
+    } as unknown as GeneratedReport;
+    expect(reportEvents(withCatalyst, { scheduled_events: [cpi] })).toMatchObject({
+      from: "calendar",
+      rows: [{ event: cpi.event }],
+    });
+    expect(reportEvents(withCatalyst, { scheduled_events: [] }).rows).toEqual([]);
+    expect(reportEvents(withCatalyst, null)).toMatchObject({
+      from: "report",
+      rows: [{ kind: "fomc", when: "19:00 UTC" }],
+    });
+  });
+
+  it("shows a pasted report's ISO catalyst time in Eastern", () => {
+    const [row] = catalystRows([
+      { event: "CPI release", impact: "high", time_utc: "2026-12-10T13:30:00Z" },
+    ]);
+    expect(row).toMatchObject({ kind: "cpi", when: "08:30 ET" });
+    expect(catalystRows([{ event: "Something", impact: "low" }])[0]?.when).toBe("");
+  });
+
+  it("guesses a worded catalyst's kind", () => {
+    expect(catalystKind("FOMC statement")).toBe("fomc");
+    expect(catalystKind("NVDA earnings")).toBe("earnings");
+    expect(catalystKind("Nonfarm payrolls")).toBe("jobs");
+    expect(catalystKind("PPI release")).toBe("cpi");
+    expect(catalystKind("Treasury auction")).toBe("other");
+  });
+
+  it("never calls a day quiet when its earnings are not known yet", () => {
+    expect(eventSummary([], ["earnings"])).toBe(
+      "no FOMC decision or CPI, jobs, PPI or PCE release; megacap earnings not known yet",
+    );
+    expect(eventSummary([cpi], ["earnings"])).toBe(
+      "CPI inflation report (November 2026) 08:30 ET · megacap earnings not known yet",
+    );
+    expect(eventSummary([], ["earnings", "fomc", "macro"])).toBe(
+      "megacap earnings, FOMC, CPI, jobs, PPI and PCE not known yet",
+    );
+    expect(unknownText([])).toBe("");
+  });
+
+  it("summarises a coming session in one line", () => {
+    expect(eventSummary([])).toBe("nothing scheduled");
+    expect(eventSummary([cpi, reaction])).toBe(
+      "CPI inflation report (November 2026) 08:30 ET · Megacap earnings reaction: NVDA at the open",
+    );
+  });
+
+  it("says what the FOMC / earnings factor made of the session", () => {
+    expect(eventFactorText(factor)).toBe(
+      "A megacap earnings reaction session: the session's range is ×1.14 the usual; from 130 such sessions in the last 1,260.",
+    );
+    expect(
+      eventFactorText({ ...factor, target_label: "not_fomc", target_multiplier: 0.99 }),
+    ).toMatch(/not known yet: the session's range is ×0.99 the usual; it keeps the usual mix/);
+    expect(eventFactorText({ ...factor, target_label: null })).toMatch(/not scaled/);
+    expect(eventFactorText(null)).toMatch(/left the FOMC \/ earnings factor out/);
+    expect(eventFactorText(undefined)).toBeNull();
+  });
+
+  it("shows the measured effect before shrinking", () => {
+    expect(measuredText(factor)).toBe(
+      "Measured on this fund's last 1,260 sessions, each day's move against the usual: earnings reaction sessions ×1.18 (130), FOMC days ×1.21 (40), quiet days ×0.97 (1,090).",
+    );
+    expect(measuredText(null)).toBeNull();
+  });
+
+  it("leads the market readings with the overnight move, and skips what was not read", () => {
+    const digest = inputDigest(snapshot);
+    expect(digest.map((r) => r.field)).toEqual(["overnight_futures_change_pct", "vix_level"]);
+    expect(inputDigest(null)).toEqual([]);
   });
 });

@@ -466,8 +466,11 @@ buttons do:
   report is never queued twice.
 
 It talks only to `web` (`http://web:8000`) and the public market-data
-sources, and mounts nothing but the model's weights (`hf_cache`, filled from
-Hugging Face on the first run). It runs on its own image target, the
+sources, and mounts nothing it writes but the model's weights (`hf_cache`,
+filled from Hugging Face on the first run). It reads `./data/external`
+read-only, for the EDGAR earnings reaction file `market-inputs` writes at
+20:45 and 07:30: that is how a morning report knows a megacap reports
+(`research/forecast_generator/events.py`). It runs on its own image target, the
 Dockerfile's `forecast` (the app plus torch on CPU and
 chronos-forecasting), so the traders and `web` stay without torch.
 

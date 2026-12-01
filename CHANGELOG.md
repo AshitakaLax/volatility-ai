@@ -1,5 +1,74 @@
 # Changelog
 
+## Feature: the forecast knows the day's events: FOMC, megacap earnings, CPI, jobs, PPI and PCE
+
+**Asked whether TQQQ's earnings could be a factor in the forecast, and for the
+day's inputs on the Forecast page.** TQQQ has no earnings of its own. Its
+index does: the nine megacaps the engine's earnings calendar follows carry
+about half of the Nasdaq-100. Using them is plausible on three counts:
+
+- **The effect is real.** The calendar's own measurement on ten years of TQQQ
+  minute bars: intraday volatility 11% higher on a reaction session (t = 2.89),
+  34% higher on an FOMC day. The reporting company gaps 3.5–8.2% on average at
+  that open.
+- **It is known in advance.** A release date is public before the session, and
+  EDGAR names the reaction session the evening before (20:45 ET, or 07:30 ET
+  before the 07:45 morning report). Labelling past sessions with it reads no
+  future.
+- **The forecast cannot see it yet.** Chronos-2 is given calendar columns and
+  close-known series only, and the historical baseline is the same
+  distribution every day.
+
+So the factor is added. It is measured, not assumed: each run measures it again
+on the 1,260 sessions the forecast already downloads.
+
+- **The event factor** (`research/forecast_generator/events.py`). Each past
+  session is labelled FOMC, earnings or quiet. Each class's mean absolute
+  deviation is compared with the window's. Each ratio is shrunk toward ×1 by
+  its sample size, so 30 sessions count for half. Each forecast session's daily
+  quantiles are then scaled about their median by its class. The median never
+  moves: an event changes how wide the day is, not which way it goes. The
+  target session uses its known class. A later session uses FOMC or not-FOMC
+  only, because the next release dates are not known here. A session past the
+  FOMC calendar keeps ×1. The factor applies to both engines. The
+  diagnostics show the ratios, their samples and the target session's
+  multiplier.
+- **Gap risk is high on an earnings reaction session** when no pre-market move
+  was read (an evening run): the proxy report's rule. A morning run still uses
+  the pre-market move it reads.
+- **The report's `next_day_catalysts` are filled.** They were always `[]`.
+  They now list the FOMC statement (14:00 ET), the earnings reaction (with the
+  companies when EDGAR names them), and CPI, jobs, PPI and PCE (08:30 ET). The
+  overlay mapping already added FOMC and earnings itself, so only the macro
+  releases are new to it. On a CPI or jobs day its catalyst component reads
+  high, and on a PPI or PCE day medium. Every deployment's overlay is advisory,
+  so this changes what is suggested and logged, not what trades.
+- **A macro release calendar** (`engine/data/macro_calendar.py`): CPI,
+  Employment Situation, PPI (BLS) and PCE (BEA), from 2026-12-01 through
+  December 2027. The dates were read from the agencies' published schedules
+  through web search, because the build network reaches neither host. A
+  second, separate search confirmed each schedule, and a test checks that every
+  date is an NYSE session. It has no history, so it is not part of the factor and the
+  proxy cannot use it.
+- **The Forecast page shows the day's inputs.** The Next session card lists what
+  is on the calendar for the coming session and the four after it
+  (`GET /api/forecast/status` → `calendar`). A report's view leads with its
+  session's events, what the factor did to that session, the measured effect
+  behind it, and the market readings it opened on. A report made elsewhere (an
+  LLM's, a pasted file) shows its own catalysts. A note appears when a calendar
+  cannot speak for the session: it has run out, or the EDGAR refresh has not
+  run since the last close.
+- **The `forecast` service mounts `./data/external` read-only**, for the EDGAR
+  reaction file. Without it, the morning report could not know a reaction
+  session after 2026-11-03.
+- **Generator v2** (`prompt_version` `forecast-generator-v2`, and the report's
+  `model` ends "FOMC and megacap-earnings sessions scaled"). The backfilled v1
+  reports in `docs/research/daily-harvest.md` are unchanged. A v2 backfill
+  needs an output folder of its own.
+- **Not measured here:** the factor's size on real TQQQ history. This
+  environment reaches no market data. The first real run will show it on the
+  page.
+
 ## Research: Daily Harvest, four TQQQ books at drawdown budgets of 40, 50, 60 and 70%
 
 **Asked for four algorithms that hold a drawdown of 40, 50, 60 and 70%, take

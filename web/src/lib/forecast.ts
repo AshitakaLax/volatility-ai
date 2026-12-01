@@ -6,11 +6,14 @@
  * (web/CLAUDE.md, "Red means something is wrong"); an audit error is.
  */
 import type {
+  EventClass,
+  EventFactor,
   ForecastRun,
   ForecastSnapshot,
   GeneratedReport,
   HorizonKey,
   InputObservation,
+  ScheduledEvent,
 } from "@/types/forecast";
 import { HORIZON_KEYS } from "@/types/forecast";
 
@@ -153,6 +156,201 @@ export function inputRows(snapshot: ForecastSnapshot): InputRow[] {
         missing: value === null,
       },
     ];
+  });
+}
+
+// ------------------------------------------------------------------
+// The day's inputs: what is scheduled for the session (FOMC, a megacap
+// earnings reaction, CPI, jobs, PPI, PCE -- research/forecast_generator/
+// events.py), what the FOMC / earnings factor made of it, and the few
+// market readings a morning reader looks at first.
+
+export interface EventRow {
+  key: string;
+  kind: string;
+  event: string;
+  impact: string;
+  /** "08:30 ET", "at the open", or "" when the report gave no time. */
+  when: string;
+  detail: string | null;
+}
+
+const KIND_LABEL: Record<string, string> = {
+  fomc: "Fed",
+  earnings: "Earnings",
+  cpi: "Inflation",
+  ppi: "Inflation",
+  pce: "Inflation",
+  jobs: "Jobs",
+};
+
+export function kindLabel(kind: string): string {
+  return KIND_LABEL[kind] ?? "Event";
+}
+
+export function scheduledRows(events: readonly ScheduledEvent[]): EventRow[] {
+  return events.map((event, index) => ({
+    key: `${event.kind}-${event.session}-${index}`,
+    kind: event.kind,
+    event: event.event,
+    impact: event.impact,
+    when: event.time_et ? `${event.time_et} ET` : event.kind === "earnings" ? "at the open" : "",
+    detail: event.detail,
+  }));
+}
+
+function easternClock(iso: string): string | null {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return null;
+  return at.toLocaleTimeString("en-US", {
+    timeZone: "America/New_York",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+/** What kind a catalyst named in words is (a report made elsewhere has no kind). */
+export function catalystKind(event: string): string {
+  if (/\bFOMC\b|\bFed\b|rate decision/i.test(event)) return "fomc";
+  if (/earning/i.test(event)) return "earnings";
+  if (/payroll|employment|jobs/i.test(event)) return "jobs";
+  if (/\bCPI\b|\bPPI\b|\bPCE\b|inflation|price index/i.test(event)) return "cpi";
+  return "other";
+}
+
+/** A report's own next_day_catalysts as rows: its time is an ISO stamp or
+ * HH:MM in UTC (engine/core/risk_report.py), shown in Eastern when it can be. */
+export function catalystRows(
+  catalysts: GeneratedReport["execution_signals"]["next_day_catalysts"],
+): EventRow[] {
+  return catalysts.map((catalyst, index) => {
+    const time = catalyst.time_utc ?? "";
+    let when = "";
+    if (/^\d{2}:\d{2}$/.test(time)) when = `${time} UTC`;
+    else if (time) when = easternClock(time) ? `${easternClock(time)} ET` : time;
+    return {
+      key: `catalyst-${index}`,
+      kind: catalystKind(catalyst.event),
+      event: catalyst.event,
+      impact: catalyst.impact,
+      when,
+      detail: null,
+    };
+  });
+}
+
+/** The day's events a report carries: the generator's calendar when its
+ * snapshot kept one (generator v2 on), else the report's catalysts -- an
+ * LLM's report, a pasted file, or one kept before the calendar. */
+export function reportEvents(
+  report: GeneratedReport,
+  snapshot: Partial<ForecastSnapshot> | null | undefined,
+): { rows: EventRow[]; from: "calendar" | "report" } {
+  if (Array.isArray(snapshot?.scheduled_events)) {
+    return { rows: scheduledRows(snapshot.scheduled_events), from: "calendar" };
+  }
+  return { rows: catalystRows(report.execution_signals?.next_day_catalysts ?? []), from: "report" };
+}
+
+const UNKNOWN_TEXT: Record<string, string> = {
+  earnings: "megacap earnings",
+  fomc: "FOMC",
+  macro: "CPI, jobs, PPI and PCE",
+};
+
+/** What a calendar cannot speak for, in words: "megacap earnings not known
+ * yet". Empty when every calendar covers the session. */
+export function unknownText(unknown: readonly string[] | undefined): string {
+  const named = (unknown ?? []).map((kind) => UNKNOWN_TEXT[kind] ?? kind);
+  return named.length ? `${named.join(", ")} not known yet` : "";
+}
+
+/** "CPI inflation report (November 2026) 08:30 ET · FOMC … 14:00 ET". A day
+ * with nothing listed reads "nothing scheduled" only when every calendar
+ * covers it; otherwise it says what is not known (a later session's
+ * earnings, almost always: EDGAR names one only the evening before). */
+export function eventSummary(
+  events: readonly ScheduledEvent[],
+  unknown?: readonly string[],
+): string {
+  const gap = unknownText(unknown);
+  if (!events.length) {
+    if (!gap) return "nothing scheduled";
+    const covered = (["fomc", "macro"] as const).filter((kind) => !unknown?.includes(kind));
+    const none = covered.length
+      ? `no ${covered.map((kind) => (kind === "fomc" ? "FOMC decision" : "CPI, jobs, PPI or PCE release")).join(" or ")}; `
+      : "";
+    return `${none}${gap}`;
+  }
+  const listed = scheduledRows(events)
+    .map((row) => (row.when ? `${row.event} ${row.when}` : row.event))
+    .join(" · ");
+  return gap ? `${listed} · ${gap}` : listed;
+}
+
+const CLASS_TEXT: Record<EventClass, string> = {
+  fomc: "An FOMC decision session",
+  earnings: "A megacap earnings reaction session",
+  none: "No FOMC decision or megacap earnings reaction",
+  not_fomc: "No FOMC decision, and whether a megacap reported is not known yet",
+};
+
+const times = (value: number) => `×${value.toFixed(2)}`;
+
+/** What the FOMC / earnings factor made of the report's own session; null
+ * for a report made before it (nothing to say). */
+export function eventFactorText(factor: EventFactor | null | undefined): string | null {
+  if (factor === undefined) return null;
+  if (factor === null) return "This run left the FOMC / earnings factor out.";
+  const label = factor.target_label;
+  if (!label) return "Past the FOMC calendar's end: the session's range is not scaled.";
+  const scale = factor.classes[label];
+  const sample =
+    label === "not_fomc"
+      ? "it keeps the usual mix of earnings and quiet days"
+      : `from ${scale.sessions.toLocaleString("en-US")} such sessions in the last ${factor.window_sessions.toLocaleString("en-US")}`;
+  return `${CLASS_TEXT[label]}: the session's range is ${times(factor.target_multiplier)} the usual; ${sample}.`;
+}
+
+/** How each class has moved this fund, as measured on the run's history:
+ * the evidence behind the factor, raw (before shrinking toward ×1). */
+export function measuredText(factor: EventFactor | null | undefined): string | null {
+  if (!factor) return null;
+  const part = (label: EventClass, name: string) => {
+    const scale = factor.classes[label];
+    return scale?.raw_ratio != null
+      ? `${name} ${times(scale.raw_ratio)} (${scale.sessions.toLocaleString("en-US")})`
+      : null;
+  };
+  const parts = [
+    part("earnings", "earnings reaction sessions"),
+    part("fomc", "FOMC days"),
+    part("none", "quiet days"),
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return `Measured on this fund's last ${factor.window_sessions.toLocaleString("en-US")} sessions, each day's move against the usual: ${parts.join(", ")}.`;
+}
+
+/** The few market readings the day's summary leads with, in this order. */
+const DIGEST: (keyof ForecastSnapshot)[] = [
+  "overnight_futures_change_pct",
+  "pre_market_change_pct",
+  "vxn_level",
+  "vix_level",
+  "us_10y_yield_pct",
+];
+
+export function inputDigest(snapshot: ForecastSnapshot | null | undefined): InputRow[] {
+  if (!snapshot) return [];
+  const rows = inputRows({
+    ...snapshot,
+    input_observations: snapshot.input_observations ?? [],
+    missing_inputs: snapshot.missing_inputs ?? [],
+  });
+  return DIGEST.flatMap((field) => {
+    const row = rows.find((r) => r.field === field);
+    return row && !row.missing ? [row] : [];
   });
 }
 

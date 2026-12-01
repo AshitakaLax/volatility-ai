@@ -46,14 +46,17 @@ import {
 } from "@/types/forecast";
 import type { ForecastReceipt, KeptInputs, KeptReport, KeptReportDetail } from "@/types/riskReport";
 
+import { DayInputs } from "./DayInputs";
 import { DistributionChart } from "./DistributionChart";
 import { FanChart } from "./FanChart";
 
 /**
- * One report, kept or just made here: what it says about each horizon (the
- * fan, one horizon's whole distribution, the table), what came of each once
- * its close is in, what the generator read for it, and the actions -- Keep
- * (a run not kept yet), Open in Live to check and apply, Download.
+ * One report, kept or just made here: the day's inputs (what was scheduled
+ * for its session and what that did to it), what it says about each
+ * horizon (the fan, one horizon's whole distribution, the table), what came
+ * of each once its close is in, what the generator read for it, and the
+ * actions -- Keep (a run not kept yet), Open in Live to check and apply,
+ * Download.
  */
 
 export interface Shown {
@@ -148,6 +151,8 @@ export function ReportView({
             <Tile label="Overnight gap risk" value={signals.overnight_gap_risk} />
             <Tile label="Skew" value={signals.skew_bias.replaceAll("_", " ")} />
           </div>
+
+          <DayInputs report={report} session={shown.session} inputs={shown.inputs} />
 
           <section className="space-y-3" aria-label="Looking ahead">
             <div className="flex flex-wrap items-end gap-3">

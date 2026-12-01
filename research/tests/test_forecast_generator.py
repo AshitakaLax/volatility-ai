@@ -570,3 +570,148 @@ def test_market_data_caches_within_its_ttl():
     clock["t"] = 601.0
     data.daily("TQQQ")
     assert len(calls) == 2
+
+
+# --------------------------------------------------------------------
+# The session's events: the calendar's catalysts and the event factor
+
+
+def with_wide_reactions(market: FakeMarket, scale: float = 1.8) -> FakeMarket:
+    """TQQQ's daily moves `scale` times wider on every megacap earnings
+    reaction session in the engine's list: the effect the factor measures."""
+    from engine.data.earnings_calendar import EARNINGS_REACTION_DATES
+
+    frame = market._daily["TQQQ"]
+    returns = np.diff(np.log(frame["Close"].to_numpy()))
+    days = [stamp.date() for stamp in frame.index[1:]]
+    returns = np.where([d in EARNINGS_REACTION_DATES for d in days], returns * scale, returns)
+    close = frame["Close"].iloc[0] * np.exp(np.concatenate([[0.0], np.cumsum(returns)]))
+    ratio = close / frame["Close"].to_numpy()
+    for column in ("Open", "High", "Low", "Close"):
+        frame[column] = frame[column] * ratio
+    return market
+
+
+def evening_before(session: date) -> datetime:
+    """20:00 ET on the session before `session`: an evening run for it."""
+    base = previous_session(session)
+    return datetime.combine(base, datetime.min.time(), tzinfo=EASTERN).replace(hour=20)
+
+
+def run_for(session: date, **overrides):
+    market = overrides.pop("data", None) or FakeMarket(last=previous_session(session))
+    return generate(
+        "TQQQ",
+        "bootstrap",
+        now=evening_before(session),
+        data=market,
+        simulations=2000,
+        **overrides,
+    )
+
+
+def spread(made, horizon="tomorrow"):
+    q = made.report["horizons"][horizon]["summary"]["quantiles_pct"]
+    return q["p95"] - q["p05"]
+
+
+def test_a_cpi_session_carries_the_release_as_a_catalyst():
+    from research.forecast_generator.events import EarningsKnown
+
+    session = date(2026, 12, 10)
+    made = run_for(session, earnings=EarningsKnown(refreshed_at=datetime(2030, 1, 1, tzinfo=UTC)))
+    assert made.report["execution_signals"]["next_day_catalysts"] == [
+        {
+            "event": "CPI inflation report (November 2026)",
+            "impact": "high",
+            "time_utc": "2026-12-10T13:30:00Z",
+        }
+    ]
+    audit = parse_report(made.report)
+    assert audit.ok, audit.to_dict()["errors"]
+    assert [c.event for c in audit.report.catalysts] == ["CPI inflation report (November 2026)"]
+    (event,) = made.snapshot["scheduled_events"]
+    assert event["kind"] == "cpi" and event["time_et"] == "08:30"
+    assert made.snapshot["calendar_notes"] == []
+
+
+def test_an_fomc_session_carries_the_statement_time():
+    made = run_for(date(2026, 12, 9))
+    catalysts = made.report["execution_signals"]["next_day_catalysts"]
+    assert catalysts[0]["event"] == "FOMC rate decision and statement"
+    assert catalysts[0]["time_utc"] == "2026-12-09T19:00:00Z"
+    assert made.diagnostics["event_factor"]["target_label"] == "fomc"
+
+
+def test_a_quiet_session_has_no_catalysts():
+    from research.forecast_generator.events import EarningsKnown
+
+    made = run_for(
+        date(2026, 12, 8), earnings=EarningsKnown(refreshed_at=datetime(2030, 1, 1, tzinfo=UTC))
+    )
+    assert made.report["execution_signals"]["next_day_catalysts"] == []
+    assert made.snapshot["scheduled_events"] == []
+
+
+def test_an_earnings_reaction_session_is_wider_and_its_gap_risk_high():
+    from research.forecast_generator.events import EarningsKnown
+
+    session = date(2026, 12, 1)
+    known = EarningsKnown(
+        reactions={session: ("MSFT",)}, refreshed_at=datetime(2030, 1, 1, tzinfo=UTC)
+    )
+    market = with_wide_reactions(FakeMarket(last=previous_session(session)))
+    plain = run_for(session, data=market, earnings=known, scale_events=False)
+    scaled = run_for(
+        session,
+        data=with_wide_reactions(FakeMarket(last=previous_session(session))),
+        earnings=known,
+    )
+    factor = scaled.diagnostics["event_factor"]
+    assert factor["target_label"] == "earnings"
+    assert factor["classes"]["earnings"]["sessions"] > 100
+    assert factor["target_multiplier"] > 1.2
+    assert spread(scaled) > spread(plain) * 1.15
+    # The median does not move: an event says how wide, not which way.
+    assert scaled.report["horizons"]["tomorrow"]["summary"]["median_pct"] == pytest.approx(
+        plain.report["horizons"]["tomorrow"]["summary"]["median_pct"], abs=0.1
+    )
+    signals = scaled.report["execution_signals"]
+    assert (
+        signals["expected_1d_move_pct"] > plain.report["execution_signals"]["expected_1d_move_pct"]
+    )
+    # An evening run reads no pre-market move: the reaction is still to come.
+    assert signals["overnight_gap_risk"] == "high"
+    assert plain.report["execution_signals"]["overnight_gap_risk"] == "high"
+    assert signals["next_day_catalysts"] == [
+        {"event": "Megacap earnings reaction: MSFT", "impact": "high"}
+    ]
+    assert scaled.report["model"].endswith("FOMC and megacap-earnings sessions scaled)")
+    assert "scaled" not in plain.report["model"]
+    assert plain.diagnostics["event_factor"] is None
+    assert parse_report(scaled.report).ok
+
+
+def test_a_known_quiet_session_narrows_a_little():
+    from research.forecast_generator.events import EarningsKnown
+
+    session = date(2026, 12, 2)
+    known = EarningsKnown(refreshed_at=datetime(2030, 1, 1, tzinfo=UTC))
+    made = run_for(
+        session,
+        data=with_wide_reactions(FakeMarket(last=previous_session(session))),
+        earnings=known,
+    )
+    factor = made.diagnostics["event_factor"]
+    assert factor["target_label"] == "none"
+    assert 0.9 < factor["target_multiplier"] < 1.0
+
+
+def test_without_the_reaction_file_the_target_is_not_assumed_quiet():
+    made = run_for(date(2026, 12, 2))
+    assert made.diagnostics["event_factor"]["target_label"] == "not_fomc"
+    assert any("EDGAR refresh" in note for note in made.snapshot["calendar_notes"])
+
+
+def test_the_report_names_its_generator_version():
+    assert bootstrap().report["prompt_version"] == "forecast-generator-v2"
