@@ -1,5 +1,59 @@
 # Changelog
 
+## Docs: research organised around studies; the algorithm catalog cut to what can be built here
+
+**Asked to review `docs/`, find a cleaner way to manage the research so that new algorithms,
+different from the current ones, are easier to create, remove what has no value and simplify.**
+The research itself was sound: fourteen design logs, each a question answered by measurement.
+But nothing indexed them, each restated the owner's brief and the measurement protocol, and
+`docs/` was 846 files and 105,000 lines, 822 of the files a catalog of published algorithms the
+owner's rules mostly exclude. A search of `docs/` for any idea returned the catalog first. It is
+now 206 files and 32,000 lines.
+
+- **`docs/research/README.md` is where a study starts.** It says where each kind of research
+  artifact lives, the eight steps from a question to a pinned profile, the brief (once), and the
+  measurement protocol the recent studies share (causal intrabar fills, dynamic slippage, the
+  window and its splits, stress paths, nulls, the selection rule). It lists the two families built
+  so far (the TQQQ grid books, all Ultimate plus additions, and the RSP exposure books) with each
+  one's headline, the lessons the studies measured, and the axes along which nothing different
+  has been tried, each with where to start. It ends with one row per study. `TEMPLATE.md` is the
+  shape the recent logs converged on, answer first.
+- **The roles are explicit.** `docs/research/` records the project's own algorithms; the
+  algorithm ledger is prior art, the check before building. The ledger stopped following the
+  studies after Daily Ultimate (Ultimate-RSP, the governor, Forecast Harvest and Daily Harvest are
+  not in it), so it now says so at the top instead of reading as the index.
+- **The catalog keeps every verdict and drops the pages that cannot become an algorithm here.**
+  Removed: 275 pages of specific algorithms with no form inside the owner's rules (short legs,
+  options, futures, crypto, execution at institutional size, quantum hardware; every one the
+  triage called "not useful" is among them); 349 concept pages, 269 out of scope and 80 the triage
+  found no evidence for; the 14 pages listing 13,800 title-generated names ("Quantum Scholarly
+  Regime Switching Allocator Mod-3520") by rank; the 400 KB CSV import; and
+  `tools/build_algorithm_ledger.py` with its test. Every algorithm and concept page had been edited
+  by hand since the import, so the tool generated only the rank pages and the indexes; it has
+  nothing left to build. Kept: the 150 in-scope specific algorithms, 29 concepts (the 16 in-scope
+  ones researched in depth, the 13 the triage found in use or worth testing),
+  `implementation_status.csv`, and every ledger entry with its reason. `docs/algorithms/README.md`
+  went from 1,007 lines, which repeated the ledger's §8C tables row for row, to 244: an index with
+  the worth-testing entries first.
+- **History.** `QUICK_START.md` (stale: 807 tests, deployment names that no longer exist) and the
+  finished web UI roadmap are gone. The implementation ledger stays: its architectural decisions
+  (D1 onward) are recorded nowhere else.
+- **Stale status lines corrected.** The composition plan said "not yet implemented" above seven
+  phases marked done; the risk report plan said Phase 2's runs were pending after they had run and
+  no lever passed.
+- **Tests.** `tests/test_docs_links.py` (new) fails when a relative link in `docs/`, a top-level
+  guide or a section's `CLAUDE.md` points at nothing; there were none before this change and none
+  after it. `research/tests/test_catalog_registry.py` takes over the retired builder test's checks
+  worth keeping (every code reference in `implementation_status.csv` resolves; every ledger ID it
+  cites is registered) and adds one (each page is a registered entry). `test_catalog_concepts.py`
+  checks each kept concept page against the code instead of requiring a page for all 34.
+- **Not done, on purpose.** `research/catalog/` (about 19,000 lines of reference code and 36 test
+  files for every ledger entry, crypto, options and quantum included) is untouched. It is code, and
+  retiring its out-of-scope modules is a decision of its own. `ml_plan.md` and
+  `daily_risk_report_plan.md` stay in `docs/`, where 41 files cite them by path.
+- **Anything removed comes back with** `git checkout 034c813 -- docs/algorithms docs/history
+  tools/build_algorithm_ledger.py tools/tests/test_build_algorithm_ledger.py`.
+
 ## Feature: the Android app keeps its accounts across an uninstall
 
 **Asked for the app to keep its connection info when it is uninstalled, and

@@ -1,6 +1,8 @@
 # Buy × Sell Composition: Mix-and-Match Trading Algorithms, with Partial-Lot Selling
 
-Oct 31, 2026 · Plan, not yet implemented · Revision 2 (owner's decisions recorded; web pipeline added)
+Oct 31, 2026 · Revision 2 (owner's decisions recorded; web pipeline added) · **Built: Phases 0–7**,
+each with its status below (Phase 1b's Fidelity order waits on a capture; Phase 6's results document
+waits on the matrix's real run). Phase 8, promotion, has not started.
 
 ## Goal
 
@@ -429,7 +431,7 @@ has unit tests for its own rule and for restart (`resume`). Notes:
   - a policy never asks for more shares than a lot holds;
   - `resume(open_lots)` after a simulated restart gives the same next decision as an uninterrupted run.
 - **Done when** every policy is registered, documented in `docs/algorithms/` through
-  `tools/build_algorithm_ledger.py`, and marked UNMEASURED.
+  `tools/build_algorithm_ledger.py` (retired 2026-12-02), and marked UNMEASURED.
 
 ### Phase 4: Extract the remaining buy policies, Ultimate and the exposure books included
 
