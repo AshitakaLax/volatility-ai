@@ -1,3 +1,30 @@
+---
+name: vol-harvesting-dynamic-asymmetric-grid
+title: Vol-Harvesting Dynamic Asymmetric Grid
+description: >-
+  Buy a fixed-dollar lot each time the price falls one step below a reference, hold each
+  lot independently, and sell each at its own profit target above its cost, never below
+  it.
+kind: algorithm
+id: RK319
+rank: 319
+family: Grid trading / Inventory management / Volatility harvesting
+roles: [signal]
+inputs: [quotes_l1, realized_volatility, portfolio_state]
+timeframe: daily
+asset_classes: [crypto]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.high_frequency_sizing:HighFrequencyLocalReferenceSizing, research.strategies.harvest_sleeve_sizing:HarvestSleeveSizing]
+related: [V5, C-G3, C-G4, C-G6, V3, RK246]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Vol-Harvesting Dynamic Asymmetric Grid
 
 **Ledger ID RK319** · rank 319 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: multi-agent-reinforcement-learning-evolutionary-market-making-equilibrium
+title: Multi-Agent Reinforcement Learning Evolutionary Market Making Equilibrium
+description: >-
+  Let an evolving population of market-making agents settle into an evolutionarily
+  stable quoting equilibrium. Evolutionary search and multi-agent RL are each common; I
+  found no market-making study combining them with out-of-sample results.
+kind: algorithm
+id: RK359
+rank: 359
+family: Multi-agent reinforcement learning / Evolutionary algorithms / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:replicator_dynamics, research.catalog.market_making:duopoly_payoffs]
+related: [RK354, RK339]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Evolutionary Market Making Equilibrium
 
 **Ledger ID RK359** · rank 359 of 14,225 in the

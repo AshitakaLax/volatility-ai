@@ -1,3 +1,30 @@
+---
+name: neural-rough-differential-equation-neural-rde-lob-forecaster
+title: Neural Rough Differential Equation (Neural RDE) LOB Forecaster
+description: >-
+  Forecast order-book dynamics with a neural RDE, which feeds log-signatures of short
+  windows into a neural controlled differential equation so long, irregular series train
+  quickly.
+kind: algorithm
+id: RK331
+rank: 331
+family: Rough path theory / Deep learning / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:CDEClassifier, research.catalog.neural_models:log_signature_steps]
+related: [RK334, RK288, RK328]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Differential Equation (Neural RDE) LOB Forecaster
 
 **Ledger ID RK331** · rank 331 of 14,225 in the

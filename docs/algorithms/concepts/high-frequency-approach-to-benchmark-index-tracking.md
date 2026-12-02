@@ -1,3 +1,29 @@
+---
+name: high-frequency-approach-to-benchmark-index-tracking
+title: High-frequency approach to benchmark index tracking
+description: >-
+  Choose weights to track a target index while controlling tracking error, turnover and
+  costs; an allocation objective, not a return edge. The high-frequency version
+  estimates its inputs from intraday data instead of daily closes.
+kind: concept
+rank: 7415
+family: Benchmark index tracking
+roles: [signal]
+inputs: [benchmark_closes, ohlcv_daily, macro_releases, multi_asset_closes, fundamentals, stock_universe]
+timeframe: tick
+asset_classes: [index_etfs, options, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # High-frequency approach to benchmark index tracking
 
 **Concept page** · shared by **2** of the 14,225 rows of the

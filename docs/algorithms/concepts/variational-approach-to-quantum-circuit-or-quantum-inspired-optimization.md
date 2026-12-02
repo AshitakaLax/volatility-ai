@@ -1,3 +1,29 @@
+---
+name: variational-approach-to-quantum-circuit-or-quantum-inspired-optimization
+title: Variational approach to quantum-circuit or quantum-inspired optimization
+description: >-
+  Optimise a circuit or encode a discrete optimisation subproblem; the title names no
+  financial objective and shows no quantum advantage. The variational version learns
+  latent factors or distributions with variational inference.
+kind: concept
+rank: 2054
+family: Quantum-circuit or quantum-inspired optimisation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK397, RK420]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Variational approach to quantum-circuit or quantum-inspired optimization
 
 **Concept page** · shared by **63** of the 14,225 rows of the

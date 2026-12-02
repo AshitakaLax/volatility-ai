@@ -1,3 +1,30 @@
+---
+name: autoencoder-latent-factor-statistical-arbitrage
+title: Autoencoder Latent-Factor Statistical Arbitrage
+description: >-
+  RK76 with a neural network in place of PCA. An autoencoder learns a low-dimensional,
+  possibly nonlinear factor structure from returns (or from characteristics, in the
+  conditional form), and the strategy trades each stock's residual against it.
+kind: algorithm
+id: RK89
+rank: 89
+family: ML / statistical arbitrage
+roles: [relative_value, allocator]
+inputs: [corporate_actions, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:AutoencoderFactors, research.catalog.stat_arb:ou_s_score, research.catalog.stat_arb:s_score_positions]
+related: [RK76, RK96, RK33]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Autoencoder Latent-Factor Statistical Arbitrage
 
 **Ledger ID RK89** · rank 89 of 14,225 in the

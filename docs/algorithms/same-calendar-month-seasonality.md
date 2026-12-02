@@ -1,3 +1,31 @@
+---
+name: same-calendar-month-seasonality
+title: Same-Calendar-Month Seasonality
+description: >-
+  Rank stocks by their average return in the same calendar month of past years. Heston
+  and Sadka found individual stocks' relative returns recur in the same month each year,
+  independent of size, industry and earnings; the effect holds abroad in advanced
+  markets.
+kind: algorithm
+id: RK152
+rank: 152
+family: Seasonality / event
+roles: [signal]
+inputs: [event_calendar]
+timeframe: event
+asset_classes: [commodity_etfs, fx, futures]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK153, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Same-Calendar-Month Seasonality
 
 **Ledger ID RK152** · rank 152 of 14,225 in the

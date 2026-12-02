@@ -1,3 +1,29 @@
+---
+name: model-for-liquidity-shock-detection-and-response
+title: Model for liquidity-shock detection and response
+description: >-
+  Estimate when spreads, depth or order-flow intensity may deteriorate and adapt trade
+  size, timing or order placement. The title names no method beyond "model", so this
+  page judges the task itself.
+kind: concept
+rank: 3674
+family: Liquidity-shock detection and response
+roles: [signal]
+inputs: [macro_releases, ohlcv_daily, stock_universe, positioning, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, sector_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK247, RK244, RK59]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for liquidity-shock detection and response
 
 **Concept page** · shared by **5** of the 14,225 rows of the

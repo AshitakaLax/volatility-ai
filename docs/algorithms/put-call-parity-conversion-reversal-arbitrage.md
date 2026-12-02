@@ -1,3 +1,31 @@
+---
+name: put-call-parity-conversion-reversal-arbitrage
+title: Put-Call Parity Conversion / Reversal Arbitrage
+description: >-
+  Combine a call, a put, the underlying and financing to capture deviations from
+  put-call parity. Ofek, Richardson and Whitelaw find the deviations are asymmetric
+  toward short-sale constraints and grow with borrowing costs: they are the price of
+  shorting, not free money.
+kind: algorithm
+id: RK171
+rank: 171
+family: Options / no-arbitrage
+roles: [options_structure, relative_value, signal]
+inputs: [quotes_l1, rates_curve, dividends, shorting_data]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK172]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Put-Call Parity Conversion / Reversal Arbitrage
 
 **Ledger ID RK171** · rank 171 of 14,225 in the

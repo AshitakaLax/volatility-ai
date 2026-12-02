@@ -1,3 +1,30 @@
+---
+name: inflation-regime-asset-rotation
+title: Inflation-Regime Asset Rotation
+description: >-
+  Classify the economy by inflation (level, change, or surprise) and hold the assets
+  that have historically done well in that state: equities and nominal bonds in
+  disinflation, real assets and commodities in inflation shocks.
+kind: algorithm
+id: RK41
+rank: 41
+family: Macro / tactical allocation
+roles: [allocator, regime_filter]
+inputs: [macro_releases, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:inflation_rotation]
+code: [research.strategies.allocator_library:inflation_rotation, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.carry_rates:inflation_regimes, research.catalog.carry_rates:regime_rotation]
+related: [X2, X5, X9, RK1, RK32]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Inflation-Regime Asset Rotation
 
 **Ledger ID RK41** · rank 41 of 14,225 in the

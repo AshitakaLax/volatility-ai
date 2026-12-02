@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-1-loop-topological-momentum-strategy
+title: Persistent Homology Betti-1 Loop Topological Momentum Strategy
+description: >-
+  Track one-dimensional loops (Betti-1) in correlation point clouds as a sign of
+  cyclical structure before trend reversals. Gidea and Katz's landscape norms warned
+  before two crashes in sample; I found nothing on loops as a momentum signal, and the
+  CSV's reference, arXiv 1904.04044, is a set of pure-mathematics lecture notes on
+  persistence ("Topological Persistence in Geometry and Analysis"), not a finance study.
+kind: algorithm
+id: RK180
+rank: 180
+family: Topological data analysis / Momentum / Cycle detection
+roles: [signal]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [futures, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:betti_curve]
+related: [RK255, RK401]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-1 Loop Topological Momentum Strategy
 
 **Ledger ID RK180** · rank 180 of 14,225 in the

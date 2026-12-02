@@ -1,3 +1,29 @@
+---
+name: pov-percent-of-volume-execution
+title: POV / Percent-of-Volume Execution
+description: >-
+  Trade a fixed fraction of the market's realised volume (say 10%) until the order is
+  done, so the order speeds up when the market is active and slows when it is quiet.
+kind: algorithm
+id: RK365
+rank: 365
+family: Execution / market microstructure
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, realized_volatility]
+timeframe: tick
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:pov_schedule]
+related: [RK364, RK363]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # POV / Percent-of-Volume Execution
 
 **Ledger ID RK365** · rank 365 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: fractional-kelly-position-sizing
+title: Fractional Kelly Position Sizing
+description: >-
+  Size bets to the Kelly growth-optimal fraction, scaled down (half Kelly, say) to limit
+  the damage from estimation error. MacLean, Thorp and Ziemba lay out the trade-off:
+  full Kelly maximises long-run growth but is very risky in the short run; fractional
+  Kelly blends it with cash, trading growth for safety.
+kind: algorithm
+id: RK134
+rank: 134
+family: Position sizing
+roles: [sizer]
+inputs: [multi_asset_closes, portfolio_state]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk134_kelly]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:KellySizer, research.strategies.position_sizing:kelly_portfolio, research.strategies.position_sizing:kelly_leverage]
+related: [C-S2, V1, RK194]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Kelly Position Sizing
 
 **Ledger ID RK134** · rank 134 of 14,225 in the

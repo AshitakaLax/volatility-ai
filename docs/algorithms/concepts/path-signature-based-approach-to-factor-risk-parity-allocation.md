@@ -1,3 +1,29 @@
+---
+name: path-signature-based-approach-to-factor-risk-parity-allocation
+title: Path-signature-based approach to factor risk-parity allocation
+description: >-
+  Describe factor paths by their signatures and budget risk on those features. Factor
+  risk parity itself is established (Roncalli and Weisang); I found no study applying
+  this method to it.
+kind: concept
+rank: 513
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to factor risk-parity allocation
 
 **Concept page** · shared by **63** of the 14,225 rows of the

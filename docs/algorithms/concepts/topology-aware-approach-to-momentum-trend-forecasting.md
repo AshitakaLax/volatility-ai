@@ -1,3 +1,29 @@
+---
+name: topology-aware-approach-to-momentum-trend-forecasting
+title: Topology-aware approach to momentum/trend forecasting
+description: >-
+  Forecast trends from topological features (persistent homology) of price point clouds.
+  Topological measures have been studied as crash warnings (RK255), not as trend
+  forecasts; I found no study of the latter.
+kind: concept
+rank: 696
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK255, RK254]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Topology-aware approach to momentum/trend forecasting
 
 **Concept page** · shared by **62** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: benchmark-tracking-enhanced-indexing
+title: Benchmark-Tracking Enhanced Indexing
+description: >-
+  Tilt holdings toward predictive signals while bounding tracking error, active weights
+  and turnover against a benchmark. Enhanced index funds typically run under 2% tracking
+  error and aim for modest outperformance; the evidence for net-of-fee alpha comes
+  mostly from managers.
+kind: algorithm
+id: RK121
+rank: 121
+family: Portfolio optimization / index enhancement
+roles: [allocator]
+inputs: [stock_universe, multi_asset_closes, benchmark_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK18]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Benchmark-Tracking Enhanced Indexing
 
 **Ledger ID RK121** · rank 121 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: vwap-reversion
+title: VWAP Reversion
+description: >-
+  Fade intraday deviations from the session VWAP back toward it when order flow is not
+  strongly directional. VWAP's academic role is as an execution benchmark (Berkowitz,
+  Logue and Noser 1988); I found no peer-reviewed test of VWAP reversion, only vendor
+  code and blogs.
+kind: algorithm
+id: RK150
+rank: 150
+family: Mean reversion / intraday
+roles: [entry_gate, signal]
+inputs: [quotes_l1, ohlcv_intraday, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk150_vwap]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:VwapReversionGate, research.strategies.intraday_gates:VwapGate, research.strategies.intraday_gates:session_vwap]
+related: [C-MS3, RK364]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # VWAP Reversion
 
 **Ledger ID RK150** · rank 150 of 14,225 in the

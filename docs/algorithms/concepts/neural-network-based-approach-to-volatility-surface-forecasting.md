@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-volatility-surface-forecasting
+title: Neural-network-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The neural-network version fits a neural network to
+  the task.
+kind: concept
+rank: 1856
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, trained_model, options_chain, multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **62** of the 14,225 rows of the

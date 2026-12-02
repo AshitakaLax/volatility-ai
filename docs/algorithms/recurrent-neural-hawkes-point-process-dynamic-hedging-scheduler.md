@@ -1,3 +1,31 @@
+---
+name: recurrent-neural-hawkes-point-process-dynamic-hedging-scheduler
+title: Recurrent Neural Hawkes Point Process Dynamic Hedging Scheduler
+description: >-
+  Schedule option delta-hedge rebalances by neural Hawkes forecasts of order-flow bursts
+  and volatility jumps. The neural Hawkes model exists (Mei and Eisner); I found no
+  hedging study using it, and the CSV's reference, arXiv 2104.09876, is a heat-pump
+  health-monitoring paper, unrelated to trading.
+kind: algorithm
+id: RK411
+rank: 411
+family: Point processes / Recurrent neural networks / Derivatives hedging
+roles: [risk_overlay]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, trained_model]
+timeframe: tick
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:hedge_rebalance_times]
+related: [RK280, RK352, RK412]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Dynamic Hedging Scheduler
 
 **Ledger ID RK411** · rank 411 of 14,225 in the

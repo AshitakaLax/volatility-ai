@@ -1,3 +1,30 @@
+---
+name: neural-controlled-differential-equation-lob-trend-anticipator
+title: Neural Controlled Differential Equation LOB Trend Anticipator
+description: >-
+  Drive a neural CDE with the order-book path, which handles irregular event times
+  natively, to anticipate short-term trends. The CSV's reference is the neural CDE paper
+  itself (arXiv 2005.08926).
+kind: algorithm
+id: RK334
+rank: 334
+family: Rough path theory / Neural CDEs / Microstructure
+roles: [signal, regime_filter]
+inputs: [order_book_l2, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:CDEClassifier, research.catalog.neural_models:NeuralCDE]
+related: [RK331, RK288, RK337]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Controlled Differential Equation LOB Trend Anticipator
 
 **Ledger ID RK334** · rank 334 of 14,225 in the

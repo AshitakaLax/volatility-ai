@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-volatility-surface-forecasting
+title: Robust approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The robust version estimates its inputs with
+  outlier-resistant statistics, so a few extreme days do not drive the result.
+kind: concept
+rank: 8388
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, macro_releases, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to volatility-surface forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

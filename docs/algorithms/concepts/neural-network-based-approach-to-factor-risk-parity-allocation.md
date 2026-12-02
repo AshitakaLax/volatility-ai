@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-factor-risk-parity-allocation
+title: Neural-network-based approach to factor risk-parity allocation
+description: >-
+  Estimate factor volatility and dependence, then choose weights so the factors' risk
+  contributions match a target budget. The neural-network version fits a neural network
+  to the task.
+kind: concept
+rank: 769
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [trained_model, stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to factor risk-parity allocation
 
 **Concept page** · shared by **68** of the 14,225 rows of the

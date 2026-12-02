@@ -1,3 +1,31 @@
+---
+name: earnings-volatility-crush-delta-hedged-event-options
+title: Earnings Volatility Crush / Delta-Hedged Event Options
+description: >-
+  Buy or sell options around earnings against a forecast of the announcement move. Gao,
+  Xing and Zhang find at-the-money straddles bought three days before announcements
+  earned 3.34% to the announcement, strongest in small, volatile, costly-to-trade firms;
+  implied volatility then collapses after the event.
+kind: algorithm
+id: RK170
+rank: 170
+family: Options / event volatility
+roles: [options_structure, risk_overlay]
+inputs: [quotes_l1, options_chain, realized_volatility, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [options, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [V6, RK45]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Earnings Volatility Crush / Delta-Hedged Event Options
 
 **Ledger ID RK170** · rank 170 of 14,225 in the

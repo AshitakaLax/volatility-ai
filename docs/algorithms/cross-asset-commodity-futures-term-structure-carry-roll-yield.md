@@ -1,3 +1,30 @@
+---
+name: cross-asset-commodity-futures-term-structure-carry-roll-yield
+title: Cross-Asset Commodity Futures Term-Structure Carry & Roll Yield
+description: >-
+  This is RK32 (commodity roll yield) in its market-neutral form: long the most
+  backwardated futures, short the most contangoed, so the book earns the roll-yield
+  spread without a net bet on commodity prices.
+kind: algorithm
+id: RK42
+rank: 42
+family: Macro / Commodity carry
+roles: [signal]
+inputs: [futures_curve, multi_asset_closes]
+timeframe: daily
+asset_classes: [commodity_etfs, futures, index_etfs, bond_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:basis_factor]
+related: [RK32, RK8, RK4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Asset Commodity Futures Term-Structure Carry & Roll Yield
 
 **Ledger ID RK42** · rank 42 of 14,225 in the

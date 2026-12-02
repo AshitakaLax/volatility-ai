@@ -1,3 +1,30 @@
+---
+name: temporal-fusion-transformer-forecasting
+title: Temporal Fusion Transformer Forecasting
+description: >-
+  The Temporal Fusion Transformer forecasts several horizons at once from past values,
+  known future inputs (calendars) and static covariates, combining recurrent layers,
+  attention and variable selection, with interpretable attention weights.
+kind: algorithm
+id: RK301
+rank: 301
+family: ML / time-series forecasting
+roles: [forecaster]
+inputs: [macro_releases, fundamentals, corporate_actions, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [crypto, futures, individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: "yes"
+strategy_ids: []
+code: [research.ml.tft_sizing:TemporalFusionTransformerSizer, research.ml.tft_training:train, research.catalog.neural_models:TemporalFusionTransformer]
+related: [RK292, RK316, C-RJ4, V14]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Temporal Fusion Transformer Forecasting
 
 **Ledger ID RK301** · rank 301 of 14,225 in the

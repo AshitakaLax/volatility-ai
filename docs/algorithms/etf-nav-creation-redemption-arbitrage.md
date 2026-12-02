@@ -1,3 +1,30 @@
+---
+name: etf-nav-creation-redemption-arbitrage
+title: ETF NAV / Creation-Redemption Arbitrage
+description: >-
+  When an ETF trades above the value of its basket, an authorized participant (AP)
+  delivers the basket, receives new ETF shares and sells them; when it trades below, the
+  AP buys shares and redeems them for the basket.
+kind: algorithm
+id: RK24
+rank: 24
+family: Index / ETF relative value
+roles: [relative_value, signal]
+inputs: [ohlcv_intraday, quotes_l1, risk_free_rate, fund_nav, shorting_data, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.excluded:creation_redemption_action]
+related: [C-RJ6, RK91, RK25]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # ETF NAV / Creation-Redemption Arbitrage
 
 **Ledger ID RK24** · rank 24 of 14,225 in the

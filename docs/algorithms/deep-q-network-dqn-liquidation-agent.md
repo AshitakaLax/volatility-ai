@@ -1,3 +1,29 @@
+---
+name: deep-q-network-dqn-liquidation-agent
+title: Deep Q-Network (DQN) Liquidation Agent
+description: >-
+  Learn when and how much to sell from order-book state with a deep Q-network so a large
+  position is liquidated more cheaply than by a fixed schedule.
+kind: algorithm
+id: RK312
+rank: 312
+family: Reinforcement learning / Execution
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, ohlcv_intraday]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:train_dqn_liquidation, research.catalog.execution:LiquidationEnv]
+related: [RK310, RK363, A1, C-RL4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Q-Network (DQN) Liquidation Agent
 
 **Ledger ID RK312** · rank 312 of 14,225 in the

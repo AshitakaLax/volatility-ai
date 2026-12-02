@@ -1,3 +1,29 @@
+---
+name: bayesian-approach-to-factor-risk-parity-allocation
+title: Bayesian approach to factor risk-parity allocation
+description: >-
+  Estimate factor volatility and dependence, then choose weights so the factors' risk
+  contributions match a target budget. The Bayesian version puts priors on the
+  parameters and acts on the posterior.
+kind: concept
+rank: 3701
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bayesian approach to factor risk-parity allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

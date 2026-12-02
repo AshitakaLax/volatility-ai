@@ -1,3 +1,31 @@
+---
+name: empirical-mode-decomposition-emd-hilbert-huang-intraday-scalper
+title: Empirical Mode Decomposition (EMD) Hilbert-Huang Intraday Scalper
+description: >-
+  Empirical mode decomposition splits a series into intrinsic mode functions,
+  oscillations of decreasing frequency, by repeatedly subtracting the mean of its upper
+  and lower envelopes; the Hilbert transform then gives each mode's instantaneous
+  frequency and amplitude (the Hilbert-Huang transform).
+kind: algorithm
+id: RK315
+rank: 315
+family: Signal Processing / Technical Analysis
+roles: [signal]
+inputs: [trades_tick, ohlcv_intraday, ohlcv_daily]
+timeframe: tick
+asset_classes: [crypto, futures]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.technical_ml:emd, research.catalog.technical_ml:instantaneous_phase, research.catalog.technical_ml:emd_scalper_positions]
+related: [RK75, C-MR4]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Empirical Mode Decomposition (EMD) Hilbert-Huang Intraday Scalper
 
 **Ledger ID RK315** · rank 315 of 14,225 in the

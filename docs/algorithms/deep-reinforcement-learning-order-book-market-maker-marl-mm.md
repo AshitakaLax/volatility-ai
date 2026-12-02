@@ -1,3 +1,30 @@
+---
+name: deep-reinforcement-learning-order-book-market-maker-marl-mm
+title: Deep Reinforcement Learning Order Book Market Maker (Marl-MM)
+description: >-
+  A deep RL market maker trained against other learning agents in a simulated order
+  book. The multi-agent dealer study is the clearest example: the agent learned to model
+  a competitor's pricing and skew its quotes.
+kind: algorithm
+id: RK361
+rank: 361
+family: Multi-agent reinforcement learning / Market making
+roles: [market_making]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:train_competing_dqn_makers]
+related: [RK313, RK339]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Reinforcement Learning Order Book Market Maker (Marl-MM)
 
 **Ledger ID RK361** · rank 361 of 14,225 in the

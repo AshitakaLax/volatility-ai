@@ -1,3 +1,32 @@
+---
+name: hawkes-driven-optimal-execution-with-transitory-price-impact
+title: Hawkes-Driven Optimal Execution with Transitory Price Impact
+description: >-
+  Extend optimal execution to a market where other traders' orders arrive as a
+  self-exciting Hawkes process and move the price with transient impact. The optimum is
+  explicit and reacts to the other traders' flow, and the model clarifies when such
+  markets admit price manipulation: Poisson order arrivals do, while Hawkes parameters
+  balancing self-excitation against price resilience rule it out.
+kind: algorithm
+id: RK367
+rank: 367
+family: Market microstructure / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:hawkes_execution_schedule]
+related: [RK366, RK248, RK371]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-Driven Optimal Execution with Transitory Price Impact
 
 **Ledger ID RK367** · rank 367 of 14,225 in the

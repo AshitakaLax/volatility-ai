@@ -1,3 +1,29 @@
+---
+name: model-for-generative-macro-driven-etf-allocator-ver-174
+title: Model for generative macro-driven etf allocator ver-174
+description: >-
+  Use macroeconomic and market indicators, lagged by their publication dates, to shift
+  allocations among index-linked assets. The generative version samples macro or return
+  scenarios from a learned generative model and allocates on them.
+kind: concept
+rank: 6131
+family: Macro-driven ETF allocation (one generated name)
+roles: [allocator, forecaster]
+inputs: [macro_releases, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK41, RK211, RK217, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for generative macro-driven etf allocator ver-174
 
 **Concept page** · shared by **1** of the 14,225 rows of the

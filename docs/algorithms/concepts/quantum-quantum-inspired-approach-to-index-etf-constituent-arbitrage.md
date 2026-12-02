@@ -1,3 +1,29 @@
+---
+name: quantum-quantum-inspired-approach-to-index-etf-constituent-arbitrage
+title: Quantum/quantum-inspired approach to index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The quantum version encodes the
+  problem for a quantum circuit or a quantum-inspired classical solver.
+kind: concept
+rank: 1670
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum/quantum-inspired approach to index/ETF constituent arbitrage
 
 **Concept page** · shared by **138** of the 14,225 rows of the

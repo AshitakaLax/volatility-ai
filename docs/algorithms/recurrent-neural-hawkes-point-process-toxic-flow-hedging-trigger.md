@@ -1,3 +1,30 @@
+---
+name: recurrent-neural-hawkes-point-process-toxic-flow-hedging-trigger
+title: Recurrent Neural Hawkes Point Process Toxic Flow Hedging Trigger
+description: >-
+  Combine a recurrent network with a multivariate Hawkes process (a "neural Hawkes"
+  model) to forecast surges of toxic order flow and trigger defensive option-hedge
+  rebalances.
+kind: algorithm
+id: RK280
+rank: 280
+family: Point processes / Recurrent neural networks / Risk management
+roles: [risk_overlay]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, trained_model]
+timeframe: tick
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:NeuralHawkes, research.catalog.point_processes:neural_hawkes_hedge_trigger]
+related: [RK277, RK259, RK283]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Toxic Flow Hedging Trigger
 
 **Ledger ID RK280** · rank 280 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: path-signature-based-approach-to-sector-allocation
+title: Path-signature-based approach to sector allocation
+description: >-
+  Compare sector-level return, trend or risk signals and periodically re-weight among
+  sector funds, controlling concentration and turnover. The path-signature version
+  describes price paths by their iterated-integral signatures and fits on those
+  features.
+kind: concept
+rank: 1203
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily, stock_universe, macro_releases]
+timeframe: daily
+asset_classes: [sector_etfs, individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, RK19, RK3, RK7, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to sector allocation
 
 **Concept page** · shared by **15** of the 14,225 rows of the

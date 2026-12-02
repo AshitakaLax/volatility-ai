@@ -1,3 +1,30 @@
+---
+name: generative-diffusion-model-trajectory-generator-tabddpm
+title: Generative Diffusion Model Trajectory Generator (TabDDPM)
+description: >-
+  TabDDPM is a denoising diffusion model for tables with mixed numeric and categorical
+  columns, built for synthetic data and privacy. It beats GAN and VAE baselines on
+  tabular benchmarks.
+kind: algorithm
+id: RK378
+rank: 378
+family: Generative machine learning / Scenario generation
+roles: [forecaster]
+inputs: [options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [futures]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:DDPM, research.catalog.generative:encode_tabular, research.catalog.generative:decode_tabular]
+related: [RK200, RK349]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Diffusion Model Trajectory Generator (TabDDPM)
 
 **Ledger ID RK378** · rank 378 of 14,225 in the

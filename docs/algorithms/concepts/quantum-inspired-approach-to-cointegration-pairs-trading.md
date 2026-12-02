@@ -1,3 +1,30 @@
+---
+name: quantum-inspired-approach-to-cointegration-pairs-trading
+title: Quantum-inspired approach to cointegration/pairs trading
+description: >-
+  Test related securities for a stable long-run relationship and trade the spread when
+  it deviates, with safeguards for breakdown. The quantum-inspired version solves the
+  problem with a classical algorithm modelled on a quantum one (annealing, tensor
+  networks).
+kind: concept
+rank: 6111
+family: Cointegration / pairs trading
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily, order_book_l2, trades_tick, options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK37, RK72, RK73, RK74, RK94]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum-inspired approach to cointegration/pairs trading
 
 **Concept page** · shared by **2** of the 14,225 rows of the

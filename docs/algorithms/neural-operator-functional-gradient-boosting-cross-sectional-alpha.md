@@ -1,3 +1,31 @@
+---
+name: neural-operator-functional-gradient-boosting-cross-sectional-alpha
+title: Neural Operator Functional Gradient Boosting Cross-Sectional Alpha
+description: >-
+  Treat each stock's return history as a function, map it to forecasts with a neural
+  operator, and combine operators by gradient boosting. Fourier neural operators (the
+  CSV's reference, arXiv 2010.08895, is the real FNO paper) learn maps between function
+  spaces for partial differential equations.
+kind: algorithm
+id: RK326
+rank: 326
+family: Neural operators / Functional data analysis / Quantitative equity
+roles: [allocator]
+inputs: [fundamentals, stock_universe, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:operator_boosting, research.catalog.cross_section:spectral_features]
+related: [RK390, RK287]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Functional Gradient Boosting Cross-Sectional Alpha
 
 **Ledger ID RK326** · rank 326 of 14,225 in the

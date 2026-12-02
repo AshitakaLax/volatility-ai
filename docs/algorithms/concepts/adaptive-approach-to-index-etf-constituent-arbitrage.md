@@ -1,3 +1,29 @@
+---
+name: adaptive-approach-to-index-etf-constituent-arbitrage
+title: Adaptive approach to index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The adaptive version lets its
+  parameters or thresholds move with recent data.
+kind: concept
+rank: 8418
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, macro_releases, positioning, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, sector_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adaptive approach to index/ETF constituent arbitrage
 
 **Concept page** · shared by **2** of the 14,225 rows of the

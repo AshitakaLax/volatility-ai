@@ -1,3 +1,30 @@
+---
+name: graph-attention-network-riemannian-manifold-dynamic-risk-parity
+title: Graph Attention Network Riemannian Manifold Dynamic Risk Parity
+description: >-
+  Compute risk-parity weights with graph attention over asset relations on the SPD
+  manifold. GNN covariance estimators appear only in unread theses and preprints
+  (RK232); I found no risk-parity study.
+kind: algorithm
+id: RK191
+rank: 191
+family: Graph neural networks / Riemannian geometry / Risk parity
+roles: [allocator]
+inputs: [fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:riemannian_gat_weights]
+related: [RK232, RK237]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Riemannian Manifold Dynamic Risk Parity
 
 **Ledger ID RK191** · rank 191 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: entropic-risk-measure-portfolio-optimization
+title: Entropic Risk Measure Portfolio Optimization
+description: >-
+  Optimise weights for the entropic risk measure, (1/θ) log E[exp(−θX)], which penalises
+  the left tail more than variance does. It is exponential-utility optimisation with a
+  tail-sensitive parameter; the CSV's reference, arXiv 1904.12345, could not be
+  identified, and I found no empirical portfolio study of it.
+kind: algorithm
+id: RK126
+rank: 126
+family: Risk-sensitive optimization / Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:entropic_weights]
+related: [RK266, RK53]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Entropic Risk Measure Portfolio Optimization
 
 **Ledger ID RK126** · rank 126 of 14,225 in the

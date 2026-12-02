@@ -1,3 +1,31 @@
+---
+name: quantum-annealing-maximum-independent-set-statistical-arbitrage
+title: Quantum Annealing Maximum Independent Set Statistical Arbitrage
+description: >-
+  Select mutually uncorrelated baskets as a maximum independent set of the cointegration
+  graph, solved on Rydberg-atom arrays. The combinatorial step (partitioning, cuts,
+  independent sets) is solved just as well by classical heuristics at these sizes, and
+  the strategy needs a stock universe and short legs.
+kind: algorithm
+id: RK192
+rank: 192
+family: Quantum computing / Maximum independent set / Statistical arbitrage
+roles: [relative_value]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:simulated_annealing]
+related: [RK175, RK270, RK305]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Maximum Independent Set Statistical Arbitrage
 
 **Ledger ID RK192** · rank 192 of 14,225 in the

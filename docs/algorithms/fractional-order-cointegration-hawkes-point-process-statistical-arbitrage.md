@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-hawkes-point-process-statistical-arbitrage
+title: Fractional Order Cointegration Hawkes Point Process Statistical Arbitrage
+description: >-
+  Combine a slowly mean-reverting fractional spread with Hawkes models of bursty order
+  arrivals. Fractional cointegration itself is established econometrics; I found no
+  study trading it in this form, and it inherits the short leg and the parameter
+  fragility of any spread trade.
+kind: algorithm
+id: RK141
+rank: 141
+family: Fractional time series / Point processes / Statistical arbitrage
+roles: [relative_value]
+inputs: [trades_tick, multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:fit_multivariate_hawkes, research.catalog.econometrics:fracdiff]
+related: [RK137, RK277, RK314]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Hawkes Point Process Statistical Arbitrage
 
 **Ledger ID RK141** · rank 141 of 14,225 in the

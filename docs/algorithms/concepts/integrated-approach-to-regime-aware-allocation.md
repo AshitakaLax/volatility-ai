@@ -1,3 +1,29 @@
+---
+name: integrated-approach-to-regime-aware-allocation
+title: Integrated approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The integrated version chains several models or data sources into one
+  pipeline; the title does not say which.
+kind: concept
+rank: 1770
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Integrated approach to regime-aware allocation
 
 **Concept page** · shared by **139** of the 14,225 rows of the

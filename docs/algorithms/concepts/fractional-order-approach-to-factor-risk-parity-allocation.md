@@ -1,3 +1,29 @@
+---
+name: fractional-order-approach-to-factor-risk-parity-allocation
+title: Fractional-order approach to factor risk-parity allocation
+description: >-
+  Estimate factor volatility and dependence, then choose weights so the factors' risk
+  contributions match a target budget. The fractional-order version models long memory
+  with fractional differencing or fractional-order dynamics.
+kind: concept
+rank: 3694
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional-order approach to factor risk-parity allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

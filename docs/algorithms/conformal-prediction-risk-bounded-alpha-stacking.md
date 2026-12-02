@@ -1,3 +1,31 @@
+---
+name: conformal-prediction-risk-bounded-alpha-stacking
+title: Conformal Prediction Risk-Bounded Alpha Stacking
+description: >-
+  Combine several machine-learning alpha forecasts and wrap the ensemble in split
+  conformal intervals, so position size is bounded by a coverage guarantee. Forecast
+  combination has strong evidence (Rapach, Strauss and Zhou); conformal intervals have
+  finite-sample coverage under exchangeability, which markets violate.
+kind: algorithm
+id: RK127
+rank: 127
+family: Conformal prediction / Ensemble modeling / Portfolio construction
+roles: [sizer, allocator, forecaster]
+inputs: [realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk127_conformal_stack]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:ConformalSizer, research.strategies.position_sizing:conformal_long_size, research.catalog.forecasting:stack_forecasts]
+related: [V13, RK132, RK144]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal Prediction Risk-Bounded Alpha Stacking
 
 **Ledger ID RK127** · rank 127 of 14,225 in the

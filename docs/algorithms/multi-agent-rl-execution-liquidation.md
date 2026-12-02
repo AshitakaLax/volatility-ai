@@ -1,3 +1,31 @@
+---
+name: multi-agent-rl-execution-liquidation
+title: Multi-Agent RL Execution / Liquidation
+description: >-
+  Train several execution agents together in a simulated order book, so each learns to
+  liquidate while the others trade too. In a multi-agent ABIDES simulation a double-DQN
+  execution agent converged toward TWAP in some scenarios, which says the learned policy
+  can collapse to the simple schedule.
+kind: algorithm
+id: RK310
+rank: 310
+family: Reinforcement learning / execution
+roles: [execution]
+inputs: [order_book_l2, portfolio_state, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:train_multi_agent_liquidation]
+related: [RK312, RK358, A1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent RL Execution / Liquidation
 
 **Ledger ID RK310** · rank 310 of 14,225 in the

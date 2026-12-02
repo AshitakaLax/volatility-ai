@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-0-multiscale-clustering-arbitrage
+title: Persistent Homology Betti-0 Multiscale Clustering Arbitrage
+description: >-
+  Track connected-component persistence across distance thresholds in asset return
+  spaces to spot transient relative-value mispricings. Topological summaries have been
+  studied as crash warnings (Gidea and Katz) and as portfolio risk measures (Goel and
+  co-authors); I found no study trading relative value on them, and the CSV's reference,
+  arXiv 2004.01234, could not be identified.
+kind: algorithm
+id: RK183
+rank: 183
+family: Topological data analysis / Clustering / Statistical arbitrage
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:landscape_norm_series, research.catalog.topology:rips_persistence]
+related: [RK255, RK401, RK263]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-0 Multiscale Clustering Arbitrage
 
 **Ledger ID RK183** · rank 183 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: path-signature-based-approach-to-cross-sectional-stock-ranking
+title: Path-signature-based approach to cross-sectional stock ranking
+description: >-
+  Score stocks against one another and form a portfolio from the ranks. The
+  path-signature version describes price paths by their iterated-integral signatures and
+  fits on those features.
+kind: concept
+rank: 1228
+family: Cross-sectional stock ranking
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK214, RK291, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to cross-sectional stock ranking
 
 **Concept page** · shared by **68** of the 14,225 rows of the

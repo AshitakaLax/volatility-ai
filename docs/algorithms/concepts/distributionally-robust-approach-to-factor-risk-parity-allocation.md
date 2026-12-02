@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-factor-risk-parity-allocation
+title: Distributionally robust approach to factor risk-parity allocation
+description: >-
+  Estimate factor volatility and dependence, then choose weights so the factors' risk
+  contributions match a target budget. The distributionally robust version optimises
+  against the worst distribution in a ball around the empirical one.
+kind: concept
+rank: 3654
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to factor risk-parity allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

@@ -1,3 +1,30 @@
+---
+name: vix-futures-term-structure-strategy
+title: VIX Futures Term-Structure Strategy
+description: >-
+  Short VIX futures in contango and buy them in backwardation, hedged with equity
+  futures. Simon and Campasano find the basis forecasts VIX futures returns (not spot
+  VIX), and the hedged strategy profitable after costs.
+kind: algorithm
+id: RK168
+rank: 168
+family: Options / volatility
+roles: [entry_gate, options_structure]
+inputs: [vix_term_structure, vix_family, futures_curve]
+timeframe: daily
+asset_classes: [futures, options, volatility_etps]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk168_vix_term]
+code: [research.strategies.signal_gates:TermStructureGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.catalog.leads:vix_term_structure_regime]
+related: [RK56, V17, N5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # VIX Futures Term-Structure Strategy
 
 **Ledger ID RK168** · rank 168 of 14,225 in the

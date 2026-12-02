@@ -1,3 +1,31 @@
+---
+name: deeplob-style-order-book-forecasting
+title: DeepLOB-Style Order-Book Forecasting
+description: >-
+  Feed order-book snapshots (prices and sizes at several levels) through convolutional
+  and LSTM layers to predict the next mid-price move. DeepLOB beat earlier benchmarks on
+  the FI-2010 dataset, held its accuracy out of sample over a year of London Stock
+  Exchange data, and transferred to instruments outside its training set.
+kind: algorithm
+id: RK275
+rank: 275
+family: ML / market microstructure
+roles: [forecaster]
+inputs: [order_book_l2, quotes_l1, trained_model]
+timeframe: tick
+asset_classes: [futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:DeepLOB, research.catalog.neural_models:lob_labels]
+related: [RK252, RK276]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # DeepLOB-Style Order-Book Forecasting
 
 **Ledger ID RK275** · rank 275 of 14,225 in the

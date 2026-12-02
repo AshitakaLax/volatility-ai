@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-riemannian-manifold-covariance-diffusion
+title: Graph Attention Network Riemannian Manifold Covariance Diffusion
+description: >-
+  Diffuse covariance estimates over an asset graph with graph attention while keeping
+  them on the manifold of positive-definite matrices. Shrinkage is the baseline; GNN
+  covariance estimators appear only in work I could not read (RK232), and I found
+  nothing for this combination.
+kind: algorithm
+id: RK404
+rank: 404
+family: Graph neural networks / Riemannian geometry / Covariance estimation
+roles: [forecaster]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:gat_graph_diffusion_covariance]
+related: [RK396, RK400, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Riemannian Manifold Covariance Diffusion
 
 **Ledger ID RK404** · rank 404 of 14,225 in the

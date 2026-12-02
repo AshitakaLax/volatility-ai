@@ -1,3 +1,30 @@
+---
+name: generative-score-based-flow-matching-order-flow-generator
+title: Generative Score-Based Flow Matching Order Flow Generator
+description: >-
+  Generate order flow with flow matching instead of diffusion. The CSV's reference is
+  the flow-matching method paper (Lipman et al., arXiv 2210.02747); I found no
+  order-flow application.
+kind: algorithm
+id: RK332
+rank: 332
+family: Generative machine learning / Flow matching / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:FlowMatching, research.catalog.generative:order_messages, research.catalog.generative:decode_messages]
+related: [RK336, RK343, RK228]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Flow Matching Order Flow Generator
 
 **Ledger ID RK332** · rank 332 of 14,225 in the

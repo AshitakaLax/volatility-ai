@@ -1,3 +1,31 @@
+---
+name: intraday-volume-profile-execution
+title: Intraday Volume-Profile Execution
+description: >-
+  Forecast the day's volume curve and schedule child orders to follow it, so a large
+  order tracks the day's VWAP. Splitting volume into a market-wide component and a
+  stock-specific one, updated during the day, improves VWAP tracking over a static
+  historical curve.
+kind: algorithm
+id: RK251
+rank: 251
+family: Execution / volume forecasting
+roles: [execution, forecaster]
+inputs: [order_book_l2, ohlcv_intraday, benchmark_closes, event_calendar]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:bdf_volume_forecast, research.catalog.execution:static_volume_profile]
+related: [RK256, V9, RK244]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Intraday Volume-Profile Execution
 
 **Ledger ID RK251** · rank 251 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: model-for-statistical-arbitrage-basket-construction
+title: Model for statistical-arbitrage basket construction
+description: >-
+  Score relative mispricing across a basket and build hedged, market-neutral positions,
+  subject to borrow, liquidity and costs. The title names no method beyond "model", so
+  this page judges the task itself.
+kind: concept
+rank: 846
+family: Statistical-arbitrage basket construction
+roles: [relative_value]
+inputs: [multi_asset_closes, stock_universe, order_book_l2, macro_releases, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK33, RK36, RK89, RK93]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for statistical-arbitrage basket construction
 
 **Concept page** · shared by **6** of the 14,225 rows of the

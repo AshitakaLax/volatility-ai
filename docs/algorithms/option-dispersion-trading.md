@@ -1,3 +1,29 @@
+---
+name: option-dispersion-trading
+title: Option Dispersion Trading
+description: >-
+  Index options are priced off the components' volatilities and their correlation, and
+  implied correlation tends to be higher than the correlation that is later realised.
+kind: algorithm
+id: RK87
+rank: 87
+family: Options volatility relative value
+roles: [options_structure, relative_value, signal]
+inputs: [quotes_l1, options_chain, corporate_actions, stock_universe, multi_asset_closes, realized_volatility]
+timeframe: daily
+asset_classes: [options, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:implied_correlation, research.catalog.derivatives:realized_correlation, research.catalog.derivatives:dispersion_pnl]
+related: [RK21]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Option Dispersion Trading
 
 **Ledger ID RK87** · rank 87 of 14,225 in the

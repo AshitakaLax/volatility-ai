@@ -1,3 +1,31 @@
+---
+name: ichimoku-cloud-trend-filter
+title: Ichimoku Cloud Trend Filter
+description: >-
+  Combine the Tenkan and Kijun lines, the cloud and the lagging span into a directional
+  bias. The more careful tests find some profitable settings on stock indices in one
+  period and none that hold up consistently; a widely cited energy-stock result failed
+  once look-ahead bias was removed.
+kind: algorithm
+id: RK111
+rank: 111
+family: Trend / breakout
+roles: [signal, regime_filter, entry_gate]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK17, RK38, V15]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Ichimoku Cloud Trend Filter
 
 **Ledger ID RK111** · rank 111 of 14,225 in the

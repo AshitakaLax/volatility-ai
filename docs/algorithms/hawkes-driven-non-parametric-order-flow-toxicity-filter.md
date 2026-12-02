@@ -1,3 +1,31 @@
+---
+name: hawkes-driven-non-parametric-order-flow-toxicity-filter
+title: Hawkes-Driven Non-Parametric Order Flow Toxicity Filter
+description: >-
+  Estimate Hawkes kernels non-parametrically on trade and cancellation streams, turn
+  them into a real-time toxicity score, and stop market making when it is high.
+  Non-parametric Hawkes estimation exists, and VPIN is the best-known toxicity score;
+  the VPIN dispute suggests such scores may add little beyond volume and volatility.
+kind: algorithm
+id: RK259
+rank: 259
+family: Point process / Market microstructure / Risk filter
+roles: [regime_filter, entry_gate]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:toxicity_score, research.catalog.point_processes:halt_quoting]
+related: [RK247, RK248, RK277]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-Driven Non-Parametric Order Flow Toxicity Filter
 
 **Ledger ID RK259** · rank 259 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: topology-aware-approach-to-delay-aware-portfolio-allocation
+title: Topology-aware approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The topology-aware version derives
+  persistent-homology features (Betti numbers, persistence landscapes) from sliding
+  windows of returns.
+kind: concept
+rank: 8488
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Topology-aware approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

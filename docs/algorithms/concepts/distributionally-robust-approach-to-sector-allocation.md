@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-sector-allocation
+title: Distributionally robust approach to sector allocation
+description: >-
+  Compare sector-level return, trend or risk signals and periodically re-weight among
+  sector funds, controlling concentration and turnover. The distributionally robust
+  version optimises against the worst distribution in a ball around the empirical one.
+kind: concept
+rank: 8439
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily, quotes_l1, trades_tick, ohlcv_intraday, stock_universe]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, RK19, RK3, RK7, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to sector allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

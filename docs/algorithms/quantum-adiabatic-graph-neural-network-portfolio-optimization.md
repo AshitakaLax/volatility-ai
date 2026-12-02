@@ -1,3 +1,30 @@
+---
+name: quantum-adiabatic-graph-neural-network-portfolio-optimization
+title: Quantum Adiabatic Graph Neural Network Portfolio Optimization
+description: >-
+  Encode graph-neural-network embeddings of asset relationships into the Hamiltonian of
+  a quantum annealing problem for constrained portfolio selection. Each half exists (GNN
+  portfolio models; annealer QUBOs); I found no study combining them.
+kind: algorithm
+id: RK236
+rank: 236
+family: Quantum computing / Graph neural networks / Portfolio optimization
+roles: [allocator]
+inputs: [fundamentals, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:gnn_adiabatic_portfolio, research.catalog.quantum:sgc_scores]
+related: [RK229, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Adiabatic Graph Neural Network Portfolio Optimization
 
 **Ledger ID RK236** · rank 236 of 14,225 in the

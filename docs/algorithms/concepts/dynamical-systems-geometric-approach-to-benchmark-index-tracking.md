@@ -1,3 +1,30 @@
+---
+name: dynamical-systems-geometric-approach-to-benchmark-index-tracking
+title: Dynamical-systems/geometric approach to benchmark index tracking
+description: >-
+  Choose weights to track a target index while controlling tracking error, turnover and
+  costs; an allocation objective, not a return edge. The dynamical-systems version
+  models the market as a Hamiltonian or delay-differential system and acts on its fitted
+  state.
+kind: concept
+rank: 1772
+family: Benchmark index tracking
+roles: [signal]
+inputs: [benchmark_closes, ohlcv_daily, stock_universe, order_book_l2]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamical-systems/geometric approach to benchmark index tracking
 
 **Concept page** · shared by **136** of the 14,225 rows of the

@@ -1,3 +1,29 @@
+---
+name: spectral-approach-to-etf-rotation
+title: Spectral approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The spectral version works in the frequency
+  domain, filtering or weighting components by cycle length.
+kind: concept
+rank: 8493
+family: ETF rotation
+roles: [allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spectral approach to ETF rotation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

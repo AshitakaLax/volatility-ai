@@ -1,3 +1,30 @@
+---
+name: deep-hedging-with-transaction-costs-and-friction
+title: Deep Hedging with Transaction Costs and Friction
+description: >-
+  Learn a hedging strategy for a derivatives book with a neural network that picks hedge
+  positions to minimise a convex risk measure of the final P&L, with transaction costs,
+  liquidity limits and risk limits in the simulation.
+kind: algorithm
+id: RK352
+rank: 352
+family: Deep reinforcement learning / Derivatives hedging
+roles: [risk_overlay]
+inputs: [quotes_l1, options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:DeepHedger]
+related: [RK309, RK391, RK324]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Hedging with Transaction Costs and Friction
 
 **Ledger ID RK352** · rank 352 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: connors-rsi-2-mean-reversion
+title: Connors RSI-2 Mean Reversion
+description: >-
+  Buy when the 2-period RSI is deeply oversold while price is above its 200-day average,
+  and sell on a bounce. It is the best-known short-term mean-reversion rule for index
+  ETFs.
+kind: algorithm
+id: RK146
+rank: 146
+family: Mean reversion
+roles: [signal]
+inputs: [corporate_actions, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: worth_testing
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V3, Q10, RK160]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Connors RSI-2 Mean Reversion
 
 **Ledger ID RK146** · rank 146 of 14,225 in the

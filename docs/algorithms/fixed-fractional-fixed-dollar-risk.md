@@ -1,3 +1,30 @@
+---
+name: fixed-fractional-fixed-dollar-risk
+title: Fixed Fractional / Fixed Dollar Risk
+description: >-
+  Risk a fixed fraction of equity, or a fixed dollar amount, per trade, sizing by the
+  stop distance. It is the standard position-sizing rule of trading texts (Vince's fixed
+  fraction).
+kind: algorithm
+id: RK194
+rank: 194
+family: Position sizing
+roles: [sizer]
+inputs: [portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures, options, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.size_calculators:FixedPortfolioPercentage]
+related: [V1, V11, S4, RK134]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fixed Fractional / Fixed Dollar Risk
 
 **Ledger ID RK194** · rank 194 of 14,225 in the

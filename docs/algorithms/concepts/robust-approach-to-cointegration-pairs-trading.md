@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-cointegration-pairs-trading
+title: Robust approach to cointegration/pairs trading
+description: >-
+  Test related securities for a stable long-run relationship and trade the spread when
+  it deviates, with safeguards for breakdown. The robust version estimates its inputs
+  with outlier-resistant statistics, so a few extreme days do not drive the result.
+kind: concept
+rank: 8402
+family: Cointegration / pairs trading
+roles: [relative_value]
+inputs: [multi_asset_closes, macro_releases, positioning, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK37, RK72, RK73, RK74, RK94]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to cointegration/pairs trading
 
 **Concept page** · shared by **1** of the 14,225 rows of the

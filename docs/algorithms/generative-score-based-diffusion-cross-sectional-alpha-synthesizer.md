@@ -1,3 +1,30 @@
+---
+name: generative-score-based-diffusion-cross-sectional-alpha-synthesizer
+title: Generative Score-Based Diffusion Cross-Sectional Alpha Synthesizer
+description: >-
+  Train a score-based diffusion model to synthesize alpha-signal scenarios from panels
+  of stock factors, for stress-testing a quantitative equity strategy. Factor-structured
+  diffusion models have recent theory for high-dimensional returns (RK399).
+kind: algorithm
+id: RK402
+rank: 402
+family: Generative AI / Diffusion models / Quantitative equity
+roles: [allocator, forecaster]
+inputs: [macro_releases, fundamentals, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:DDPM, research.catalog.generative:FactorDiffusion]
+related: [RK399, RK395, RK200]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Cross-Sectional Alpha Synthesizer
 
 **Ledger ID RK402** · rank 402 of 14,225 in the

@@ -1,3 +1,32 @@
+---
+name: recurrent-neural-hawkes-point-process-liquidity-shock-detector
+title: Recurrent Neural Hawkes Point Process Liquidity Shock Detector
+description: >-
+  Detect liquidity shocks (spread blow-outs, depth withdrawals) from the intensity of a
+  neural Hawkes process over order-book events. The model is established in machine
+  learning (Mei and Eisner); I found no market application of this kind, and the CSV's
+  reference, arXiv 2104.09876, is a heat-pump health-monitoring paper, unrelated to
+  trading.
+kind: algorithm
+id: RK338
+rank: 338
+family: Point processes / Recurrent neural networks / Microstructure
+roles: [signal]
+inputs: [order_book_l2, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:NeuralHawkes, research.catalog.point_processes:neural_hawkes_alert]
+related: [RK304, RK280, RK259]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Liquidity Shock Detector
 
 **Ledger ID RK338** · rank 338 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: adversarially-robust-approach-to-etf-rotation
+title: Adversarially robust approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The adversarially robust version trains
+  against worst-case perturbations of its inputs.
+kind: concept
+rank: 5071
+family: ETF rotation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, options]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adversarially robust approach to ETF rotation
 
 **Concept page** · shared by **62** of the 14,225 rows of the

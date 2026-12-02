@@ -1,3 +1,29 @@
+---
+name: model-for-transformer-based-macro-driven-etf-allocator-ver-194
+title: Model for transformer-based macro-driven etf allocator ver-194
+description: >-
+  Use macroeconomic and market indicators, lagged by their publication dates, to shift
+  allocations among index-linked assets. The transformer version forecasts from macro
+  and price histories with a transformer network.
+kind: concept
+rank: 3176
+family: Macro-driven ETF allocation (one generated name)
+roles: [allocator, forecaster]
+inputs: [macro_releases, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK41, RK211, RK217, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for transformer-based macro-driven etf allocator ver-194
 
 **Concept page** · shared by **1** of the 14,225 rows of the

@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-robust-portfolio-optimization
+title: Distributionally robust approach to robust portfolio optimization
+description: >-
+  Choose portfolio weights while allowing for uncertainty in the estimated return
+  distribution or tail losses. The distributionally robust version optimises against the
+  worst distribution in a ball around the empirical one.
+kind: concept
+rank: 8432
+family: Robust portfolio optimisation
+roles: [allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK88, RK53, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to robust portfolio optimization
 
 **Concept page** · shared by **2** of the 14,225 rows of the

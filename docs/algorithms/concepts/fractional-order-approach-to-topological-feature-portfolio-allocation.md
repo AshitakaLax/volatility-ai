@@ -1,3 +1,29 @@
+---
+name: fractional-order-approach-to-topological-feature-portfolio-allocation
+title: Fractional-order approach to topological-feature portfolio allocation
+description: >-
+  Derive persistent-homology or Betti-number features from asset relationships and test
+  whether they improve allocation beyond simpler baselines. The fractional-order version
+  models long memory with fractional differencing or fractional-order dynamics.
+kind: concept
+rank: 4006
+family: Topological-feature portfolio allocation
+roles: [allocator]
+inputs: [trained_model, stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK262, RK265, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional-order approach to topological-feature portfolio allocation
 
 **Concept page** · shared by **63** of the 14,225 rows of the

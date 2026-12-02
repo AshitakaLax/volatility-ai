@@ -1,3 +1,30 @@
+---
+name: commodity-momentum-term-structure
+title: Commodity Momentum + Term Structure
+description: >-
+  Among commodity futures, buy those that are both rising (momentum) and in
+  backwardation (futures below spot, so rolling earns a positive yield), and short those
+  falling and in contango.
+kind: algorithm
+id: RK8
+rank: 8
+family: Trend / carry
+roles: [signal, regime_filter]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [commodity_etfs, futures]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:double_sort, research.catalog.carry_rates:roll_yield]
+related: [RK1, RK32, RK42, X9]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Commodity Momentum + Term Structure
 
 **Ledger ID RK8** · rank 8 of 14,225 in the

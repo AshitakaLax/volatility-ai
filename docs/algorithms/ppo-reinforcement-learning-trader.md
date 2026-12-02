@@ -1,3 +1,32 @@
+---
+name: ppo-reinforcement-learning-trader
+title: PPO Reinforcement-Learning Trader
+description: >-
+  Train a deep RL agent to choose positions or portfolio weights directly from market
+  state, rewarded by profit or a risk-adjusted return. Proximal policy optimisation
+  clips each policy update to stay near the previous policy, with advantages from
+  generalised advantage estimation; it is the default on-policy algorithm in most RL
+  libraries (Schulman et al. 2017).
+kind: algorithm
+id: RK372
+rank: 372
+family: Reinforcement learning
+roles: [sizer]
+inputs: [corporate_actions, portfolio_state]
+timeframe: daily
+asset_classes: [index_etfs, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk372_rl_ppo]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RLSizer, research.catalog.rl_agents:ppo_clip_loss, research.catalog.rl_agents:gae]
+related: [RK346, RK347, A1, C-RL4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # PPO Reinforcement-Learning Trader
 
 **Ledger ID RK372** · rank 372 of 14,225 in the

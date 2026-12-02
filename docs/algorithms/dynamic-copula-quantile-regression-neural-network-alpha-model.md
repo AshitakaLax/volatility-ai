@@ -1,3 +1,31 @@
+---
+name: dynamic-copula-quantile-regression-neural-network-alpha-model
+title: Dynamic Copula-Quantile Regression Neural Network Alpha Model
+description: >-
+  Forecast each stock's full return distribution with quantile neural networks and tie
+  the margins together with a dynamic copula to rank stocks. Quantile networks for
+  return distributions have recent support: across US and international markets, the
+  means and variances they imply beat standard models out of sample.
+kind: algorithm
+id: RK388
+rank: 388
+family: Econometric copulas / Quantile regression / Deep learning
+roles: [signal]
+inputs: [macro_releases, fundamentals, stock_universe, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:QuantileNetwork, research.catalog.cross_section:copula_quantile_rank]
+related: [RK296, RK94]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Copula-Quantile Regression Neural Network Alpha Model
 
 **Ledger ID RK388** · rank 388 of 14,225 in the

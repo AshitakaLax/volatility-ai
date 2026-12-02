@@ -1,3 +1,33 @@
+---
+name: persistent-homology-betti-0-connected-component-risk-parity
+title: Persistent Homology Betti-0 Connected Component Risk Parity
+description: >-
+  Cluster assets by connected-component persistence and allocate risk parity across the
+  clusters. Betti-0 persistence of a correlation distance is single-linkage clustering,
+  the same tree HRP uses; TDA portfolio studies (Goel and co-authors) use landscape risk
+  measures, not risk parity, and the CSV's reference, arXiv 1904.04044, is a set of
+  pure-mathematics lecture notes on persistence ("Topological Persistence in Geometry
+  and Analysis"), not a finance study.
+kind: algorithm
+id: RK187
+rank: 187
+family: Topological data analysis / Risk parity / Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:betti0_contagion, research.strategies.hrp:hrp_weights]
+related: [A5, RK262]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-0 Connected Component Risk Parity
 
 **Ledger ID RK187** · rank 187 of 14,225 in the

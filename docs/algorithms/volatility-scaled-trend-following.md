@@ -1,3 +1,30 @@
+---
+name: volatility-scaled-trend-following
+title: Volatility-Scaled Trend Following
+description: >-
+  Take a trend signal (RK1's, or a moving-average crossover) and size the position by
+  `target volatility / forecast volatility`, so a calm market gets more exposure and a
+  turbulent one less.
+kind: algorithm
+id: RK2
+rank: 2
+family: Trend / risk scaling
+roles: [sizer, signal, regime_filter]
+inputs: [multi_asset_closes, realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.trend_following:tsmom_weights, research.catalog.trend_following:pytrendfollow_position, research.strategies.gated_local_reference_sizing:GatedLocalReferenceSizing]
+related: [S4, S3, V18, V7, C-G3, X7, S2, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Volatility-Scaled Trend Following
 
 **Ledger ID RK2** · rank 2 of 14,225 in the

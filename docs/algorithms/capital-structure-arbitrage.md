@@ -1,3 +1,30 @@
+---
+name: capital-structure-arbitrage
+title: Capital Structure Arbitrage
+description: >-
+  Use a structural credit model (CreditGrades is the usual one) to infer a firm's fair
+  credit spread from its equity price and volatility. When the market CDS spread is far
+  from that value, trade the CDS against the stock and bet on convergence.
+kind: algorithm
+id: RK81
+rank: 81
+family: Relative value / credit-equity
+roles: [relative_value, signal]
+inputs: [options_chain, rates_curve, credit_spreads, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:creditgrades_spread, research.catalog.stat_arb:capital_structure_signal]
+related: [RK80]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Capital Structure Arbitrage
 
 **Ledger ID RK81** · rank 81 of 14,225 in the

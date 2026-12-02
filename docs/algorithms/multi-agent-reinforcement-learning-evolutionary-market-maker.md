@@ -1,3 +1,30 @@
+---
+name: multi-agent-reinforcement-learning-evolutionary-market-maker
+title: Multi-Agent Reinforcement Learning Evolutionary Market Maker
+description: >-
+  Evolve a population of RL market makers with genetic operators, keeping the most
+  profitable quoting policies. Evolutionary search and multi-agent RL are each common; I
+  found no market-making study combining them with out-of-sample results.
+kind: algorithm
+id: RK354
+rank: 354
+family: Multi-agent reinforcement learning / Evolutionary algorithms / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:evolve_market_maker]
+related: [RK359, RK227]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Evolutionary Market Maker
 
 **Ledger ID RK354** · rank 354 of 14,225 in the

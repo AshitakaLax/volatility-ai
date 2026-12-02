@@ -1,3 +1,29 @@
+---
+name: copula-based-approach-to-candidate-alpha-signal-generation
+title: Copula-based approach to candidate alpha-signal generation
+description: >-
+  Use a generative model to propose or transform candidate signals, each still needing
+  out-of-sample validation and trading rules. The copula-based version models joint and
+  tail dependence between assets separately from each asset's own distribution.
+kind: concept
+rank: 2064
+family: Candidate alpha-signal generation
+roles: [forecaster, signal]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK395, RK222]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Copula-based approach to candidate alpha-signal generation
 
 **Concept page** · shared by **63** of the 14,225 rows of the

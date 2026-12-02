@@ -1,3 +1,31 @@
+---
+name: fractional-cointegration-hawkes-process-lead-lag-arbitrage
+title: Fractional Cointegration Hawkes Process Lead-Lag Arbitrage
+description: >-
+  Pair fractional cointegration with multivariate Hawkes processes to catch bursty
+  lead-lag price transmission at high frequency. Fractional cointegration itself is
+  established econometrics; I found no study trading it in this form, and it inherits
+  the short leg and the parameter fragility of any spread trade.
+kind: algorithm
+id: RK137
+rank: 137
+family: Fractional time series / Point processes / Statistical arbitrage
+roles: [relative_value]
+inputs: [quotes_l1, trades_tick, multi_asset_closes]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:fit_multivariate_hawkes]
+related: [RK141, RK204, RK277]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Cointegration Hawkes Process Lead-Lag Arbitrage
 
 **Ledger ID RK137** · rank 137 of 14,225 in the

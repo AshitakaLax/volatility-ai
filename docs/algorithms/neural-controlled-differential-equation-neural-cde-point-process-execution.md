@@ -1,3 +1,30 @@
+---
+name: neural-controlled-differential-equation-neural-cde-point-process-execution
+title: Neural Controlled Differential Equation (Neural CDE) Point Process Execution
+description: >-
+  Neural controlled differential equations model irregularly sampled time series as
+  continuous paths, which suits tick data; this algorithm would pair them with point
+  processes to time order execution.
+kind: algorithm
+id: RK288
+rank: 288
+family: Neural CDEs / Point processes / Execution
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:CDEIntensityExecution, research.catalog.neural_models:NeuralCDE]
+related: [RK277, RK289, RK250]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Controlled Differential Equation (Neural CDE) Point Process Execution
 
 **Ledger ID RK288** · rank 288 of 14,225 in the

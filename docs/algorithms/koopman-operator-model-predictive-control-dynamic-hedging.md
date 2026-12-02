@@ -1,3 +1,30 @@
+---
+name: koopman-operator-model-predictive-control-dynamic-hedging
+title: Koopman Operator Model Predictive Control Dynamic Hedging
+description: >-
+  Linearise an option book's Greek dynamics with a Koopman dictionary and plan hedges
+  with MPC. The Koopman/MPC entries in the list have no trading evidence (RK201, RK206);
+  the nearest finance paper tuned its DMD windows in sample.
+kind: algorithm
+id: RK416
+rank: 416
+family: Operator theory / Model predictive control / Derivatives hedging
+roles: [risk_overlay, forecaster]
+inputs: [options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_hedge_path]
+related: [RK418, RK352]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Dynamic Hedging
 
 **Ledger ID RK416** · rank 416 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: dynamical-systems-geometric-approach-to-quantum-circuit-or-quantum-inspired-opti
+title: Dynamical-systems/geometric approach to quantum-circuit or quantum-inspired optimization
+description: >-
+  Optimise a circuit or encode a discrete optimisation subproblem; the title names no
+  financial objective and shows no quantum advantage. The dynamical-systems version
+  models the market as a Hamiltonian or delay-differential system and acts on its fitted
+  state.
+kind: concept
+rank: 1728
+family: Quantum-circuit or quantum-inspired optimisation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK397, RK420]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamical-systems/geometric approach to quantum-circuit or quantum-inspired optimization
 
 **Concept page** · shared by **10** of the 14,225 rows of the

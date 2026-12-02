@@ -1,3 +1,29 @@
+---
+name: multi-agent-deep-deterministic-reinforcement-learning-cross-venue-execution
+title: Multi-Agent Deep Deterministic Reinforcement Learning Cross-Venue Execution
+description: >-
+  Coordinate order splitting across fragmented venues with multi-agent DDPG agents. RL
+  execution has evidence (RK312, RK419); I found no study of this specific form.
+kind: algorithm
+id: RK422
+rank: 422
+family: Reinforcement learning / Multi-agent systems / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:train_maddpg_router]
+related: [RK351, RK358]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Deep Deterministic Reinforcement Learning Cross-Venue Execution
 
 **Ledger ID RK422** · rank 422 of 14,225 in the

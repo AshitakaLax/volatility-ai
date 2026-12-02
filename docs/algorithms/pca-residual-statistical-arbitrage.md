@@ -1,3 +1,30 @@
+---
+name: pca-residual-statistical-arbitrage
+title: PCA Residual Statistical Arbitrage
+description: >-
+  The PCA form of RK33. Estimate common factors as the principal components of a stock
+  universe's return correlation matrix, regress each stock on them, and trade the
+  residual's mean reversion.
+kind: algorithm
+id: RK76
+rank: 76
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [corporate_actions, shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: partial
+strategy_ids: []
+code: [research.strategies.mean_reversion:s_score]
+related: [C-MR2, RK33, RK96]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # PCA Residual Statistical Arbitrage
 
 **Ledger ID RK76** · rank 76 of 14,225 in the

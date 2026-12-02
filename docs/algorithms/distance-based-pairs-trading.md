@@ -1,3 +1,30 @@
+---
+name: distance-based-pairs-trading
+title: Distance-Based Pairs Trading
+description: >-
+  Gatev, Goetzmann and Rouwenhorst's rule. Over a 12-month formation period, pair each
+  stock with the one whose normalised price path is closest (minimum sum of squared
+  differences).
+kind: algorithm
+id: RK72
+rank: 72
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, fx, futures, individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:ggr_pairs, research.catalog.stat_arb:ggr_positions]
+related: [Q2, RK37, RK73, RK74]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distance-Based Pairs Trading
 
 **Ledger ID RK72** · rank 72 of 14,225 in the

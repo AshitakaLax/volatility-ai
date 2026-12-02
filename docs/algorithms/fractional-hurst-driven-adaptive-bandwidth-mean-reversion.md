@@ -1,3 +1,30 @@
+---
+name: fractional-hurst-driven-adaptive-bandwidth-mean-reversion
+title: Fractional Hurst-Driven Adaptive Bandwidth Mean Reversion
+description: >-
+  Scale Bollinger or Keltner band widths by a rolling Hurst exponent, estimated with
+  wavelets: narrow bands (trade reversion more eagerly) when H is below 0.5
+  (anti-persistent), wide bands when H is above 0.5 (trending).
+kind: algorithm
+id: RK297
+rank: 297
+family: Fractional time-series / Mean reversion
+roles: [entry_gate, signal]
+inputs: [ohlcv_daily]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk297_hurst_bands]
+code: [research.strategies.signal_gates:HurstBandGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.mean_reversion:hurst_exponent]
+related: [C-MR4, RK202, RK75]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Hurst-Driven Adaptive Bandwidth Mean Reversion
 
 **Ledger ID RK297** · rank 297 of 14,225 in the

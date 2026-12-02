@@ -1,3 +1,31 @@
+---
+name: persistent-homology-betti-0-connected-component-contagion-detector
+title: Persistent Homology Betti-0 Connected Component Contagion Detector
+description: >-
+  Track the number of connected components (Betti-0) of a rolling correlation-threshold
+  graph; a sudden merging of clusters signals contagion. Fewer components at a fixed
+  threshold is the same information as rising average correlation, which simpler
+  systemic-risk measures (the absorption ratio) track directly.
+kind: algorithm
+id: RK262
+rank: 262
+family: Topological data analysis / Risk management / Contagion
+roles: [risk_overlay]
+inputs: [credit_spreads, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:betti0_contagion, research.catalog.topology:correlation_distance]
+related: [RK254, RK255, RK268, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-0 Connected Component Contagion Detector
 
 **Ledger ID RK262** · rank 262 of 14,225 in the

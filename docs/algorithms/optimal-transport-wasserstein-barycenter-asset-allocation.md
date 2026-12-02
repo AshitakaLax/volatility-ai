@@ -1,3 +1,32 @@
+---
+name: optimal-transport-wasserstein-barycenter-asset-allocation
+title: Optimal Transport Wasserstein Barycenter Asset Allocation
+description: >-
+  Blend competing scenario distributions of returns by their Wasserstein barycenter and
+  optimise against the consensus. The closest published work (Antonov, Balasubramanian,
+  Lipton and López de Prado 2024) uses a generalised barycenter to merge statistics with
+  investor views as an alternative to Black-Litterman; the CSV's reference, arXiv
+  2007.08316, could not be identified.
+kind: algorithm
+id: RK124
+rank: 124
+family: Optimal Transport / Portfolio Construction
+roles: [allocator]
+inputs: [macro_releases, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK63, RK225]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Optimal Transport Wasserstein Barycenter Asset Allocation
 
 **Ledger ID RK124** · rank 124 of 14,225 in the

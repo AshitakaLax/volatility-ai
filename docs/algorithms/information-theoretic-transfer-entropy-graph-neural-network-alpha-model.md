@@ -1,3 +1,30 @@
+---
+name: information-theoretic-transfer-entropy-graph-neural-network-alpha-model
+title: Information-Theoretic Transfer Entropy Graph Neural Network Alpha Model
+description: >-
+  Build a directed stock graph from pairwise transfer entropy and forecast returns with
+  a graph neural network over it. Transfer entropy measures information flow between
+  markets (RK221); I found no study feeding it to a GNN for alpha.
+kind: algorithm
+id: RK386
+rank: 386
+family: Information theory / Graph neural networks / Alpha generation
+roles: [forecaster]
+inputs: [multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.information:te_graph_alpha, research.catalog.information:te_matrix]
+related: [RK221, RK264, RK394]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Information-Theoretic Transfer Entropy Graph Neural Network Alpha Model
 
 **Ledger ID RK386** · rank 386 of 14,225 in the

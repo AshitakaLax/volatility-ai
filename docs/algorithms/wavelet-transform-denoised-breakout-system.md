@@ -1,3 +1,31 @@
+---
+name: wavelet-transform-denoised-breakout-system
+title: Wavelet Transform Denoised Breakout System
+description: >-
+  Decompose prices with a discrete or stationary wavelet transform, discard the noisy
+  detail levels, and look for breakouts on the smooth part. Transforming the whole
+  series at once lets later bars into earlier coefficients; done causally, a forecasting
+  study found wavelet denoising generally does not improve accuracy (see RK272).
+kind: algorithm
+id: RK113
+rank: 113
+family: Signal processing / Technical trend
+roles: [signal, regime_filter]
+inputs: [trades_tick, ohlcv_intraday, ohlcv_daily]
+timeframe: tick
+asset_classes: [commodity_etfs, fx, futures]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:causal_haar]
+related: [RK272, RK315]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wavelet Transform Denoised Breakout System
 
 **Ledger ID RK113** · rank 113 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: manifold-learning-diffusion-map-statistical-arbitrage
+title: Manifold Learning Diffusion Map Statistical Arbitrage
+description: >-
+  Embed asset return histories with diffusion maps and trade mean reversion of residuals
+  in the learned coordinates. Diffusion maps are used for dynamic factor modelling
+  (Baker, Capponi and Sidaoui) and stress testing, not trading in the work found; the
+  CSV's reference, arXiv 1806.01234, could not be identified.
+kind: algorithm
+id: RK178
+rank: 178
+family: Manifold learning / Statistical arbitrage
+roles: [relative_value]
+inputs: [ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK76, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Manifold Learning Diffusion Map Statistical Arbitrage
 
 **Ledger ID RK178** · rank 178 of 14,225 in the

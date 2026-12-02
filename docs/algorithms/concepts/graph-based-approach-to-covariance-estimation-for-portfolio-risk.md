@@ -1,3 +1,29 @@
+---
+name: graph-based-approach-to-covariance-estimation-for-portfolio-risk
+title: Graph-based approach to covariance estimation for portfolio risk
+description: >-
+  Estimate a more stable covariance matrix of asset returns for portfolio construction,
+  risk budgeting or hedging. The graph-based version represents assets as a network of
+  correlation or causality links and acts on its structure.
+kind: concept
+rank: 2494
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, macro_releases, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK60, A5, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph-based approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **63** of the 14,225 rows of the

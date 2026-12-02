@@ -1,3 +1,31 @@
+---
+name: riemannian-manifold-metric-hierarchical-risk-parity
+title: Riemannian Manifold Metric Hierarchical Risk Parity
+description: >-
+  Cluster and allocate hierarchical risk parity on the SPD manifold of covariance
+  matrices. No portfolio study was found of Riemannian (SPD-manifold) risk parity; HRP
+  itself (A5) is built here, and the covariance matrix, not the weights, is what lives
+  on the manifold (see RK230).
+kind: algorithm
+id: RK185
+rank: 185
+family: Geometric deep learning / Riemannian geometry / Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.strategies.hrp:hrp_weights, research.catalog.spd_covariance:karcher_mean]
+related: [A5, RK230, RK21]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Hierarchical Risk Parity
 
 **Ledger ID RK185** · rank 185 of 14,225 in the

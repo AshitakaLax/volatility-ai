@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-covariance-matrix-spectral-regularization
+title: Graph Attention Network Covariance Matrix Spectral Regularization
+description: >-
+  Use a graph attention network to clip and condition the eigenvalues of rolling
+  covariance matrices (the job random-matrix-theory cleaning does). Shrinkage
+  (Ledoit–Wolf) and eigenvalue clipping from random matrix theory are the classical
+  answers to noisy covariance matrices.
+kind: algorithm
+id: RK267
+rank: 267
+family: Graph neural networks / Covariance estimation / Risk management
+roles: [risk_overlay, forecaster]
+inputs: [fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:gat_spectral_covariance, research.catalog.spd_covariance:rmt_clip]
+related: [RK232, RK235]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Covariance Matrix Spectral Regularization
 
 **Ledger ID RK267** · rank 267 of 14,225 in the

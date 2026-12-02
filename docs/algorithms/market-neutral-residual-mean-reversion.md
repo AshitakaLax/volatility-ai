@@ -1,3 +1,30 @@
+---
+name: market-neutral-residual-mean-reversion
+title: Market-Neutral Residual Mean Reversion
+description: >-
+  Regress each stock's returns on market, sector or statistical factors; treat the
+  cumulative residual as a mean-reverting process; buy stocks whose residual is
+  unusually low and short those unusually high, hedged to be factor-neutral.
+kind: algorithm
+id: RK33
+rank: 33
+family: Statistical arbitrage
+roles: [relative_value, signal]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.strategies.mean_reversion:s_score, research.strategies.mean_reversion:s_score_long_signal]
+related: [C-MR2, C-MR4, RK75, RK76, RK96]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Market-Neutral Residual Mean Reversion
 
 **Ledger ID RK33** · rank 33 of 14,225 in the

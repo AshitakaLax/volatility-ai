@@ -1,3 +1,32 @@
+---
+name: graph-attention-network-gat-supply-chain-contagion-stock-predictor
+title: Graph Attention Network (GAT) Supply Chain Contagion Stock Predictor
+description: >-
+  Propagate news through supplier-customer links with a graph attention network,
+  predicting a firm's return from its customers' and suppliers' recent moves. The
+  underlying effect is one of the better-documented anomalies: investors react slowly to
+  news about a firm's economic partners, and a strategy long firms whose customers rose
+  and short those whose customers fell earned about 1.55% a month (Cohen and Frazzini).
+kind: algorithm
+id: RK385
+rank: 385
+family: Graph neural networks / Attention mechanisms / Quantitative equity
+roles: [forecaster]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:SupplyChainGAT, research.catalog.cross_section:customer_momentum]
+related: [RK318, RK204, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network (GAT) Supply Chain Contagion Stock Predictor
 
 **Ledger ID RK385** · rank 385 of 14,225 in the

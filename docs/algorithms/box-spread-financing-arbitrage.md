@@ -1,3 +1,30 @@
+---
+name: box-spread-financing-arbitrage
+title: Box-Spread Financing Arbitrage
+description: >-
+  Build a four-leg box that pays a fixed amount at expiry and compare its implied rate
+  with Treasury bills. Van Binsbergen, Diamond and Grotteria use SPX boxes to measure a
+  risk-free rate free of the convenience yield on Treasuries.
+kind: algorithm
+id: RK172
+rank: 172
+family: Options / synthetic lending
+roles: [options_structure, relative_value]
+inputs: [quotes_l1, options_chain, risk_free_rate, rates_curve]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK171, RK92]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Box-Spread Financing Arbitrage
 
 **Ledger ID RK172** · rank 172 of 14,225 in the

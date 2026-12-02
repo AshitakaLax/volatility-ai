@@ -1,3 +1,30 @@
+---
+name: fractional-order-cointegration-vector-error-correction-neural-network
+title: Fractional Order Cointegration Vector Error Correction Neural Network
+description: >-
+  A fractionally cointegrated VAR (FCVAR) with a neural error-correction term,
+  allocating across the cointegrated basket. It is the same entry as RK239: FCVAR is
+  established econometrics, the neural variant untested.
+kind: algorithm
+id: RK340
+rank: 340
+family: Fractional time series / Neural networks / Cointegration
+roles: [relative_value]
+inputs: [multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:NeuralFCVECM, research.catalog.stat_arb:fcvecm_allocation]
+related: [RK239, RK392]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Vector Error Correction Neural Network
 
 **Ledger ID RK340** · rank 340 of 14,225 in the

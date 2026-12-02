@@ -1,3 +1,30 @@
+---
+name: adaptive-mesh-reinforcement-learning-market-maker-rl-mm
+title: Adaptive Mesh Reinforcement Learning Market Maker (RL-MM)
+description: >-
+  Learn a market maker's quoting policy with reinforcement learning on a discretised (or
+  adaptively refined) grid of spread and skew actions, rewarding spread capture and
+  penalising inventory.
+kind: algorithm
+id: RK313
+rank: 313
+family: Reinforcement learning / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:train_rl_market_maker, research.catalog.market_making:simulate_market_maker, research.catalog.market_making:as_quotes]
+related: [RK274, RK361, A1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adaptive Mesh Reinforcement Learning Market Maker (RL-MM)
 
 **Ledger ID RK313** · rank 313 of 14,225 in the

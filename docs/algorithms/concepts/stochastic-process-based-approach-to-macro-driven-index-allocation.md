@@ -1,3 +1,30 @@
+---
+name: stochastic-process-based-approach-to-macro-driven-index-allocation
+title: Stochastic-process-based approach to macro-driven index allocation
+description: >-
+  Use macroeconomic and market indicators, lagged by their publication dates, to shift
+  allocations among index-linked assets. The stochastic-process version models the
+  quantity as a diffusion, jump or mean-reverting process and acts on the fitted
+  parameters.
+kind: concept
+rank: 1866
+family: Macro-driven index allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK41, RK211, RK217, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Stochastic-process-based approach to macro-driven index allocation
 
 **Concept page** · shared by **63** of the 14,225 rows of the

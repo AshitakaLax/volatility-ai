@@ -1,3 +1,33 @@
+---
+name: generative-score-based-diffusion-multi-asset-scenario-synthesizer
+title: Generative Score-Based Diffusion Multi-Asset Scenario Synthesizer
+description: >-
+  Train a score-based (denoising) diffusion model on multi-asset returns and macro
+  panels, then sample many joint scenario paths for stress testing. Diffusion models for
+  financial series are recent: one 2024 study turns prices, volumes and spreads into
+  wavelet images, trains a denoising diffusion model on them and reports reproducing the
+  stylized facts (fat tails, volatility clustering) that earlier GAN and VAE generators
+  missed.
+kind: algorithm
+id: RK200
+rank: 200
+family: Generative AI / Diffusion models / Risk management
+roles: [allocator, risk_overlay, forecaster]
+inputs: [options_chain, macro_releases, multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:diffusion_scenarios]
+code: [research.strategies.allocator_library:diffusion_scenarios, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.generative:DDPM, research.catalog.generative:scenario_portfolio]
+related: [RK228, RK21]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Multi-Asset Scenario Synthesizer
 
 **Ledger ID RK200** · rank 200 of 14,225 in the

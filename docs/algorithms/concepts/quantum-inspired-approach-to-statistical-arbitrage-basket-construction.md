@@ -1,3 +1,30 @@
+---
+name: quantum-inspired-approach-to-statistical-arbitrage-basket-construction
+title: Quantum-inspired approach to statistical-arbitrage basket construction
+description: >-
+  Score relative mispricing across a basket and build hedged, market-neutral positions,
+  subject to borrow, liquidity and costs. The quantum-inspired version solves the
+  problem with a classical algorithm modelled on a quantum one (annealing, tensor
+  networks).
+kind: concept
+rank: 6101
+family: Statistical-arbitrage basket construction
+roles: [relative_value]
+inputs: [multi_asset_closes, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK33, RK36, RK89, RK93]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum-inspired approach to statistical-arbitrage basket construction
 
 **Concept page** · shared by **1** of the 14,225 rows of the

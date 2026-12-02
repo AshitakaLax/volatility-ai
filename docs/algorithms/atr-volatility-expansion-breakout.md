@@ -1,3 +1,31 @@
+---
+name: atr-volatility-expansion-breakout
+title: ATR Volatility-Expansion Breakout
+description: >-
+  Enter when price breaks a recent range while ATR or realised volatility is expanding,
+  on the idea that compression gives way to directional moves. Larry Williams'
+  volatility breakout (buy at the open plus a fraction of the prior day's range) is the
+  best-known form, and Dual Thrust (RK68) is a close cousin.
+kind: algorithm
+id: RK77
+rank: 77
+family: Trend / volatility breakout
+roles: [signal, regime_filter]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, commodity_etfs, fx, crypto, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.technical_ml:volatility_expansion_breakout, research.catalog.technical_ml:williams_breakout]
+related: [N1, RK68, RK43, RK44]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # ATR Volatility-Expansion Breakout
 
 **Ledger ID RK77** · rank 77 of 14,225 in the

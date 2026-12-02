@@ -1,3 +1,29 @@
+---
+name: multi-scale-approach-to-regime-aware-allocation
+title: Multi-scale approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The multi-scale version combines signals or estimates measured over several
+  horizons.
+kind: concept
+rank: 6110
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [macro_releases, stock_universe, quotes_l1, trades_tick, ohlcv_intraday, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-scale approach to regime-aware allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

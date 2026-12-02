@@ -1,3 +1,31 @@
+---
+name: copula-based-approach-to-factor-risk-parity-allocation
+title: Copula-based approach to factor risk-parity allocation
+description: >-
+  Budget risk with a copula model of tail dependence, so contributions are equalised in
+  expected shortfall rather than variance. The closest evidence is CVaR budgeting: a
+  minimum-CVaR-concentration portfolio of bonds, commodities, equities and real estate
+  (1984–2010) balanced risk, return and turnover between the minimum-CVaR and
+  equal-weight portfolios.
+kind: concept
+rank: 463
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60, RK296, RK53]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Copula-based approach to factor risk-parity allocation
 
 **Concept page** · shared by **69** of the 14,225 rows of the

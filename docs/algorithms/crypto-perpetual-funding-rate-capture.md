@@ -1,3 +1,30 @@
+---
+name: crypto-perpetual-funding-rate-capture
+title: Crypto Perpetual Funding-Rate Capture
+description: >-
+  Hold spot crypto and short the perpetual future (or the reverse when funding is
+  negative) to collect the periodic funding payments while staying close to
+  delta-neutral.
+kind: algorithm
+id: RK84
+rank: 84
+family: Crypto derivatives / carry
+roles: [signal]
+inputs: [order_book_l2, funding_rates, rates_curve, shorting_data, ohlcv_daily]
+timeframe: tick
+asset_classes: [crypto, stock_universe]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.crypto:funding_carry_positions, research.catalog.crypto:funding_carry_pnl]
+related: [C-RJ2, RK85, RK4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Crypto Perpetual Funding-Rate Capture
 
 **Ledger ID RK84** · rank 84 of 14,225 in the

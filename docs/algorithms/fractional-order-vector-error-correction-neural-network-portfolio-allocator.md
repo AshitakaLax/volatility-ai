@@ -1,3 +1,30 @@
+---
+name: fractional-order-vector-error-correction-neural-network-portfolio-allocator
+title: Fractional Order Vector Error Correction Neural Network Portfolio Allocator
+description: >-
+  Keep the fractional integration orders of a fractionally cointegrated VAR (FCVAR) but
+  replace the linear error-correction term with a neural network, and allocate across
+  the cointegrated basket.
+kind: algorithm
+id: RK239
+rank: 239
+family: Fractional time series / Neural networks / Portfolio allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:NeuralFCVECM, research.catalog.stat_arb:fcvecm_allocation]
+related: [RK36, RK93, RK297]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Vector Error Correction Neural Network Portfolio Allocator
 
 **Ledger ID RK239** · rank 239 of 14,225 in the

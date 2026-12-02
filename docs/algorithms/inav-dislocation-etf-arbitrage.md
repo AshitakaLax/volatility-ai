@@ -1,3 +1,30 @@
+---
+name: inav-dislocation-etf-arbitrage
+title: iNAV Dislocation ETF Arbitrage
+description: >-
+  Rebuild the ETF's intraday NAV yourself from live quotes of its holdings. When the
+  ETF's bid or ask moves past that value by more than the spread, post passive limit
+  orders on the cheap side, hedge with the basket, and flatten by the close.
+kind: algorithm
+id: RK91
+rank: 91
+family: Relative value / ETF arbitrage
+roles: [relative_value, signal]
+inputs: [ohlcv_intraday, quotes_l1, fund_nav, stock_universe, multi_asset_closes]
+timeframe: intraday
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: partial
+strategy_ids: []
+code: [research.catalog.excluded:creation_redemption_action]
+related: [C-RJ6, RK24]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # iNAV Dislocation ETF Arbitrage
 
 **Ledger ID RK91** · rank 91 of 14,225 in the

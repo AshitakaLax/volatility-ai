@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-1-cyclical-persistence-landscape-contagion
+title: Persistent Homology Betti-1 Cyclical Persistence Landscape Contagion
+description: >-
+  Track one-dimensional loops (Betti-1) in persistence landscapes of rolling multi-asset
+  correlation point clouds as a warning of contagion before liquidity crunches. Gidea
+  and Katz's landscape norms, which pool all dimensions, rose before two crashes in
+  sample; I found nothing isolating this dimension, and the CSV's reference, arXiv
+  2004.01234, could not be identified.
+kind: algorithm
+id: RK401
+rank: 401
+family: Topological data analysis / Persistence landscapes / Macro risk
+roles: [signal]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:landscape_norm_series, research.catalog.topology:persistence_landscape]
+related: [RK255, RK398, RK403]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-1 Cyclical Persistence Landscape Contagion
 
 **Ledger ID RK401** · rank 401 of 14,225 in the

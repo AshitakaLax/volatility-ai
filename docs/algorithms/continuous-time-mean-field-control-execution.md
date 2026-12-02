@@ -1,3 +1,30 @@
+---
+name: continuous-time-mean-field-control-execution
+title: Continuous-Time Mean-Field Control Execution
+description: >-
+  Treat many traders liquidating similar positions as a mean-field population: each
+  one's cost depends on the crowd's aggregate trading through permanent impact, and the
+  equilibrium speed has a closed form.
+kind: algorithm
+id: RK368
+rank: 368
+family: Optimal execution / Mean-field games
+roles: [execution]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:mean_field_execution]
+related: [RK369, RK366]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Continuous-Time Mean-Field Control Execution
 
 **Ledger ID RK368** · rank 368 of 14,225 in the

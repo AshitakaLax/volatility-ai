@@ -1,3 +1,31 @@
+---
+name: wasserstein-distributionally-robust-neural-operator-portfolio-optimization
+title: Wasserstein Distributionally Robust Neural Operator Portfolio Optimization
+description: >-
+  Optimise allocations over a Wasserstein ambiguity set of function-valued return
+  distributions represented by neural operators. The Wasserstein half has theory
+  (Mohajerin Esfahani and Kuhn); neural operators are PDE solvers (Li et al., the CSV's
+  reference); I found no portfolio study combining them.
+kind: algorithm
+id: RK155
+rank: 155
+family: Robust statistics / Neural operators / Portfolio optimization
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:wdro_mean_variance, research.catalog.execution:NeuralOperatorExecution]
+related: [RK122, RK410]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Neural Operator Portfolio Optimization
 
 **Ledger ID RK155** · rank 155 of 14,225 in the

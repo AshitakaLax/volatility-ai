@@ -1,3 +1,31 @@
+---
+name: fractional-differentiation-feature-pipeline
+title: Fractional Differentiation Feature Pipeline
+description: >-
+  Ordinary differencing (returns) makes prices stationary but throws away their memory;
+  levels keep the memory but are not stationary. Fractional differencing with an order d
+  between 0 and 1 finds the smallest d that passes a unit-root test, keeping as much
+  memory as possible.
+kind: algorithm
+id: RK300
+rank: 300
+family: ML / time-series preprocessing
+roles: [entry_gate]
+inputs: [trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk300_fracdiff]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:FracDiffGate, research.ml.info_bars:frac_diff_ffd]
+related: [C-ML5, RK213, RK271]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Differentiation Feature Pipeline
 
 **Ledger ID RK300** · rank 300 of 14,225 in the

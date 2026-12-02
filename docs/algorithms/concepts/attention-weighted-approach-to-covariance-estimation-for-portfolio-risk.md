@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-covariance-estimation-for-portfolio-risk
+title: Attention-weighted approach to covariance estimation for portfolio risk
+description: >-
+  Estimate or shrink the covariance with attention networks over the asset graph. GNN
+  covariance estimators appear only in an arXiv comparison and a 2026 thesis that could
+  not be read (RK232).
+kind: concept
+rank: 445
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: []
+related: [RK232, RK235, RK267]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **63** of the 14,225 rows of the

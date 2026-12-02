@@ -1,3 +1,29 @@
+---
+name: hawkes-process-based-approach-to-regime-aware-allocation
+title: Hawkes-process-based approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The Hawkes version models events (trades, jumps, crashes) as self-exciting,
+  each event raising the near-term chance of another.
+kind: concept
+rank: 1746
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [ohlcv_daily, multi_asset_closes, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-process-based approach to regime-aware allocation
 
 **Concept page** · shared by **136** of the 14,225 rows of the

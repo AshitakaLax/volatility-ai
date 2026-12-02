@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-liquidity-shock-detection-and-response
+title: Attention-weighted approach to liquidity-shock detection and response
+description: >-
+  Estimate when spreads, depth or order-flow intensity may deteriorate and adapt trade
+  size, timing or order placement. The attention version weights its inputs with a
+  learned attention network.
+kind: concept
+rank: 6102
+family: Liquidity-shock detection and response
+roles: [signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK247, RK244, RK59]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to liquidity-shock detection and response
 
 **Concept page** · shared by **1** of the 14,225 rows of the

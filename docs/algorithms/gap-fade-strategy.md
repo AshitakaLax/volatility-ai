@@ -1,3 +1,30 @@
+---
+name: gap-fade-strategy
+title: Gap-Fade Strategy
+description: >-
+  Fade an opening gap expecting it to close the same day. The overnight-to-intraday
+  reversal it relies on has faded overall and now appears mainly in small, illiquid
+  stocks; for S&P 500 names the relationship has turned positive.
+kind: algorithm
+id: RK149
+rank: 149
+family: Mean reversion / intraday
+roles: [signal]
+inputs: [quotes_l1, ohlcv_intraday, sentiment_text, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK69, N3, X1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Gap-Fade Strategy
 
 **Ledger ID RK149** · rank 149 of 14,225 in the

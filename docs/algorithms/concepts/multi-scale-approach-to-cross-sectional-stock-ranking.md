@@ -1,3 +1,29 @@
+---
+name: multi-scale-approach-to-cross-sectional-stock-ranking
+title: Multi-scale approach to cross-sectional stock ranking
+description: >-
+  Score stocks against one another and form a portfolio from the ranks. The multi-scale
+  version combines signals or estimates measured over several horizons. I found no study
+  of this method on this task.
+kind: concept
+rank: 3834
+family: Cross-sectional stock ranking
+roles: [allocator]
+inputs: [stock_universe, macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK214, RK291, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-scale approach to cross-sectional stock ranking
 
 **Concept page** · shared by **10** of the 14,225 rows of the

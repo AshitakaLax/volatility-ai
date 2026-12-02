@@ -1,3 +1,30 @@
+---
+name: covered-call-buy-write
+title: Covered Call / Buy-Write
+description: >-
+  Hold the underlying and sell calls against it, collecting premium in exchange for
+  capping the upside. Historically the S&P 500 buy-write index (BXM) earned close to the
+  index's return with lower volatility.
+kind: algorithm
+id: RK281
+rank: 281
+family: Options / income
+roles: [options_structure]
+inputs: [options_chain, dividends, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, options, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:wheel_calls_to_write]
+related: [S1, RK282, RK284]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Covered Call / Buy-Write
 
 **Ledger ID RK281** · rank 281 of 14,225 in the

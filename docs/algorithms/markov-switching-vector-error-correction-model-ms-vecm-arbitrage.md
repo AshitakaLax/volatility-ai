@@ -1,3 +1,31 @@
+---
+name: markov-switching-vector-error-correction-model-ms-vecm-arbitrage
+title: Markov-Switching Vector Error Correction Model (MS-VECM) Arbitrage
+description: >-
+  Model cointegrated baskets whose cointegrating vector and adjustment speed change with
+  a Markov regime. Jochmann and Koop give Bayesian methods in which both the vectors and
+  the number of relations can switch; the applications found are macroeconomic, not
+  trading.
+kind: algorithm
+id: RK131
+rank: 131
+family: Econometric / Regime-switching cointegration
+roles: [relative_value, regime_filter]
+inputs: [macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.econometrics:fit_vecm, research.strategies.regime_models:GaussianHMM]
+related: [RK36, RK102]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Markov-Switching Vector Error Correction Model (MS-VECM) Arbitrage
 
 **Ledger ID RK131** · rank 131 of 14,225 in the

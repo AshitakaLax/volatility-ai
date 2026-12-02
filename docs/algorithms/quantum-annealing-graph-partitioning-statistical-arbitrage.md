@@ -1,3 +1,31 @@
+---
+name: quantum-annealing-graph-partitioning-statistical-arbitrage
+title: Quantum Annealing Graph Partitioning Statistical Arbitrage
+description: >-
+  Partition a stock cointegration network into market-neutral clusters by solving
+  Max-Cut QUBOs on a quantum annealer. The combinatorial step (partitioning, cuts,
+  independent sets) is solved just as well by classical heuristics at these sizes, and
+  the strategy needs a stock universe and short legs.
+kind: algorithm
+id: RK182
+rank: 182
+family: Quantum computing / Graph partitioning / Statistical arbitrage
+roles: [relative_value]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:simulated_annealing]
+related: [RK175, RK270, RK305]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Graph Partitioning Statistical Arbitrage
 
 **Ledger ID RK182** · rank 182 of 14,225 in the

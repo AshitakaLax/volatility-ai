@@ -1,3 +1,30 @@
+---
+name: quantum-approximate-state-preparation-risk-mapping
+title: Quantum Approximate State Preparation Risk Mapping
+description: >-
+  Load a multi-asset return distribution into a quantum state and estimate VaR and
+  expected shortfall by amplitude estimation, which in principle converges nearly
+  quadratically faster than Monte Carlo.
+kind: algorithm
+id: RK260
+rank: 260
+family: Quantum computing / Risk management / Monte Carlo
+roles: [risk_overlay]
+inputs: [multi_asset_closes, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:quantum_var, research.catalog.quantum:amplitude_estimate]
+related: [RK53, RK270]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Approximate State Preparation Risk Mapping
 
 **Ledger ID RK260** · rank 260 of 14,225 in the

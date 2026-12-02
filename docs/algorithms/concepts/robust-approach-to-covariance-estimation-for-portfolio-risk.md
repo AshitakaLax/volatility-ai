@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-covariance-estimation-for-portfolio-risk
+title: Robust approach to covariance estimation for portfolio risk
+description: >-
+  Estimate the covariance with robust M- or S-estimators so outliers do not dominate.
+  Robust estimation makes minimum-variance portfolios more stable and less sensitive to
+  the return distribution (DeMiguel and Nogales).
+kind: concept
+rank: 443
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK60, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **68** of the 14,225 rows of the

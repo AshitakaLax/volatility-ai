@@ -1,3 +1,31 @@
+---
+name: wasserstein-distributionally-robust-reinforcement-learning-portfolio-agent
+title: Wasserstein Distributionally Robust Reinforcement Learning Portfolio Agent
+description: >-
+  Train a deep reinforcement-learning portfolio agent against the worst state-transition
+  model in a Wasserstein ball, so its policy survives regime shifts. Distributionally
+  robust RL is an active research area; I found no portfolio study with out-of-sample
+  results.
+kind: algorithm
+id: RK234
+rank: 234
+family: Robust reinforcement learning / Portfolio allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.deep_rl:train_wdro_policy]
+related: [RK225, RK220, RK227]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Reinforcement Learning Portfolio Agent
 
 **Ledger ID RK234** · rank 234 of 14,225 in the

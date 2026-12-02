@@ -1,3 +1,29 @@
+---
+name: stochastic-process-based-approach-to-volatility-surface-forecasting
+title: Stochastic-process-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The stochastic-process version models the quantity
+  as a diffusion, jump or mean-reverting process and acts on the fitted parameters.
+kind: concept
+rank: 7416
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, multi_asset_closes, ohlcv_daily, order_book_l2, trades_tick]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Stochastic-process-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

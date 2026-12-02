@@ -1,3 +1,29 @@
+---
+name: quantum-inspired-approach-to-volatility-surface-forecasting
+title: Quantum-inspired approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The quantum-inspired version solves the problem
+  with a classical algorithm modelled on a quantum one (annealing, tensor networks).
+kind: concept
+rank: 8423
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum-inspired approach to volatility-surface forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

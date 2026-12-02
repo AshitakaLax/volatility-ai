@@ -1,3 +1,30 @@
+---
+name: dynamic-mode-decomposition-dmd-market-mode-predictor
+title: Dynamic Mode Decomposition (DMD) Market Mode Predictor
+description: >-
+  Dynamic mode decomposition, from fluid dynamics, extracts coherent spatial structures
+  and their growth or decay rates from a matrix of prices over a window, and
+  extrapolates them.
+kind: algorithm
+id: RK219
+rank: 219
+family: Signal Processing / Dynamical Systems
+roles: [forecaster, signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:dmd, research.catalog.koopman:dmd_forecast, research.catalog.koopman:dmd_signal]
+related: [RK201, RK206]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Mode Decomposition (DMD) Market Mode Predictor
 
 **Ledger ID RK219** · rank 219 of 14,225 in the

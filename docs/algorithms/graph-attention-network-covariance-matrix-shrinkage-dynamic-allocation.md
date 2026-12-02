@@ -1,3 +1,30 @@
+---
+name: graph-attention-network-covariance-matrix-shrinkage-dynamic-allocation
+title: Graph Attention Network Covariance Matrix Shrinkage Dynamic Allocation
+description: >-
+  The RK232 estimator re-estimated on a rolling window and fed into dynamic
+  mean-variance allocation. Shrinkage (Ledoit–Wolf) and eigenvalue clipping from random
+  matrix theory are the classical answers to noisy covariance matrices.
+kind: algorithm
+id: RK235
+rank: 235
+family: Graph neural networks / Covariance shrinkage / Portfolio allocation
+roles: [allocator, forecaster]
+inputs: [fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:gat_dynamic_allocation]
+related: [RK232, RK267]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Covariance Matrix Shrinkage Dynamic Allocation
 
 **Ledger ID RK235** · rank 235 of 14,225 in the

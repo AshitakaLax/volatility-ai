@@ -1,3 +1,30 @@
+---
+name: convertible-bond-arbitrage
+title: Convertible Bond Arbitrage
+description: >-
+  Buy a convertible bond and short the issuer's stock to hedge the embedded option's
+  equity delta, earning the bond's coupon, the short rebate and the option's cheapness
+  while rebalancing the hedge.
+kind: algorithm
+id: RK80
+rank: 80
+family: Capital structure / relative value
+roles: [relative_value, signal]
+inputs: [options_chain, rates_curve, credit_spreads, shorting_data, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:convertible_price]
+related: [RK81]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Convertible Bond Arbitrage
 
 **Ledger ID RK80** · rank 80 of 14,225 in the

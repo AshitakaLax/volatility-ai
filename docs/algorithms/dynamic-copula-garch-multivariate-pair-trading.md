@@ -1,3 +1,30 @@
+---
+name: dynamic-copula-garch-multivariate-pair-trading
+title: Dynamic Copula-GARCH Multivariate Pair Trading
+description: >-
+  RK74 with two upgrades. GARCH models give each asset's marginal distribution a
+  time-varying volatility. A time-varying copula (Clayton or Gumbel for asymmetric
+  tails) lets the dependence change through stress.
+kind: algorithm
+id: RK94
+rank: 94
+family: Statistical arbitrage / Econometrics
+roles: [relative_value, forecaster]
+inputs: [multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:copula_garch_positions]
+related: [RK74]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Copula-GARCH Multivariate Pair Trading
 
 **Ledger ID RK94** · rank 94 of 14,225 in the

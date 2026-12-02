@@ -13,6 +13,32 @@ every row, whether volatility-ai implements it and link here.
 | `ranked/ranks-*.md` | The title-reconstructed rows by rank, 1,000 per page, each linked to its concept page. | the build |
 | `implementation_status.csv` | Which algorithms have code here: status, ledger IDs, code references, a note. Not listed means not implemented. | hand |
 | `source/*.csv.xz` | The import itself, every field of every row (`xz -dk` to read it). | the import |
+| `schema.yaml` | The vocabulary of every page's YAML frontmatter: roles, input structures (with where each lives and how to obtain it), asset classes and their scope under the owner's rules, project fit, evidence, influence tiers. | hand |
+| `INDEX.md` | Every page's frontmatter as one table, with the influence leaderboard on top. | `tools/algorithm_index.py build` |
+| `evals/<slug>/` | An algorithm's isolated evaluation: the adapter, the pre-registration, the artifacts of `tools/algo_eval.py`, the judge's verdict. [About the folder](evals/README.md). | the `algo-research` skill |
+
+## Frontmatter and the algo-research skill
+
+Every algorithm and concept page opens with YAML frontmatter, the way a skill's
+`SKILL.md` does: `name`, `title`, a `description` of what it does and when to use it,
+then `roles`, `inputs`, `timeframe`, `asset_classes`, `project_fit`, `implemented`,
+`strategy_ids`, `evidence`, `influence_tier` and `doc_status`
+([schema.yaml](schema.yaml)). Agents find algorithms without reading pages:
+
+```bash
+python tools/algorithm_index.py query --role entry_gate --input vix_family
+python tools/algorithm_index.py show RK1
+python tools/algorithm_index.py inputs ohlcv_daily --symbols TQQQ
+```
+
+The frontmatter of all 803 pages was added on 2026-12-02 by
+`tools/algorithm_index.py migrate`, mechanically: roles, inputs, timeframe and asset
+classes are keyword guesses from the CSV import, so those pages say
+`doc_status: migrated`. The `algo-research` skill (`.claude/skills/algo-research/`)
+researches one algorithm at a time. It checks every field and rewrites the body on
+its template (`researched`), then runs an isolated evaluation with a judge and ranks
+the algorithm's influence (`evaluated`, on the [leaderboard](INDEX.md#leaderboard)).
+`tools/tests/test_algorithm_index.py` keeps every page valid and `INDEX.md` current.
 
 ## Researched so far
 

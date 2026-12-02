@@ -90,6 +90,7 @@ the same machinery — see `cli.py backup --help` / `cli.py restore --help`.
 | `export_strategy_curves.py` | One JSON blob of every strategy measured here, for the dashboard and the artifact. |
 | `simulate_ursp.py` | `data/simulated/URSP_simulated_daily.csv` (and, with `--minutes`, warehouse-format `URSP_simulated_1Min.csv`): a simulated URSP (2× daily S&P 500 Equal Weight) from RSP since 2003 — 2× RSP's total return less financing (fed funds + a spread calibrated to the real fund) and the 0.95% fee — spliced with the real fund from 2025-08-27. Makes network requests (Yahoo, FRED). See `docs/research/ultimate-ursp.md`. |
 | `build_algorithm_ledger.py` | The ranked algorithm list: `docs/algorithm_ledger.md` §8C's tables and the generated pages under `docs/algorithms/`, from the committed CSV import and `docs/algorithms/implementation_status.csv`. Never touches a hand-written (researched) page. `--check` exits 1 when anything is stale; `tools/tests/test_build_algorithm_ledger.py` runs the same check. See `docs/algorithms/README.md`. |
+| `algorithm_index.py` | The machine-readable layer over `docs/algorithms/`: every page's YAML frontmatter validated against `docs/algorithms/schema.yaml`, and `docs/algorithms/INDEX.md` built from it (`build`, `build --check`, `validate`). Lookups for agents: `query` (by role, input, asset class, fit, tier), `show RK1`, `related RK1` (overlap candidates), `inputs <keys> --symbols …` (where each input structure lives and whether this checkout has it). `migrate` added the frontmatter mechanically (pages say `doc_status: migrated`). Used by the `algo-research` skill; `tools/tests/test_algorithm_index.py` holds every page valid and the index current. |
 | `build_warehouse.py` | `warehouse/` — two DuckDB catalogs plus ZSTD Parquet lakes for bars (`ticker/year`), macro series (`provider/series_key`) and trade executions (`simulation_id`). Needs `requirements-warehouse.txt`; prints an install hint and exits 2 without it, so a core-only checkout is unaffected. See below. |
 
 ### The warehouse
@@ -128,6 +129,16 @@ Unlike every other script here, this one has a library behind it
 nothing in `engine/` or `research/` imports *this file*.
 
 ## Research — measurements and probes. Read-only; they answer questions
+
+`algo_eval.py` is the isolated evaluation of one algorithm across a spread of
+assets, for the `algo-research` skill
+(`.claude/skills/algo-research/references/evaluation-protocol.md`): an adapter
+function's decisions traded causally (next open or next close, costs on
+turnover), a truncation audit that fails any lookahead, buy-and-hold and an
+exposure-matched circular-shift null, QQQ correction windows, and a scorecard
+with a suggested influence tier. Writes `docs/algorithms/evals/<slug>/`
+(`run.json`, `causality.json`, `metrics.json`, `scorecard.json`, `report.md`);
+fetches nothing. Tests: `tools/tests/test_algo_eval.py`.
 
 Shared plumbing: `harness.py` (probe scaffolding) and `session_bars.py`
 (session aggregation). `check_syntax.py` asserts every `.py` in the repo

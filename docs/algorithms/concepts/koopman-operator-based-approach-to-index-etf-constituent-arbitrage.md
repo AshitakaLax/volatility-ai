@@ -1,3 +1,29 @@
+---
+name: koopman-operator-based-approach-to-index-etf-constituent-arbitrage
+title: Koopman-operator-based approach to index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The Koopman version linearises the
+  dynamics in a lifted feature space and forecasts with the linear operator.
+kind: concept
+rank: 1660
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, ohlcv_daily, fundamentals]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman-operator-based approach to index/ETF constituent arbitrage
 
 **Concept page** · shared by **5** of the 14,225 rows of the

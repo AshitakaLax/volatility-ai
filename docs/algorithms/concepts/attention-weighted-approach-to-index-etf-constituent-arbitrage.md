@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-index-etf-constituent-arbitrage
+title: Attention-weighted approach to index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The attention version weights its
+  inputs with a learned attention network.
+kind: concept
+rank: 6100
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: tick
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to index/ETF constituent arbitrage
 
 **Concept page** · shared by **2** of the 14,225 rows of the

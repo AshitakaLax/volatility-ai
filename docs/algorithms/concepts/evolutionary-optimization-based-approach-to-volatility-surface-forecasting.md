@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-volatility-surface-forecasting
+title: Evolutionary-optimization-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The evolutionary version searches parameters or
+  weights with genetic algorithms.
+kind: concept
+rank: 1236
+family: Volatility-surface forecasting
+roles: [allocator, forecaster]
+inputs: [realized_volatility, options_chain, macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **63** of the 14,225 rows of the

@@ -1,3 +1,29 @@
+---
+name: path-signature-based-approach-to-delay-aware-portfolio-allocation
+title: Path-signature-based approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The path-signature version describes price paths
+  by their iterated-integral signatures and fits on those features.
+kind: concept
+rank: 1207
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **10** of the 14,225 rows of the

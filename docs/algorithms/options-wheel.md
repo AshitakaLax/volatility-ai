@@ -1,3 +1,30 @@
+---
+name: options-wheel
+title: Options Wheel
+description: >-
+  Sell cash-secured puts until assigned; then hold the shares and sell covered calls
+  until they are called away; repeat. It alternates the two legs whose index versions
+  (PUT, BXM) are documented.
+kind: algorithm
+id: RK284
+rank: 284
+family: Options / income
+roles: [options_structure]
+inputs: [options_chain, dividends, ohlcv_daily]
+timeframe: daily
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:wheel_select_contract, research.catalog.options:wheel_should_roll]
+related: [S1, RK281, RK282, V5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Options Wheel
 
 **Ledger ID RK284** · rank 284 of 14,225 in the

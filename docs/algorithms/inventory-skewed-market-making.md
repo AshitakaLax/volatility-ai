@@ -1,3 +1,31 @@
+---
+name: inventory-skewed-market-making
+title: Inventory-Skewed Market Making
+description: >-
+  Shift quotes against inventory: as a long position grows, lower both the bid and the
+  ask so that buying slows and selling speeds up. Avellaneda and Stoikov derive the
+  shift as a reservation price below mid in proportion to inventory, risk aversion and
+  variance; Guéant, Lehalle and Fernandez-Tapia give closed-form approximations.
+kind: algorithm
+id: RK246
+rank: 246
+family: Market microstructure / market making
+roles: [entry_level, market_making]
+inputs: [order_book_l2, quotes_l1, options_chain, realized_volatility, portfolio_state]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: [rk246_inventory_skew]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:InventorySkewLevel, research.strategies.inventory_control:inventory_skewed_level, research.strategies.inventory_control:as_reservation_price]
+related: [C-G2, C-MM1, RK274, RK245]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Inventory-Skewed Market Making
 
 **Ledger ID RK246** · rank 246 of 14,225 in the

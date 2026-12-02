@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-vector-error-correction-hawkes-strategy
+title: Fractional Order Cointegration Vector Error Correction Hawkes Strategy
+description: >-
+  Drive a fractional VECM's spread adjustments with multivariate Hawkes order-arrival
+  intensities. Fractional cointegration itself is established econometrics; I found no
+  study trading it in this form, and it inherits the short leg and the parameter
+  fragility of any spread trade.
+kind: algorithm
+id: RK142
+rank: 142
+family: Fractional time series / Point processes / Statistical arbitrage
+roles: [relative_value]
+inputs: [trades_tick, multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:fit_multivariate_hawkes, research.catalog.econometrics:fracdiff]
+related: [RK137, RK277, RK314]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Vector Error Correction Hawkes Strategy
 
 **Ledger ID RK142** · rank 142 of 14,225 in the

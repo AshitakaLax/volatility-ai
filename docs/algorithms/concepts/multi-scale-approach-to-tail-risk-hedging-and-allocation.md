@@ -1,3 +1,29 @@
+---
+name: multi-scale-approach-to-tail-risk-hedging-and-allocation
+title: Multi-scale approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The multi-scale version combines signals or estimates measured over several
+  horizons.
+kind: concept
+rank: 1623
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-scale approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

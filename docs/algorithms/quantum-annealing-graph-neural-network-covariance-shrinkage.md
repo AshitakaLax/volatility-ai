@@ -1,3 +1,31 @@
+---
+name: quantum-annealing-graph-neural-network-covariance-shrinkage
+title: Quantum Annealing Graph Neural Network Covariance Shrinkage
+description: >-
+  Choose covariance shrinkage targets with a graph neural network and optimise them on a
+  quantum annealer. Shrinkage (Ledoit-Wolf) is the baseline. GNN covariance estimators
+  appear only in work I could not read (RK232), and I found nothing for this
+  combination.
+kind: algorithm
+id: RK397
+rank: 397
+family: Quantum computing / Graph neural networks / Covariance estimation
+roles: [forecaster]
+inputs: [fundamentals, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:covariance_mask_qubo, research.catalog.quantum:masked_covariance]
+related: [RK232, RK236]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Graph Neural Network Covariance Shrinkage
 
 **Ledger ID RK397** · rank 397 of 14,225 in the

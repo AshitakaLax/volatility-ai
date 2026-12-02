@@ -1,3 +1,31 @@
+---
+name: topological-persistent-betti-curve-macro-regime-switcher
+title: Topological Persistent Betti Curve Macro Regime Switcher
+description: >-
+  Build multi-scale Betti curves from sliding correlation point clouds and switch macro
+  allocations before structural crises. It is RK255's crash warning with Betti curves in
+  place of landscape norms; the landscape version has the in-sample evidence, and the
+  CSV's reference, arXiv 2004.01234, could not be identified.
+kind: algorithm
+id: RK197
+rank: 197
+family: Topological data analysis / Regime switching / Macro strategy
+roles: [regime_filter]
+inputs: [macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:betti_curve, research.catalog.topology:stress_alert]
+related: [RK255, RK265, RK268]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Topological Persistent Betti Curve Macro Regime Switcher
 
 **Ledger ID RK197** · rank 197 of 14,225 in the

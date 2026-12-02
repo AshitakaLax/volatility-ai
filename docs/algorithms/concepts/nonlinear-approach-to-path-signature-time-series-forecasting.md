@@ -1,3 +1,29 @@
+---
+name: nonlinear-approach-to-path-signature-time-series-forecasting
+title: Nonlinear approach to path-signature time-series forecasting
+description: >-
+  Encode the ordered evolution of market data with path-signature features and forecast
+  a target from them. The nonlinear version replaces linear rules with nonlinear
+  regressions or filters.
+kind: concept
+rank: 8484
+family: Path-signature time-series forecasting
+roles: [forecaster]
+inputs: [macro_releases, order_book_l2, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK328]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to path-signature time-series forecasting
 
 **Concept page** · shared by **5** of the 14,225 rows of the

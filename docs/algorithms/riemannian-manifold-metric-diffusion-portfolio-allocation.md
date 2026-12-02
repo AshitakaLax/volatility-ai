@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-diffusion-portfolio-allocation
+title: Riemannian Manifold Metric Diffusion Portfolio Allocation
+description: >-
+  Diffuse covariance estimates along the SPD manifold's geometry so risk-parity weights
+  evolve smoothly through the cycle. Portfolio weights do not live on the SPD manifold;
+  the covariance matrix does.
+kind: algorithm
+id: RK231
+rank: 231
+family: Geometric deep learning / Riemannian geometry / Portfolio allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:metric_diffusion_risk_parity, research.catalog.spd_covariance:geodesic_smoothed_covariances]
+related: [RK230, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Diffusion Portfolio Allocation
 
 **Ledger ID RK231** · rank 231 of 14,225 in the

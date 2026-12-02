@@ -1,3 +1,31 @@
+---
+name: fama-french-five-factor-model-portfolio
+title: Fama–French Five-Factor Model Portfolio
+description: >-
+  The five-factor model explains stock returns with market, size (SMB), value (HML),
+  profitability (RMW, robust minus weak) and investment (CMA, conservative minus
+  aggressive). As a "portfolio" it means holding exposures to those factors, usually as
+  long/short spreads.
+kind: algorithm
+id: RK9
+rank: 9
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.factors:two_by_three_factor, research.catalog.factors:factor_regression]
+related: [RK13, RK15, RK48, RK58]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fama–French Five-Factor Model Portfolio
 
 **Ledger ID RK9** · rank 9 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: koopman-operator-non-linear-volatility-surface-interpolator
+title: Koopman Operator Non-Linear Volatility Surface Interpolator
+description: >-
+  Interpolate the implied-volatility surface with Koopman-linearised dynamics. The
+  Koopman/MPC entries in the ranked list have no trading evidence (RK201, RK206, RK219);
+  the nearest finance paper tuned its DMD windows in sample (Mann & Kutz 2016).
+kind: algorithm
+id: RK320
+rank: 320
+family: Operator theory / Volatility derivatives
+roles: [signal]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility]
+timeframe: intraday
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_surface_forecast]
+related: [RK321]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Non-Linear Volatility Surface Interpolator
 
 **Ledger ID RK320** · rank 320 of 14,225 in the

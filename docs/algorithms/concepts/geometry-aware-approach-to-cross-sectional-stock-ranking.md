@@ -1,3 +1,29 @@
+---
+name: geometry-aware-approach-to-cross-sectional-stock-ranking
+title: Geometry-aware approach to cross-sectional stock ranking
+description: >-
+  Score stocks against one another and form a portfolio from the ranks. The
+  geometry-aware version works on the curved space of covariance matrices or another
+  manifold.
+kind: concept
+rank: 5061
+family: Cross-sectional stock ranking
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK214, RK291, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Geometry-aware approach to cross-sectional stock ranking
 
 **Concept page** · shared by **63** of the 14,225 rows of the

@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-2-persistence-landscape-macro-fragility
+title: Persistent Homology Betti-2 Persistence Landscape Macro Fragility
+description: >-
+  Track two-dimensional voids (Betti-2) in persistence landscapes of rolling cross-asset
+  correlations as a measure of macro fragility before currency and bond crises. Gidea
+  and Katz's landscape norms, which pool all dimensions, rose before two crashes in
+  sample; I found nothing isolating this dimension, and the CSV's reference, arXiv
+  2004.01234, could not be identified.
+kind: algorithm
+id: RK403
+rank: 403
+family: Topological data analysis / Persistence landscapes / Macro risk
+roles: [signal]
+inputs: [rates_curve, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:landscape_norm_series, research.catalog.topology:tda_exposure]
+related: [RK398, RK265, RK401]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-2 Persistence Landscape Macro Fragility
 
 **Ledger ID RK403** · rank 403 of 14,225 in the

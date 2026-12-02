@@ -1,3 +1,31 @@
+---
+name: twap-execution
+title: TWAP Execution
+description: >-
+  Split a parent order into equal slices at equal intervals over a set horizon, so the
+  average fill tracks the time-weighted average price. It is the simplest execution
+  schedule, and the Almgren-Chriss optimum when the trader is indifferent to timing
+  risk.
+kind: algorithm
+id: RK363
+rank: 363
+family: Execution / market microstructure
+roles: [execution]
+inputs: [quotes_l1]
+timeframe: daily
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.leads:almgren_chriss]
+related: [RK364, RK365, RK366, RK244]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # TWAP Execution
 
 **Ledger ID RK363** · rank 363 of 14,225 in the

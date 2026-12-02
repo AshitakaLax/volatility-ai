@@ -1,3 +1,28 @@
+---
+name: dynamical-systems-geometric-approach-to-tail-risk-hedging-and-allocation
+title: Dynamical-systems/geometric approach to tail-risk hedging and allocation
+description: >-
+  Model stress with dynamical-systems or geometric methods and allocate hedges. I found
+  no study of this.
+kind: concept
+rank: 682
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [V17, N5, V11, X5, X8, RK23]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamical-systems/geometric approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **136** of the 14,225 rows of the

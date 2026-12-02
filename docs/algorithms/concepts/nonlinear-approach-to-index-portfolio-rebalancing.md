@@ -1,3 +1,29 @@
+---
+name: nonlinear-approach-to-index-portfolio-rebalancing
+title: Nonlinear approach to index portfolio rebalancing
+description: >-
+  Update constituent weights when a benchmark or target allocation changes, managing
+  tracking error, turnover and execution costs. The nonlinear version replaces linear
+  rules with nonlinear regressions or filters.
+kind: concept
+rank: 1621
+family: Index portfolio rebalancing
+roles: [sizer, allocator]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, options, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK210, X3]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to index portfolio rebalancing
 
 **Concept page** · shared by **4** of the 14,225 rows of the

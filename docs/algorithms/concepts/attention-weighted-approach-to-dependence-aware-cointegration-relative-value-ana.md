@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-dependence-aware-cointegration-relative-value-ana
+title: Attention-weighted approach to dependence-aware cointegration / relative-value analysis
+description: >-
+  Model joint and tail dependence among assets and test for a stable long-run spread
+  before taking relative-value positions. The attention version weights its inputs with
+  a learned attention network.
+kind: concept
+rank: 6140
+family: Dependence-aware cointegration / relative-value analysis
+roles: [relative_value, signal]
+inputs: [stock_universe, ohlcv_daily, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK74, RK94, RK37]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to dependence-aware cointegration / relative-value analysis
 
 **Concept page** · shared by **5** of the 14,225 rows of the

@@ -1,3 +1,34 @@
+---
+name: neural-operator-delay-differential-stochastic-volatility-calibrator
+title: Neural Operator Delay-Differential Stochastic Volatility Calibrator
+description: >-
+  Calibrate multi-factor stochastic volatility models to option prices with a neural
+  operator that also handles delay terms. Neural-network calibration of (rough)
+  volatility models is an established research line that speeds calibration by orders of
+  magnitude; the delay-differential neural-operator variant is not something I found
+  published, and the CSV's reference, arXiv 2106.09876, is a general graph
+  anomaly-detection paper ("Anomaly Detection in Dynamic Graphs via Transformer"), not a
+  finance one.
+kind: algorithm
+id: RK240
+rank: 240
+family: Neural operators / Stochastic volatility / Options pricing
+roles: [options_structure]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, rates_curve, realized_volatility, trained_model]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:NeuralCalibrator, research.catalog.derivatives:heston_call, research.catalog.derivatives:delay_sv_call]
+related: [RK289, RK283]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Delay-Differential Stochastic Volatility Calibrator
 
 **Ledger ID RK240** · rank 240 of 14,225 in the

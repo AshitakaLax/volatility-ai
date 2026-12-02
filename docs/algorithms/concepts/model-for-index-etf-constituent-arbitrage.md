@@ -1,3 +1,29 @@
+---
+name: model-for-index-etf-constituent-arbitrage
+title: Model for index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The title names no method beyond
+  "model", so this page judges the task itself.
+kind: concept
+rank: 1630
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, order_book_l2, macro_releases, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: tick
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for index/ETF constituent arbitrage
 
 **Concept page** · shared by **6** of the 14,225 rows of the

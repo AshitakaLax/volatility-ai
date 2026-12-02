@@ -1,3 +1,31 @@
+---
+name: fractional-brownian-motion-fbm-volatility-surface-arbitrage
+title: Fractional Brownian Motion (fBm) Volatility Surface Arbitrage
+description: >-
+  Price the volatility surface with a fractional (rough) volatility model and trade
+  where market quotes deviate from it. Rough volatility is well supported as a
+  description of volatility; deviations from a model surface are relative value, not
+  arbitrage.
+kind: algorithm
+id: RK379
+rank: 379
+family: Fractional calculus / Derivatives pricing
+roles: [relative_value]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:rough_vol_surface, research.catalog.derivatives:surface_relative_value]
+related: [RK303, RK297]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Brownian Motion (fBm) Volatility Surface Arbitrage
 
 **Ledger ID RK379** · rank 379 of 14,225 in the

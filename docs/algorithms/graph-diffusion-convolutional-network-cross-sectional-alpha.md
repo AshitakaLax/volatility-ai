@@ -1,3 +1,30 @@
+---
+name: graph-diffusion-convolutional-network-cross-sectional-alpha
+title: Graph Diffusion Convolutional Network Cross-Sectional Alpha
+description: >-
+  Model how shocks diffuse across a stock network with diffusion convolutions (random
+  walks on the graph), the architecture built for traffic forecasting, and predict the
+  cross-section of returns.
+kind: algorithm
+id: RK394
+rank: 394
+family: Graph neural networks / Graph diffusion / Quantitative equity
+roles: [allocator]
+inputs: [fundamentals, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:diffusion_conv_alpha, research.catalog.cross_section:diffusion_features]
+related: [RK318, RK386]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Diffusion Convolutional Network Cross-Sectional Alpha
 
 **Ledger ID RK394** · rank 394 of 14,225 in the

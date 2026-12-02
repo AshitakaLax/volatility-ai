@@ -1,3 +1,29 @@
+---
+name: cross-venue-crypto-triangular-arbitrage
+title: Cross-Venue Crypto Triangular Arbitrage
+description: >-
+  Trade a cycle of three pairs (BTC/USD → ETH/BTC → ETH/USD) when the product of
+  executable rates exceeds one after fees, within one venue or across venues.
+kind: algorithm
+id: RK278
+rank: 278
+family: Arbitrage / Crypto microstructure
+roles: [relative_value]
+inputs: [order_book_l2, quotes_l1, multi_asset_closes]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.crypto:find_arbitrage_cycle]
+related: [A7, RK83, RK279]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Venue Crypto Triangular Arbitrage
 
 **Ledger ID RK278** · rank 278 of 14,225 in the

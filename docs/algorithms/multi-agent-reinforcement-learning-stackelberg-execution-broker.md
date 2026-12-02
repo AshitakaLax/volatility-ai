@@ -1,3 +1,30 @@
+---
+name: multi-agent-reinforcement-learning-stackelberg-execution-broker
+title: Multi-Agent Reinforcement Learning Stackelberg Execution Broker
+description: >-
+  Model execution as a Stackelberg game with the RL execution agent leading and
+  market-impact followers reacting. RL execution has evidence (RK312, RK419); I found no
+  study of this specific form.
+kind: algorithm
+id: RK423
+rank: 423
+family: Reinforcement learning / Game theory / Optimal execution
+roles: [execution]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:stackelberg_execution]
+related: [RK341, RK310]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Stackelberg Execution Broker
 
 **Ledger ID RK423** · rank 423 of 14,225 in the

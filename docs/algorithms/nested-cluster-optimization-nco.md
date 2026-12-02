@@ -1,3 +1,31 @@
+---
+name: nested-cluster-optimization-nco
+title: Nested Cluster Optimization (NCO)
+description: >-
+  Cluster assets, optimise within each cluster, then optimise across the cluster
+  portfolios, to contain the instability of mean-variance optimisation. López de Prado
+  reports up to 90% lower estimation error in Monte Carlo experiments; a later empirical
+  thesis did not confirm general gains from hierarchical clustering.
+kind: algorithm
+id: RK120
+rank: 120
+family: Portfolio optimization / clustering
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [A5, RK119]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nested Cluster Optimization (NCO)
 
 **Ledger ID RK120** · rank 120 of 14,225 in the

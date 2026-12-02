@@ -1,3 +1,30 @@
+---
+name: futures-calendar-spread-mean-reversion
+title: Futures Calendar-Spread Mean Reversion
+description: >-
+  Trade the price difference between two expiries of the same future (for example, July
+  against December corn) when it leaves a range implied by carry, storage or
+  seasonality, expecting it to come back.
+kind: algorithm
+id: RK34
+rank: 34
+family: Relative value / futures
+roles: [relative_value, signal]
+inputs: [risk_free_rate, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, commodity_etfs, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:calendar_spread_positions]
+related: [RK8, RK32, RK42]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Futures Calendar-Spread Mean Reversion
 
 **Ledger ID RK34** · rank 34 of 14,225 in the

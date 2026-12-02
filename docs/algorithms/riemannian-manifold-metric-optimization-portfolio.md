@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-optimization-portfolio
+title: Riemannian Manifold Metric Optimization Portfolio
+description: >-
+  Optimise a portfolio by gradient descent on the manifold of symmetric positive
+  definite (covariance) matrices, respecting its non-Euclidean geometry. Portfolio
+  weights do not live on the SPD manifold; the covariance matrix does.
+kind: algorithm
+id: RK230
+rank: 230
+family: Geometric deep learning / Riemannian optimization / Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:riemannian_min_variance, research.catalog.spd_covariance:karcher_mean]
+related: [RK231, RK233, RK237, RK266]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Optimization Portfolio
 
 **Ledger ID RK230** · rank 230 of 14,225 in the

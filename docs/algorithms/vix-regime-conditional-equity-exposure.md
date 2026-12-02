@@ -1,3 +1,31 @@
+---
+name: vix-regime-conditional-equity-exposure
+title: VIX-Regime Conditional Equity Exposure
+description: >-
+  Change equity exposure when the VIX crosses historical percentiles. The rule can point
+  either way, and the evidence says the contrarian direction is the one with support:
+  excess returns after the VIX is above roughly its 80th–85th percentile have been much
+  higher, over 1-, 3-, 6- and 12-month horizons.
+kind: algorithm
+id: RK21
+rank: 21
+family: Regime / volatility
+roles: [regime_filter, sizer]
+inputs: [vix_family, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, volatility_etps, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.vix_bands:vix_band, research.catalog.leads:vix_term_structure_regime]
+related: [V12, Q15, N5, RK22]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # VIX-Regime Conditional Equity Exposure
 
 **Ledger ID RK21** · rank 21 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: model-for-convolutional-quantitative-stock-selector-ver-167
+title: Model for convolutional quantitative stock selector ver-167
+description: >-
+  Score stocks against one another and form a portfolio from the ranks. The
+  neural-network version fits a neural network to the task. I found no study of this
+  method on this task.
+kind: concept
+rank: 8466
+family: Quantitative stock selection (one generated name)
+roles: [forecaster]
+inputs: [stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK214, RK291, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for convolutional quantitative stock selector ver-167
 
 **Concept page** · shared by **1** of the 14,225 rows of the

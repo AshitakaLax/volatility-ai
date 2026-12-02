@@ -1,3 +1,31 @@
+---
+name: deep-generative-flow-matching-portfolio-generator
+title: Deep Generative Flow Matching Portfolio Generator
+description: >-
+  Generate return scenarios with flow matching (training a continuous normalising flow
+  by regressing its vector field) and optimise weights over them. Flow matching itself
+  is the CSV's reference (Lipman et al., 2022) and is a well-established generative
+  method; I found no study using it for portfolio allocation.
+kind: algorithm
+id: RK228
+rank: 228
+family: Generative AI / Continuous normalizing flows / Portfolio allocation
+roles: [allocator, forecaster]
+inputs: [options_chain, macro_releases, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:FlowMatching, research.catalog.generative:scenario_portfolio]
+related: [RK200]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Generative Flow Matching Portfolio Generator
 
 **Ledger ID RK228** · rank 228 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: fractional-cointegration-multiscale-wavelet-arbitrage
+title: Fractional Cointegration Multiscale Wavelet Arbitrage
+description: >-
+  Test fractional cointegration and trade the mean-reverting spread components band by
+  band after a wavelet decomposition. Fractional cointegration itself is established
+  econometrics; I found no study trading it in this form, and it inherits the short leg
+  and the parameter fragility of any spread trade.
+kind: algorithm
+id: RK158
+rank: 158
+family: Fractional calculus / Wavelets / Statistical arbitrage
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.econometrics:fracdiff, research.catalog.neural_models:causal_haar]
+related: [RK128, RK272]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Cointegration Multiscale Wavelet Arbitrage
 
 **Ledger ID RK158** · rank 158 of 14,225 in the

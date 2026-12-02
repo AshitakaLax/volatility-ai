@@ -1,3 +1,29 @@
+---
+name: copula-based-approach-to-tail-risk-hedging-and-allocation
+title: Copula-based approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The copula-based version models joint and tail dependence between assets
+  separately from each asset's own distribution.
+kind: concept
+rank: 3693
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [stock_universe, ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Copula-based approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

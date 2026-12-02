@@ -1,3 +1,31 @@
+---
+name: moving-average-z-score-reversion
+title: Moving-Average Z-Score Reversion
+description: >-
+  Standardise the distance from a rolling mean and fade extreme z-scores. It is
+  Bollinger-band reversion with the band width written as a z-score; the evidence is
+  Bollinger's (RK161): the plain rule fails after costs, the contrarian form does
+  better.
+kind: algorithm
+id: RK147
+rank: 147
+family: Mean reversion
+roles: [entry_gate, signal]
+inputs: [shorting_data, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk147_zscore]
+code: [research.strategies.signal_gates:BandReversionGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.catalog.je_suis_tm:bollinger_bands]
+related: [Q9, X4, RK161]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Moving-Average Z-Score Reversion
 
 **Ledger ID RK147** · rank 147 of 14,225 in the

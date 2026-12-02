@@ -1,3 +1,29 @@
+---
+name: graph-based-approach-to-trade-execution-optimization
+title: Graph-based approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The graph-based version represents assets as a network of
+  correlation or causality links and acts on its structure.
+kind: concept
+rank: 2048
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph-based approach to trade-execution optimization
 
 **Concept page** · shared by **61** of the 14,225 rows of the

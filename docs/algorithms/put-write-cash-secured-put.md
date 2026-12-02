@@ -1,3 +1,31 @@
+---
+name: put-write-cash-secured-put
+title: Put-Write / Cash-Secured Put
+description: >-
+  Sell puts fully collateralised by cash: collect the premium, and buy the stock at the
+  strike if assigned. The Cboe PUT index (monthly at-the-money S&P 500 puts) beat the
+  S&P 500 from 1986 to 2008 with about a third less volatility, because put sellers
+  collect the volatility risk premium.
+kind: algorithm
+id: RK282
+rank: 282
+family: Options / income
+roles: [options_structure]
+inputs: [options_chain, rates_curve, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:wheel_should_write, research.catalog.options:wheel_select_contract]
+related: [S1, RK281, RK284]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Put-Write / Cash-Secured Put
 
 **Ledger ID RK282** · rank 282 of 14,225 in the

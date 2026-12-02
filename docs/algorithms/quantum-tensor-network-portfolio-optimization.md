@@ -1,3 +1,31 @@
+---
+name: quantum-tensor-network-portfolio-optimization
+title: Quantum Tensor Network Portfolio Optimization
+description: >-
+  Represent a high-dimensional portfolio optimisation as a matrix product state and
+  solve it with tensor-network contractions, a quantum-inspired method that runs on
+  classical hardware. One study tested it alongside quantum annealers and VQE on 52
+  assets; the tensor networks and the hybrid annealer handled the largest instances.
+kind: algorithm
+id: RK223
+rank: 223
+family: Quantum computing / Tensor networks / Portfolio optimization
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:mps_portfolio, research.catalog.quantum:mps_minimize]
+related: [RK238, RK229, RK236]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Tensor Network Portfolio Optimization
 
 **Ledger ID RK223** · rank 223 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: quantum-annealing-binary-matrix-factorization-statistical-arbitrage
+title: Quantum Annealing Binary Matrix Factorization Statistical Arbitrage
+description: >-
+  Factor a stock return matrix into binary factor memberships by QUBOs on an annealer
+  and trade the independent latent factors (O'Malley et al.'s factorisation, RK270).
+kind: algorithm
+id: RK186
+rank: 186
+family: Quantum computing / Matrix factorization / Statistical arbitrage
+roles: [relative_value, allocator]
+inputs: [ohlcv_intraday, fundamentals, stock_universe, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:binary_matrix_factorization]
+related: [RK175, RK270, RK305]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Binary Matrix Factorization Statistical Arbitrage
 
 **Ledger ID RK186** · rank 186 of 14,225 in the

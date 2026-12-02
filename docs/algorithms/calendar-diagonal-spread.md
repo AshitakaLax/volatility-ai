@@ -1,3 +1,31 @@
+---
+name: calendar-diagonal-spread
+title: Calendar / Diagonal Spread
+description: >-
+  Sell a near expiry and buy a far one (diagonals also change strike) to trade the term
+  structure, time decay or direction. Vasquez finds the slope of the implied-volatility
+  term structure predicts option returns; calendar spreads themselves have only
+  practitioner coverage.
+kind: algorithm
+id: RK166
+rank: 166
+family: Options / volatility
+roles: [options_structure]
+inputs: [options_chain, rates_curve, dividends, realized_volatility, event_calendar]
+timeframe: daily
+asset_classes: [options, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK167, RK168]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Calendar / Diagonal Spread
 
 **Ledger ID RK166** · rank 166 of 14,225 in the

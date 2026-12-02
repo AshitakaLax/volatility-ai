@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-factor-risk-parity-allocation
+title: Evolutionary-optimization-based approach to factor risk-parity allocation
+description: >-
+  Search for risk-parity weights with genetic algorithms instead of convex solvers.
+  Factor risk parity itself is established (Roncalli and Weisang); I found no study
+  applying this method to it.
+kind: concept
+rank: 517
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to factor risk-parity allocation
 
 **Concept page** · shared by **62** of the 14,225 rows of the

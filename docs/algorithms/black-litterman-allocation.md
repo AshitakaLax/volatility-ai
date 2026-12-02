@@ -1,3 +1,30 @@
+---
+name: black-litterman-allocation
+title: Black–Litterman Allocation
+description: >-
+  Start from the expected returns implied by market-cap weights (the returns that would
+  make the market portfolio optimal), blend in the investor's own views with stated
+  confidence, and optimise.
+kind: algorithm
+id: RK63
+rank: 63
+family: Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:black_litterman]
+code: [research.strategies.allocator_library:black_litterman, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:black_litterman, research.catalog.allocation:black_litterman_weights]
+related: [Q13, RK60]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Black–Litterman Allocation
 
 **Ledger ID RK63** · rank 63 of 14,225 in the

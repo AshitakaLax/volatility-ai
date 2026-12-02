@@ -1,3 +1,32 @@
+---
+name: value-momentum-composite
+title: Value-Momentum Composite
+description: >-
+  Rank stocks on a blend of a value score (cheapness) and a momentum score (trailing
+  return) and hold the best combined names. The reason to blend is the strongest result
+  in the factor literature for combining: value and momentum are each rewarded, in every
+  market and asset class Asness, Moskowitz and Pedersen studied, and they are negatively
+  correlated with each other, so the combination is far steadier than either.
+kind: algorithm
+id: RK5
+rank: 5
+family: Equity factor / multi-factor
+roles: [allocator, signal]
+inputs: [fundamentals, corporate_actions, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:value_momentum]
+code: [research.strategies.allocator_library:value_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:value_momentum_composite, research.catalog.factors:rank_z]
+related: [RK6, RK48, RK65, X3, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Value-Momentum Composite
 
 **Ledger ID RK5** · rank 5 of 14,225 in the

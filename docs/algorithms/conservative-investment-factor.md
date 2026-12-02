@@ -1,3 +1,30 @@
+---
+name: conservative-investment-factor
+title: Conservative Investment Factor
+description: >-
+  Favour firms that grow their assets slowly and avoid firms expanding aggressively. It
+  is the CMA factor of the five-factor model and the investment factor of the q-factor
+  model, both built on the asset-growth effect (RK51).
+kind: algorithm
+id: RK15
+rank: 15
+family: Equity factor / fundamental
+roles: [allocator]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:conservative_investment]
+code: [research.strategies.allocator_library:conservative_investment, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:asset_growth, research.catalog.factors:two_by_three_factor]
+related: [RK9, RK51]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conservative Investment Factor
 
 **Ledger ID RK15** · rank 15 of 14,225 in the

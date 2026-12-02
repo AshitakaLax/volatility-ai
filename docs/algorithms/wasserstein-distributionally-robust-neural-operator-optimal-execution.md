@@ -1,3 +1,30 @@
+---
+name: wasserstein-distributionally-robust-neural-operator-optimal-execution
+title: Wasserstein Distributionally Robust Neural Operator Optimal Execution
+description: >-
+  Solve execution control in function space with a neural operator, against the worst
+  market-impact curve in a Wasserstein ball. Wasserstein robustness has portfolio
+  results (RK225); I found no robust execution study of this form.
+kind: algorithm
+id: RK410
+rank: 410
+family: Robust statistics / Neural operators / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:NeuralOperatorExecution]
+related: [RK370, RK326]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Neural Operator Optimal Execution
 
 **Ledger ID RK410** · rank 410 of 14,225 in the

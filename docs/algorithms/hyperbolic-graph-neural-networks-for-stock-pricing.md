@@ -1,3 +1,30 @@
+---
+name: hyperbolic-graph-neural-networks-for-stock-pricing
+title: Hyperbolic Graph Neural Networks for Stock Pricing
+description: >-
+  Embed the stock-relation graph in hyperbolic space, whose geometry suits the
+  scale-free, hub-dominated networks that stock correlations form, and run graph
+  attention there for stock selection.
+kind: algorithm
+id: RK381
+rank: 381
+family: Graph machine learning / Hyperbolic geometry / Quantitative equity
+roles: [signal]
+inputs: [fundamentals, stock_universe, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:HyperbolicGCN]
+related: [RK318, RK384, RK230]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hyperbolic Graph Neural Networks for Stock Pricing
 
 **Ledger ID RK381** · rank 381 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: quantum-approximate-optimization-algorithm-qaoa-max-cut-statistical-arbitrage
+title: Quantum Approximate Optimization Algorithm (QAOA) Max-Cut Statistical Arbitrage
+description: >-
+  Split a cointegration graph into market-neutral clusters by Max-Cut, solved with QAOA
+  (Farhi et al., the CSV's reference). The combinatorial step (partitioning, cuts,
+  independent sets) is solved just as well by classical heuristics at these sizes, and
+  the strategy needs a stock universe and short legs.
+kind: algorithm
+id: RK184
+rank: 184
+family: Quantum computing / Max-Cut / Statistical arbitrage
+roles: [relative_value, allocator]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:qaoa]
+related: [RK175, RK270, RK305]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Approximate Optimization Algorithm (QAOA) Max-Cut Statistical Arbitrage
 
 **Ledger ID RK184** · rank 184 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: cross-asset-carry-composite
+title: Cross-Asset Carry Composite
+description: >-
+  "Carry" is the return an asset earns if its price does not move: the interest-rate
+  differential for a currency, the roll yield for a commodity future, yield plus
+  roll-down for a bond, the dividend yield minus financing for an equity-index future.
+kind: algorithm
+id: RK4
+rank: 4
+family: Macro / carry
+roles: [signal]
+inputs: [futures_curve, risk_free_rate, rates_curve, fx_rates, multi_asset_closes]
+timeframe: daily
+asset_classes: [commodity_etfs, fx, futures, index_etfs, bond_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:carry_composite, research.catalog.carry_rates:fx_carry, research.catalog.carry_rates:roll_yield, research.catalog.carry_rates:bond_carry_rolldown, research.catalog.carry_rates:rank_weights]
+related: [RK28, RK30, RK32, RK42]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Asset Carry Composite
 
 **Ledger ID RK4** · rank 4 of 14,225 in the

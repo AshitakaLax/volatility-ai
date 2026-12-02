@@ -1,3 +1,29 @@
+---
+name: graph-based-approach-to-benchmark-index-tracking
+title: Graph-based approach to benchmark index tracking
+description: >-
+  Choose weights to track a target index while controlling tracking error, turnover and
+  costs; an allocation objective, not a return edge. The graph-based version represents
+  assets as a network of correlation or causality links and acts on its structure.
+kind: concept
+rank: 8486
+family: Benchmark index tracking
+roles: [signal]
+inputs: [benchmark_closes, ohlcv_daily, multi_asset_closes, order_book_l2, trades_tick, options_chain]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph-based approach to benchmark index tracking
 
 **Concept page** · shared by **5** of the 14,225 rows of the

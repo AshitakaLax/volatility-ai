@@ -1,3 +1,29 @@
+---
+name: hawkes-process-based-approach-to-trade-execution-optimization
+title: Hawkes-process-based approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The Hawkes version models events (trades, jumps, crashes) as
+  self-exciting, each event raising the near-term chance of another.
+kind: concept
+rank: 6141
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [ohlcv_daily, stock_universe, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-process-based approach to trade-execution optimization
 
 **Concept page** · shared by **5** of the 14,225 rows of the

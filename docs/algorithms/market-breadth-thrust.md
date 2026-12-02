@@ -1,3 +1,29 @@
+---
+name: market-breadth-thrust
+title: Market Breadth Thrust
+description: >-
+  Martin Zweig's breadth thrust: the 10-day exponential average of NYSE advances over
+  advances plus declines rises from below 0.40 to above 0.615 within ten sessions.
+kind: algorithm
+id: RK212
+rank: 212
+family: Market internals / timing
+roles: [sizer]
+inputs: [breadth, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk212_breadth_thrust]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:BreadthThrustSizer, research.catalog.technical_ml:zweig_breadth_thrust]
+related: [RK17, RK21]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Market Breadth Thrust
 
 **Ledger ID RK212** · rank 212 of 14,225 in the

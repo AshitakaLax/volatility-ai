@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-dynamic-cointegration-basket-selection
+title: Graph Attention Network Dynamic Cointegration Basket Selection
+description: >-
+  Build a network of cointegration relations and let a graph attention network weigh
+  them to pick baskets. The closest published work selects pairs by maximum-weight graph
+  matching on a cointegration graph, without a neural network, and reports lower
+  portfolio variance than greedy selection.
+kind: algorithm
+id: RK136
+rank: 136
+family: Graph neural networks / Cointegration / Statistical arbitrage
+roles: [relative_value]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:cointegrated_triplets, research.catalog.spd_covariance:GATShrinkage]
+related: [RK36, RK100, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Dynamic Cointegration Basket Selection
 
 **Ledger ID RK136** · rank 136 of 14,225 in the

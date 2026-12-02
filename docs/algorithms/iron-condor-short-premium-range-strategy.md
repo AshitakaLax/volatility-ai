@@ -1,3 +1,29 @@
+---
+name: iron-condor-short-premium-range-strategy
+title: Iron Condor / Short Premium Range Strategy
+description: >-
+  Sell an out-of-the-money call spread and put spread for a net credit, profiting if the
+  underlying stays in the range until expiry; the bought wings cap the loss.
+kind: algorithm
+id: RK285
+rank: 285
+family: Options / income
+roles: [options_structure]
+inputs: [options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [crypto, options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:iron_strikes, research.catalog.derivatives:iron_credit, research.catalog.derivatives:iron_payoff, research.catalog.derivatives:iron_backtest]
+related: [RK286, RK282]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Iron Condor / Short Premium Range Strategy
 
 **Ledger ID RK285** · rank 285 of 14,225 in the

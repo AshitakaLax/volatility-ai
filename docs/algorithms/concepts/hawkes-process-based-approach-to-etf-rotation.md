@@ -1,3 +1,29 @@
+---
+name: hawkes-process-based-approach-to-etf-rotation
+title: Hawkes-process-based approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The Hawkes version models events (trades,
+  jumps, crashes) as self-exciting, each event raising the near-term chance of another.
+kind: concept
+rank: 8478
+family: ETF rotation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: daily
+asset_classes: [index_etfs, stock_universe, individual_stocks]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-process-based approach to ETF rotation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

@@ -1,3 +1,29 @@
+---
+name: model-for-momentum-trend-forecasting
+title: Model for momentum/trend forecasting
+description: >-
+  Forecast direction or relative strength from past prices and turn the forecast into
+  exposure or rankings. The title names no method beyond "model", so this page judges
+  the task itself.
+kind: concept
+rank: 844
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK3, V16, X1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for momentum/trend forecasting
 
 **Concept page** · shared by **13** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: principal-component-analysis-pca-eigenportfolios-statistical-arbitrage
+title: Principal Component Analysis (PCA) Eigenportfolios Statistical Arbitrage
+description: >-
+  The same strategy as RK76, described through its building block. Each eigenvector of
+  the correlation matrix, divided by the stocks' volatilities, defines an
+  "eigenportfolio." The first is close to the market, and the next few are sector- and
+  style-like.
+kind: algorithm
+id: RK96
+rank: 96
+family: Statistical arbitrage / Factor modeling
+roles: [relative_value, allocator]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: partial
+strategy_ids: []
+code: [research.strategies.mean_reversion:s_score]
+related: [C-MR2, RK33, RK76]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Principal Component Analysis (PCA) Eigenportfolios Statistical Arbitrage
 
 **Ledger ID RK96** · rank 96 of 14,225 in the

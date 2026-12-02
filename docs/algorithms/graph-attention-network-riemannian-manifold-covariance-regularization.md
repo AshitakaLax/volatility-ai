@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-riemannian-manifold-covariance-regularization
+title: Graph Attention Network Riemannian Manifold Covariance Regularization
+description: >-
+  Clip and regularise covariance eigenvalues with graph attention on the
+  positive-definite manifold. Shrinkage is the baseline; GNN covariance estimators
+  appear only in work I could not read (RK232), and I found nothing for this
+  combination.
+kind: algorithm
+id: RK406
+rank: 406
+family: Graph neural networks / Riemannian geometry / Covariance estimation
+roles: [forecaster]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:gat_log_spectral_covariance, research.catalog.spd_covariance:log_spectral_shrinkage]
+related: [RK400, RK267, RK404]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Riemannian Manifold Covariance Regularization
 
 **Ledger ID RK406** · rank 406 of 14,225 in the

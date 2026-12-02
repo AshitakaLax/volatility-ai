@@ -1,3 +1,28 @@
+---
+name: conformal-prediction-based-approach-to-momentum-trend-forecasting
+title: Conformal-prediction-based approach to momentum/trend forecasting
+description: >-
+  Wrap a trend forecast in conformal prediction intervals, which have distribution- free
+  coverage, and trade only when the interval excludes zero or size by its width.
+kind: concept
+rank: 442
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK99, V13, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal-prediction-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **62** of the 14,225 rows of the

@@ -1,3 +1,32 @@
+---
+name: fractional-order-kalman-filter-dynamic-hedging
+title: Fractional Order Kalman Filter Dynamic Hedging
+description: >-
+  Track a pair's time-varying hedge ratio with a Kalman filter driven by fractional
+  noise. The standard random-walk Kalman hedge ratio is a well-known pairs tool (Chan);
+  the fractional variant has no trading study I could find, and the CSV's reference,
+  arXiv 1908.02345, is a condensed-matter physics paper on plasmons, unrelated to
+  trading.
+kind: algorithm
+id: RK179
+rank: 179
+family: Fractional calculus / State-space models / Statistical arbitrage
+roles: [relative_value, risk_overlay, entry_gate]
+inputs: [quotes_l1, trades_tick, multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.econometrics:kalman_hedge_ratio]
+related: [RK34, RK36]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Kalman Filter Dynamic Hedging
 
 **Ledger ID RK179** · rank 179 of 14,225 in the

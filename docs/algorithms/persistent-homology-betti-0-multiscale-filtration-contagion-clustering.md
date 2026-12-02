@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-0-multiscale-filtration-contagion-clustering
+title: Persistent Homology Betti-0 Multiscale Filtration Contagion Clustering
+description: >-
+  Track how clusters of assets merge as the correlation-distance threshold rises
+  (zero-dimensional persistence), and flag contagion when clusters fuse suddenly.
+  Betti-0 persistence of a distance filtration is exactly the merge heights of
+  single-linkage hierarchical clustering, so this is a single-linkage dendrogram watched
+  over time.
+kind: algorithm
+id: RK269
+rank: 269
+family: Topological data analysis / Clustering / Risk management
+roles: [allocator, risk_overlay]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:contagion_guard]
+code: [research.strategies.allocators:contagion_guard, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.hrp:hrp_weights]
+related: [A5, RK262, RK60]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-0 Multiscale Filtration Contagion Clustering
 
 **Ledger ID RK269** · rank 269 of 14,225 in the

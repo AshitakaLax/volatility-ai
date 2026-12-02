@@ -1,3 +1,30 @@
+---
+name: heikin-ashi-trend-filter
+title: Heikin-Ashi Trend Filter
+description: >-
+  Heikin-Ashi ("average bar") candles replace each bar with a smoothed synthetic one:
+  the close is the bar's OHLC average and the open is the midpoint of the previous
+  synthetic candle.
+kind: algorithm
+id: RK71
+rank: 71
+family: Trend / breakout
+roles: [signal, regime_filter, entry_gate]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.trend_regimes:heikin_ashi_risk_on]
+related: [Q3, RK46, RK70]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Heikin-Ashi Trend Filter
 
 **Ledger ID RK71** · rank 71 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: continuous-time-mean-field-portfolio-game-with-competition
+title: Continuous-Time Mean-Field Portfolio Game with Competition
+description: >-
+  Solve for Nash-equilibrium allocations when fund managers care about performance
+  relative to their peers' average. Lacker and Zariphopoulou give explicit equilibria:
+  competition pushes CARA managers into more risk; CRRA managers may over- or
+  under-invest.
+kind: algorithm
+id: RK125
+rank: 125
+family: Game Theory / Mean-field games / Portfolio theory
+roles: [allocator]
+inputs: [multi_asset_closes, benchmark_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK368]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Continuous-Time Mean-Field Portfolio Game with Competition
 
 **Ledger ID RK125** · rank 125 of 14,225 in the

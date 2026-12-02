@@ -1,3 +1,30 @@
+---
+name: neural-rough-path-signature-delay-differential-cointegration-spread-model
+title: Neural Rough Path Signature Delay-Differential Cointegration Spread Model
+description: >-
+  Embed cointegrated spread paths by their signatures and model them with neural delay
+  differential equations. Signature trading has a clean mean-variance theory (RK328); I
+  found no spread-trading study combining it with delay equations.
+kind: algorithm
+id: RK140
+rank: 140
+family: Rough path theory / Delay differential equations / Statistical arbitrage
+roles: [relative_value]
+inputs: [trades_tick, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:signature_trading]
+related: [RK328, RK330]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Path Signature Delay-Differential Cointegration Spread Model
 
 **Ledger ID RK140** · rank 140 of 14,225 in the

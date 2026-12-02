@@ -1,3 +1,30 @@
+---
+name: spectral-approach-to-momentum-trend-forecasting
+title: Spectral approach to momentum/trend forecasting
+description: >-
+  Decompose prices into frequency components and forecast the trend from the
+  low-frequency part. Spectral methods are established for measuring risk across
+  horizons (spectral betas), but I found no study testing a spectral trend forecast
+  against plain time-series momentum.
+kind: concept
+rank: 444
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, multi_asset_closes, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK1, RK315]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spectral approach to momentum/trend forecasting
 
 **Concept page** · shared by **66** of the 14,225 rows of the

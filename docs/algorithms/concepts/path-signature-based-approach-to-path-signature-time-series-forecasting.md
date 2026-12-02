@@ -1,3 +1,29 @@
+---
+name: path-signature-based-approach-to-path-signature-time-series-forecasting
+title: Path-signature-based approach to path-signature time-series forecasting
+description: >-
+  Encode the ordered evolution of market data with path-signature features and forecast
+  a target from them. The path-signature version describes price paths by their
+  iterated-integral signatures and fits on those features.
+kind: concept
+rank: 8501
+family: Path-signature time-series forecasting
+roles: [forecaster]
+inputs: [macro_releases, stock_universe, order_book_l2, positioning, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, sector_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK328]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to path-signature time-series forecasting
 
 **Concept page** · shared by **10** of the 14,225 rows of the

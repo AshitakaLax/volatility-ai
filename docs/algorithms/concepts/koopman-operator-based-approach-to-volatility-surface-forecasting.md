@@ -1,3 +1,29 @@
+---
+name: koopman-operator-based-approach-to-volatility-surface-forecasting
+title: Koopman-operator-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The Koopman version linearises the dynamics in a
+  lifted feature space and forecasts with the linear operator.
+kind: concept
+rank: 3702
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, ohlcv_daily, fundamentals, stock_universe]
+timeframe: daily
+asset_classes: [options, individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman-operator-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **5** of the 14,225 rows of the

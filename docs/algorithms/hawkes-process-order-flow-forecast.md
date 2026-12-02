@@ -1,3 +1,30 @@
+---
+name: hawkes-process-order-flow-forecast
+title: Hawkes-Process Order-Flow Forecast
+description: >-
+  Model order arrivals, cancellations and trades as Hawkes processes, in which each
+  event raises the short-term rate of further events of the same and other types, and
+  use the fitted intensities to forecast near-term flow for quoting or direction.
+kind: algorithm
+id: RK248
+rank: 248
+family: Market microstructure / point process
+roles: [forecaster]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:order_flow_forecast, research.catalog.point_processes:fit_multivariate_hawkes]
+related: [RK277, RK259, RK289]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-Process Order-Flow Forecast
 
 **Ledger ID RK248** · rank 248 of 14,225 in the

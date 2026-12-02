@@ -1,3 +1,30 @@
+---
+name: opening-range-breakout-orb
+title: Opening Range Breakout (ORB)
+description: >-
+  Trade the break of the first minutes' high or low. Zarattini, Barbon and Aziz report
+  large net profits on "stocks in play" (unusually high volume on news); an independent
+  replication on five index CFDs reproduced the gross edge and found nothing net.
+kind: algorithm
+id: RK110
+rank: 110
+family: Trend / breakout
+roles: [entry_gate, signal, regime_filter]
+inputs: [ohlcv_intraday, realized_volatility, event_calendar, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk110_orb]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:OpeningRangeGate, research.catalog.trend_following:orb_trade, research.strategies.entry_gates:BreakdownGate]
+related: [C-M2, N2, RK70]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Opening Range Breakout (ORB)
 
 **Ledger ID RK110** · rank 110 of 14,225 in the

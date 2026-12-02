@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-wasserstein-robust-allocation
+title: Riemannian Manifold Metric Wasserstein Robust Allocation
+description: >-
+  Combine a Wasserstein ambiguity set with Riemannian descent on the covariance manifold
+  for distributionally robust allocation. Portfolio weights do not live on the SPD
+  manifold; the covariance matrix does.
+kind: algorithm
+id: RK233
+rank: 233
+family: Geometric deep learning / Riemannian geometry / Robust portfolio allocation
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:riemannian_wdro_weights, research.catalog.spd_covariance:gelbrich_worst_variance]
+related: [RK225, RK230, RK88]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Wasserstein Robust Allocation
 
 **Ledger ID RK233** · rank 233 of 14,225 in the

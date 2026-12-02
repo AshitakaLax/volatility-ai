@@ -1,3 +1,32 @@
+---
+name: dynamic-copula-vine-regularized-factor-allocation
+title: Dynamic Copula-Vine Regularized Factor Allocation
+description: >-
+  Model the dependence between factor or asset returns with regularised vine copulas,
+  which capture asymmetric tail dependence, and allocate on that model. For
+  CVaR-minimising portfolios of 3 to 12 assets, a Clayton canonical vine copula gave the
+  best outcomes among elliptical and asymmetric copulas, and the authors conclude it is
+  worth the complexity for larger portfolios.
+kind: algorithm
+id: RK296
+rank: 296
+family: Vine copulas / Regularization / Multi-factor allocation
+roles: [allocator]
+inputs: [fundamentals, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:vine_copula_cvar]
+code: [research.strategies.allocator_library:vine_copula_cvar, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:vine_cvar_weights]
+related: [RK74, RK94, RK53]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Copula-Vine Regularized Factor Allocation
 
 **Ledger ID RK296** · rank 296 of 14,225 in the

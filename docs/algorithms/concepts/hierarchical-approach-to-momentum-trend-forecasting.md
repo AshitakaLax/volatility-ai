@@ -1,3 +1,29 @@
+---
+name: hierarchical-approach-to-momentum-trend-forecasting
+title: Hierarchical approach to momentum/trend forecasting
+description: >-
+  Forecast direction or relative strength from past prices and turn the forecast into
+  exposure or rankings. The hierarchical version organises assets or states in a tree
+  and allocates or pools estimates down it.
+kind: concept
+rank: 1191
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [stock_universe, multi_asset_closes, ohlcv_daily, rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK3, V16, X1]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical approach to momentum/trend forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

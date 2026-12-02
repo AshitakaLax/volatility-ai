@@ -1,3 +1,31 @@
+---
+name: low-p-e-value-screen
+title: Low P/E Value Screen
+description: >-
+  Buy stocks with low price-to-earnings ratios, typically after excluding losses and
+  screening for leverage and profitability. Basu's 1977 test was one of the first
+  challenges to market efficiency: low-P/E NYSE portfolios beat high-P/E ones by about
+  six or seven percent a year over roughly 1957–1971.
+kind: algorithm
+id: RK57
+rank: 57
+family: Factor / systematic equity
+roles: [allocator, signal]
+inputs: [fundamentals, earnings_surprises, corporate_actions, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:low_pe]
+code: [research.strategies.allocator_library:low_pe, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:low_pe_screen]
+related: [RK48, RK5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Low P/E Value Screen
 
 **Ledger ID RK57** · rank 57 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: risk-parity-equal-risk-contribution
+title: Risk Parity / Equal Risk Contribution
+description: >-
+  Weight assets so each contributes the same share of portfolio risk, then (in the
+  classic form) lever the whole book up to a target volatility.
+kind: algorithm
+id: RK61
+rank: 61
+family: Portfolio construction
+roles: [allocator]
+inputs: [risk_free_rate, multi_asset_closes, realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:equal_risk_contribution]
+code: [research.strategies.allocators:equal_risk_contribution, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.hrp:hrp_weights]
+related: [A5, RK56, RK60, RK95, RK99]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Risk Parity / Equal Risk Contribution
 
 **Ledger ID RK61** · rank 61 of 14,225 in the

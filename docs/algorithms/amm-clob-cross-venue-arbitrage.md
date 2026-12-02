@@ -1,3 +1,29 @@
+---
+name: amm-clob-cross-venue-arbitrage
+title: AMM / CLOB Cross-Venue Arbitrage
+description: >-
+  Buy on whichever of an automated market maker pool or a centralised order book is
+  cheaper and sell on the other, when the gap beats fees, gas and slippage.
+kind: algorithm
+id: RK298
+rank: 298
+family: Crypto / decentralized market structure
+roles: [relative_value]
+inputs: [ohlcv_daily]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.defi:optimal_arbitrage, research.catalog.defi:simulate_arbitrage, research.catalog.defi:lvr_rate]
+related: [RK299, RK278]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # AMM / CLOB Cross-Venue Arbitrage
 
 **Ledger ID RK298** · rank 298 of 14,225 in the

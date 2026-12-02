@@ -1,3 +1,29 @@
+---
+name: entropy-regularized-approach-to-delay-aware-portfolio-allocation
+title: Entropy-regularized approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The entropy-regularised version penalises
+  concentrated weights or forecasts, pulling them toward uniform.
+kind: concept
+rank: 1294
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Entropy-regularized approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **62** of the 14,225 rows of the

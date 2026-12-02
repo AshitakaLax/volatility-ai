@@ -1,3 +1,29 @@
+---
+name: model-for-trade-execution-optimization
+title: Model for trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The title names no method beyond "model", so this page judges the
+  task itself.
+kind: concept
+rank: 7414
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, event_calendar, rates_curve]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs, options, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for trade-execution optimization
 
 **Concept page** · shared by **8** of the 14,225 rows of the

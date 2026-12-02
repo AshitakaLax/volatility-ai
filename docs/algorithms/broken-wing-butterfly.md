@@ -1,3 +1,30 @@
+---
+name: broken-wing-butterfly
+title: Broken-Wing Butterfly
+description: >-
+  Use unequal wing widths in a butterfly to tilt it directionally or reduce its cost. It
+  is a payoff shape, not a strategy with a premium of its own, and I found only
+  practitioner coverage.
+kind: algorithm
+id: RK173
+rank: 173
+family: Options / asymmetric convexity
+roles: [options_structure]
+inputs: [quotes_l1, options_chain, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, options, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK286]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Broken-Wing Butterfly
 
 **Ledger ID RK173** · rank 173 of 14,225 in the

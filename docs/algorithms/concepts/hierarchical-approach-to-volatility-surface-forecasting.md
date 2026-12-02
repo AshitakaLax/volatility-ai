@@ -1,3 +1,29 @@
+---
+name: hierarchical-approach-to-volatility-surface-forecasting
+title: Hierarchical approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The hierarchical version organises assets or states
+  in a tree and allocates or pools estimates down it.
+kind: concept
+rank: 8392
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, macro_releases, stock_universe]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical approach to volatility-surface forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

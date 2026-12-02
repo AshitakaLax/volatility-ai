@@ -1,3 +1,31 @@
+---
+name: persistent-homology-betti-2-3d-void-macro-stress-predictor
+title: Persistent Homology Betti-2 3D Void Macro Stress Predictor
+description: >-
+  Track two-dimensional voids (Betti-2) in multi-asset correlation point clouds as a
+  sign of higher-order dependence collapse before crises. The core evidence is Gidea and
+  Katz (2018): landscape norms of four US indices' returns grew before the dot-com and
+  Lehman crashes.
+kind: algorithm
+id: RK265
+rank: 265
+family: Topological data analysis / Macro risk management
+roles: [risk_overlay, forecaster]
+inputs: [macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:betti2_macro_stress, research.catalog.topology:delay_embedding]
+related: [RK254, RK255, RK262, RK268, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-2 3D Void Macro Stress Predictor
 
 **Ledger ID RK265** · rank 265 of 14,225 in the

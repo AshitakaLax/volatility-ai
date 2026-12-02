@@ -1,3 +1,31 @@
+---
+name: koopman-operator-model-predictive-control-portfolio-rebalancing
+title: Koopman Operator Model Predictive Control Portfolio Rebalancing
+description: >-
+  Linearise multi-asset dynamics with a Koopman dictionary and plan multi-period
+  rebalancing under turnover limits with MPC. The Koopman/MPC entries in the list have
+  no trading evidence (RK201, RK206); the nearest finance paper tuned its DMD windows in
+  sample.
+kind: algorithm
+id: RK415
+rank: 415
+family: Operator theory / Model predictive control / Portfolio rebalancing
+roles: [sizer, allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_mpc_allocation]
+related: [RK206, RK409]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Portfolio Rebalancing
 
 **Ledger ID RK415** · rank 415 of 14,225 in the

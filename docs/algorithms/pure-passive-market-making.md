@@ -1,3 +1,29 @@
+---
+name: pure-passive-market-making
+title: Pure Passive Market Making
+description: >-
+  Rest a bid and an ask at set distances from the mid-price and refresh them on a timer
+  or price move, earning the spread when both sides fill.
+kind: algorithm
+id: RK245
+rank: 245
+family: Market microstructure / market making
+roles: [market_making]
+inputs: [order_book_l2, quotes_l1, portfolio_state, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.strategies.inventory_control:as_quotes, research.strategies.inventory_control:glft_quotes]
+related: [C-MM1, C-MM2, RK246, RK274, V5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Pure Passive Market Making
 
 **Ledger ID RK245** · rank 245 of 14,225 in the

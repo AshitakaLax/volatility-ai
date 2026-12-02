@@ -1,3 +1,29 @@
+---
+name: neural-jump-diffusion-hawkes-point-process-shock-detector
+title: Neural Jump-Diffusion Hawkes Point Process Shock Detector
+description: >-
+  Learn a latent state that evolves continuously and jumps at events whose intensity is
+  a neural network (a neural jump SDE), and flag shocks when the intensity spikes.
+kind: algorithm
+id: RK333
+rank: 333
+family: Point process / Neural SDEs / Market microstructure
+roles: [signal]
+inputs: [quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:NeuralHawkes, research.catalog.point_processes:neural_jump_sde_path]
+related: [RK314, RK338]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Jump-Diffusion Hawkes Point Process Shock Detector
 
 **Ledger ID RK333** · rank 333 of 14,225 in the

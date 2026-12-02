@@ -1,3 +1,30 @@
+---
+name: extreme-value-theory-evt-dynamic-tail-risk-hedge
+title: Extreme Value Theory (EVT) Dynamic Tail-Risk Hedge
+description: >-
+  Fit a generalised Pareto distribution to the tail of returns (after GARCH filtering,
+  as McNeil and Frey do), forecast VaR and expected shortfall, and buy out-of-the-money
+  puts when tail risk spikes.
+kind: algorithm
+id: RK130
+rank: 130
+family: Quantitative risk management / Tail risk
+roles: [sizer, risk_overlay, signal]
+inputs: [options_chain, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk130_evt]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:EvtSizer, research.catalog.concepts:pot_var_es, research.catalog.concepts:tail_budget_exposure]
+related: [V17, N5, RK133]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Extreme Value Theory (EVT) Dynamic Tail-Risk Hedge
 
 **Ledger ID RK130** · rank 130 of 14,225 in the

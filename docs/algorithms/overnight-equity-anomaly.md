@@ -1,3 +1,31 @@
+---
+name: overnight-equity-anomaly
+title: Overnight Equity Anomaly
+description: >-
+  Hold from the close to the next open, isolating overnight returns. US equity returns
+  since the 1990s have accrued largely overnight, and Lou, Polk and Skouras show a "tug
+  of war": momentum profits accrue overnight, most other anomaly profits intraday,
+  usually with opposite signs in the other half of the day.
+kind: algorithm
+id: RK154
+rank: 154
+family: Seasonality / intraday
+roles: [entry_gate, signal]
+inputs: [ohlcv_intraday, dividends, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk154_overnight]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:OvernightGate, research.catalog.leads:overnight_intraday]
+related: [RK69]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Overnight Equity Anomaly
 
 **Ledger ID RK154** · rank 154 of 14,225 in the

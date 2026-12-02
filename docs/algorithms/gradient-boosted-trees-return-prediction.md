@@ -1,3 +1,30 @@
+---
+name: gradient-boosted-trees-return-prediction
+title: Gradient-Boosted Trees Return Prediction
+description: >-
+  Boosted decision trees predict returns, probabilities or ranks from technical,
+  fundamental or macro features. They are among the best cross-sectional forecasters in
+  the academic comparisons.
+kind: algorithm
+id: RK291
+rank: 291
+family: Machine learning
+roles: [forecaster]
+inputs: [corporate_actions, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures, individual_stocks, stock_universe]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.ml.reachability_sizing:MLReachabilitySizing, research.ml.regime_scaled_sizing:MLRegimeScaledSizing, research.ml.meta_label_sizing:MetaLabelSizing]
+related: [V13, V14, RK290, RK214]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Gradient-Boosted Trees Return Prediction
 
 **Ledger ID RK291** · rank 291 of 14,225 in the

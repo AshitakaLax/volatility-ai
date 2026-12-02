@@ -1,3 +1,29 @@
+---
+name: diffusion-model-based-approach-to-volatility-surface-forecasting
+title: Diffusion-model-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The diffusion-model version trains a denoising
+  generative model and samples scenarios or forecasts from it.
+kind: concept
+rank: 3689
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, ohlcv_daily, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [options, individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Diffusion-model-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **5** of the 14,225 rows of the

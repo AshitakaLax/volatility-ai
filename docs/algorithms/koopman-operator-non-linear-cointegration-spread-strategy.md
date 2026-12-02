@@ -1,3 +1,32 @@
+---
+name: koopman-operator-non-linear-cointegration-spread-strategy
+title: Koopman Operator Non-Linear Cointegration Spread Strategy
+description: >-
+  Lift a nonlinear cointegration relation into linear coordinates with a Koopman
+  dictionary and trade mean reversion there. The nearest finance evidence is Mann and
+  Kutz's DMD trading, tuned in sample; the CSV's reference, arXiv 2004.05678, is a
+  mathematical-physics paper ("Stable polynomials and crystalline measures"), unrelated
+  to trading.
+kind: algorithm
+id: RK159
+rank: 159
+family: Operator theory / Cointegration / Statistical arbitrage
+roles: [relative_value]
+inputs: [futures_curve, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_spread_position]
+related: [RK201, RK203, RK219]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Non-Linear Cointegration Spread Strategy
 
 **Ledger ID RK159** · rank 159 of 14,225 in the

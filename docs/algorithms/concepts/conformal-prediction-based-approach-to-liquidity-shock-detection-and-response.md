@@ -1,3 +1,29 @@
+---
+name: conformal-prediction-based-approach-to-liquidity-shock-detection-and-response
+title: Conformal-prediction-based approach to liquidity-shock detection and response
+description: >-
+  Estimate when spreads, depth or order-flow intensity may deteriorate and adapt trade
+  size, timing or order placement. The conformal version wraps a forecast in
+  distribution-free prediction intervals and acts only when the interval is decisive.
+kind: concept
+rank: 1863
+family: Liquidity-shock detection and response
+roles: [forecaster]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK247, RK244, RK59]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal-prediction-based approach to liquidity-shock detection and response
 
 **Concept page** · shared by **63** of the 14,225 rows of the

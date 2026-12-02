@@ -1,3 +1,30 @@
+---
+name: cross-sectional-momentum
+title: Cross-Sectional Momentum
+description: >-
+  Rank a set of assets by trailing return and hold the leaders, optionally shorting the
+  laggards. It is the general form of which 12–1 stock momentum (RK6), sector rotation
+  (RK19) and factor momentum (RK65) are instances.
+kind: algorithm
+id: RK7
+rank: 7
+family: Trend / momentum
+roles: [allocator, signal, regime_filter]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, commodity_etfs, fx, futures, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:cross_sectional_momentum]
+code: [research.strategies.allocators:cross_sectional_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, tools/rotation.py]
+related: [X3, RK3, RK6, RK19, RK65]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Sectional Momentum
 
 **Ledger ID RK7** · rank 7 of 14,225 in the

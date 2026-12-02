@@ -1,3 +1,31 @@
+---
+name: short-term-stock-reversal
+title: Short-Term Stock Reversal
+description: >-
+  Buy last week's or month's losers and sell the winners. Short-term reversal is one of
+  the oldest anomalies (Jegadeesh 1990; Lehmann 1990), and Nagel shows its returns
+  behave like the returns to liquidity provision, spiking when liquidity evaporates in
+  turmoil.
+kind: algorithm
+id: RK151
+rank: 151
+family: Mean reversion / cross-sectional
+roles: [allocator, signal]
+inputs: [shorting_data, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.strategies.mean_reversion:contrarian_weights, research.strategies.mean_reversion:decayed_reversal_scores]
+related: [C-MR1, RK90]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Short-Term Stock Reversal
 
 **Ledger ID RK151** · rank 151 of 14,225 in the

@@ -1,0 +1,416 @@
+# Vocabulary for the YAML frontmatter on every page in docs/algorithms/
+# (<slug>.md and concepts/<slug>.md).
+#
+#   python tools/algorithm_index.py validate   # every page against this file
+#   python tools/algorithm_index.py build      # regenerate INDEX.md from the frontmatter
+#   python tools/algorithm_index.py inputs ohlcv_daily vix_term_structure --symbols TQQQ
+#
+# Add a value here first, then use it on a page: the validator rejects any
+# role, asset class, input, fit or tier that is not listed. The algo-research
+# skill (.claude/skills/algo-research/) explains how each field is decided.
+version: 1
+
+# --------------------------------------------------------------------------
+# Frontmatter fields, in the order pages write them. Flat on purpose: every
+# list is a one-line flow list, so `grep -l "inputs:.*vix" docs/algorithms/*.md`
+# finds pages without a YAML parser.
+fields:
+  name: {required: true, about: "the page's file slug, as a skill's name is its folder"}
+  title: {required: true, about: "the algorithm's display name"}
+  description:
+    required: true
+    about: >-
+      What it does and when to reach for it, in at most ~80 words: the rule in
+      one sentence, the role it plays, the inputs it needs and where it works.
+      Written for an agent deciding whether to open the page.
+  kind: {required: true, about: "algorithm | concept"}
+  id: {required: false, about: "ledger ID (RK<n>, X<n>, C-...); algorithms only"}
+  rank: {required: false, about: "Potential Effectiveness Rank in the CSV import (1 = strongest); a concept's best-ranked member"}
+  family: {required: true, about: "the CSV's Algorithm Family, or a concept's task"}
+  roles: {required: true, about: "how it influences the outcome; see roles below"}
+  inputs: {required: true, about: "input structures it needs to decide; see inputs below"}
+  timeframe: {required: true, about: "the bar or cadence it decides on; see timeframes"}
+  asset_classes: {required: true, about: "where it can work (published or mechanism); see asset_classes"}
+  project_fit: {required: true, about: "verdict under the owner's rules (docs/algorithm_ledger.md §1)"}
+  implemented: {required: true, about: "from docs/algorithms/implementation_status.csv"}
+  strategy_ids: {required: false, about: "selectable ids: rk<N>_<signal> strategies, portfolio-book allocators"}
+  code: {required: false, about: "module:qualname references, as implementation_status.csv cites them"}
+  related: {required: false, about: "ledger IDs or page slugs of related or equivalent algorithms"}
+  evidence: {required: true, about: "strength of the published evidence; see evidence"}
+  influence_tier: {required: true, about: "from an isolated evaluation; unrated until one is run"}
+  influence_score: {required: false, about: "the scorecard's skill score, -100..100; null until evaluated"}
+  evaluated: {required: false, about: "date of the last isolated evaluation (YYYY-MM-DD)"}
+  doc_status: {required: true, about: "migrated | researched | evaluated"}
+  updated: {required: true, about: "date the frontmatter was last written (YYYY-MM-DD)"}
+
+kinds:
+  algorithm: one specific algorithm (ranks 1-425 of the import, or a ledger entry)
+  concept: a description shared by many title-reconstructed rows (concepts/)
+
+doc_status:
+  migrated: >-
+    Frontmatter derived mechanically by `tools/algorithm_index.py migrate` from the
+    page's header table, the CSV import and implementation_status.csv. roles,
+    inputs, timeframe and asset_classes are KEYWORD GUESSES from the CSV's free
+    text: verify them before relying on them.
+  researched: >-
+    The algo-research skill has checked every field against the sources and the
+    code, and the body follows the template (inputs, influence, utilization,
+    asset compatibility, references).
+  evaluated: >-
+    Researched, plus an isolated evaluation across the asset spread with a judge
+    verdict, under docs/algorithms/evals/<slug>/.
+
+# --------------------------------------------------------------------------
+# How an algorithm influences the outcome. A page lists every role it can
+# play (most have one or two); its body says which this project uses.
+roles:
+  signal: Directional view on one asset (long / flat / short) traded on its own.
+  regime_filter: >-
+    Switches a whole strategy on or off, or between sleeves, from a market state.
+    Here it may liquidate lots through the regime exit (allow_signal_exit).
+  entry_gate: Pauses or permits another strategy's new buys; never sells (signal_library "gate").
+  sizer: Scales the size of each new position (volatility targeting, Kelly, signal_library "sizer").
+  entry_level: Moves the price at which buys trigger (signal_library "level").
+  exit_rule: Decides when, and how much, to sell (targets, trailing, time or signal exits).
+  allocator: Sets weights across several assets (portfolio_book allocators).
+  risk_overlay: Book-level de-risking from the book's own state (drawdown governor, exposure caps).
+  forecaster: >-
+    Estimates something other components consume (volatility, covariance, a return
+    distribution, regime probabilities); not a trading rule by itself.
+  execution: How an order is placed (limit vs market, slicing, timing); changes cost, not exposure.
+  relative_value: Trades a spread, pair or basket against another leg (needs a short leg).
+  market_making: Quotes both sides and earns the spread (needs two-sided quoting).
+  options_structure: Holds option positions (income, hedges, volatility trades).
+
+timeframes:
+  tick: decides on individual trades, quotes or book events
+  intraday: decides within the session on minute bars
+  daily: decides once per session, usually at the close, acting the next session
+  weekly: rebalances weekly
+  monthly: rebalances monthly or slower
+  event: fires on dated events (earnings, filings, macro releases)
+
+# --------------------------------------------------------------------------
+# Where an algorithm can work. `scope` is the owner's rule (ledger §1):
+# in = tradeable here, out = needs an instrument or exit the rules exclude.
+asset_classes:
+  index_etfs: {scope: in, about: "broad index funds and ETFs (SPY, QQQ, IWM, RSP)"}
+  leveraged_etfs: {scope: in, about: "long leveraged ETFs (TQQQ, SOXL, UPRO); this project's main instrument"}
+  sector_etfs: {scope: in, about: "sector and industry ETFs (XLK, XLE, SMH)"}
+  bond_etfs: {scope: in, about: "Treasury and credit ETFs (TLT, IEF, SHY, LQD)"}
+  commodity_etfs: {scope: in, about: "commodity ETFs (GLD, SLV, USO, DBC)"}
+  currency_etfs: {scope: in, about: "currency ETFs (UUP, FXE, FXY)"}
+  individual_stocks: {scope: in, about: "single names traded one at a time (AAPL, NVDA)"}
+  stock_universe: {scope: in, about: "cross-sectional ranking over many stocks; needs a survivorship-free universe (engine/roadmap.md §5)"}
+  futures: {scope: out, about: "index, rate, commodity and currency futures"}
+  options: {scope: out, about: "listed options on stocks, ETFs or indices"}
+  fx: {scope: out, about: "spot and forward currency markets"}
+  crypto: {scope: out, about: "spot crypto, perpetuals and DeFi venues"}
+  volatility_etps: {scope: out, about: "VIX futures ETPs (VIXY, UVXY, SVXY)"}
+  inverse_etfs: {scope: out, about: "inverse and short ETFs (SQQQ, SH)"}
+
+# --------------------------------------------------------------------------
+project_fit:
+  in_use: the project trades it, or it is part of a measured configuration
+  worth_testing: fits the rules and has published evidence on its task; not yet measured here
+  candidate: fits the rules in some form (often a long-only or long-or-cash variant); evidence thin or untested
+  reference_only: fits the rules but adds nothing the repository lacks, or its evidence is weak; kept for reference
+  not_useful: no evidence in finance for the method, or it fits too poorly to matter
+  out_of_scope: needs shorts, options, futures, crypto, loss exits or other excluded instruments as published
+  rejected: argued or measured against, on evidence or mechanism
+
+implemented:
+  "yes": wired into a strategy, gate, regime or book that can run on real data
+  partial: some of the rule is wired; see implementation_status.csv's note
+  research: standalone research code in research/catalog/, tested on synthetic data, not wired
+  "no": no code here
+
+evidence:
+  strong: several peer-reviewed or replicated studies on the task, out of sample
+  published: at least one published evaluation of the rule or a close variant
+  thin: a cited reference that could not be identified or read (README "Needs more info")
+  none: no published evaluation found (README "Unable to find more details")
+
+# Ordered from most to least influence; scores and thresholds in
+# .claude/skills/algo-research/references/influence-ranking.md.
+influence_tiers:
+  decisive: changes the project objective by a large margin, beats the timing null on most core assets, robust
+  strong: clear, robust improvement over the null on most core assets
+  moderate: real but smaller or narrower improvement (some assets, some regimes)
+  marginal: a weak effect, inside the noise on most assets
+  negligible: indistinguishable from the exposure-matched null
+  harmful: reliably worse than the null or the baseline on the project objective
+  unrated: not evaluated yet
+  invalid: an evaluation was attempted but failed the causality audit or lacked data
+
+# --------------------------------------------------------------------------
+# Input structures: everything an algorithm here can decide on.
+#   repo: available  the repository holds or derives it
+#         fetchable  a repository fetcher pulls it from a free public source
+#         file_only  strategies read it from a CSV the user supplies; nothing fetches it
+#         missing    the repository has no way to get it (see `roadmap`)
+#   check: what `tools/algorithm_index.py inputs` looks for in this checkout:
+#         warehouse  the symbol's minute bars in the warehouse lake
+#         external   data/external/<provider>_<key>.csv ({SYMBOL} is substituted)
+#         module     a repository file that computes or holds it
+#   pit:  the point-in-time rule; a backtest that breaks it leaks the future.
+inputs:
+  # ---- prices and volume
+  ohlcv_daily:
+    label: Daily OHLCV bars
+    repo: available
+    where: >-
+      Warehouse minute bars resampled to sessions (engine/warehouse/bars.py:load_frame);
+      daily closes only from tools/fetch_market_inputs.py --provider yahoo
+      (data/external/yahoo_<SYMBOL>.csv).
+    check: {warehouse: true, external: ["yahoo_{SYMBOL}"]}
+    obtain: >-
+      python cli.py fetch-data --symbol SYM --days N (Alpaca, needs credentials), then
+      python tools/build_warehouse.py --ingest SYM; or, closes only,
+      python tools/fetch_market_inputs.py --provider yahoo --category benchmark bond commodity constituent crypto
+    pit: a session's bar is known after its close; act on it the next session
+  ohlcv_intraday:
+    label: Minute bars
+    repo: available
+    where: warehouse lake warehouse/ohlcv/ticker=SYM/ (a handful of funds, about a decade each)
+    check: {warehouse: true}
+    obtain: python cli.py fetch-data --symbol SYM --days N --timeframe 1Min, then tools/build_warehouse.py --ingest SYM
+    pit: a bar is known after it closes; decide on bar t, fill no earlier than bar t+1
+  multi_asset_closes:
+    label: Daily closes for a set of ETFs or stocks (rotation, allocation, covariance, pairs)
+    repo: fetchable
+    where: data/external/yahoo_<SYMBOL>.csv for the registry's ~80 symbols (research/ml/sources.py)
+    check: {external: ["yahoo_{SYMBOL}"]}
+    obtain: python tools/fetch_market_inputs.py --provider yahoo
+    pit: align on common sessions; never forward-fill a symbol across its own missing sessions into a decision
+  stock_universe:
+    label: Survivorship-free stock universe with index membership by date
+    repo: missing
+    roadmap: engine/roadmap.md §5
+    obtain: a vendor with delisted names and historical membership (ask the user)
+    pit: rank only names that were members on the decision date
+  quotes_l1:
+    label: Top-of-book bid/ask quotes
+    repo: missing
+    roadmap: engine/roadmap.md §3 (Fidelity quote reader, engine/core/quotes.py, is live-only)
+    obtain: Alpaca quotes (alpaca data quotes) for research; Fidelity Level 1 live (ask the user)
+    pit: use the quote in force at the decision timestamp, not the bar close
+  order_book_l2:
+    label: Level 2/3 order-book depth and messages
+    repo: missing
+    roadmap: engine/roadmap.md §3
+    obtain: a market-data vendor's depth feed (ask the user)
+    pit: event-time; latency matters
+  trades_tick:
+    label: Tick-level trade prints
+    repo: missing
+    roadmap: engine/roadmap.md §9
+    obtain: Alpaca trades (alpaca data trades) or a vendor (ask the user)
+    pit: event-time
+  benchmark_closes:
+    label: The market's closes as a reference (QQQ for TQQQ, SPY for stocks)
+    repo: available
+    where: warehouse (QQQ, SPY where ingested) or data/external/yahoo_QQQ.csv, yahoo_SPY.csv
+    check: {warehouse: true, external: ["yahoo_{SYMBOL}"]}
+    obtain: python tools/fetch_market_inputs.py --provider yahoo --category benchmark
+    pit: same session alignment as the traded asset
+
+  # ---- volatility and derivatives
+  realized_volatility:
+    label: Realized volatility, ATR/NATR and range estimators from the asset's own bars
+    repo: available
+    where: research/strategies/volatility_estimators.py, sizing_indicators.py (derived from OHLCV)
+    check: {module: research/strategies/volatility_estimators.py}
+    obtain: computed from ohlcv_daily or ohlcv_intraday
+    pit: trailing window, shifted one bar
+  vix_family:
+    label: VIX, VIX9D, VIX3M, VIX6M, VVIX, SKEW, VXN and other CBOE indices
+    repo: fetchable
+    where: data/external/cboe_<KEY>.csv (also fred_VIXCLS)
+    check: {external: ["cboe_VIX", "cboe_VXN"]}
+    obtain: python tools/fetch_market_inputs.py --provider cboe
+    pit: a close is known at the cash close; act the next session
+  vix_term_structure:
+    label: VIX against VIX3M (contango / backwardation)
+    repo: fetchable
+    where: data/external/cboe_VIX.csv and cboe_VIX3M.csv; rk168_vix_term reads a date,vix,vix3m CSV path (signal_params)
+    check: {external: ["cboe_VIX", "cboe_VIX3M"]}
+    obtain: python tools/fetch_market_inputs.py --provider cboe, then join the two series
+    pit: as vix_family
+  implied_vol_single:
+    label: An ETF's own implied volatility (session-over-session change)
+    repo: available
+    where: engine/data/implied_vol_signal.py
+    check: {module: engine/data/implied_vol_signal.py}
+    obtain: see the module docstring for its source series
+    pit: as-of join on the prior close
+  options_chain:
+    label: Option chains, implied-volatility surfaces and greeks
+    repo: missing
+    roadmap: engine/roadmap.md §12 (out of scope under the owner's rules)
+    obtain: an options data vendor (ask the user)
+    pit: quote time; surfaces are stale between snapshots
+  futures_curve:
+    label: Futures term structure, roll yield and basis
+    repo: missing
+    roadmap: engine/roadmap.md §13 (out of scope under the owner's rules)
+    obtain: a futures data vendor (ask the user)
+    pit: settlement prices are known after settlement
+  funding_rates:
+    label: Crypto perpetual funding rates and exchange data
+    repo: missing
+    roadmap: engine/roadmap.md §15 (out of scope under the owner's rules)
+    obtain: exchange APIs (ask the user)
+    pit: funding is known at each funding timestamp
+
+  # ---- rates, macro and positioning (external lake; each series has lag_days)
+  risk_free_rate:
+    label: T-bill and short rates (DGS3MO, EFFR, SOFR)
+    repo: fetchable
+    where: data/external/fred_DGS3MO.csv etc.; the engine's execution.cash_yield_pct for a fixed yield
+    check: {external: ["fred_DGS3MO"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category rates
+    pit: FRED daily rates publish the next day (lag_days)
+  rates_curve:
+    label: Treasury yields and curve spreads (DGS2, DGS10, T10Y2Y, T10Y3M)
+    repo: fetchable
+    where: data/external/fred_<KEY>.csv
+    check: {external: ["fred_DGS10", "fred_T10Y2Y"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category rates curve
+    pit: next-day publication
+  credit_spreads:
+    label: Corporate and high-yield spreads (BAA10Y, BAMLH0A0HYM2)
+    repo: fetchable
+    where: data/external/fred_<KEY>.csv
+    check: {external: ["fred_BAA10Y"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category credit
+    pit: next-day publication
+  macro_releases:
+    label: Macro prints (CPI, payrolls, claims, GDP, PMI-like series)
+    repo: fetchable
+    where: data/external/fred_<KEY>.csv with lag_days; engine/warehouse/queries.py shifts by lag before the ASOF join
+    check: {external: ["fred_CPIAUCSL", "fred_ICSA"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category macro labour
+    pit: shift by the release lag; never join on the observation date
+  financial_stress:
+    label: Financial-conditions and stress indices (NFCI, STLFSI4, OFR FSI)
+    repo: fetchable
+    where: data/external/fred_NFCI.csv, ofr_*.csv
+    check: {external: ["fred_NFCI"]}
+    obtain: python tools/fetch_market_inputs.py --category stress
+    pit: weekly release lag
+  fx_rates:
+    label: Dollar index and exchange rates (DTWEXBGS, DEXUSEU)
+    repo: fetchable
+    where: data/external/fred_<KEY>.csv
+    check: {external: ["fred_DTWEXBGS"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category fx
+    pit: next-day publication
+  commodity_prices:
+    label: Commodity spot prices (WTI, Brent, natural gas)
+    repo: fetchable
+    where: data/external/fred_DCOILWTICO.csv etc.
+    check: {external: ["fred_DCOILWTICO"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category commodity
+    pit: next-day publication
+  liquidity:
+    label: Fed balance sheet, reverse repo, Treasury account, M2
+    repo: fetchable
+    where: data/external/fred_WALCL.csv etc.
+    check: {external: ["fred_WALCL"]}
+    obtain: python tools/fetch_market_inputs.py --provider fred --category liquidity
+    pit: weekly or monthly release lag
+  positioning:
+    label: Positioning and flow (CFTC COT, DIX, GEX)
+    repo: fetchable
+    where: data/external/cftc_*.csv, squeeze_dix.csv, squeeze_gex.csv
+    check: {external: ["squeeze_dix"]}
+    obtain: python tools/fetch_market_inputs.py --provider cftc squeeze
+    pit: COT is released about six days after its as-of date
+
+  # ---- calendars and events
+  event_calendar:
+    label: FOMC, CPI / jobs / PPI / PCE release dates, megacap earnings dates
+    repo: available
+    where: engine/data/fomc_calendar.py, macro_calendar.py (forward from 2026-12-01), earnings_calendar.py, event_calendar.py
+    check: {module: engine/data/fomc_calendar.py}
+    obtain: in the repository
+    pit: schedules are known in advance; outcomes are not
+  corporate_actions:
+    label: Splits and dividends
+    repo: available
+    where: the warehouse market_events table (engine/warehouse/schema.py), keyed by when the market learned it
+    check: {module: engine/warehouse/schema.py}
+    obtain: ingested with the bars
+    pit: filter event_timestamp <= decision time
+  earnings_surprises:
+    label: EPS history, surprises and estimate revisions
+    repo: file_only
+    roadmap: engine/roadmap.md §4 (fundamentals table)
+    obtain: a CSV per allocator_library's fundamentals columns (date published, ticker, field, value), passed with tools/portfolio_book.py --data; ask the user for a source
+    pit: key by publication date, never by fiscal period end
+  fundamentals:
+    label: Point-in-time fundamentals (book value, profitability, accruals, issuance, market cap)
+    repo: file_only
+    roadmap: engine/roadmap.md §4
+    obtain: CSV via tools/portfolio_book.py --data fundamentals=FILE (ask the user for a point-in-time source)
+    pit: key by publication date; a restatement is a new row
+  filings_events:
+    label: Filings and corporate events (13D, buybacks, index reconstitutions)
+    repo: file_only
+    roadmap: engine/roadmap.md §4, §6
+    obtain: CSV via tools/portfolio_book.py --data events=FILE; SEC EDGAR (ask the user)
+    pit: key by filing acceptance time
+  deals:
+    label: M&A deals (announce, close, offer terms)
+    repo: file_only
+    roadmap: engine/roadmap.md §4
+    obtain: CSV via tools/portfolio_book.py --data deals=FILE (ask the user)
+    pit: announcement time
+  fund_nav:
+    label: Fund NAVs and iNAV (closed-end funds, ETF premium/discount)
+    repo: file_only
+    roadmap: engine/roadmap.md §4
+    obtain: CSV via tools/portfolio_book.py --data navs=FILE (ask the user)
+    pit: NAV is struck after the close
+  dividends:
+    label: Dividend history and yields
+    repo: file_only
+    roadmap: engine/roadmap.md §4
+    obtain: CSV via tools/portfolio_book.py --data dividends=FILE (ask the user)
+    pit: declaration date for the signal, ex-date for the payment
+  breadth:
+    label: Market breadth (advances, declines, new highs)
+    repo: file_only
+    roadmap: engine/roadmap.md §4
+    obtain: a date,advances,declines CSV for rk212_breadth_thrust (ask the user for a source)
+    pit: known after the close
+  sentiment_text:
+    label: News, filings or social text and the scores derived from it
+    repo: file_only
+    roadmap: engine/roadmap.md §6
+    obtain: a date,score CSV for rk293_sentiment / rk311_event_sentiment (ask the user for a feed)
+    pit: key by publication time, and score time if later
+  shorting_data:
+    label: Borrow availability, borrow fees and short interest
+    repo: missing
+    roadmap: engine/roadmap.md §11 (out of scope under the owner's rules)
+    obtain: broker or vendor data (ask the user)
+    pit: short interest is published with a lag
+
+  # ---- the book itself and learned models
+  portfolio_state:
+    label: The book's own lots, cost basis, cash and drawdown
+    repo: available
+    where: engine/core/ledger.py (lot-based position tracking), MarketContext
+    check: {module: engine/core/ledger.py}
+    obtain: always available inside a backtest or live session
+    pit: as of the bar being decided
+  trained_model:
+    label: A fitted model artifact (ML, RL or generative), trained walk-forward
+    repo: available
+    where: research/ml/ (meta-label and TFT pipelines, cli.py train); live warm-up is engine/roadmap.md §7
+    check: {module: research/ml/meta_training.py}
+    obtain: python cli.py train --config config/ml/<model>.yaml
+    pit: train only on data before each test fold

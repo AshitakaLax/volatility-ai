@@ -1,3 +1,29 @@
+---
+name: deep-koopman-inspired-spectral-asset-allocation
+title: Deep Koopman-Inspired Spectral Asset Allocation
+description: >-
+  Learn the Koopman observables with a neural network (a deep Koopman autoencoder) so
+  that macro and return dynamics become linear, then allocate by linear optimal control.
+kind: algorithm
+id: RK273
+rank: 273
+family: Operator theory / Dynamical systems / Portfolio allocation
+roles: [allocator]
+inputs: [macro_releases, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:DeepKoopman, research.catalog.koopman:deep_koopman_allocation]
+related: [RK206, RK261]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Koopman-Inspired Spectral Asset Allocation
 
 **Ledger ID RK273** · rank 273 of 14,225 in the

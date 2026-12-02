@@ -1,3 +1,30 @@
+---
+name: london-session-breakout
+title: London Session Breakout
+description: >-
+  Mark the high and low of the quiet Asian session; when London opens, trade a break of
+  that box in either direction, with a stop (often the box midpoint or a fixed distance)
+  and a target, flat by the session end.
+kind: algorithm
+id: RK69
+rank: 69
+family: Trend / breakout
+roles: [signal, regime_filter]
+inputs: [ohlcv_intraday, event_calendar, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, fx, futures]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.je_suis_tm:london_breakout_trades, research.strategies.entry_gates:BreakdownGate]
+related: [Q4, N2, N3, C-M2, RK68]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # London Session Breakout
 
 **Ledger ID RK69** · rank 69 of 14,225 in the

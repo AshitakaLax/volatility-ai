@@ -1,3 +1,31 @@
+---
+name: information-theoretic-directed-gnn-contagion-model
+title: Information-Theoretic Directed GNN Contagion Model
+description: >-
+  Build a directed graph of transfer-entropy flows between assets and feed it to a graph
+  neural network that forecasts shock contagion. Transfer entropy is an established
+  measurement of directional information flow between markets (RK221); I found no study
+  using it this way.
+kind: algorithm
+id: RK264
+rank: 264
+family: Information theory / Graph neural networks / Risk management
+roles: [risk_overlay]
+inputs: [trades_tick, multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.information:TEContagionModel, research.catalog.information:te_matrix]
+related: [RK221, RK258]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Information-Theoretic Directed GNN Contagion Model
 
 **Ledger ID RK264** · rank 264 of 14,225 in the

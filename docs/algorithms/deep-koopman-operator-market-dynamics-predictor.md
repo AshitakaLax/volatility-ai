@@ -1,3 +1,32 @@
+---
+name: deep-koopman-operator-market-dynamics-predictor
+title: Deep Koopman Operator Market Dynamics Predictor
+description: >-
+  Learn Koopman coordinates in which market dynamics are linear with a deep autoencoder
+  and forecast in them. The method is established for physical systems (Lusch, Kutz and
+  Brunton); the Koopman/MPC entries in the ranked list have no trading evidence (RK201,
+  RK206, RK219); the nearest finance paper tuned its DMD windows in sample (Mann & Kutz
+  2016).
+kind: algorithm
+id: RK376
+rank: 376
+family: Operator theory / Deep learning / Dynamical systems
+roles: [forecaster]
+inputs: [order_book_l2, trades_tick, multi_asset_closes]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:DeepKoopman]
+related: [RK273, RK206, RK219]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Koopman Operator Market Dynamics Predictor
 
 **Ledger ID RK376** · rank 376 of 14,225 in the

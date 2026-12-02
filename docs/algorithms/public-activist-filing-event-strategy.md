@@ -1,3 +1,30 @@
+---
+name: public-activist-filing-event-strategy
+title: Public Activist-Filing Event Strategy
+description: >-
+  Watch SEC EDGAR for Schedule 13D filings, which an investor must file after crossing
+  5% ownership with intent to influence the company. Parse the filer, stake and stated
+  demands, and buy the targets that remain liquid and have not already repriced.
+kind: algorithm
+id: RK47
+rank: 47
+family: Event-driven / public regulatory filings / shareholder activism
+roles: [allocator]
+inputs: [filings_events, fundamentals, sentiment_text, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:activist_13d]
+code: [research.strategies.allocator_library:activist_13d, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:activist_score, research.catalog.factors:market_model_car, research.catalog.factors:event_drift_trades]
+related: [RK39]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Public Activist-Filing Event Strategy
 
 **Ledger ID RK47** · rank 47 of 14,225 in the

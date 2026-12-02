@@ -1,3 +1,32 @@
+---
+name: koopman-operator-model-predictive-control-execution
+title: Koopman Operator Model Predictive Control Execution
+description: >-
+  Linearise price and order-flow dynamics with a Koopman dictionary and plan child
+  orders with model predictive control. The Koopman/MPC entries elsewhere in the list
+  have no trading evidence (RK201, RK206); I found none for execution, and the CSV's
+  reference, arXiv 2004.05678, is a mathematical-physics paper ("Stable polynomials and
+  crystalline measures"), unrelated to trading.
+kind: algorithm
+id: RK362
+rank: 362
+family: Operator theory / Model predictive control / Execution
+roles: [execution, forecaster]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_execution, research.catalog.koopman:linear_mpc]
+related: [RK201, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Execution
 
 **Ledger ID RK362** · rank 362 of 14,225 in the

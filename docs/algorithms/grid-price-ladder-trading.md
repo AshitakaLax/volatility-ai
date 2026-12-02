@@ -1,3 +1,31 @@
+---
+name: grid-price-ladder-trading
+title: Grid / Price-Ladder Trading
+description: >-
+  Place staggered buys and sells at fixed or volatility-scaled intervals and recycle
+  inventory. Under a random walk a plain grid has zero expected profit before costs
+  (Chen, Chen and Jang); its returns come from mean reversion within the range and its
+  losses from one-way markets.
+kind: algorithm
+id: RK164
+rank: 164
+family: Mean reversion / inventory
+roles: [signal]
+inputs: [trades_tick, portfolio_state, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, fx, crypto, futures]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.high_frequency_sizing:HighFrequencyLocalReferenceSizing]
+related: [V1, V2, V3, V4, V5, C-G2, C-G3, C-G4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Grid / Price-Ladder Trading
 
 **Ledger ID RK164** · rank 164 of 14,225 in the

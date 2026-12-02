@@ -1,3 +1,32 @@
+---
+name: quantum-annealing-optimal-execution-trajectory-solver
+title: Quantum Annealing Optimal Execution Trajectory Solver
+description: >-
+  Encode the liquidation trajectory, with market impact and timing risk, as a QUBO and
+  solve it on a quantum annealer. It was done early: a D-Wave formulation of
+  multi-period portfolio trading with permanent and temporary impact found the optimum
+  with high success rates for small instances, and the authors note the hardware caps
+  the problem size.
+kind: algorithm
+id: RK420
+rank: 420
+family: Quantum optimization / Execution
+roles: [execution, allocator]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:annealed_execution, research.catalog.quantum:execution_qubo]
+related: [RK366, RK229, RK305]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Optimal Execution Trajectory Solver
 
 **Ledger ID RK420** · rank 420 of 14,225 in the

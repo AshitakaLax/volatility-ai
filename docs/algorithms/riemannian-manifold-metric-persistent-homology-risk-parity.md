@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-persistent-homology-risk-parity
+title: Riemannian Manifold Metric Persistent Homology Risk Parity
+description: >-
+  Combine topological clustering with Riemannian covariance optimisation to build
+  risk-parity portfolios. Neither ingredient has a risk-parity study; together they have
+  none.
+kind: algorithm
+id: RK188
+rank: 188
+family: Geometric deep learning / Riemannian geometry / Topological risk parity
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:metric_diffusion_risk_parity]
+related: [RK185, RK187]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Persistent Homology Risk Parity
 
 **Ledger ID RK188** · rank 188 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-robust-macro-driven-etf-allocator-ver-54
+title: Robust approach to robust macro-driven etf allocator ver-54
+description: >-
+  Use macroeconomic and market indicators, lagged by their publication dates, to shift
+  allocations among index-linked assets. The robust version estimates its inputs with
+  outlier-resistant statistics, so a few extreme days do not drive the result.
+kind: concept
+rank: 3171
+family: Macro-driven ETF allocation (one generated name)
+roles: [allocator, forecaster]
+inputs: [macro_releases, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK41, RK211, RK217, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to robust macro-driven etf allocator ver-54
 
 **Concept page** · shared by **1** of the 14,225 rows of the

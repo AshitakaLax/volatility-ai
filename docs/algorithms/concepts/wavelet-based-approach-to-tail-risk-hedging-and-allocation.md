@@ -1,3 +1,29 @@
+---
+name: wavelet-based-approach-to-tail-risk-hedging-and-allocation
+title: Wavelet-based approach to tail-risk hedging and allocation
+description: >-
+  Decompose returns by time scale with wavelets and measure tail risk scale by scale to
+  time hedges. Wavelets are used to study risk across horizons; I found no study of a
+  wavelet tail-hedging rule.
+kind: concept
+rank: 678
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [V17, N5, V11, X5, X8, RK23]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wavelet-based approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **135** of the 14,225 rows of the

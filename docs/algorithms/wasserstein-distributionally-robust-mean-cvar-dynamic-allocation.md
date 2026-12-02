@@ -1,3 +1,31 @@
+---
+name: wasserstein-distributionally-robust-mean-cvar-dynamic-allocation
+title: Wasserstein Distributionally Robust Mean-CVaR Dynamic Allocation
+description: >-
+  Minimise the worst-case CVaR over a Wasserstein ball around historical returns and
+  re-solve as data arrive. Mohajerin Esfahani and Kuhn show this is a linear programme
+  with finite-sample guarantees (RK88); the CSV's reference, arXiv 1908.01234, is a
+  biomedical-engineering paper on an electromagnetic bioreactor, unrelated to trading.
+kind: algorithm
+id: RK181
+rank: 181
+family: Robust statistics / Tail risk allocation
+roles: [risk_overlay, allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:cvar_weights]
+related: [RK88, RK53, RK122]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Mean-CVaR Dynamic Allocation
 
 **Ledger ID RK181** · rank 181 of 14,225 in the

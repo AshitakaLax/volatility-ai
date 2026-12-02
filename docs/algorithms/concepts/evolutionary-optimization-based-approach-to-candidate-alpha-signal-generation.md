@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-candidate-alpha-signal-generation
+title: Evolutionary-optimization-based approach to candidate alpha-signal generation
+description: >-
+  Use a generative model to propose or transform candidate signals, each still needing
+  out-of-sample validation and trading rules. The evolutionary version searches
+  parameters or weights with genetic algorithms.
+kind: concept
+rank: 2484
+family: Candidate alpha-signal generation
+roles: [allocator, forecaster, signal]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK395, RK222]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to candidate alpha-signal generation
 
 **Concept page** · shared by **63** of the 14,225 rows of the

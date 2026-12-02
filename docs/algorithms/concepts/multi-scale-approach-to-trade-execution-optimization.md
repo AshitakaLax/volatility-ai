@@ -1,3 +1,29 @@
+---
+name: multi-scale-approach-to-trade-execution-optimization
+title: Multi-scale approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The multi-scale version combines signals or estimates measured
+  over several horizons.
+kind: concept
+rank: 2075
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [ohlcv_daily, multi_asset_closes, macro_releases]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-scale approach to trade-execution optimization
 
 **Concept page** · shared by **70** of the 14,225 rows of the

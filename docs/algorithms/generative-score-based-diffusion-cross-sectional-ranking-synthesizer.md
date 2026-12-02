@@ -1,3 +1,30 @@
+---
+name: generative-score-based-diffusion-cross-sectional-ranking-synthesizer
+title: Generative Score-Based Diffusion Cross-Sectional Ranking Synthesizer
+description: >-
+  Train a score-based diffusion model to synthesize ranking scenarios from panels of
+  stock rankings, for stress-testing a quantitative equity strategy. Factor-structured
+  diffusion models have recent theory for high-dimensional returns (RK399).
+kind: algorithm
+id: RK405
+rank: 405
+family: Generative AI / Diffusion models / Quantitative equity
+roles: [allocator, forecaster]
+inputs: [macro_releases, fundamentals, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:synthesize_rankings, research.catalog.generative:ranks_to_scores, research.catalog.generative:scores_to_ranks]
+related: [RK399, RK395, RK200]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Cross-Sectional Ranking Synthesizer
 
 **Ledger ID RK405** · rank 405 of 14,225 in the

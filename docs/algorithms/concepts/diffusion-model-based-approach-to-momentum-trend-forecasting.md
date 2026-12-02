@@ -1,3 +1,29 @@
+---
+name: diffusion-model-based-approach-to-momentum-trend-forecasting
+title: Diffusion-model-based approach to momentum/trend forecasting
+description: >-
+  Forecast trends by sampling future paths from a score-based diffusion model. Diffusion
+  models generate realistic synthetic series (RK200); I found no study using them to
+  forecast trends for trading.
+kind: concept
+rank: 693
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK200, RK395]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Diffusion-model-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **62** of the 14,225 rows of the

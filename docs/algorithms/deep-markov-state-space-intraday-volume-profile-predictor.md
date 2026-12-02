@@ -1,3 +1,30 @@
+---
+name: deep-markov-state-space-intraday-volume-profile-predictor
+title: Deep Markov State-Space Intraday Volume Profile Predictor
+description: >-
+  Forecast intraday volume curves with a deep Markov (variational state-space) model,
+  for execution scheduling. Classical intraday volume models (dynamic market-plus-stock
+  decompositions, Kalman filters) are the baseline.
+kind: algorithm
+id: RK256
+rank: 256
+family: Deep state-space models / Market microstructure
+roles: [forecaster]
+inputs: [ohlcv_intraday, event_calendar]
+timeframe: intraday
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:DeepMarkovVolume]
+related: [RK251]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Markov State-Space Intraday Volume Profile Predictor
 
 **Ledger ID RK256** · rank 256 of 14,225 in the

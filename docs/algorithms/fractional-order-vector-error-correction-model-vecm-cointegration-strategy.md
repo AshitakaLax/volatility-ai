@@ -1,3 +1,31 @@
+---
+name: fractional-order-vector-error-correction-model-vecm-cointegration-strategy
+title: Fractional Order Vector Error Correction Model (VECM) Cointegration Strategy
+description: >-
+  Add fractional integration orders to a vector error-correction model of a cointegrated
+  basket. Fractional cointegration itself is established econometrics; I found no study
+  trading it in this form, and it inherits the short leg and the parameter fragility of
+  any spread trade.
+kind: algorithm
+id: RK138
+rank: 138
+family: Fractional time series / Cointegration / Statistical arbitrage
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:NeuralFCVECM]
+related: [RK239, RK340, RK36]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Vector Error Correction Model (VECM) Cointegration Strategy
 
 **Ledger ID RK138** · rank 138 of 14,225 in the

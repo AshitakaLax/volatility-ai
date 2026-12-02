@@ -1,3 +1,30 @@
+---
+name: koopman-operator-model-predictive-control-spread-equilibrium
+title: Koopman Operator Model Predictive Control Spread Equilibrium
+description: >-
+  The same construction as RK201 applied to a single cointegrated spread: a Koopman
+  dictionary linearises the spread's nonlinear dynamics and MPC plans the multi-period
+  mean-reversion path.
+kind: algorithm
+id: RK203
+rank: 203
+family: Operator theory / Model predictive control / Statistical arbitrage
+roles: [relative_value, forecaster]
+inputs: [futures_curve, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_spread_position]
+related: [RK201, RK75, RK37]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Spread Equilibrium
 
 **Ledger ID RK203** · rank 203 of 14,225 in the

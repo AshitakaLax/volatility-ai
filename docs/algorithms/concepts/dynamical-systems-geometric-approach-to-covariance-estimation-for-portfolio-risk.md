@@ -1,3 +1,29 @@
+---
+name: dynamical-systems-geometric-approach-to-covariance-estimation-for-portfolio-risk
+title: Dynamical-systems/geometric approach to covariance estimation for portfolio risk
+description: >-
+  Evolve covariance estimates along the geometry of positive-definite matrices.
+  Riemannian methods exist for covariance in general; I found no portfolio study showing
+  them beating shrinkage (RK230).
+kind: concept
+rank: 441
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, macro_releases, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK230, RK231, RK396]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamical-systems/geometric approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **63** of the 14,225 rows of the

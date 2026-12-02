@@ -1,3 +1,29 @@
+---
+name: adversarially-robust-approach-to-neural-operator-forecasting
+title: Adversarially robust approach to neural-operator forecasting
+description: >-
+  Learn a map from market-state histories or feature fields to a forecast or allocation.
+  The adversarially robust version trains against worst-case perturbations of its
+  inputs.
+kind: concept
+rank: 3827
+family: Neural-operator forecasting
+roles: [forecaster]
+inputs: [trained_model, ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK291]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adversarially robust approach to neural-operator forecasting
 
 **Concept page** · shared by **11** of the 14,225 rows of the

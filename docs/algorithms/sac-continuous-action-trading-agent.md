@@ -1,3 +1,31 @@
+---
+name: sac-continuous-action-trading-agent
+title: SAC Continuous-Action Trading Agent
+description: >-
+  Train a deep RL agent to choose positions or portfolio weights directly from market
+  state, rewarded by profit or a risk-adjusted return. Soft actor-critic maximises
+  reward plus the policy's entropy, which keeps exploring and is stable with continuous
+  actions such as a position size (Haarnoja et al. 2018).
+kind: algorithm
+id: RK346
+rank: 346
+family: Reinforcement learning
+roles: [sizer]
+inputs: [corporate_actions, trained_model]
+timeframe: daily
+asset_classes: [index_etfs, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk346_rl_sac]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RLSizer, research.catalog.rl_agents:sac_target]
+related: [RK347, RK372, A1, C-RL4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # SAC Continuous-Action Trading Agent
 
 **Ledger ID RK346** · rank 346 of 14,225 in the

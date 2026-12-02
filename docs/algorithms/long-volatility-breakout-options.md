@@ -1,3 +1,32 @@
+---
+name: long-volatility-breakout-options
+title: Long-Volatility Breakout (Options)
+description: >-
+  Buy straddles or strangles before an expected catalyst, betting the move will exceed
+  what implied volatility prices in. On average the bet loses: at-the- money index
+  straddles lose about 3% a week, because option buyers pay a volatility risk premium;
+  and around scheduled events implied volatility collapses after the news, so being
+  right on the size of the move is not enough.
+kind: algorithm
+id: RK242
+rank: 242
+family: Options / volatility
+roles: [options_structure, signal]
+inputs: [options_chain, realized_volatility, event_calendar]
+timeframe: event
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:straddle_entry, research.catalog.options:straddle_pnl_at_expiry]
+related: [Q12, RK281, RK282]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Long-Volatility Breakout (Options)
 
 **Ledger ID RK242** · rank 242 of 14,225 in the

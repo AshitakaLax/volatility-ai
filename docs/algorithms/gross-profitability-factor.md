@@ -1,3 +1,31 @@
+---
+name: gross-profitability-factor
+title: Gross Profitability Factor
+description: >-
+  Rank stocks by gross profits (revenue minus cost of goods sold) divided by total
+  assets, and buy the most profitable. Novy-Marx's point is that gross profit is the
+  cleanest measure of economic profitability: it sits above the expense lines (R&D,
+  advertising, SG&A) that accounting treats as costs but that are really investment.
+kind: algorithm
+id: RK13
+rank: 13
+family: Equity factor / fundamental
+roles: [allocator]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:gross_profitability]
+code: [research.strategies.allocator_library:gross_profitability, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:gross_profitability]
+related: [RK12, RK48, RK5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Gross Profitability Factor
 
 **Ledger ID RK13** · rank 13 of 14,225 in the

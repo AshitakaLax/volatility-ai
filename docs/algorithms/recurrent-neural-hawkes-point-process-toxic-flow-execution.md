@@ -1,3 +1,32 @@
+---
+name: recurrent-neural-hawkes-point-process-toxic-flow-execution
+title: Recurrent Neural Hawkes Point Process Toxic Flow Execution
+description: >-
+  Slow or reroute execution when a neural Hawkes model forecasts a burst of informed
+  (toxic) order flow. Hawkes order flow has execution theory (RK367) and the neural
+  Hawkes model exists (Mei and Eisner); I found no execution study using the neural
+  form, and the CSV's reference, arXiv 2104.09876, is a heat-pump health-monitoring
+  paper, unrelated to trading.
+kind: algorithm
+id: RK355
+rank: 355
+family: Point processes / Recurrent neural networks / Execution
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:toxic_flow_execution]
+related: [RK357, RK259, RK280]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Toxic Flow Execution
 
 **Ledger ID RK355** · rank 355 of 14,225 in the

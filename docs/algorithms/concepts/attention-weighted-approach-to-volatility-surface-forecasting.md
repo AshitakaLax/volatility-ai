@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-volatility-surface-forecasting
+title: Attention-weighted approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The attention version weights its inputs with a
+  learned attention network.
+kind: concept
+rank: 7413
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, order_book_l2, trades_tick, event_calendar, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, options, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to volatility-surface forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

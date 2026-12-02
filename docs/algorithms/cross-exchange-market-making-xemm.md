@@ -1,3 +1,30 @@
+---
+name: cross-exchange-market-making-xemm
+title: Cross-Exchange Market Making (XEMM)
+description: >-
+  Quote limit orders on a less liquid venue, wider than the best price on a more liquid
+  one by a minimum profitability margin, and hedge each fill immediately with a market
+  order on the liquid venue.
+kind: algorithm
+id: RK307
+rank: 307
+family: Market microstructure / market making
+roles: [market_making]
+inputs: [order_book_l2, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:xemm_quotes, research.catalog.market_making:xemm_fill_pnl]
+related: [RK245, RK279, A7]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Exchange Market Making (XEMM)
 
 **Ledger ID RK307** · rank 307 of 14,225 in the

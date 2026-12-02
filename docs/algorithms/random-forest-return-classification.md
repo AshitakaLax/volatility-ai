@@ -1,3 +1,29 @@
+---
+name: random-forest-return-classification
+title: Random Forest Return Classification
+description: >-
+  Train an ensemble of decision trees to classify the next period's return (up or down,
+  or top versus bottom of the cross-section) from engineered features.
+kind: algorithm
+id: RK290
+rank: 290
+family: Machine learning
+roles: [entry_gate]
+inputs: [macro_releases, fundamentals, corporate_actions, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk290_random_forest]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RandomForestGate, research.catalog.technical_ml:random_forest_signal, research.catalog.technical_ml:lag_feature_matrix]
+related: [RK291, RK214, RK292]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Random Forest Return Classification
 
 **Ledger ID RK290** · rank 290 of 14,225 in the

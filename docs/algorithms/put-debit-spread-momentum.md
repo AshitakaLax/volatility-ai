@@ -1,3 +1,30 @@
+---
+name: put-debit-spread-momentum
+title: Put Debit Spread Momentum
+description: >-
+  Buy a put and sell a lower-strike put to bet on downside momentum with defined risk.
+  It is a bearish trade with a capped payoff; I found no study of it as a momentum
+  strategy.
+kind: algorithm
+id: RK174
+rank: 174
+family: Options / directional risk-defined
+roles: [options_structure, signal]
+inputs: [quotes_l1, options_chain, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [index_etfs, crypto, options, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK14]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Put Debit Spread Momentum
 
 **Ledger ID RK174** · rank 174 of 14,225 in the

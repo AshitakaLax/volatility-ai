@@ -1,3 +1,31 @@
+---
+name: koopman-operator-multi-factor-equity-risk-factor-tracking
+title: Koopman Operator Multi-Factor Equity Risk Factor Tracking
+description: >-
+  Model the drift of a portfolio's factor exposures with a Koopman linearisation to
+  track style rotation and factor risk over time. The Koopman operator represents a
+  nonlinear system as a linear one acting on functions of the state (observables);
+  dynamic mode decomposition (DMD) is its standard data-driven approximation.
+kind: algorithm
+id: RK241
+rank: 241
+family: Operator theory / Factor modeling / Risk management
+roles: [risk_overlay, allocator]
+inputs: [fundamentals, stock_universe, benchmark_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_factor_drift]
+related: [RK205, RK218]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Multi-Factor Equity Risk Factor Tracking
 
 **Ledger ID RK241** · rank 241 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-delay-aware-portfolio-allocation
+title: Evolutionary-optimization-based approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The evolutionary version searches parameters or
+  weights with genetic algorithms.
+kind: concept
+rank: 1204
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [ohlcv_daily, multi_asset_closes, macro_releases]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **16** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: neural-operator-delay-differential-hawkes-microstructure-predictor
+title: Neural Operator Delay-Differential Hawkes Microstructure Predictor
+description: >-
+  Combine Fourier neural operators with delay-differential Hawkes intensities to model
+  order arrivals and jumps under transmission lags. Each part exists in its own
+  literature (neural operators for PDEs; Hawkes processes in microstructure); I found no
+  study combining them for market microstructure.
+kind: algorithm
+id: RK289
+rank: 289
+family: Neural operators / Point processes / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:delay_hawkes_intensity]
+related: [RK277, RK288, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Delay-Differential Hawkes Microstructure Predictor
 
 **Ledger ID RK289** · rank 289 of 14,225 in the

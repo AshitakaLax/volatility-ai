@@ -1,3 +1,31 @@
+---
+name: multi-agent-reinforcement-learning-nash-market-maker
+title: Multi-Agent Reinforcement Learning Nash Market Maker
+description: >-
+  Train several market-making agents together until their quoting policies reach a Nash
+  equilibrium, where none gains by changing its quotes alone. Multi-agent market-making
+  simulators exist (Ganesh et al.); I found no study showing a Nash-equilibrium learner
+  trading profitably.
+kind: algorithm
+id: RK339
+rank: 339
+family: Multi-agent reinforcement learning / Game theory / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:duopoly_payoffs, research.catalog.market_making:fictitious_play, research.catalog.market_making:nash_spread]
+related: [RK361, RK341]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Nash Market Maker
 
 **Ledger ID RK339** · rank 339 of 14,225 in the

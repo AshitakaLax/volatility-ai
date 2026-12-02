@@ -1,3 +1,31 @@
+---
+name: physics-informed-deep-learning-schrodinger-volatility-solver
+title: Physics-Informed Deep Learning Schrödinger Volatility Solver
+description: >-
+  Model volatility as the solution of the Schrödinger equation and fit it with a
+  physics-informed network trained on the equation's residual. PINNs are established,
+  and the Schrödinger equation is one of their textbook examples; I found no reason or
+  study for volatility to follow it.
+kind: algorithm
+id: RK350
+rank: 350
+family: Physics-informed neural networks (PINN) / Derivatives pricing
+roles: [signal]
+inputs: [order_book_l2, quotes_l1, options_chain, risk_free_rate, rates_curve, realized_volatility, ohlcv_daily]
+timeframe: tick
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:fit_pinn, research.catalog.derivatives:schrodinger_residual, research.catalog.derivatives:modulus]
+related: [RK302, RK374]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Physics-Informed Deep Learning Schrödinger Volatility Solver
 
 **Ledger ID RK350** · rank 350 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-covariance-estimation-for-portfolio-risk
+title: Neural-network-based approach to covariance estimation for portfolio risk
+description: >-
+  Estimate a more stable covariance matrix of asset returns for portfolio construction,
+  risk budgeting or hedging. The neural-network version fits a neural network to the
+  task.
+kind: concept
+rank: 3699
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, trained_model, stock_universe, ohlcv_daily, rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK60, A5, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **5** of the 14,225 rows of the

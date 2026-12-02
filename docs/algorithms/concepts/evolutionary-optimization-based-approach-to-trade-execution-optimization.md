@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-trade-execution-optimization
+title: Evolutionary-optimization-based approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The evolutionary version searches parameters or weights with
+  genetic algorithms.
+kind: concept
+rank: 1725
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2, fundamentals]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to trade-execution optimization
 
 **Concept page** · shared by **11** of the 14,225 rows of the

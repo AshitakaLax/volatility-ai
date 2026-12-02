@@ -1,3 +1,32 @@
+---
+name: geometric-deep-learning-non-euclidean-alpha-predictor
+title: Geometric Deep Learning Non-Euclidean Alpha Predictor
+description: >-
+  Forecast the cross-section of returns with networks on curved spaces (hyperbolic or
+  Riemannian manifolds). The one finance study found is hyperbolic graph attention for
+  stock selection (RK381); the CSV's reference, arXiv 2106.09876, is a general graph
+  anomaly-detection paper ("Anomaly Detection in Dynamic Graphs via Transformer"), not a
+  finance one.
+kind: algorithm
+id: RK384
+rank: 384
+family: Geometric deep learning / Riemannian manifolds / Quantitative equity
+roles: [forecaster]
+inputs: [stock_universe, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:HyperbolicGCN, research.catalog.cross_section:expmap0, research.catalog.cross_section:logmap0]
+related: [RK381, RK230]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Geometric Deep Learning Non-Euclidean Alpha Predictor
 
 **Ledger ID RK384** · rank 384 of 14,225 in the

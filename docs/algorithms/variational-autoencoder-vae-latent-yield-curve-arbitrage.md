@@ -1,3 +1,32 @@
+---
+name: variational-autoencoder-vae-latent-yield-curve-arbitrage
+title: Variational Autoencoder (VAE) Latent Yield Curve Arbitrage
+description: >-
+  Compress Treasury curves into a low-dimensional latent space with a variational
+  autoencoder and trade points that sit far from the reconstructed curve. Autoencoder
+  curve models are an active research line (Kondratyev; Lyashenko, Mercurio and Sokol);
+  a 2026 preprint reports good out-of-sample forecasts, and I found no relative-value
+  trading study; the CSV's reference, arXiv 1908.08825, could not be identified.
+kind: algorithm
+id: RK177
+rank: 177
+family: Deep Learning / Fixed Income Relative Value
+roles: [relative_value, signal]
+inputs: [rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.concepts:vae_factors]
+related: [RK226, RK383]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Variational Autoencoder (VAE) Latent Yield Curve Arbitrage
 
 **Ledger ID RK177** · rank 177 of 14,225 in the

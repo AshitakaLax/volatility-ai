@@ -1,3 +1,29 @@
+---
+name: model-for-index-portfolio-rebalancing
+title: Model for index portfolio rebalancing
+description: >-
+  Update constituent weights when a benchmark or target allocation changes, managing
+  tracking error, turnover and execution costs. The title names no method beyond
+  "model", so this page judges the task itself.
+kind: concept
+rank: 1605
+family: Index portfolio rebalancing
+roles: [sizer, allocator]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes, fundamentals, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK210, X3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for index portfolio rebalancing
 
 **Concept page** · shared by **5** of the 14,225 rows of the

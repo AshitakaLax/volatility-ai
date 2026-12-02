@@ -1,3 +1,30 @@
+---
+name: low-volatility-equity
+title: Low-Volatility Equity
+description: >-
+  Hold the least volatile (or lowest-beta) stocks. They have historically earned about
+  as much as the market, sometimes more, with much smaller drawdowns, which contradicts
+  the textbook link between risk and return.
+kind: algorithm
+id: RK18
+rank: 18
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [fundamentals, multi_asset_closes, realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: monthly
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:low_volatility]
+code: [research.strategies.allocators:low_volatility, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, tools/rotation.py]
+related: [X2, RK49, RK60, RK22]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Low-Volatility Equity
 
 **Ledger ID RK18** · rank 18 of 14,225 in the

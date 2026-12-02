@@ -1,3 +1,29 @@
+---
+name: bayesian-approach-to-dependence-aware-cointegration-relative-value-analysis
+title: Bayesian approach to dependence-aware cointegration / relative-value analysis
+description: >-
+  Model joint and tail dependence among assets and test for a stable long-run spread
+  before taking relative-value positions. The Bayesian version puts priors on the
+  parameters and acts on the posterior.
+kind: concept
+rank: 892
+family: Dependence-aware cointegration / relative-value analysis
+roles: [relative_value, signal]
+inputs: [ohlcv_daily, stock_universe, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK74, RK94, RK37]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bayesian approach to dependence-aware cointegration / relative-value analysis
 
 **Concept page** · shared by **135** of the 14,225 rows of the

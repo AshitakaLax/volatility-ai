@@ -1,3 +1,30 @@
+---
+name: donchian-turtle-channel-breakout
+title: Donchian / Turtle Channel Breakout
+description: >-
+  Buy when price breaks above its N-day high, sell (or short) when it breaks below its
+  M-day low: Richard Donchian's channel rule, made famous by the Turtle traders (20-day
+  entry, 10-day exit; 55/20 for the slow system), with ATR-based units and pyramiding.
+kind: algorithm
+id: RK43
+rank: 43
+family: Trend / breakout
+roles: [signal, regime_filter]
+inputs: [ohlcv_intraday, futures_curve, realized_volatility, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, commodity_etfs, futures]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.trend_following:turtle_original_trades, research.strategies.position_sizing:TurtlePyramid]
+related: [C-G5, C-RJ5, RK67, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Donchian / Turtle Channel Breakout
 
 **Ledger ID RK43** · rank 43 of 14,225 in the

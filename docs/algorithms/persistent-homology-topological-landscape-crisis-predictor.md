@@ -1,3 +1,30 @@
+---
+name: persistent-homology-topological-landscape-crisis-predictor
+title: Persistent Homology Topological Landscape Crisis Predictor
+description: >-
+  Track persistence landscapes and Betti curves of sliding multi-asset point clouds;
+  growing landscape norms signal fragility before a crash. This is Gidea and Katz's
+  method.
+kind: algorithm
+id: RK255
+rank: 255
+family: Topological data analysis / Risk management / Crash prediction
+roles: [entry_gate, regime_filter, risk_overlay, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk255_tda_variance]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:LandscapeGate, research.catalog.topology:persistence_landscape, research.catalog.topology:landscape_norm_series, research.catalog.topology:stress_alert]
+related: [RK254, RK262, RK268, RK269]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Topological Landscape Crisis Predictor
 
 **Ledger ID RK255** · rank 255 of 14,225 in the

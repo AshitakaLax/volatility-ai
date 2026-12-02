@@ -1,3 +1,31 @@
+---
+name: conditional-wasserstein-gan-gp-yield-curve-synthesizer
+title: Conditional Wasserstein GAN-GP Yield Curve Synthesizer
+description: >-
+  Generate yield-curve scenarios conditioned on the current curve with a Wasserstein GAN
+  with gradient penalty. A comparison on historical US yield curves found historical
+  simulation, GARCH and a conditional Wasserstein GAN the best performers, so the GAN
+  matched simple methods rather than beating them.
+kind: algorithm
+id: RK383
+rank: 383
+family: Generative Machine Learning / Fixed Income
+roles: [forecaster]
+inputs: [rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [bond_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:ConditionalWGANGP]
+related: [RK226, RK349]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conditional Wasserstein GAN-GP Yield Curve Synthesizer
 
 **Ledger ID RK383** · rank 383 of 14,225 in the

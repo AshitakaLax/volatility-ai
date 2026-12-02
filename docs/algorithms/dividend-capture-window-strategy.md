@@ -1,3 +1,29 @@
+---
+name: dividend-capture-window-strategy
+title: Dividend Capture Window Strategy
+description: >-
+  Buy a stock just before its ex-dividend date and sell just after, collecting the
+  dividend. It works only if the price falls by less than the dividend.
+kind: algorithm
+id: RK308
+rank: 308
+family: Equity event / income
+roles: [signal]
+inputs: [quotes_l1, dividends, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.factors:dividend_capture]
+related: [RK52]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dividend Capture Window Strategy
 
 **Ledger ID RK308** · rank 308 of 14,225 in the

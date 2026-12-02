@@ -1,3 +1,31 @@
+---
+name: hierarchical-hidden-markov-model-hhmm-regime-switcher
+title: Hierarchical Hidden Markov Model (HHMM) Regime Switcher
+description: >-
+  A two-layer HMM: the top level classifies bull and bear markets, a sub-level high and
+  low volatility within each. Oelschläger and Adam show the hierarchy separates long
+  trends from short swings on the DAX and S&P 500 better than a flat HMM; they report
+  state detection, not trading returns.
+kind: algorithm
+id: RK106
+rank: 106
+family: Probabilistic regime / Hidden Markov Model
+roles: [entry_gate, regime_filter]
+inputs: [ohlcv_intraday, vix_family, rates_curve, macro_releases, ohlcv_daily]
+timeframe: intraday
+asset_classes: [leveraged_etfs, index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk106_hhmm]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:HmmRegimeGate, research.strategies.regime_models:GaussianHMM]
+related: [RK102, C-R3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical Hidden Markov Model (HHMM) Regime Switcher
 
 **Ledger ID RK106** · rank 106 of 14,225 in the

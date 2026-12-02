@@ -1,3 +1,29 @@
+---
+name: dynamic-tensor-decomposition-multi-asset-factor-rotation
+title: Dynamic Tensor Decomposition Multi-Asset Factor Rotation
+description: >-
+  Arrange returns as a tensor (time × asset × factor or characteristic), decompose it
+  (CP/PARAFAC or Tucker), and rotate across sectors by the time-varying loadings.
+kind: algorithm
+id: RK205
+rank: 205
+family: Tensor algebra / Factor investing
+roles: [allocator]
+inputs: [macro_releases, fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:cp_als, research.catalog.allocation:tensor_factor_rotation]
+related: [RK7, RK19]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Tensor Decomposition Multi-Asset Factor Rotation
 
 **Ledger ID RK205** · rank 205 of 14,225 in the

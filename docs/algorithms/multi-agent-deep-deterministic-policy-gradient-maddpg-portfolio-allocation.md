@@ -1,3 +1,30 @@
+---
+name: multi-agent-deep-deterministic-policy-gradient-maddpg-portfolio-allocation
+title: Multi-Agent Deep Deterministic Policy Gradient (MADDPG) Portfolio Allocation
+description: >-
+  Give each asset or sub-portfolio its own deep deterministic policy-gradient agent,
+  trained with critics that see all agents' actions (MADDPG), and let them allocate
+  jointly.
+kind: algorithm
+id: RK351
+rank: 351
+family: Reinforcement learning / Multi-agent allocation
+roles: [allocator]
+inputs: [macro_releases, sentiment_text, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.deep_rl:MADDPGAllocator, research.catalog.deep_rl:MADDPG]
+related: [RK227, RK346]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Deep Deterministic Policy Gradient (MADDPG) Portfolio Allocation
 
 **Ledger ID RK351** · rank 351 of 14,225 in the

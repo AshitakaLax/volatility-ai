@@ -1,3 +1,31 @@
+---
+name: recurrent-neural-hawkes-point-process-execution-timing
+title: Recurrent Neural Hawkes Point Process Execution Timing
+description: >-
+  Time child orders by a neural Hawkes forecast of when liquidity will arrive. Hawkes
+  order flow has execution theory (RK367) and the neural Hawkes model exists (Mei and
+  Eisner); I found no execution study using the neural form, and the CSV's reference,
+  arXiv 2104.09876, is a heat-pump health-monitoring paper, unrelated to trading.
+kind: algorithm
+id: RK353
+rank: 353
+family: Point processes / Recurrent neural networks / Execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:hawkes_timed_slices]
+related: [RK355, RK357, RK367]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Execution Timing
 
 **Ledger ID RK353** · rank 353 of 14,225 in the

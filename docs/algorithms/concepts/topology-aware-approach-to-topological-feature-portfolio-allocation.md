@@ -1,3 +1,30 @@
+---
+name: topology-aware-approach-to-topological-feature-portfolio-allocation
+title: Topology-aware approach to topological-feature portfolio allocation
+description: >-
+  Derive persistent-homology or Betti-number features from asset relationships and test
+  whether they improve allocation beyond simpler baselines. The topology-aware version
+  derives persistent-homology features (Betti numbers, persistence landscapes) from
+  sliding windows of returns.
+kind: concept
+rank: 3805
+family: Topological-feature portfolio allocation
+roles: [allocator]
+inputs: [trained_model, ohlcv_daily, stock_universe, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK262, RK265, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Topology-aware approach to topological-feature portfolio allocation
 
 **Concept page** · shared by **74** of the 14,225 rows of the

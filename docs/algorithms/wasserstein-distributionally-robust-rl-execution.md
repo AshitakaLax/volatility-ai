@@ -1,3 +1,30 @@
+---
+name: wasserstein-distributionally-robust-rl-execution
+title: Wasserstein Distributionally Robust RL Execution
+description: >-
+  Train an RL execution agent against the worst transition model in a Wasserstein ball
+  of market-impact models. Wasserstein robustness has portfolio results (RK225); I found
+  no robust execution study of this form.
+kind: algorithm
+id: RK421
+rank: 421
+family: Reinforcement learning / Robust statistics / Optimal execution
+roles: [execution]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:train_dqn_liquidation]
+related: [RK370, RK234]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust RL Execution
 
 **Ledger ID RK421** · rank 421 of 14,225 in the

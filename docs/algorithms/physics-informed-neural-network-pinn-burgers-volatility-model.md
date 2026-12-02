@@ -1,3 +1,31 @@
+---
+name: physics-informed-neural-network-pinn-burgers-volatility-model
+title: Physics-Informed Neural Network (PINN) Burgers Volatility Model
+description: >-
+  Model volatility as the solution of the Burgers equation and fit it with a
+  physics-informed network trained on the equation's residual. PINNs are established,
+  and the Burgers equation is one of their textbook examples; I found no reason or study
+  for volatility to follow it.
+kind: algorithm
+id: RK374
+rank: 374
+family: Physics-Informed Deep Learning / Derivatives
+roles: [signal]
+inputs: [quotes_l1, options_chain, benchmark_closes, realized_volatility, trained_model]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:fit_pinn, research.catalog.derivatives:burgers_residual]
+related: [RK302, RK350]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Physics-Informed Neural Network (PINN) Burgers Volatility Model
 
 **Ledger ID RK374** · rank 374 of 14,225 in the

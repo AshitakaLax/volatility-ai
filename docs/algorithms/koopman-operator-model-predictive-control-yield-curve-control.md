@@ -1,3 +1,30 @@
+---
+name: koopman-operator-model-predictive-control-yield-curve-control
+title: Koopman Operator Model Predictive Control Yield Curve Control
+description: >-
+  Linearise yield-curve dynamics with a Koopman dictionary and plan bond positions with
+  MPC. The Koopman/MPC entries in the list have no trading evidence (RK201, RK206); the
+  nearest finance paper tuned its DMD windows in sample.
+kind: algorithm
+id: RK417
+rank: 417
+family: Operator theory / Model predictive control / Fixed income
+roles: [forecaster]
+inputs: [rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_curve_control]
+related: [RK226, RK323]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Yield Curve Control
 
 **Ledger ID RK417** · rank 417 of 14,225 in the

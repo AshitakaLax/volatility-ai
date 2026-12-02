@@ -1,3 +1,29 @@
+---
+name: model-for-volatility-surface-forecasting
+title: Model for volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The title names no method beyond "model", so this
+  page judges the task itself.
+kind: concept
+rank: 7418
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, ohlcv_daily, macro_releases, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for volatility-surface forecasting
 
 **Concept page** · shared by **6** of the 14,225 rows of the

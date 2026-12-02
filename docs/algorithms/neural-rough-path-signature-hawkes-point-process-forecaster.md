@@ -1,3 +1,32 @@
+---
+name: neural-rough-path-signature-hawkes-point-process-forecaster
+title: Neural Rough Path Signature Hawkes Point Process Forecaster
+description: >-
+  Summarise the order-flow path with its signature (iterated integrals from rough path
+  theory) and use the features to forecast Hawkes event intensities. Signature features
+  of the order book have improved mid-price forecasts in one study; I found no
+  signature-Hawkes forecaster, and the CSV's reference, arXiv 2102.05678, is an
+  astrophysics paper on supernova dust laws, unrelated to trading.
+kind: algorithm
+id: RK342
+rank: 342
+family: Rough path theory / Point processes / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:path_signature_features, research.catalog.point_processes:signature_hawkes_forecast]
+related: [RK328, RK248]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Path Signature Hawkes Point Process Forecaster
 
 **Ledger ID RK342** · rank 342 of 14,225 in the

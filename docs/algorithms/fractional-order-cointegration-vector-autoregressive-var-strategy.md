@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-vector-autoregressive-var-strategy
+title: Fractional Order Cointegration Vector AutoRegressive (VAR) Strategy
+description: >-
+  Fit a VAR to fractionally differenced cointegrated baskets and trade the long-memory
+  spread. Fractional cointegration itself is established econometrics; I found no study
+  trading it in this form, and it inherits the short leg and the parameter fragility of
+  any spread trade.
+kind: algorithm
+id: RK135
+rank: 135
+family: Statistical arbitrage / Fractional time series / Econometrics
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:fractional_var_allocation]
+related: [RK239, RK340, RK36]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Vector AutoRegressive (VAR) Strategy
 
 **Ledger ID RK135** · rank 135 of 14,225 in the

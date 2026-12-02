@@ -1,3 +1,31 @@
+---
+name: fractional-order-vector-autoregressive-var-macro-allocator
+title: Fractional Order Vector AutoRegressive (VAR) Macro Allocator
+description: >-
+  Model macro series with a fractionally integrated VAR, so each can have long memory,
+  and allocate across asset classes from its forecasts. Fractional VARs are established;
+  I found no allocation study, and the CSV's reference, arXiv 1809.02345, could not be
+  identified.
+kind: algorithm
+id: RK392
+rank: 392
+family: Fractional time series / Vector autoregression / Macro strategy
+roles: [allocator]
+inputs: [rates_curve, macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:fractional_var_allocation]
+related: [RK340, RK239, RK41]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Vector AutoRegressive (VAR) Macro Allocator
 
 **Ledger ID RK392** · rank 392 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: koopman-operator-based-approach-to-candidate-alpha-signal-generation
+title: Koopman-operator-based approach to candidate alpha-signal generation
+description: >-
+  Use a generative model to propose or transform candidate signals, each still needing
+  out-of-sample validation and trading rules. The Koopman version linearises the
+  dynamics in a lifted feature space and forecasts with the linear operator.
+kind: concept
+rank: 1664
+family: Candidate alpha-signal generation
+roles: [forecaster, signal]
+inputs: [ohlcv_daily, stock_universe, multi_asset_closes]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK395, RK222]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman-operator-based approach to candidate alpha-signal generation
 
 **Concept page** · shared by **16** of the 14,225 rows of the

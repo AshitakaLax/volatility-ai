@@ -1,3 +1,30 @@
+---
+name: multi-agent-mean-field-game-optimal-execution-routing
+title: Multi-Agent Mean-Field Game Optimal Execution Routing
+description: >-
+  Route child orders across venues using a mean-field game of many routing agents.
+  Mean-field liquidation has theory (RK368); I found no routing study, and the CSV's
+  reference, arXiv 2005.02345, could not be identified.
+kind: algorithm
+id: RK369
+rank: 369
+family: Mean-field games / Execution routing / Optimal execution
+roles: [execution]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:mfg_venue_split]
+related: [RK368, RK358]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Mean-Field Game Optimal Execution Routing
 
 **Ledger ID RK369** · rank 369 of 14,225 in the

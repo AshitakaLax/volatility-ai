@@ -1,3 +1,30 @@
+---
+name: score-based-generative-diffusion-limit-order-book-simulator
+title: Score-Based Generative Diffusion Limit Order Book Simulator
+description: >-
+  Train a denoising diffusion model on order-book messages so it generates realistic
+  order flow conditioned on the market state, and use it as a reactive simulator for
+  testing strategies.
+kind: algorithm
+id: RK336
+rank: 336
+family: Generative AI / Diffusion models / Market microstructure
+roles: [forecaster]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:DDPM, research.catalog.generative:order_messages, research.catalog.generative:decode_messages]
+related: [RK343, RK332, RK200]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Score-Based Generative Diffusion Limit Order Book Simulator
 
 **Ledger ID RK336** · rank 336 of 14,225 in the

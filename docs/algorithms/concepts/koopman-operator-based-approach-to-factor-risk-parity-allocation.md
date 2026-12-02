@@ -1,3 +1,29 @@
+---
+name: koopman-operator-based-approach-to-factor-risk-parity-allocation
+title: Koopman-operator-based approach to factor risk-parity allocation
+description: >-
+  Forecast factor dynamics with a Koopman linearisation and budget risk on the
+  forecasts. Factor risk parity itself is established (Roncalli and Weisang); I found no
+  study applying this method to it.
+kind: concept
+rank: 681
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman-operator-based approach to factor risk-parity allocation
 
 **Concept page** · shared by **10** of the 14,225 rows of the

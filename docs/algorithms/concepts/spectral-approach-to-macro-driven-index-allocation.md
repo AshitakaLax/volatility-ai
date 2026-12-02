@@ -1,3 +1,29 @@
+---
+name: spectral-approach-to-macro-driven-index-allocation
+title: Spectral approach to macro-driven index allocation
+description: >-
+  Use macroeconomic and market indicators, lagged by their publication dates, to shift
+  allocations among index-linked assets. The spectral version works in the frequency
+  domain, filtering or weighting components by cycle length.
+kind: concept
+rank: 1740
+family: Macro-driven index allocation
+roles: [allocator]
+inputs: [macro_releases, ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK41, RK211, RK217, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spectral approach to macro-driven index allocation
 
 **Concept page** · shared by **74** of the 14,225 rows of the

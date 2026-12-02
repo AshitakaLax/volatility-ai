@@ -1,3 +1,29 @@
+---
+name: model-for-factor-risk-parity-allocation
+title: Model for factor risk-parity allocation
+description: >-
+  Estimate factor volatility and dependence, then choose weights so the factors' risk
+  contributions match a target budget. The title names no method beyond "model", so this
+  page judges the task itself.
+kind: concept
+rank: 1538
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [ohlcv_daily, multi_asset_closes, stock_universe]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for factor risk-parity allocation
 
 **Concept page** · shared by **7** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: volatility-skew-risk-premium
+title: Volatility Skew Risk Premium
+description: >-
+  Trade the richness of downside against upside implied volatility with risk reversals,
+  put spreads or delta-hedged options. Kozhan, Neuberger and Schneider find the skew
+  premium is the variance premium in another form: hedge one and the other earns
+  nothing.
+kind: algorithm
+id: RK169
+rank: 169
+family: Options / volatility risk premium
+roles: [options_structure]
+inputs: [quotes_l1, options_chain, rates_curve, dividends, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK114]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Volatility Skew Risk Premium
 
 **Ledger ID RK169** · rank 169 of 14,225 in the

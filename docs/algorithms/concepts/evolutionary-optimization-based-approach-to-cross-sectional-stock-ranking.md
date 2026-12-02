@@ -1,3 +1,29 @@
+---
+name: evolutionary-optimization-based-approach-to-cross-sectional-stock-ranking
+title: Evolutionary-optimization-based approach to cross-sectional stock ranking
+description: >-
+  Score stocks against one another and form a portfolio from the ranks. The evolutionary
+  version searches parameters or weights with genetic algorithms. I found no study of
+  this method on this task.
+kind: concept
+rank: 1225
+family: Cross-sectional stock ranking
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK7, RK214, RK291, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to cross-sectional stock ranking
 
 **Concept page** · shared by **62** of the 14,225 rows of the

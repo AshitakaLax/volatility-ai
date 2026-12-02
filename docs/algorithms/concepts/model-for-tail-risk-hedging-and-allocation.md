@@ -1,3 +1,30 @@
+---
+name: model-for-tail-risk-hedging-and-allocation
+title: Model for tail-risk hedging and allocation
+description: >-
+  Estimate extreme-loss risk and shift into defensive assets or hedges to cut downside.
+  The evidence on how to hedge is sobering: protective puts did worse per unit of return
+  than just holding less equity, while trend following has been positive in most of the
+  largest 60/40 drawdowns of the last century.
+kind: concept
+rank: 426
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: in_use
+implemented: research
+strategy_ids: []
+code: []
+related: [V17, N5, V11, X5, X8, RK23]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for tail-risk hedging and allocation
 
 **Concept page** · shared by **142** of the 14,225 rows of the

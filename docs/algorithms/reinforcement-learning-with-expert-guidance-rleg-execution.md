@@ -1,3 +1,31 @@
+---
+name: reinforcement-learning-with-expert-guidance-rleg-execution
+title: Reinforcement Learning with Expert Guidance (RLEG) Execution
+description: >-
+  Stabilise an RL execution agent by imitating expert schedules (TWAP, VWAP or a human
+  trader) before or while it optimises cost. The closest published form uses an oracle
+  teacher with perfect future information to guide a student that sees only the noisy
+  market state, and reports significant gains over strong baselines.
+kind: algorithm
+id: RK419
+rank: 419
+family: Reinforcement learning / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick, ohlcv_intraday, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:train_dqn_liquidation]
+related: [RK312, RK363, A1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Reinforcement Learning with Expert Guidance (RLEG) Execution
 
 **Ledger ID RK419** · rank 419 of 14,225 in the

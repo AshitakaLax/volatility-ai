@@ -1,3 +1,29 @@
+---
+name: path-signature-based-approach-to-trade-execution-optimization
+title: Path-signature-based approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The path-signature version describes price paths by their
+  iterated-integral signatures and fits on those features.
+kind: concept
+rank: 1741
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Path-signature-based approach to trade-execution optimization
 
 **Concept page** · shared by **11** of the 14,225 rows of the

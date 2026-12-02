@@ -1,3 +1,29 @@
+---
+name: quantum-quantum-inspired-approach-to-liquidity-shock-detection-and-response
+title: Quantum/quantum-inspired approach to liquidity-shock detection and response
+description: >-
+  Estimate when spreads, depth or order-flow intensity may deteriorate and adapt trade
+  size, timing or order placement. The quantum version encodes the problem for a quantum
+  circuit or a quantum-inspired classical solver.
+kind: concept
+rank: 8495
+family: Liquidity-shock detection and response
+roles: [signal]
+inputs: [ohlcv_daily, fundamentals, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK247, RK244, RK59]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum/quantum-inspired approach to liquidity-shock detection and response
 
 **Concept page** · shared by **5** of the 14,225 rows of the

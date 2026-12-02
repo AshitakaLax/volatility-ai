@@ -1,3 +1,30 @@
+---
+name: deep-recurrent-attentive-execution-agent-dr-attn-exec
+title: Deep Recurrent Attentive Execution Agent (DR-Attn-Exec)
+description: >-
+  Schedule liquidation with a recurrent RL agent that attends over multi-level
+  order-book depth. RL execution has evidence (RK312, RK419); I found no study of this
+  specific form.
+kind: algorithm
+id: RK425
+rank: 425
+family: Reinforcement learning / Attention mechanisms / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:AttentiveExecutionPolicy]
+related: [RK312, RK419]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Recurrent Attentive Execution Agent (DR-Attn-Exec)
 
 **Ledger ID RK425** · rank 425 of 14,225 in the

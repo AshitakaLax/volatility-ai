@@ -1,3 +1,32 @@
+---
+name: sparse-graphical-lasso-cross-asset-spillover-predictor
+title: Sparse Graphical Lasso Cross-Asset Spillover Predictor
+description: >-
+  Estimate a sparse precision matrix of asset returns with the graphical lasso and read
+  the resulting conditional-dependence network as a map of spillovers. Sparse network
+  methods are used to rank systemic firms (Barigozzi and Hallin); I found no study
+  showing glasso networks forecast returns or volatility well enough to trade, and the
+  CSV's reference, arXiv 1910.01234, could not be identified.
+kind: algorithm
+id: RK109
+rank: 109
+family: Graphical models / Econometrics / Risk management
+roles: [risk_overlay, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK262, RK264]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Sparse Graphical Lasso Cross-Asset Spillover Predictor
 
 **Ledger ID RK109** · rank 109 of 14,225 in the

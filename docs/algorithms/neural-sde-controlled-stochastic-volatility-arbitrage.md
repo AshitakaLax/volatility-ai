@@ -1,3 +1,29 @@
+---
+name: neural-sde-controlled-stochastic-volatility-arbitrage
+title: Neural SDE Controlled Stochastic Volatility Arbitrage
+description: >-
+  Fit a stochastic volatility model whose drift and diffusion are neural networks to
+  option prices, then trade where market prices sit outside the model's robust bounds.
+kind: algorithm
+id: RK377
+rank: 377
+family: Stochastic differential equations / Deep learning
+roles: [options_structure, relative_value]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility, trained_model, ohlcv_daily]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:NeuralLocalVol, research.catalog.derivatives:robust_price_bounds, research.catalog.derivatives:bounds_signal]
+related: [RK324, RK329, RK303]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural SDE Controlled Stochastic Volatility Arbitrage
 
 **Ledger ID RK377** · rank 377 of 14,225 in the

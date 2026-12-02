@@ -1,3 +1,31 @@
+---
+name: copula-based-pairs-trading
+title: Copula-Based Pairs Trading
+description: >-
+  Fit the two assets' marginal return distributions separately, join them with a copula
+  (Gaussian, Student-t, Clayton, Gumbel, or a vine for more than two), and trade when
+  one asset's conditional probability given the other is extreme (say below 5% or above
+  95%).
+kind: algorithm
+id: RK74
+rank: 74
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:fit_pair_copula, research.catalog.stat_arb:copula_positions]
+related: [RK37, RK72, RK94]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Copula-Based Pairs Trading
 
 **Ledger ID RK74** · rank 74 of 14,225 in the

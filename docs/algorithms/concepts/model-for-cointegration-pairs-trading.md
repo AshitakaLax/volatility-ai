@@ -1,3 +1,29 @@
+---
+name: model-for-cointegration-pairs-trading
+title: Model for cointegration/pairs trading
+description: >-
+  Test related securities for a stable long-run relationship and trade the spread when
+  it deviates, with safeguards for breakdown. The title names no method beyond "model",
+  so this page judges the task itself.
+kind: concept
+rank: 6106
+family: Cointegration / pairs trading
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases, positioning]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, sector_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK37, RK72, RK73, RK74, RK94]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for cointegration/pairs trading
 
 **Concept page** · shared by **6** of the 14,225 rows of the

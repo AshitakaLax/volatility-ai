@@ -1,3 +1,30 @@
+---
+name: accrual-anomaly
+title: Accrual Anomaly
+description: >-
+  Earnings made of accruals (non-cash accounting adjustments) persist less than earnings
+  backed by cash, and investors did not price the difference: firms with the lowest
+  accruals outperformed those with the highest (Sloan 1996).
+kind: algorithm
+id: RK50
+rank: 50
+family: Factor / systematic equity
+roles: [allocator, signal]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:low_accruals]
+code: [research.strategies.allocator_library:low_accruals, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:accruals]
+related: [RK11, RK51]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Accrual Anomaly
 
 **Ledger ID RK50** · rank 50 of 14,225 in the

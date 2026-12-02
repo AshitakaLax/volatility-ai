@@ -1,3 +1,31 @@
+---
+name: triangular-fx-arbitrage
+title: Triangular FX Arbitrage
+description: >-
+  If EUR/USD × USD/JPY differs from EUR/JPY by more than the spreads, converting around
+  the triangle locks in a profit. Opportunities do exist in executable prices, but they
+  are small and short-lived, and a trader would have to beat other arbitrageurs to an
+  implausibly large share of them.
+kind: algorithm
+id: RK83
+rank: 83
+family: Cross-market arbitrage
+roles: [relative_value]
+inputs: [quotes_l1, fx_rates, multi_asset_closes]
+timeframe: tick
+asset_classes: [fx]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.crypto:find_arbitrage_cycle, research.catalog.crypto:conversion_rates]
+related: [A7, RK84, RK85]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Triangular FX Arbitrage
 
 **Ledger ID RK83** · rank 83 of 14,225 in the

@@ -1,3 +1,32 @@
+---
+name: wasserstein-distributionally-robust-neural-stochastic-control-hedging
+title: Wasserstein Distributionally Robust Neural Stochastic Control Hedging
+description: >-
+  Learn an option-hedging policy that minimises the worst-case replication error over a
+  Wasserstein ball of volatility paths, trained adversarially. Deep hedging (learning
+  hedges with neural networks under frictions) is established; I found no study of the
+  Wasserstein-robust variant, and the CSV's reference, arXiv 2009.08295, is Morrill et
+  al.'s neural rough differential equations paper, a general time-series method.
+kind: algorithm
+id: RK283
+rank: 283
+family: Robust statistics / Stochastic control / Derivatives hedging
+roles: [risk_overlay]
+inputs: [options_chain, realized_volatility, trained_model]
+timeframe: daily
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:DeepHedger, research.catalog.derivatives:worst_case_sampler, research.catalog.derivatives:gbm_paths]
+related: [RK97, RK88, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Neural Stochastic Control Hedging
 
 **Ledger ID RK283** · rank 283 of 14,225 in the

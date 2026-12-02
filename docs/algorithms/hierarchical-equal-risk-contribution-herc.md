@@ -1,3 +1,30 @@
+---
+name: hierarchical-equal-risk-contribution-herc
+title: Hierarchical Equal Risk Contribution (HERC)
+description: >-
+  Cluster assets hierarchically, then split risk equally across clusters and within them
+  (Raffinot). It extends HRP with a chosen number of clusters and downside risk
+  measures.
+kind: algorithm
+id: RK119
+rank: 119
+family: Portfolio optimization / clustering
+roles: [allocator]
+inputs: [multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [A5, RK21]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical Equal Risk Contribution (HERC)
 
 **Ledger ID RK119** · rank 119 of 14,225 in the

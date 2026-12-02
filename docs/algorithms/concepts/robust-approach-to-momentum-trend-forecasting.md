@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-momentum-trend-forecasting
+title: Robust approach to momentum/trend forecasting
+description: >-
+  Estimate momentum with robust statistics (medians, Huber losses, rank-based returns)
+  so single outliers do not flip the signal. Sensible, but I found no study comparing
+  robust and plain momentum estimators out of sample.
+kind: concept
+rank: 591
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [stock_universe, ohlcv_daily, rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK7, X3]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to momentum/trend forecasting
 
 **Concept page** · shared by **7** of the 14,225 rows of the

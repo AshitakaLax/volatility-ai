@@ -1,3 +1,29 @@
+---
+name: dynamical-systems-geometric-approach-to-candidate-alpha-signal-generation
+title: Dynamical-systems/geometric approach to candidate alpha-signal generation
+description: >-
+  Use a generative model to propose or transform candidate signals, each still needing
+  out-of-sample validation and trading rules. The dynamical-systems version models the
+  market as a Hamiltonian or delay-differential system and acts on its fitted state.
+kind: concept
+rank: 1749
+family: Candidate alpha-signal generation
+roles: [forecaster, signal]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK395, RK222]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamical-systems/geometric approach to candidate alpha-signal generation
 
 **Concept page** · shared by **11** of the 14,225 rows of the

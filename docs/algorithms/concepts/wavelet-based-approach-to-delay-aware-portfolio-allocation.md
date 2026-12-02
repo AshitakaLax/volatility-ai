@@ -1,3 +1,29 @@
+---
+name: wavelet-based-approach-to-delay-aware-portfolio-allocation
+title: Wavelet-based approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The wavelet version decomposes series by time
+  scale and acts scale by scale.
+kind: concept
+rank: 8505
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [ohlcv_daily, multi_asset_closes, order_book_l2, trades_tick, options_chain, realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, options]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wavelet-based approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

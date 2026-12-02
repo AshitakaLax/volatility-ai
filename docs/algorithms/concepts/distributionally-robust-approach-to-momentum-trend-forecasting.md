@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-momentum-trend-forecasting
+title: Distributionally robust approach to momentum/trend forecasting
+description: >-
+  Forecast direction or relative strength from past prices and turn the forecast into
+  exposure or rankings. The distributionally robust version optimises against the worst
+  distribution in a ball around the empirical one.
+kind: concept
+rank: 1601
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK3, V16, X1]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to momentum/trend forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the

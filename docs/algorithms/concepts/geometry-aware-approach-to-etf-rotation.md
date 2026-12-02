@@ -1,3 +1,29 @@
+---
+name: geometry-aware-approach-to-etf-rotation
+title: Geometry-aware approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The geometry-aware version works on the
+  curved space of covariance matrices or another manifold.
+kind: concept
+rank: 3846
+family: ETF rotation
+roles: [allocator]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Geometry-aware approach to ETF rotation
 
 **Concept page** · shared by **16** of the 14,225 rows of the

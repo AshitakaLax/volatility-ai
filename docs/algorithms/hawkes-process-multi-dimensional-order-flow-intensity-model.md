@@ -1,3 +1,30 @@
+---
+name: hawkes-process-multi-dimensional-order-flow-intensity-model
+title: Hawkes Process Multi-Dimensional Order Flow Intensity Model
+description: >-
+  A multivariate Hawkes model of buy and sell market orders, limit orders and
+  cancellations, in which each event type excites the others, used to forecast bursts of
+  activity seconds ahead.
+kind: algorithm
+id: RK277
+rank: 277
+family: Point process / Market microstructure
+roles: [signal]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:fit_multivariate_hawkes, research.catalog.point_processes:simulate_multivariate_hawkes, research.catalog.point_processes:multivariate_intensity]
+related: [RK248, RK259, RK289]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes Process Multi-Dimensional Order Flow Intensity Model
 
 **Ledger ID RK277** · rank 277 of 14,225 in the

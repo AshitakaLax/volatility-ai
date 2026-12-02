@@ -1,3 +1,30 @@
+---
+name: parabolic-sar-trend-stop
+title: Parabolic SAR Trend / Stop
+description: >-
+  Wilder's Parabolic Stop-and-Reverse places a trailing level below price in an uptrend
+  that accelerates toward price as the trend extends (the acceleration factor rises by
+  0.02 at each new extreme, capped at 0.20); when price crosses it, the system reverses.
+kind: algorithm
+id: RK70
+rank: 70
+family: Trend / breakout
+roles: [exit_rule, signal, regime_filter]
+inputs: [quotes_l1, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.trend_regimes:psar_risk_on, research.strategies.grid_lifecycle:psar_profit_exits]
+related: [Q8, RK38, RK44, RK55]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Parabolic SAR Trend / Stop
 
 **Ledger ID RK70** · rank 70 of 14,225 in the

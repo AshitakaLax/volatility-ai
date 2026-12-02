@@ -1,3 +1,30 @@
+---
+name: markowitz-mean-variance-optimization
+title: Markowitz Mean-Variance Optimization
+description: >-
+  Choose weights for the best return per unit of variance. It is the foundation of
+  portfolio theory and, with sample estimates, a poor practical rule: DeMiguel, Garlappi
+  and Uppal found nothing in 14 models consistently beat equal weights out of sample.
+kind: algorithm
+id: RK116
+rank: 116
+family: Portfolio construction
+roles: [allocator]
+inputs: [risk_free_rate, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.je_suis_tm_projects:markowitz_weights]
+related: [Q13, RK117, RK63]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Markowitz Mean-Variance Optimization
 
 **Ledger ID RK116** · rank 116 of 14,225 in the

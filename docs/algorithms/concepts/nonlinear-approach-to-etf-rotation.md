@@ -1,3 +1,29 @@
+---
+name: nonlinear-approach-to-etf-rotation
+title: Nonlinear approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The nonlinear version replaces linear rules
+  with nonlinear regressions or filters.
+kind: concept
+rank: 3800
+family: ETF rotation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to ETF rotation
 
 **Concept page** · shared by **10** of the 14,225 rows of the

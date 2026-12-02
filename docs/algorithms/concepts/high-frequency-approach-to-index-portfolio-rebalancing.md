@@ -1,3 +1,29 @@
+---
+name: high-frequency-approach-to-index-portfolio-rebalancing
+title: High-frequency approach to index portfolio rebalancing
+description: >-
+  Update constituent weights when a benchmark or target allocation changes, managing
+  tracking error, turnover and execution costs. The high-frequency version estimates its
+  inputs from intraday data instead of daily closes.
+kind: concept
+rank: 3676
+family: Index portfolio rebalancing
+roles: [sizer, allocator]
+inputs: [ohlcv_daily, fundamentals, stock_universe]
+timeframe: tick
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK210, X3]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # High-frequency approach to index portfolio rebalancing
 
 **Concept page** · shared by **3** of the 14,225 rows of the

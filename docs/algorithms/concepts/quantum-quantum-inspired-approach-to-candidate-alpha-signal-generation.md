@@ -1,3 +1,29 @@
+---
+name: quantum-quantum-inspired-approach-to-candidate-alpha-signal-generation
+title: Quantum/quantum-inspired approach to candidate alpha-signal generation
+description: >-
+  Use a generative model to propose or transform candidate signals, each still needing
+  out-of-sample validation and trading rules. The quantum version encodes the problem
+  for a quantum circuit or a quantum-inspired classical solver.
+kind: concept
+rank: 1661
+family: Candidate alpha-signal generation
+roles: [forecaster, signal]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes, fundamentals, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK395, RK222]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum/quantum-inspired approach to candidate alpha-signal generation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

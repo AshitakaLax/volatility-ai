@@ -1,3 +1,31 @@
+---
+name: cross-sectional-reversal-with-risk-neutralization
+title: Cross-Sectional Reversal with Risk Neutralization
+description: >-
+  Buy last week's or last month's losers and sell the winners after removing market,
+  industry and liquidity exposure. The raw one-month reversal is a classic (Jegadeesh
+  1990; Lehmann 1990); stripping out the parts of returns explained by industry moves
+  and cash-flow news makes it much stronger.
+kind: algorithm
+id: RK215
+rank: 215
+family: Equity / short-horizon reversal
+roles: [allocator, signal]
+inputs: [ohlcv_intraday, shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:risk_neutral_reversal]
+code: [research.strategies.allocators:risk_neutral_reversal, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.mean_reversion:contrarian_weights, research.strategies.mean_reversion:decayed_reversal_scores]
+related: [C-MR1, RK33, RK76]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Sectional Reversal with Risk Neutralization
 
 **Ledger ID RK215** · rank 215 of 14,225 in the

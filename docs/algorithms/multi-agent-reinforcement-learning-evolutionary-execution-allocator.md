@@ -1,3 +1,30 @@
+---
+name: multi-agent-reinforcement-learning-evolutionary-execution-allocator
+title: Multi-Agent Reinforcement Learning Evolutionary Execution Allocator
+description: >-
+  Evolve a population of RL agents that allocate a parent order over time and venues. RL
+  execution has evidence (RK312); I found no study adding evolutionary multi-agent
+  search, which compounds the over-fitting risk.
+kind: algorithm
+id: RK360
+rank: 360
+family: Multi-agent reinforcement learning / Evolutionary algorithms / Execution
+roles: [execution, allocator]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:evolve_execution]
+related: [RK358, RK310]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Evolutionary Execution Allocator
 
 **Ledger ID RK360** · rank 360 of 14,225 in the

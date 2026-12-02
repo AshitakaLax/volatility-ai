@@ -1,3 +1,32 @@
+---
+name: graph-convolutional-network-gcn-cross-sectional-stock-ranking
+title: Graph Convolutional Network (GCN) Cross-Sectional Stock Ranking
+description: >-
+  Represent stocks as nodes linked by sector, supplier-customer or correlation edges,
+  propagate features through graph convolutions, and rank stocks by predicted return.
+  The best-known paper ranks NYSE and NASDAQ stocks this way and reports large
+  back-tested return ratios; the gains are self-reported, and the relation graphs used
+  are typically a present-day snapshot applied to past data.
+kind: algorithm
+id: RK318
+rank: 318
+family: Graph machine learning / Quantitative equity
+roles: [allocator]
+inputs: [fundamentals, stock_universe, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:GCNRanker]
+related: [RK381, RK385, RK394]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Convolutional Network (GCN) Cross-Sectional Stock Ranking
 
 **Ledger ID RK318** · rank 318 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: koopman-operator-non-linear-volatility-surface-pricing-model
+title: Koopman Operator Non-Linear Volatility Surface Pricing Model
+description: >-
+  Price options from a volatility surface whose dynamics are linearised with a Koopman
+  dictionary. The Koopman/MPC entries in the ranked list have no trading evidence
+  (RK201, RK206, RK219); the nearest finance paper tuned its DMD windows in sample (Mann
+  & Kutz 2016).
+kind: algorithm
+id: RK321
+rank: 321
+family: Operator theory / Volatility derivatives / Options pricing
+roles: [options_structure]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility]
+timeframe: intraday
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_surface_price]
+related: [RK320]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Non-Linear Volatility Surface Pricing Model
 
 **Ledger ID RK321** · rank 321 of 14,225 in the

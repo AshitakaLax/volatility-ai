@@ -1,3 +1,31 @@
+---
+name: futures-cash-and-carry-basis-trading
+title: Futures Cash-and-Carry Basis Trading
+description: >-
+  A future should trade at spot plus the cost of carrying the spot asset to expiry
+  (financing, storage, minus dividends or convenience yield). When it trades rich, buy
+  spot and sell the future and hold to convergence; when it trades cheap, do the
+  reverse.
+kind: algorithm
+id: RK26
+rank: 26
+family: Basis / carry
+roles: [relative_value, signal]
+inputs: [futures_curve, risk_free_rate, dividends, shorting_data, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, crypto, futures]
+project_fit: out_of_scope
+implemented: partial
+strategy_ids: []
+code: [research.catalog.crypto:funding_carry_positions]
+related: [RK25, RK85, C-RJ2]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Futures Cash-and-Carry Basis Trading
 
 **Ledger ID RK26** · rank 26 of 14,225 in the

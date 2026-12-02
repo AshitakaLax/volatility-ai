@@ -1,3 +1,31 @@
+---
+name: rough-heston-stochastic-volatility-calibration
+title: Rough Heston Stochastic Volatility Calibration
+description: >-
+  Calibrate rough-volatility models (Hurst parameter below 0.5) to option smiles, using
+  neural-network surrogates for speed. Horvath, Muguruza and Tomas calibrate rough
+  models in milliseconds by learning the parameter-to-smile map offline; rough
+  volatility fits the term structure of skew with few parameters.
+kind: algorithm
+id: RK176
+rank: 176
+family: Econometric volatility / Mathematical finance
+roles: [signal]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility, ohlcv_daily]
+timeframe: intraday
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:rough_heston_smile, research.catalog.derivatives:NeuralCalibrator]
+related: [RK303, RK240]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Rough Heston Stochastic Volatility Calibration
 
 **Ledger ID RK176** · rank 176 of 14,225 in the

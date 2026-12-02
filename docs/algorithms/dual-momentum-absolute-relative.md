@@ -1,3 +1,30 @@
+---
+name: dual-momentum-absolute-relative
+title: Dual Momentum (Absolute + Relative)
+description: >-
+  Each month, rank a few assets by their trailing 12-month return and hold the leader
+  (relative momentum), but only if the leader has also beaten T-bills over the same
+  window (absolute momentum); otherwise hold the safe asset.
+kind: algorithm
+id: RK3
+rank: 3
+family: Trend / allocation
+roles: [signal, regime_filter, allocator]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [tools/rotation.py]
+related: [X3, X2, C-E2, A5, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dual Momentum (Absolute + Relative)
 
 **Ledger ID RK3** · rank 3 of 14,225 in the

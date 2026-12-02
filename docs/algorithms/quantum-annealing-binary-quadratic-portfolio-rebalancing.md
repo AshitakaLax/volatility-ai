@@ -1,3 +1,30 @@
+---
+name: quantum-annealing-binary-quadratic-portfolio-rebalancing
+title: Quantum Annealing Binary Quadratic Portfolio Rebalancing
+description: >-
+  Pose rebalancing as a binary quadratic (QUBO) problem and solve it on a quantum
+  annealer. This duplicates RK229: it has been done on real data with D-Wave hybrid
+  solvers, without a claimed advantage over classical methods.
+kind: algorithm
+id: RK305
+rank: 305
+family: Quantum computing / Quadratic programming / Portfolio optimization
+roles: [sizer, allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:rebalance_qubo, research.catalog.quantum:simulated_annealing, research.catalog.quantum:qaoa]
+related: [RK229, RK389, RK223]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Binary Quadratic Portfolio Rebalancing
 
 **Ledger ID RK305** · rank 305 of 14,225 in the

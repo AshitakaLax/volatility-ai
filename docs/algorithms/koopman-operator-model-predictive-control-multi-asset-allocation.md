@@ -1,3 +1,31 @@
+---
+name: koopman-operator-model-predictive-control-multi-asset-allocation
+title: Koopman Operator Model Predictive Control Multi-Asset Allocation
+description: >-
+  Lift macro and return dynamics into a linear space with a Koopman dictionary and use
+  MPC to set tactical asset weights. The Koopman operator represents a nonlinear system
+  as a linear one acting on functions of the state (observables); dynamic mode
+  decomposition (DMD) is its standard data-driven approximation.
+kind: algorithm
+id: RK206
+rank: 206
+family: Operator theory / Model predictive control / Portfolio allocation
+roles: [allocator, forecaster]
+inputs: [macro_releases, multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_mpc_allocation, research.catalog.koopman:edmd, research.catalog.koopman:linear_mpc]
+related: [RK273, RK261]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Multi-Asset Allocation
 
 **Ledger ID RK206** · rank 206 of 14,225 in the

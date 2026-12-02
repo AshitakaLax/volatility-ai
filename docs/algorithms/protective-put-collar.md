@@ -1,3 +1,31 @@
+---
+name: protective-put-collar
+title: Protective Put / Collar
+description: >-
+  Buy puts to floor losses, optionally selling calls to pay for them. Israelov finds
+  that put protection usually gives worse drawdowns than simply holding less equity for
+  the same average return, because puts carry the volatility risk premium; collars pay
+  it too.
+kind: algorithm
+id: RK133
+rank: 133
+family: Options / hedging
+roles: [options_structure, risk_overlay]
+inputs: [options_chain, rates_curve, dividends]
+timeframe: daily
+asset_classes: [index_etfs, options, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:tail_hedge_slice_budget, research.catalog.options:tail_hedge_harvest]
+related: [S1, V17, RK130]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Protective Put / Collar
 
 **Ledger ID RK133** · rank 133 of 14,225 in the

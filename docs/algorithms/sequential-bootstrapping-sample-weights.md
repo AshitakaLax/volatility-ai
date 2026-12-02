@@ -1,3 +1,32 @@
+---
+name: sequential-bootstrapping-sample-weights
+title: Sequential Bootstrapping Sample Weights
+description: >-
+  Financial labels overlap in time (a label spanning ten bars shares information with
+  its neighbours), so ordinary bootstrapping over-samples redundant observations. López
+  de Prado's sequential bootstrap draws samples with probability proportional to their
+  average uniqueness given what has already been drawn, so each bagged tree sees
+  closer-to-independent data.
+kind: algorithm
+id: RK271
+rank: 271
+family: ML / training data sampling
+roles: [entry_gate, forecaster]
+inputs: [fx_rates, trained_model]
+timeframe: event
+asset_classes: [fx, crypto, futures, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk271_rf_seqboot]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RandomForestGate, research.catalog.technical_ml:sequential_bootstrap, research.catalog.technical_ml:average_uniqueness, research.catalog.technical_ml:indicator_matrix]
+related: [C-ML3, RK213, RK294, V13, V14]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Sequential Bootstrapping Sample Weights
 
 **Ledger ID RK271** · rank 271 of 14,225 in the

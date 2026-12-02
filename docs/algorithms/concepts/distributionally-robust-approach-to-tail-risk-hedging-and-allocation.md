@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-tail-risk-hedging-and-allocation
+title: Distributionally robust approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The distributionally robust version optimises against the worst distribution
+  in a ball around the empirical one.
+kind: concept
+rank: 1614
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [stock_universe, quotes_l1, trades_tick, ohlcv_intraday, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, stock_universe, individual_stocks]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

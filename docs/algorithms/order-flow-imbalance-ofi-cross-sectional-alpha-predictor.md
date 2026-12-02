@@ -1,3 +1,30 @@
+---
+name: order-flow-imbalance-ofi-cross-sectional-alpha-predictor
+title: Order-Flow Imbalance (OFI) Cross-Sectional Alpha Predictor
+description: >-
+  Order-flow imbalance (OFI) nets the changes in bid and ask queue sizes at the best
+  quotes. Over short intervals it explains most price changes, linearly, with a slope
+  inversely proportional to depth, in 50 NYSE stocks.
+kind: algorithm
+id: RK252
+rank: 252
+family: Market microstructure / Alpha generation
+roles: [allocator, forecaster]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [research.strategies.microstructure:ofi, research.strategies.microstructure:ofi_events]
+related: [C-MS1, C-MS2, RK275]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Order-Flow Imbalance (OFI) Cross-Sectional Alpha Predictor
 
 **Ledger ID RK252** · rank 252 of 14,225 in the

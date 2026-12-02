@@ -1,3 +1,31 @@
+---
+name: dynamic-latent-factor-graph-neural-network-factorgnn
+title: Dynamic Latent Factor Graph Neural Network (FactorGNN)
+description: >-
+  Learn latent factors and a time-varying stock graph jointly and forecast returns from
+  both. I found no paper of this name for stocks. The nearest is FactorVAE, a dynamic
+  factor model inside a variational autoencoder that predicts returns and their variance
+  and reports beating baselines on Chinese stocks.
+kind: algorithm
+id: RK380
+rank: 380
+family: Graph neural networks / Quantitative equity
+roles: [allocator]
+inputs: [fundamentals, stock_universe, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:FactorVAE]
+related: [RK318, RK89]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Latent Factor Graph Neural Network (FactorGNN)
 
 **Ledger ID RK380** · rank 380 of 14,225 in the

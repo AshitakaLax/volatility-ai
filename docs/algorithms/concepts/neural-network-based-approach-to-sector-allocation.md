@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-sector-allocation
+title: Neural-network-based approach to sector allocation
+description: >-
+  Compare sector-level return, trend or risk signals and periodically re-weight among
+  sector funds, controlling concentration and turnover. The neural-network version fits
+  a neural network to the task.
+kind: concept
+rank: 1768
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, trained_model, ohlcv_daily, stock_universe, macro_releases]
+timeframe: daily
+asset_classes: [sector_etfs, individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, RK19, RK3, RK7, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to sector allocation
 
 **Concept page** · shared by **11** of the 14,225 rows of the

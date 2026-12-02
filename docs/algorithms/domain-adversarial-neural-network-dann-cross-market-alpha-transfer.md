@@ -1,3 +1,30 @@
+---
+name: domain-adversarial-neural-network-dann-cross-market-alpha-transfer
+title: Domain-Adversarial Neural Network (DANN) Cross-Market Alpha Transfer
+description: >-
+  Train a forecaster on a data-rich market while a domain classifier, reversed through a
+  gradient-reversal layer, forces features that cannot tell the markets apart, so the
+  model transfers to a thin target market.
+kind: algorithm
+id: RK327
+rank: 327
+family: Domain adaptation / Transfer learning / Quantitative equity
+roles: [signal]
+inputs: [fundamentals, stock_universe, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:DomainAdversarialForecaster, research.catalog.cross_section:grad_reverse]
+related: [RK98]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Domain-Adversarial Neural Network (DANN) Cross-Market Alpha Transfer
 
 **Ledger ID RK327** · rank 327 of 14,225 in the

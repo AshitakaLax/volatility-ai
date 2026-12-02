@@ -1,3 +1,29 @@
+---
+name: multi-agent-reinforcement-learning-stackelberg-market-maker-equilibrium
+title: Multi-Agent Reinforcement Learning Stackelberg Market Maker Equilibrium
+description: >-
+  Solve for the Stackelberg equilibrium between a leading market maker and following
+  traders with multi-agent RL, as a model of how quotes should be set.
+kind: algorithm
+id: RK344
+rank: 344
+family: Multi-agent reinforcement learning / Game theory / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:stackelberg_spread, research.catalog.market_making:undercutting_follower]
+related: [RK341, RK345, RK339]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Stackelberg Market Maker Equilibrium
 
 **Ledger ID RK344** · rank 344 of 14,225 in the

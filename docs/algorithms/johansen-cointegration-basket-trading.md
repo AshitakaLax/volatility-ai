@@ -1,3 +1,30 @@
+---
+name: johansen-cointegration-basket-trading
+title: Johansen Cointegration Basket Trading
+description: >-
+  Johansen's test estimates how many cointegrating relationships tie a set of
+  non-stationary prices together and gives the weights of each; the resulting basket is
+  stationary and is traded like a pair's spread.
+kind: algorithm
+id: RK36
+rank: 36
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, commodity_etfs, fx, individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:johansen_basket, research.catalog.stat_arb:band_positions]
+related: [Q2, RK37, RK93, C-MR4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Johansen Cointegration Basket Trading
 
 **Ledger ID RK36** · rank 36 of 14,225 in the

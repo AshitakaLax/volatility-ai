@@ -1,3 +1,30 @@
+---
+name: top-k-with-dropout-portfolio-rotation
+title: Top-K with Dropout Portfolio Rotation
+description: >-
+  Qlib's portfolio rule: hold the top K assets by forecast score, but at each rebalance
+  replace at most N of them (sell the worst-ranked holdings, buy the best-ranked
+  non-holdings).
+kind: algorithm
+id: RK216
+rank: 216
+family: Portfolio strategy / ML signal deployment
+roles: [allocator, signal]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:topk_dropout]
+code: [research.strategies.allocator_library:topk_dropout, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:topk_dropout]
+related: [RK214, X3, RK7]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Top-K with Dropout Portfolio Rotation
 
 **Ledger ID RK216** · rank 216 of 14,225 in the

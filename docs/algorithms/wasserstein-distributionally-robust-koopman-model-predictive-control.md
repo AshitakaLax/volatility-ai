@@ -1,3 +1,31 @@
+---
+name: wasserstein-distributionally-robust-koopman-model-predictive-control
+title: Wasserstein Distributionally Robust Koopman Model Predictive Control
+description: >-
+  Run Koopman-linearised model predictive control for multi-period portfolio decisions
+  inside a Wasserstein ambiguity set to guard against model error. The Koopman/MPC
+  entries in the list have no trading evidence (RK201, RK206); the nearest finance paper
+  tuned its DMD windows in sample.
+kind: algorithm
+id: RK409
+rank: 409
+family: Robust statistics / Operator theory / Model predictive control
+roles: [forecaster]
+inputs: [macro_releases, multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:robust_koopman_mpc]
+related: [RK206, RK225, RK415]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Koopman Model Predictive Control
 
 **Ledger ID RK409** · rank 409 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: volatility-risk-premium-short-vol-tail-hedge
+title: Volatility Risk Premium (Short Vol + Tail Hedge)
+description: >-
+  Sell index options or straddles when implied volatility exceeds expected realised
+  volatility, sometimes buying far out-of-the-money protection. The variance risk
+  premium is one of the best-documented premia (Carr and Wu), and the short-volatility
+  part of a covered call earned a Sharpe ratio near 1.0 (Israelov and Nielsen).
+kind: algorithm
+id: RK114
+rank: 114
+family: Options / volatility
+roles: [options_structure, risk_overlay]
+inputs: [options_chain, rates_curve, dividends, realized_volatility]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:wheel_select_contract, research.catalog.options:tail_hedge_entry_allowed]
+related: [S1, RK56, RK285]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Volatility Risk Premium (Short Vol + Tail Hedge)
 
 **Ledger ID RK114** · rank 114 of 14,225 in the

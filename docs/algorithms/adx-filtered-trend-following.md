@@ -1,3 +1,30 @@
+---
+name: adx-filtered-trend-following
+title: ADX-Filtered Trend Following
+description: >-
+  Trade a trend signal only when the trend is strong, measured by Wilder's ADX (above 20
+  or 25). ADX measures trend strength, not direction: it rises in strong moves either
+  way and falls in ranges.
+kind: algorithm
+id: RK55
+rank: 55
+family: Trend / breakout
+roles: [entry_gate, signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk55_adx]
+code: [research.strategies.signal_gates:AdxTrendGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.indicator_library]
+related: [V15, RK46, RK70]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # ADX-Filtered Trend Following
 
 **Ledger ID RK55** · rank 55 of 14,225 in the

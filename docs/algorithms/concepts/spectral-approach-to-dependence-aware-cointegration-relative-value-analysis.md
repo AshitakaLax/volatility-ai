@@ -1,3 +1,29 @@
+---
+name: spectral-approach-to-dependence-aware-cointegration-relative-value-analysis
+title: Spectral approach to dependence-aware cointegration / relative-value analysis
+description: >-
+  Model joint and tail dependence among assets and test for a stable long-run spread
+  before taking relative-value positions. The spectral version works in the frequency
+  domain, filtering or weighting components by cycle length.
+kind: concept
+rank: 6142
+family: Dependence-aware cointegration / relative-value analysis
+roles: [relative_value, signal]
+inputs: [ohlcv_daily, stock_universe, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK74, RK94, RK37]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spectral approach to dependence-aware cointegration / relative-value analysis
 
 **Concept page** · shared by **5** of the 14,225 rows of the

@@ -1,3 +1,32 @@
+---
+name: wasserstein-distributionally-robust-hawkes-point-process-execution
+title: Wasserstein Distributionally Robust Hawkes Point Process Execution
+description: >-
+  Optimise execution against the worst Hawkes order-flow model within a Wasserstein
+  ball. Robust execution with model uncertainty has a literature, and Wasserstein
+  robustness has portfolio results (RK225); I found no Wasserstein-robust execution
+  study, and the CSV's reference, arXiv 1908.01234, is a biomedical-engineering paper on
+  an electromagnetic bioreactor, unrelated to trading.
+kind: algorithm
+id: RK371
+rank: 371
+family: Robust statistics / Point processes / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:robust_hawkes_schedule]
+related: [RK367, RK370]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Hawkes Point Process Execution
 
 **Ledger ID RK371** · rank 371 of 14,225 in the

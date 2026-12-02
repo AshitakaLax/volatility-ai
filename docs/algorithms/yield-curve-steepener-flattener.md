@@ -1,3 +1,30 @@
+---
+name: yield-curve-steepener-flattener
+title: Yield Curve Steepener / Flattener
+description: >-
+  Bet on the slope of the yield curve, not its level: a steepener is long short-maturity
+  and short long-maturity bonds, DV01-matched, so it gains if long yields rise relative
+  to short ones; a flattener is the reverse.
+kind: algorithm
+id: RK86
+rank: 86
+family: Fixed income / macro relative value
+roles: [relative_value, signal]
+inputs: [risk_free_rate, rates_curve, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs, futures, index_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:dv01, research.catalog.carry_rates:steepener_notionals, research.catalog.carry_rates:steepener_pnl, research.catalog.carry_rates:slope_signal]
+related: [RK28, RK20]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Yield Curve Steepener / Flattener
 
 **Ledger ID RK86** · rank 86 of 14,225 in the

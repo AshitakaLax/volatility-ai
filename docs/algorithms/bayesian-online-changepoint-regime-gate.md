@@ -1,3 +1,30 @@
+---
+name: bayesian-online-changepoint-regime-gate
+title: Bayesian Online Changepoint Regime Gate
+description: >-
+  Adams and MacKay's online changepoint detector keeps a posterior over the time since
+  the last change in the data-generating process; a strategy pauses or adapts when that
+  posterior says a change is likely.
+kind: algorithm
+id: RK104
+rank: 104
+family: Regime detection / Bayesian
+roles: [regime_filter, entry_gate]
+inputs: [trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [futures]
+project_fit: worth_testing
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK102, C-R3, V17, N5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bayesian Online Changepoint Regime Gate
 
 **Ledger ID RK104** · rank 104 of 14,225 in the

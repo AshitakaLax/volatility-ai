@@ -1,3 +1,31 @@
+---
+name: neural-operator-delay-differential-stochastic-control-portfolio-optimization
+title: Neural Operator Delay-Differential Stochastic Control Portfolio Optimization
+description: >-
+  Solve multi-period portfolio control with memory lags using neural delay differential
+  equations and Fourier neural operators. I found no study of it; the CSV's reference,
+  arXiv 2106.09876, is a general graph anomaly-detection paper ("Anomaly Detection in
+  Dynamic Graphs via Transformer"), not a finance one.
+kind: algorithm
+id: RK156
+rank: 156
+family: Neural operators / Stochastic control / Portfolio optimization
+roles: [allocator]
+inputs: [options_chain, multi_asset_closes, realized_volatility, trained_model, ohlcv_daily]
+timeframe: event
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:NeuralDelayCurve]
+related: [RK287, RK330]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Delay-Differential Stochastic Control Portfolio Optimization
 
 **Ledger ID RK156** · rank 156 of 14,225 in the

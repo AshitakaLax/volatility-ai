@@ -1,3 +1,29 @@
+---
+name: nonlinear-approach-to-regime-aware-allocation
+title: Nonlinear approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The nonlinear version replaces linear rules with nonlinear regressions or
+  filters.
+kind: concept
+rank: 8506
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [macro_releases, positioning, multi_asset_closes, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to regime-aware allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

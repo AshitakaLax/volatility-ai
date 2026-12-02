@@ -1,3 +1,29 @@
+---
+name: attention-weighted-approach-to-cointegration-pairs-trading
+title: Attention-weighted approach to cointegration/pairs trading
+description: >-
+  Test related securities for a stable long-run relationship and trade the spread when
+  it deviates, with safeguards for breakdown. The attention version weights its inputs
+  with a learned attention network.
+kind: concept
+rank: 6114
+family: Cointegration / pairs trading
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK37, RK72, RK73, RK74, RK94]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-weighted approach to cointegration/pairs trading
 
 **Concept page** · shared by **2** of the 14,225 rows of the

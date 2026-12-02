@@ -1,3 +1,29 @@
+---
+name: neural-controlled-jump-diffusion-order-book-pricing-model
+title: Neural Controlled Jump Diffusion Order Book Pricing Model
+description: >-
+  Combine a neural CDE driven by the order book with jump terms to price the next
+  mid-quote. The CSV's reference is the neural CDE paper itself (arXiv 2005.08926).
+kind: algorithm
+id: RK337
+rank: 337
+family: Neural CDEs / Jump diffusion / Microstructure
+roles: [signal]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:CDEJumpPricer]
+related: [RK334, RK333]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Controlled Jump Diffusion Order Book Pricing Model
 
 **Ledger ID RK337** · rank 337 of 14,225 in the

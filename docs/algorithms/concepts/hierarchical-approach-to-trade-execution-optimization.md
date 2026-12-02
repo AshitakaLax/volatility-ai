@@ -1,3 +1,29 @@
+---
+name: hierarchical-approach-to-trade-execution-optimization
+title: Hierarchical approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The hierarchical version organises assets or states in a tree and
+  allocates or pools estimates down it.
+kind: concept
+rank: 7419
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [stock_universe, ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical approach to trade-execution optimization
 
 **Concept page** · shared by **2** of the 14,225 rows of the

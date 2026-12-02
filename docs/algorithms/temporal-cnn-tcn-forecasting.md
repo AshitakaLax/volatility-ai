@@ -1,3 +1,30 @@
+---
+name: temporal-cnn-tcn-forecasting
+title: Temporal CNN / TCN Forecasting
+description: >-
+  A temporal convolutional network forecasts with stacked causal, dilated 1-D
+  convolutions and residual connections, which see a long history without recurrence. On
+  generic sequence benchmarks it often matches or beats recurrent networks.
+kind: algorithm
+id: RK316
+rank: 316
+family: Machine learning
+roles: [forecaster]
+inputs: [corporate_actions, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:TCNForecaster]
+related: [RK301, RK292, C-RJ4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Temporal CNN / TCN Forecasting
 
 **Ledger ID RK316** · rank 316 of 14,225 in the

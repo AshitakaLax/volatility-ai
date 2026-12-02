@@ -1,3 +1,30 @@
+---
+name: iron-butterfly-credit-strategy
+title: Iron Butterfly Credit Strategy
+description: >-
+  Sell an at-the-money straddle and buy out-of-the-money wings, profiting if expiry
+  lands near the centre strike. It is the iron condor with the short strikes at the
+  money: more credit, a narrower profit zone, more short gamma.
+kind: algorithm
+id: RK286
+rank: 286
+family: Options / short premium
+roles: [options_structure]
+inputs: [quotes_l1, options_chain, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [bond_etfs, crypto, options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:iron_strikes, research.catalog.derivatives:iron_credit, research.catalog.derivatives:iron_backtest]
+related: [RK285, RK282]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Iron Butterfly Credit Strategy
 
 **Ledger ID RK286** · rank 286 of 14,225 in the

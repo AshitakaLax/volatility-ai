@@ -1,3 +1,32 @@
+---
+name: iceberg-reserve-order-execution
+title: Iceberg / Reserve-Order Execution
+description: >-
+  Show only part of a large order and refill it from a hidden reserve as it executes, to
+  limit the visible footprint. On Euronext Paris hidden orders made up 44% of order
+  volume; they fill completely less often and more slowly, and exposing size raised
+  average execution costs, so large patient orders tend to be hidden and aggressive ones
+  shown.
+kind: algorithm
+id: RK249
+rank: 249
+family: Execution / market impact
+roles: [execution]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:iceberg_fills]
+related: [RK244, RK250]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Iceberg / Reserve-Order Execution
 
 **Ledger ID RK249** · rank 249 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: spiking-neural-network-snn-event-driven-microstructure-scalper
+title: Spiking Neural Network (SNN) Event-Driven Microstructure Scalper
+description: >-
+  Feed limit-order-book events to a spiking neural network, whose leaky
+  integrate-and-fire neurons respond to event streams natively and can run on low-power
+  neuromorphic hardware, and scalp the predicted next move.
+kind: algorithm
+id: RK407
+rank: 407
+family: Neuromorphic AI / Event-based trading
+roles: [signal]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:SpikingScalper, research.catalog.neural_models:delta_spike_encode]
+related: [RK258, RK306]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spiking Neural Network (SNN) Event-Driven Microstructure Scalper
 
 **Ledger ID RK407** · rank 407 of 14,225 in the

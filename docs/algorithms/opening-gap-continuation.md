@@ -1,3 +1,30 @@
+---
+name: opening-gap-continuation
+title: Opening Gap Continuation
+description: >-
+  When the market opens with a large gap and the first minutes confirm it (volume,
+  breadth, price holding beyond the prior close), trade in the gap's direction for the
+  rest of the session.
+kind: algorithm
+id: RK79
+rank: 79
+family: Intraday momentum / event
+roles: [entry_gate, signal]
+inputs: [ohlcv_intraday, sentiment_text, event_calendar, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk79_gap]
+code: [research.strategies.signal_gates:GapGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.entry_gates:BreakdownGate, research.strategies.entry_gates:IntradayMomentumGate]
+related: [N3, X1, C-M1, C-M2, RK69]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Opening Gap Continuation
 
 **Ledger ID RK79** · rank 79 of 14,225 in the

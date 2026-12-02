@@ -1,3 +1,30 @@
+---
+name: multi-timeframe-trend-agreement
+title: Multi-Timeframe Trend Agreement
+description: >-
+  Hold a directional position only when short-, medium- and long-horizon trend signals
+  agree (Alexander Elder's "Triple Screen" is the practitioner form: a weekly trend, a
+  daily oscillator against it, an intraday entry).
+kind: algorithm
+id: RK78
+rank: 78
+family: Trend / signal confirmation
+roles: [entry_gate, signal, regime_filter]
+inputs: [event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk78_mtf_trend]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:MultiTimeframeTrendGate, research.catalog.technical_ml:multi_timeframe_trend]
+related: [RK1, RK2, RK17]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Timeframe Trend Agreement
 
 **Ledger ID RK78** · rank 78 of 14,225 in the

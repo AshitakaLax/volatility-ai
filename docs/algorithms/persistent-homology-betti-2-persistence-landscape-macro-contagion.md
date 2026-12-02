@@ -1,3 +1,31 @@
+---
+name: persistent-homology-betti-2-persistence-landscape-macro-contagion
+title: Persistent Homology Betti-2 Persistence Landscape Macro Contagion
+description: >-
+  Track two-dimensional holes (Betti-2) in persistence landscapes of multi-asset point
+  clouds as a macro contagion warning. It combines RK265 (Betti-2) and RK255
+  (landscapes). The landscape evidence covers two crashes in sample; I found nothing for
+  Betti-2, and the CSV's reference, arXiv 2004.01234, could not be identified.
+kind: algorithm
+id: RK398
+rank: 398
+family: Topological data analysis / Persistence landscapes / Macro risk
+roles: [signal]
+inputs: [macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:landscape_norm_series, research.catalog.topology:betti2_macro_stress]
+related: [RK265, RK255, RK268]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-2 Persistence Landscape Macro Contagion
 
 **Ledger ID RK398** · rank 398 of 14,225 in the

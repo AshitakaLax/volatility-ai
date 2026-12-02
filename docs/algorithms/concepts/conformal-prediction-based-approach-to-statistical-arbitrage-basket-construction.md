@@ -1,3 +1,29 @@
+---
+name: conformal-prediction-based-approach-to-statistical-arbitrage-basket-construction
+title: Conformal-prediction-based approach to statistical-arbitrage basket construction
+description: >-
+  Score relative mispricing across a basket and build hedged, market-neutral positions,
+  subject to borrow, liquidity and costs. The conformal version wraps a forecast in
+  distribution-free prediction intervals and acts only when the interval is decisive.
+kind: concept
+rank: 886
+family: Statistical-arbitrage basket construction
+roles: [relative_value, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK33, RK36, RK89, RK93]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal-prediction-based approach to statistical-arbitrage basket construction
 
 **Concept page** · shared by **73** of the 14,225 rows of the

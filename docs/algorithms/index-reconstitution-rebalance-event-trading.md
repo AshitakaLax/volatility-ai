@@ -1,3 +1,32 @@
+---
+name: index-reconstitution-rebalance-event-trading
+title: Index Reconstitution / Rebalance Event Trading
+description: >-
+  Buy stocks expected to join an index before the effective date and sell to the index
+  funds that must buy them. The S&P 500 inclusion effect fell from an average 7.4%
+  abnormal return in the 1990s to under 1% over the last decade, and deletions from
+  large losses to about 0.1%, mostly because additions now migrate from the S&P MidCap
+  400, whose trackers sell what S&P 500 trackers buy.
+kind: algorithm
+id: RK210
+rank: 210
+family: Event-driven / flow prediction
+roles: [sizer, forecaster]
+inputs: [filings_events, stock_universe]
+timeframe: event
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.factors:predict_index_changes]
+related: [RK24, RK91]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Index Reconstitution / Rebalance Event Trading
 
 **Ledger ID RK210** · rank 210 of 14,225 in the

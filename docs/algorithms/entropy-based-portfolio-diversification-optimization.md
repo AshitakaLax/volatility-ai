@@ -1,3 +1,30 @@
+---
+name: entropy-based-portfolio-diversification-optimization
+title: Entropy-Based Portfolio Diversification Optimization
+description: >-
+  Maximise the Shannon entropy of weights or risk contributions so the portfolio is as
+  diversified as its constraints allow. Bera and Park's maximum-entropy diversification
+  is the usual source; the CSV's DOI could not be resolved by search.
+kind: algorithm
+id: RK107
+rank: 107
+family: Information Theory / Portfolio Construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:maxent_weights]
+related: [RK222, RK117]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Entropy-Based Portfolio Diversification Optimization
 
 **Ledger ID RK107** · rank 107 of 14,225 in the

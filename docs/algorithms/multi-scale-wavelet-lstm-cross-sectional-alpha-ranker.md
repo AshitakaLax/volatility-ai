@@ -1,3 +1,31 @@
+---
+name: multi-scale-wavelet-lstm-cross-sectional-alpha-ranker
+title: Multi-Scale Wavelet LSTM Cross-Sectional Alpha Ranker
+description: >-
+  Split each stock's return history into wavelet sub-bands, run an LSTM per band and
+  rank stocks on the combined output. I found no study of this architecture, and the
+  CSV's reference, arXiv 1903.09876, could not be identified; whole-series wavelet
+  transforms also leak the future (RK272).
+kind: algorithm
+id: RK145
+rank: 145
+family: Signal processing / Recurrent neural networks / Equity factor modeling
+roles: [allocator, signal]
+inputs: [ohlcv_intraday, fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK272, RK316, RK214]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Scale Wavelet LSTM Cross-Sectional Alpha Ranker
 
 **Ledger ID RK145** · rank 145 of 14,225 in the

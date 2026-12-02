@@ -1,3 +1,31 @@
+---
+name: fractional-brownian-motion-multi-scale-trend-scanning-strategy
+title: Fractional Brownian Motion Multi-Scale Trend Scanning Strategy
+description: >-
+  Combine fractional-Brownian-motion style tests (variance ratios, Hurst exponents) with
+  trend-scanning across horizons to find statistically significant trends. Each part is
+  standard. The evidence on long memory in stock returns is weak once short-range
+  dependence is accounted for, and I found no study of the combination as a strategy.
+kind: algorithm
+id: RK202
+rank: 202
+family: Fractional calculus / Trend scanning / Technical alpha
+roles: [signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: tick
+asset_classes: [commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.information:fbm_trend_positions, research.catalog.information:trend_scan, research.catalog.information:hurst_dfa]
+related: [RK213, RK297, C-MR4]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Brownian Motion Multi-Scale Trend Scanning Strategy
 
 **Ledger ID RK202** · rank 202 of 14,225 in the

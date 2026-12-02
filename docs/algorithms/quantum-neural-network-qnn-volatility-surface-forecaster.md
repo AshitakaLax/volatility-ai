@@ -1,3 +1,31 @@
+---
+name: quantum-neural-network-qnn-volatility-surface-forecaster
+title: Quantum Neural Network (QNN) Volatility Surface Forecaster
+description: >-
+  Forecast implied-volatility surfaces with a parameterised quantum circuit. Quantum
+  kernels have been demonstrated on toy problems built to suit them; a survey of quantum
+  computing for finance finds speed-ups possible in principle but far from practical,
+  and I found no study of this use.
+kind: algorithm
+id: RK393
+rank: 393
+family: Quantum machine learning / Derivatives forecasting
+roles: [forecaster]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility, trained_model]
+timeframe: intraday
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:QNNRegressor]
+related: [RK375, RK387]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Neural Network (QNN) Volatility Surface Forecaster
 
 **Ledger ID RK393** · rank 393 of 14,225 in the

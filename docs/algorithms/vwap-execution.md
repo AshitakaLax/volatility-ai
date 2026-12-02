@@ -1,3 +1,30 @@
+---
+name: vwap-execution
+title: VWAP Execution
+description: >-
+  Slice a parent order in proportion to the market's expected intraday volume curve so
+  the average fill tracks the volume-weighted average price, the most common
+  institutional benchmark.
+kind: algorithm
+id: RK364
+rank: 364
+family: Execution / market microstructure
+roles: [execution]
+inputs: [quotes_l1, ohlcv_intraday, event_calendar, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:vwap_schedule, research.catalog.execution:static_volume_profile]
+related: [RK251, RK363, C-MS3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # VWAP Execution
 
 **Ledger ID RK364** · rank 364 of 14,225 in the

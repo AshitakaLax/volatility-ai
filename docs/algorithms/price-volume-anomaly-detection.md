@@ -1,3 +1,30 @@
+---
+name: price-volume-anomaly-detection
+title: Price/Volume Anomaly Detection
+description: >-
+  Flag unusual prices, spreads, volumes or order flow with statistical bands or
+  unsupervised models (isolation forests, autoencoders) and use the flags to skip trades
+  or raise risk alerts.
+kind: algorithm
+id: RK243
+rank: 243
+family: Machine learning / microstructure
+roles: [entry_gate, signal]
+inputs: [quotes_l1, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk243_anomaly]
+code: [research.strategies.signal_gates:AnomalyGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.catalog.forecasting:ewm_anomalies]
+related: [A8, C-MS5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Price/Volume Anomaly Detection
 
 **Ledger ID RK243** · rank 243 of 14,225 in the

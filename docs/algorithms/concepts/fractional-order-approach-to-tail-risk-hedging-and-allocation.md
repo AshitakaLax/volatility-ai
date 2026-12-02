@@ -1,3 +1,29 @@
+---
+name: fractional-order-approach-to-tail-risk-hedging-and-allocation
+title: Fractional-order approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The fractional-order version models long memory with fractional differencing
+  or fractional-order dynamics.
+kind: concept
+rank: 3690
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [stock_universe, ohlcv_daily, multi_asset_closes, rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional-order approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

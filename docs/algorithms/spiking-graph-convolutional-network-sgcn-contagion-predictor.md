@@ -1,3 +1,31 @@
+---
+name: spiking-graph-convolutional-network-sgcn-contagion-predictor
+title: Spiking Graph Convolutional Network (SGCN) Contagion Predictor
+description: >-
+  Fuse spiking neural networks with graph convolutional networks to model asynchronous
+  shock propagation across a network of companies. Spiking networks are neuromorphic
+  models built for event-driven hardware; I found no finance study of them for
+  contagion, and the CSV's reference (arXiv 2111.05678) could not be identified.
+kind: algorithm
+id: RK258
+rank: 258
+family: Neuromorphic AI / Graph neural networks / Risk management
+roles: [risk_overlay, forecaster]
+inputs: [trades_tick, ohlcv_daily]
+timeframe: tick
+asset_classes: [bond_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:SpikingGCN, research.catalog.neural_models:SpikingLayer]
+related: [RK264, RK262]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spiking Graph Convolutional Network (SGCN) Contagion Predictor
 
 **Ledger ID RK258** · rank 258 of 14,225 in the

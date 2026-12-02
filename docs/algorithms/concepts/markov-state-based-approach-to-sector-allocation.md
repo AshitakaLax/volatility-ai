@@ -1,3 +1,29 @@
+---
+name: markov-state-based-approach-to-sector-allocation
+title: Markov-state-based approach to sector allocation
+description: >-
+  Compare sector-level return, trend or risk signals and periodically re-weight among
+  sector funds, controlling concentration and turnover. The Markov-state version infers
+  hidden states (calm, turbulent, crisis) and conditions on the current one.
+kind: concept
+rank: 8507
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, macro_releases, stock_universe, positioning, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, RK19, RK3, RK7, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Markov-state-based approach to sector allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

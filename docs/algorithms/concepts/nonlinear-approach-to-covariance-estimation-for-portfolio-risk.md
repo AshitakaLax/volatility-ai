@@ -1,3 +1,29 @@
+---
+name: nonlinear-approach-to-covariance-estimation-for-portfolio-risk
+title: Nonlinear approach to covariance estimation for portfolio risk
+description: >-
+  Estimate a more stable covariance matrix of asset returns for portfolio construction,
+  risk budgeting or hedging. The nonlinear version replaces linear rules with nonlinear
+  regressions or filters.
+kind: concept
+rank: 1629
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, stock_universe, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, options]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK60, A5, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **13** of the 14,225 rows of the

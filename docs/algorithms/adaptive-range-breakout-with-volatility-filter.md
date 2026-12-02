@@ -1,3 +1,29 @@
+---
+name: adaptive-range-breakout-with-volatility-filter
+title: Adaptive Range-Breakout with Volatility Filter
+description: >-
+  Buy (or sell) a break of a rolling range only when volatility, liquidity and trend
+  filters agree. It is a filtered relative of Donchian and Dual Thrust breakouts.
+kind: algorithm
+id: RK105
+rank: 105
+family: Trend / breakout
+roles: [signal, regime_filter, entry_gate]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.technical_ml:volatility_expansion_breakout]
+related: [RK38, RK68, RK77, N1]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adaptive Range-Breakout with Volatility Filter
 
 **Ledger ID RK105** · rank 105 of 14,225 in the

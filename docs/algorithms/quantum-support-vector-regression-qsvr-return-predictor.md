@@ -1,3 +1,31 @@
+---
+name: quantum-support-vector-regression-qsvr-return-predictor
+title: Quantum Support Vector Regression (QSVR) Return Predictor
+description: >-
+  Predict returns with support vector regression on a quantum kernel. Quantum kernels
+  have been demonstrated on toy problems built to suit them; a survey of quantum
+  computing for finance finds speed-ups possible in principle but far from practical,
+  and I found no study of this use.
+kind: algorithm
+id: RK375
+rank: 375
+family: Quantum Machine Learning / Predictive Alpha
+roles: [forecaster]
+inputs: [macro_releases, sentiment_text, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:qsvr_predict, research.catalog.quantum:quantum_kernel]
+related: [RK387, RK393]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Support Vector Regression (QSVR) Return Predictor
 
 **Ledger ID RK375** · rank 375 of 14,225 in the

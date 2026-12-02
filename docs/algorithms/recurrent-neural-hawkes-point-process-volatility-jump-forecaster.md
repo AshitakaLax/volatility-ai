@@ -1,3 +1,31 @@
+---
+name: recurrent-neural-hawkes-point-process-volatility-jump-forecaster
+title: Recurrent Neural Hawkes Point Process Volatility Jump Forecaster
+description: >-
+  Forecast volatility jumps with a neural Hawkes process, a continuous-time LSTM setting
+  the intensity of each event type. The model is established in machine learning (Mei
+  and Eisner); I found no market application of this kind, and the CSV's reference,
+  arXiv 2104.09876, is a heat-pump health-monitoring paper, unrelated to trading.
+kind: algorithm
+id: RK304
+rank: 304
+family: Point processes / Recurrent neural networks / Volatility forecasting
+roles: [forecaster]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, trained_model]
+timeframe: tick
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:NeuralHawkes, research.catalog.point_processes:neural_hawkes_alert]
+related: [RK338, RK280, RK314]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Volatility Jump Forecaster
 
 **Ledger ID RK304** · rank 304 of 14,225 in the

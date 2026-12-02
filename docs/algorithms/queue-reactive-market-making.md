@@ -1,3 +1,29 @@
+---
+name: queue-reactive-market-making
+title: Queue-Reactive Market Making
+description: >-
+  Condition where and how much to quote on the current state of the queues, using the
+  probability that a queue empties or the price moves against a resting order.
+kind: algorithm
+id: RK276
+rank: 276
+family: Market microstructure / market making
+roles: [market_making]
+inputs: [order_book_l2, portfolio_state]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [research.strategies.microstructure:QueuePositionEstimator]
+related: [C-MM5, RK274, RK275]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Queue-Reactive Market Making
 
 **Ledger ID RK276** · rank 276 of 14,225 in the

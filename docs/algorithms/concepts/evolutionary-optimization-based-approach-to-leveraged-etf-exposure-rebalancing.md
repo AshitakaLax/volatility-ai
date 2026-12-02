@@ -1,3 +1,28 @@
+---
+name: evolutionary-optimization-based-approach-to-leveraged-etf-exposure-rebalancing
+title: Evolutionary-optimization-based approach to leveraged-ETF exposure rebalancing
+description: >-
+  Hold a target exposure through a leveraged ETF, rebalancing as the daily reset and the
+  path of returns pull the realised leverage away from target, net of costs.
+kind: concept
+rank: 8491
+family: Leveraged-ETF exposure rebalancing
+roles: [sizer, allocator]
+inputs: [portfolio_state, ohlcv_daily, multi_asset_closes, order_book_l2, trades_tick, options_chain]
+timeframe: daily
+asset_classes: [leveraged_etfs, index_etfs, individual_stocks, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V16, N7, V18, C-MS6, RK22]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Evolutionary-optimization-based approach to leveraged-ETF exposure rebalancing
 
 **Concept page** · shared by **5** of the 14,225 rows of the

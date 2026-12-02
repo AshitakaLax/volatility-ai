@@ -1,3 +1,31 @@
+---
+name: riemannian-manifold-metric-graph-diffusion-covariance-estimator
+title: Riemannian Manifold Metric Graph Diffusion Covariance Estimator
+description: >-
+  Smooth covariance estimates by diffusing them over an asset graph while respecting the
+  geometry of positive-definite matrices. Shrinkage (Ledoit-Wolf) is the baseline. GNN
+  covariance estimators appear only in work I could not read (RK232), and I found
+  nothing for this combination.
+kind: algorithm
+id: RK396
+rank: 396
+family: Geometric deep learning / Graph diffusion / Covariance estimation
+roles: [forecaster]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:graph_diffusion_covariance]
+related: [RK231, RK232, RK400]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Graph Diffusion Covariance Estimator
 
 **Ledger ID RK396** · rank 396 of 14,225 in the

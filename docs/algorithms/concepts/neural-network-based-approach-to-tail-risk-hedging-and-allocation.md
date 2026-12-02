@@ -1,3 +1,28 @@
+---
+name: neural-network-based-approach-to-tail-risk-hedging-and-allocation
+title: Neural-network-based approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The neural-network version fits a neural network to the task.
+kind: concept
+rank: 3687
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [trained_model, stock_universe, ohlcv_daily, rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

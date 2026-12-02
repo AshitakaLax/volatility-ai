@@ -1,3 +1,30 @@
+---
+name: spot-perpetual-basis-arbitrage
+title: Spot-Perpetual Basis Arbitrage
+description: >-
+  The entry-timing variant of RK84: open a long-spot, short-perpetual position when the
+  price gap between the perpetual and spot, plus the expected funding, exceeds fees,
+  funding costs and a risk buffer.
+kind: algorithm
+id: RK85
+rank: 85
+family: Crypto / basis
+roles: [relative_value]
+inputs: [quotes_l1, futures_curve, funding_rates, shorting_data]
+timeframe: daily
+asset_classes: [crypto, stock_universe]
+project_fit: rejected
+implemented: partial
+strategy_ids: []
+code: [research.catalog.crypto:funding_carry_positions]
+related: [C-RJ2, RK84]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Spot-Perpetual Basis Arbitrage
 
 **Ledger ID RK85** · rank 85 of 14,225 in the

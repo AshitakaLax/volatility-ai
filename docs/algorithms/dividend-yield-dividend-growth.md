@@ -1,3 +1,29 @@
+---
+name: dividend-yield-dividend-growth
+title: Dividend Yield / Dividend Growth
+description: >-
+  Select stocks by dividend yield, dividend growth or payout sustainability, usually
+  with quality screens.
+kind: algorithm
+id: RK52
+rank: 52
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [dividends, fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:dividend_yield]
+code: [research.strategies.allocators:dividend_yield, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.ml.regime_scaled_sizing:MLRegimeScaledSizing, research.ml.reachability_sizing:MLReachabilitySizing]
+related: [RK27, V13, V14]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dividend Yield / Dividend Growth
 
 **Ledger ID RK52** · rank 52 of 14,225 in the

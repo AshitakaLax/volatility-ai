@@ -1,3 +1,29 @@
+---
+name: recursive-approach-to-statistical-arbitrage-basket-construction
+title: Recursive approach to statistical-arbitrage basket construction
+description: >-
+  Score relative mispricing across a basket and build hedged, market-neutral positions,
+  subject to borrow, liquidity and costs. The recursive version updates its estimates
+  one observation at a time (recursive least squares, Kalman-style updates).
+kind: concept
+rank: 6112
+family: Statistical-arbitrage basket construction
+roles: [relative_value]
+inputs: [multi_asset_closes, macro_releases, stock_universe, positioning, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, sector_etfs, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK33, RK36, RK89, RK93]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recursive approach to statistical-arbitrage basket construction
 
 **Concept page** · shared by **2** of the 14,225 rows of the

@@ -1,3 +1,30 @@
+---
+name: physics-informed-neural-operator-fno-yield-curve-dynamics
+title: Physics-Informed Neural Operator (FNO) Yield Curve Dynamics
+description: >-
+  Learn yield-curve dynamics with a Fourier neural operator constrained by a
+  term-structure PDE. The CSV's reference is the Fourier neural operator paper itself
+  (arXiv 2010.08895).
+kind: algorithm
+id: RK323
+rank: 323
+family: Physics-informed ML / Fourier Neural Operators / Fixed income
+roles: [signal]
+inputs: [rates_curve, macro_releases, trained_model]
+timeframe: daily
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:fit_musiela_pinn, research.catalog.carry_rates:musiela_curve]
+related: [RK226, RK287]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Physics-Informed Neural Operator (FNO) Yield Curve Dynamics
 
 **Ledger ID RK323** · rank 323 of 14,225 in the

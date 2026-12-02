@@ -1,3 +1,30 @@
+---
+name: information-driven-volume-clock-imbalance-momentum
+title: Information-Driven Volume Clock Imbalance Momentum
+description: >-
+  Sample prices every fixed amount of traded volume (or when order-flow imbalance
+  exceeds its expectation) instead of every minute, so each bar carries a similar amount
+  of information, then trade the imbalance.
+kind: algorithm
+id: RK253
+rank: 253
+family: Market microstructure / Volume timing
+roles: [entry_gate, signal]
+inputs: [trades_tick, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk253_imbalance]
+code: [research.strategies.signal_gates:VolumeImbalanceGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.ml.info_bars:volume_bars, research.ml.info_bars:tick_imbalance_bars]
+related: [C-ML5, RK300, RK247]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Information-Driven Volume Clock Imbalance Momentum
 
 **Ledger ID RK253** · rank 253 of 14,225 in the

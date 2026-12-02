@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-dynamic-copula-trading-system
+title: Fractional Order Cointegration Dynamic Copula Trading System
+description: >-
+  Model a fractionally cointegrated spread's distribution with time-varying copulas and
+  trade its extremes. Fractional cointegration itself is established econometrics; I
+  found no study trading it in this form, and it inherits the short leg and the
+  parameter fragility of any spread trade.
+kind: algorithm
+id: RK139
+rank: 139
+family: Fractional time series / Copulas / Statistical arbitrage
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:copula_garch_positions]
+related: [RK74, RK94, RK239]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Dynamic Copula Trading System
 
 **Ledger ID RK139** · rank 139 of 14,225 in the

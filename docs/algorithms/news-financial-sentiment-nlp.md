@@ -1,3 +1,31 @@
+---
+name: news-financial-sentiment-nlp
+title: News / Financial Sentiment NLP
+description: >-
+  Turn news, filings or social text into sentiment scores and trade on them. The classic
+  market-level finding is Tetlock's: high pessimism in a Wall Street Journal column
+  predicted downward pressure on prices followed by a reversal, so media tone behaved
+  like noise-trader sentiment rather than news about fundamentals.
+kind: algorithm
+id: RK293
+rank: 293
+family: Machine learning / alternative data
+roles: [entry_gate]
+inputs: [sentiment_text, filings_events, trained_model]
+timeframe: event
+asset_classes: [fx, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk293_sentiment]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:SentimentGate, research.catalog.technical_ml:lexicon_score, research.catalog.technical_ml:pessimism_index, research.catalog.technical_ml:tetlock_positions]
+related: [RK211, V6]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # News / Financial Sentiment NLP
 
 **Ledger ID RK293** · rank 293 of 14,225 in the

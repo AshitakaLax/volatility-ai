@@ -1,3 +1,29 @@
+---
+name: wavelet-neural-network-hybrid-intraday-trend-scalper
+title: Wavelet-Neural Network Hybrid Intraday Trend Scalper
+description: >-
+  Decompose intraday prices with a discrete wavelet transform, keep the smooth
+  components, and feed them to a small neural network that trades the short-term trend.
+kind: algorithm
+id: RK272
+rank: 272
+family: Signal processing / Machine learning trend
+roles: [signal, regime_filter]
+inputs: [ohlcv_intraday, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:WaveletScalper, research.catalog.neural_models:causal_haar]
+related: [RK292, RK219]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wavelet-Neural Network Hybrid Intraday Trend Scalper
 
 **Ledger ID RK272** · rank 272 of 14,225 in the

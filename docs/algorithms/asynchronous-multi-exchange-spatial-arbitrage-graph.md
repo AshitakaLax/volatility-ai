@@ -1,3 +1,31 @@
+---
+name: asynchronous-multi-exchange-spatial-arbitrage-graph
+title: Asynchronous Multi-Exchange Spatial Arbitrage Graph
+description: >-
+  Model fragmented venues as a directed graph of prices, fees and transfer limits and
+  solve a minimum-cost flow to route multi-hop arbitrage. The opportunity it targets is
+  documented in crypto: large, recurring cross-exchange gaps, much larger across
+  countries than within them.
+kind: algorithm
+id: RK279
+rank: 279
+family: Arbitrage / Market microstructure
+roles: [relative_value]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [fx, crypto]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.crypto:depth_arbitrage, research.catalog.crypto:find_arbitrage_cycle]
+related: [A7, RK278, RK83]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Asynchronous Multi-Exchange Spatial Arbitrage Graph
 
 **Ledger ID RK279** · rank 279 of 14,225 in the

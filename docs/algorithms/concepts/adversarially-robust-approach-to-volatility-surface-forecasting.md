@@ -1,3 +1,29 @@
+---
+name: adversarially-robust-approach-to-volatility-surface-forecasting
+title: Adversarially robust approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The adversarially robust version trains against
+  worst-case perturbations of its inputs.
+kind: concept
+rank: 3692
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, ohlcv_daily, stock_universe, fundamentals, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, options, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adversarially robust approach to volatility-surface forecasting
 
 **Concept page** · shared by **15** of the 14,225 rows of the

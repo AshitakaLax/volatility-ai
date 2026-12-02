@@ -1,3 +1,32 @@
+---
+name: koopman-operator-predictive-control-statistical-arbitrage
+title: Koopman Operator Predictive Control Statistical Arbitrage
+description: >-
+  Lift nonlinear multi-asset cointegration dynamics into a dictionary of observables so
+  they evolve linearly, then run MPC to choose the mean-reversion trades. The Koopman
+  operator represents a nonlinear system as a linear one acting on functions of the
+  state (observables); dynamic mode decomposition (DMD) is its standard data-driven
+  approximation.
+kind: algorithm
+id: RK201
+rank: 201
+family: Operator theory / Model predictive control / Statistical arbitrage
+roles: [relative_value, forecaster]
+inputs: [ohlcv_intraday, futures_curve, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_spread_position, research.catalog.koopman:edmd, research.catalog.koopman:koopman_predict]
+related: [RK203, RK36, RK75]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Predictive Control Statistical Arbitrage
 
 **Ledger ID RK201** · rank 201 of 14,225 in the

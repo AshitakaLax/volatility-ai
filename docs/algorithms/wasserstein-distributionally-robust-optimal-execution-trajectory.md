@@ -1,3 +1,33 @@
+---
+name: wasserstein-distributionally-robust-optimal-execution-trajectory
+title: Wasserstein Distributionally Robust Optimal Execution Trajectory
+description: >-
+  Choose the liquidation path that minimises cost under the worst price-impact and
+  volatility model in a Wasserstein ball around the estimated one. Robust execution with
+  model uncertainty has a literature, and Wasserstein robustness has portfolio results
+  (RK225); I found no Wasserstein-robust execution study, and the CSV's reference, arXiv
+  1908.01234, is a biomedical-engineering paper on an electromagnetic bioreactor,
+  unrelated to trading.
+kind: algorithm
+id: RK370
+rank: 370
+family: Robust statistics / Optimal execution / Institutional execution
+roles: [execution]
+inputs: [order_book_l2, realized_volatility]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:wdro_execution]
+related: [RK366, RK371, RK225]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Optimal Execution Trajectory
 
 **Ledger ID RK370** · rank 370 of 14,225 in the

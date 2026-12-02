@@ -1,3 +1,31 @@
+---
+name: temporal-fusion-transformer-tft-multi-horizon-price-forecaster
+title: Temporal Fusion Transformer (TFT) Multi-Horizon Price Forecaster
+description: >-
+  Forecast multi-horizon returns and volatility with a Temporal Fusion Transformer. This
+  duplicates RK301: the architecture (Lim et al. 2021) is a strong general forecaster,
+  but in Qlib's own Chinese-equity benchmark it ranks below LightGBM, and the trading
+  studies found are single-stock and before costs.
+kind: algorithm
+id: RK413
+rank: 413
+family: Deep learning / Time-series forecasting
+roles: [forecaster]
+inputs: [macro_releases, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [futures]
+project_fit: out_of_scope
+implemented: "yes"
+strategy_ids: []
+code: [research.ml.tft_sizing:TemporalFusionTransformerSizer, research.ml.tft_training:train, research.catalog.neural_models:TemporalFusionTransformer]
+related: [RK301, RK316, C-RJ4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Temporal Fusion Transformer (TFT) Multi-Horizon Price Forecaster
 
 **Ledger ID RK413** · rank 413 of 14,225 in the

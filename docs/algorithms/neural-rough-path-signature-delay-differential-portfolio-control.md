@@ -1,3 +1,30 @@
+---
+name: neural-rough-path-signature-delay-differential-portfolio-control
+title: Neural Rough Path Signature Delay-Differential Portfolio Control
+description: >-
+  Control portfolio weights with a delay-differential equation whose inputs are path
+  signatures. Signature trading (RK328) gives an explicit path-dependent mean-variance
+  policy without delay equations; I found no study of this combination.
+kind: algorithm
+id: RK330
+rank: 330
+family: Rough path theory / Delay differential equations / Portfolio control
+roles: [allocator]
+inputs: [options_chain, multi_asset_closes, realized_volatility, trained_model, ohlcv_daily]
+timeframe: event
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:signature_trading, research.catalog.cross_section:signature_feature_panel]
+related: [RK328]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Path Signature Delay-Differential Portfolio Control
 
 **Ledger ID RK330** · rank 330 of 14,225 in the

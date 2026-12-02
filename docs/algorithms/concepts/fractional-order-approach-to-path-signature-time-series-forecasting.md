@@ -1,3 +1,29 @@
+---
+name: fractional-order-approach-to-path-signature-time-series-forecasting
+title: Fractional-order approach to path-signature time-series forecasting
+description: >-
+  Encode the ordered evolution of market data with path-signature features and forecast
+  a target from them. The fractional-order version models long memory with fractional
+  differencing or fractional-order dynamics.
+kind: concept
+rank: 3809
+family: Path-signature time-series forecasting
+roles: [forecaster]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK328]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional-order approach to path-signature time-series forecasting
 
 **Concept page** · shared by **73** of the 14,225 rows of the

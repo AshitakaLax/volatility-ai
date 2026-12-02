@@ -1,3 +1,30 @@
+---
+name: recursive-approach-to-tail-risk-hedging-and-allocation
+title: Recursive approach to tail-risk hedging and allocation
+description: >-
+  Update a value-at-risk estimate recursively from its own past and recent returns, as
+  CAViaR does, and de-risk when it rises. Recursive quantile models are an established
+  way to forecast tail risk; as a trigger they compete with the volatility regime the
+  project already uses.
+kind: concept
+rank: 683
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [V17, N5, V11, X5, X8, RK23]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recursive approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **139** of the 14,225 rows of the

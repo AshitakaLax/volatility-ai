@@ -1,3 +1,31 @@
+---
+name: fx-carry-trade
+title: FX Carry Trade
+description: >-
+  Borrow in low-interest-rate currencies and lend in high-rate ones. If exchange rates
+  moved to offset the rate gap (uncovered interest parity), this would earn nothing;
+  empirically they do not, and the trade earned several percent a year with a Sharpe
+  ratio around 0.6 in the decades before 2008.
+kind: algorithm
+id: RK30
+rank: 30
+family: Carry / macro
+roles: [signal]
+inputs: [rates_curve, fx_rates, realized_volatility]
+timeframe: event
+asset_classes: [fx, futures, index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:fx_carry_portfolio, research.catalog.carry_rates:fx_carry]
+related: [RK4, Q6]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # FX Carry Trade
 
 **Ledger ID RK30** · rank 30 of 14,225 in the

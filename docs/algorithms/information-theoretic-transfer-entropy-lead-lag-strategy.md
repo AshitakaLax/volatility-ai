@@ -1,3 +1,31 @@
+---
+name: information-theoretic-transfer-entropy-lead-lag-strategy
+title: Information-Theoretic Transfer Entropy Lead-Lag Strategy
+description: >-
+  Transfer entropy measures how much knowing X's past reduces uncertainty about Y's next
+  move beyond Y's own past, capturing nonlinear and directional information flow. It is
+  used to measure information flows between markets (CDS and bonds, VIX and credit
+  indices).
+kind: algorithm
+id: RK221
+rank: 221
+family: Information theory / Cross-asset lead-lag
+roles: [entry_gate]
+inputs: [benchmark_closes, multi_asset_closes, trades_tick, ohlcv_daily]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk221_transfer_entropy]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:TransferEntropyGate, research.catalog.information:te_lead_lag_positions, research.catalog.information:transfer_entropy]
+related: [RK204, RK257, RK264]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Information-Theoretic Transfer Entropy Lead-Lag Strategy
 
 **Ledger ID RK221** · rank 221 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: distributionally-robust-approach-to-trade-execution-optimization
+title: Distributionally robust approach to trade-execution optimization
+description: >-
+  Plan order timing and slicing over a horizon to balance slippage, impact, completion
+  risk and liquidity. The distributionally robust version optimises against the worst
+  distribution in a ball around the empirical one.
+kind: concept
+rank: 13833
+family: Trade-execution optimisation
+roles: [execution, allocator]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, event_calendar]
+timeframe: tick
+asset_classes: [index_etfs, options, individual_stocks]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK363, RK366, RK244]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally robust approach to trade-execution optimization
 
 **Concept page** · shared by **1** of the 14,225 rows of the

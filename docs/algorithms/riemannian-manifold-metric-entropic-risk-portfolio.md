@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-entropic-risk-portfolio
+title: Riemannian Manifold Metric Entropic Risk Portfolio
+description: >-
+  Minimise an entropic risk measure while optimising over the SPD manifold of covariance
+  matrices. Portfolio weights do not live on the SPD manifold; the covariance matrix
+  does.
+kind: algorithm
+id: RK266
+rank: 266
+family: Geometric deep learning / Riemannian optimization / Risk management
+roles: [risk_overlay, allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:riemannian_entropic_weights, research.catalog.spd_covariance:entropic_risk]
+related: [RK230, RK53]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Entropic Risk Portfolio
 
 **Ledger ID RK266** · rank 266 of 14,225 in the

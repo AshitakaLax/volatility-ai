@@ -1,3 +1,29 @@
+---
+name: betting-against-beta-bab
+title: Betting Against Beta (BAB)
+description: >-
+  Buy low-beta assets levered up to a beta of one and short high-beta assets levered
+  down to one, so the portfolio is market-neutral and earns the gap.
+kind: algorithm
+id: RK49
+rank: 49
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [risk_free_rate, rates_curve, shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.factors:bab_betas, research.catalog.factors:bab_weights]
+related: [RK18]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Betting Against Beta (BAB)
 
 **Ledger ID RK49** · rank 49 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: diffusion-model-based-approach-to-liquidity-shock-detection-and-response
+title: Diffusion-model-based approach to liquidity-shock detection and response
+description: >-
+  Estimate when spreads, depth or order-flow intensity may deteriorate and adapt trade
+  size, timing or order placement. The diffusion-model version trains a denoising
+  generative model and samples scenarios or forecasts from it.
+kind: concept
+rank: 3951
+family: Liquidity-shock detection and response
+roles: [signal]
+inputs: [ohlcv_daily, stock_universe, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK247, RK244, RK59]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Diffusion-model-based approach to liquidity-shock detection and response
 
 **Concept page** · shared by **68** of the 14,225 rows of the

@@ -1,3 +1,30 @@
+---
+name: net-stock-issuance-anomaly
+title: Net Stock Issuance Anomaly
+description: >-
+  Firms that issue shares go on to underperform and firms that shrink their share count
+  outperform. Measure each firm's change in split- adjusted shares outstanding over a
+  year or more and tilt toward low (or negative) issuers.
+kind: algorithm
+id: RK35
+rank: 35
+family: Equity factor / corporate actions / issuance anomaly
+roles: [allocator, signal]
+inputs: [fundamentals, filings_events, corporate_actions, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:net_issuance]
+code: [research.strategies.allocator_library:net_issuance, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:net_issuance]
+related: [RK27, RK51]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Net Stock Issuance Anomaly
 
 **Ledger ID RK35** · rank 35 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: functional-principal-component-analysis-fpca-yield-curve-forecaster
+title: Functional Principal Component Analysis (FPCA) Yield Curve Forecaster
+description: >-
+  Treat each day's yield curve as a smooth function of maturity, extract its principal
+  component functions, and forecast their scores. A functional dynamic factor model of
+  this kind forecast actual yields well, especially in a trading exercise.
+kind: algorithm
+id: RK226
+rank: 226
+family: Functional data analysis / Fixed income
+roles: [forecaster]
+inputs: [rates_curve]
+timeframe: daily
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:fpca, research.catalog.carry_rates:fpca_forecast, research.catalog.carry_rates:dns_forecast]
+related: [RK86, RK28, RK224]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Functional Principal Component Analysis (FPCA) Yield Curve Forecaster
 
 **Ledger ID RK226** · rank 226 of 14,225 in the

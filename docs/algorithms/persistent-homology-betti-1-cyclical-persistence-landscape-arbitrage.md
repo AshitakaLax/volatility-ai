@@ -1,3 +1,32 @@
+---
+name: persistent-homology-betti-1-cyclical-persistence-landscape-arbitrage
+title: Persistent Homology Betti-1 Cyclical Persistence Landscape Arbitrage
+description: >-
+  Trade relative value when Betti-1 persistence-landscape norms of rolling correlation
+  clouds leave their usual range. Topological summaries have been studied as crash
+  warnings (Gidea and Katz) and as portfolio risk measures (Goel and co-authors); I
+  found no study trading relative value on them, and the CSV's reference, arXiv
+  2004.01234, could not be identified.
+kind: algorithm
+id: RK189
+rank: 189
+family: Topological data analysis / Statistical arbitrage / Persistence landscapes
+roles: [relative_value]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:landscape_norm_series, research.catalog.topology:rips_persistence]
+related: [RK255, RK401, RK263]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Betti-1 Cyclical Persistence Landscape Arbitrage
 
 **Ledger ID RK189** · rank 189 of 14,225 in the

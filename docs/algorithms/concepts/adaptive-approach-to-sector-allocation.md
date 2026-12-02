@@ -1,3 +1,29 @@
+---
+name: adaptive-approach-to-sector-allocation
+title: Adaptive approach to sector allocation
+description: >-
+  Compare sector-level return, trend or risk signals and periodically re-weight among
+  sector funds, controlling concentration and turnover. The adaptive version lets its
+  parameters or thresholds move with recent data.
+kind: concept
+rank: 3658
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, RK19, RK3, RK7, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adaptive approach to sector allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: quantum-annealing-entropic-value-at-risk-portfolio-optimization
+title: Quantum Annealing Entropic Value-at-Risk Portfolio Optimization
+description: >-
+  Minimise entropic value-at-risk, a coherent tail-risk measure tighter than CVaR, with
+  a quantum annealer. EVaR is a sound risk measure; I found no quantum EVaR study, and
+  the CSV's reference, arXiv 2103.01234, is a black-hole physics paper ("Hidden Symmetry
+  of Vanishing Love"), unrelated to trading.
+kind: algorithm
+id: RK389
+rank: 389
+family: Quantum computing / Tail risk optimization
+roles: [risk_overlay, allocator, signal]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:evar_selection, research.catalog.quantum:evar]
+related: [RK305, RK53]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Entropic Value-at-Risk Portfolio Optimization
 
 **Ledger ID RK389** · rank 389 of 14,225 in the

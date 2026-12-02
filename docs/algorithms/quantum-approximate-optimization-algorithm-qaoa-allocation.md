@@ -1,3 +1,30 @@
+---
+name: quantum-approximate-optimization-algorithm-qaoa-allocation
+title: Quantum Approximate Optimization Algorithm (QAOA) Allocation
+description: >-
+  Map asset selection to a QUBO and solve it with the quantum approximate optimisation
+  algorithm. Benchmarks study circuit and optimiser choices on toy portfolios under
+  noise; none shows an advantage over classical solvers.
+kind: algorithm
+id: RK175
+rank: 175
+family: Quantum computing / Portfolio optimization
+roles: [allocator]
+inputs: [multi_asset_closes, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:qaoa, research.catalog.quantum:portfolio_qubo]
+related: [RK229, RK305]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Approximate Optimization Algorithm (QAOA) Allocation
 
 **Ledger ID RK175** · rank 175 of 14,225 in the

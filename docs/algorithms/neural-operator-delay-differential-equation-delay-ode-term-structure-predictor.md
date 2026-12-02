@@ -1,3 +1,30 @@
+---
+name: neural-operator-delay-differential-equation-delay-ode-term-structure-predictor
+title: Neural Operator Delay Differential Equation (Delay-ODE) Term Structure Predictor
+description: >-
+  Combine neural delay-differential equations with Fourier neural operators to model
+  time-lagged propagation across the term structure. I found no study of this for
+  interest rates.
+kind: algorithm
+id: RK287
+rank: 287
+family: Neural operators / Delay differential equations / Fixed income
+roles: [forecaster]
+inputs: [rates_curve, macro_releases, trained_model]
+timeframe: event
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:NeuralDelayCurve]
+related: [RK224, RK226, RK289]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Delay Differential Equation (Delay-ODE) Term Structure Predictor
 
 **Ledger ID RK287** · rank 287 of 14,225 in the

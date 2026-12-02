@@ -1,3 +1,32 @@
+---
+name: recurrent-neural-hawkes-point-process-toxic-flow-execution-pauser
+title: Recurrent Neural Hawkes Point Process Toxic Flow Execution Pauser
+description: >-
+  Pause execution outright while a neural Hawkes model's toxic-flow intensity is high.
+  Hawkes order flow has execution theory (RK367) and the neural Hawkes model exists (Mei
+  and Eisner); I found no execution study using the neural form, and the CSV's
+  reference, arXiv 2104.09876, is a heat-pump health-monitoring paper, unrelated to
+  trading.
+kind: algorithm
+id: RK357
+rank: 357
+family: Point processes / Recurrent neural networks / Execution
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:toxic_flow_execution]
+related: [RK355, RK259]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Toxic Flow Execution Pauser
 
 **Ledger ID RK357** · rank 357 of 14,225 in the

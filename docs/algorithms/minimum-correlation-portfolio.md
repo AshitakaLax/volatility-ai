@@ -1,3 +1,31 @@
+---
+name: minimum-correlation-portfolio
+title: Minimum-Correlation Portfolio
+description: >-
+  Weight assets by how little they correlate with the rest, after equalising volatility
+  (Varadi, Kapler, Bee and Rittenhouse's minimum correlation algorithm). It was
+  presented as a practical alternative to risk parity and maximum diversification,
+  tested by its authors on portfolios back to 1980.
+kind: algorithm
+id: RK118
+rank: 118
+family: Portfolio optimization
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK66, RK61]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Minimum-Correlation Portfolio
 
 **Ledger ID RK118** · rank 118 of 14,225 in the

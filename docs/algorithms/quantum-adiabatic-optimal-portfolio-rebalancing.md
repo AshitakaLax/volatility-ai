@@ -1,3 +1,31 @@
+---
+name: quantum-adiabatic-optimal-portfolio-rebalancing
+title: Quantum Adiabatic Optimal Portfolio Rebalancing
+description: >-
+  Write portfolio rebalancing with transaction costs as a quadratic unconstrained binary
+  optimisation (QUBO) and solve it on a quantum annealer. It has been tried: a D-Wave
+  hybrid annealer solved dynamic portfolio problems on real data, and optimal trading
+  trajectories were posed on early annealers.
+kind: algorithm
+id: RK229
+rank: 229
+family: Quantum computing / Adiabatic evolution / Portfolio optimization
+roles: [sizer, allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:rebalance_qubo, research.catalog.quantum:adiabatic_evolution]
+related: [RK223, RK236, RK238]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Adiabatic Optimal Portfolio Rebalancing
 
 **Ledger ID RK229** · rank 229 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: stochastic-oscillator-reversal
+title: Stochastic Oscillator Reversal
+description: >-
+  Trade %K/%D crossovers in overbought and oversold zones. It is a range-position
+  oscillator like Williams %R (RK148); I found no study specific to it beyond the
+  general technical analysis literature.
+kind: algorithm
+id: RK162
+rank: 162
+family: Mean reversion
+roles: [signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: [research.strategies.indicator_library]
+related: [V15, RK148]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Stochastic Oscillator Reversal
 
 **Ledger ID RK162** · rank 162 of 14,225 in the

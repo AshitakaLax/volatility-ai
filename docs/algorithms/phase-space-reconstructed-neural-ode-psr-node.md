@@ -1,3 +1,30 @@
+---
+name: phase-space-reconstructed-neural-ode-psr-node
+title: Phase Space Reconstructed Neural ODE (PSR-NODE)
+description: >-
+  Reconstruct a phase space from delay coordinates of a price series (Takens embedding)
+  and fit a neural ODE to its flow. Delay embedding assumes a low-dimensional
+  deterministic attractor, which returns do not show.
+kind: algorithm
+id: RK348
+rank: 348
+family: Continuous-time deep learning / Physics-informed ML
+roles: [signal]
+inputs: [trades_tick, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [crypto, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:PSRNeuralODE]
+related: [RK376, RK219]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Phase Space Reconstructed Neural ODE (PSR-NODE)
 
 **Ledger ID RK348** · rank 348 of 14,225 in the

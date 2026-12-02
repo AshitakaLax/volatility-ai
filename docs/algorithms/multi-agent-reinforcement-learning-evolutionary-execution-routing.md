@@ -1,3 +1,30 @@
+---
+name: multi-agent-reinforcement-learning-evolutionary-execution-routing
+title: Multi-Agent Reinforcement Learning Evolutionary Execution Routing
+description: >-
+  Evolve a population of RL routing agents that split child orders across venues. RL
+  execution has evidence (RK312); I found no study adding evolutionary multi-agent
+  search, which compounds the over-fitting risk.
+kind: algorithm
+id: RK358
+rank: 358
+family: Multi-agent reinforcement learning / Evolutionary algorithms / Execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.execution:evolve_execution, research.catalog.execution:venue_cost]
+related: [RK360, RK369]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Evolutionary Execution Routing
 
 **Ledger ID RK358** · rank 358 of 14,225 in the

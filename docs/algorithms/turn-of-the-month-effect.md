@@ -1,3 +1,31 @@
+---
+name: turn-of-the-month-effect
+title: Turn-of-the-Month Effect
+description: >-
+  Hold more equity from the last trading day of a month through the first three of the
+  next. McConnell and Xu found that over 1926–2005 US investors earned essentially no
+  market premium outside these four days; the effect was not explained by risk, size or
+  fund flows.
+kind: algorithm
+id: RK153
+rank: 153
+family: Seasonality / event
+roles: [signal]
+inputs: [dividends, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [index_etfs, individual_stocks]
+project_fit: worth_testing
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V6, RK152]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Turn-of-the-Month Effect
 
 **Ledger ID RK153** · rank 153 of 14,225 in the

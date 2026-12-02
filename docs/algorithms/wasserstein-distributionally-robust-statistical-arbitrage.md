@@ -1,3 +1,30 @@
+---
+name: wasserstein-distributionally-robust-statistical-arbitrage
+title: Wasserstein Distributionally Robust Statistical Arbitrage
+description: >-
+  Choose a cointegrated pair's entry and exit thresholds to do best under the worst
+  distribution within a Wasserstein ball around the empirical one, rather than under the
+  fitted model alone.
+kind: algorithm
+id: RK97
+rank: 97
+family: Robust statistics / Statistical arbitrage
+roles: [relative_value]
+inputs: [ohlcv_intraday, multi_asset_closes, realized_volatility, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:wdro_threshold]
+related: [RK37, RK88, RK75]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Statistical Arbitrage
 
 **Ledger ID RK97** · rank 97 of 14,225 in the

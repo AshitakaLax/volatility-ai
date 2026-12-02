@@ -1,3 +1,31 @@
+---
+name: delta-hedged-volatility-arbitrage
+title: Delta-Hedged Volatility Arbitrage
+description: >-
+  Buy options whose implied volatility is low against a forecast of realised volatility
+  and sell those where it is high, delta-hedging in the underlying. Goyal and Saretto's
+  sort on historical minus implied volatility earned large monthly returns on US equity
+  options; later work finds costs remove much of it.
+kind: algorithm
+id: RK167
+rank: 167
+family: Options / volatility
+roles: [options_structure, relative_value, risk_overlay]
+inputs: [options_chain, rates_curve, dividends, realized_volatility, ohlcv_daily]
+timeframe: tick
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.options:bs_price]
+related: [RK309, RK166]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Delta-Hedged Volatility Arbitrage
 
 **Ledger ID RK167** · rank 167 of 14,225 in the

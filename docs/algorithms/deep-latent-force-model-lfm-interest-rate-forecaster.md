@@ -1,3 +1,31 @@
+---
+name: deep-latent-force-model-lfm-interest-rate-forecaster
+title: Deep Latent Force Model (LFM) Interest Rate Forecaster
+description: >-
+  Latent force models put Gaussian-process priors on the unobserved drivers of a
+  differential-equation model; here they would drive a term-structure model's latent
+  macro factors. The method comes from machine learning (Álvarez, Luengo and Lawrence);
+  I found no interest-rate application.
+kind: algorithm
+id: RK224
+rank: 224
+family: Gaussian processes / Differential equations / Fixed income
+roles: [forecaster]
+inputs: [rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [bond_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:LatentForceGP]
+related: [RK226, RK287]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Deep Latent Force Model (LFM) Interest Rate Forecaster
 
 **Ledger ID RK224** · rank 224 of 14,225 in the

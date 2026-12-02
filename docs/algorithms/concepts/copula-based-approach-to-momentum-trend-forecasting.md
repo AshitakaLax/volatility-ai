@@ -1,3 +1,30 @@
+---
+name: copula-based-approach-to-momentum-trend-forecasting
+title: Copula-based approach to momentum/trend forecasting
+description: >-
+  Model the dependence between assets' returns, or between momentum and the market, with
+  copulas, to anticipate joint crashes. Momentum's crash risk is well documented and
+  partly forecastable from market state and volatility (Daniel and Moskowitz); I found
+  no copula-based momentum forecaster.
+kind: concept
+rank: 592
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [stock_universe, ohlcv_daily, rates_curve, macro_releases, dividends, multi_asset_closes]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: []
+related: [RK1, RK94, RK296]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Copula-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **7** of the 14,225 rows of the

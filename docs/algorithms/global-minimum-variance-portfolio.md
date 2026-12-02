@@ -1,3 +1,30 @@
+---
+name: global-minimum-variance-portfolio
+title: Global Minimum-Variance Portfolio
+description: >-
+  Pick the weights with the lowest estimated portfolio variance. It is the one point on
+  the efficient frontier that needs no expected-return forecasts, only a covariance
+  matrix, which is why it survives where mean-variance fails.
+kind: algorithm
+id: RK60
+rank: 60
+family: Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:global_min_variance]
+code: [research.strategies.allocator_library:global_min_variance, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.je_suis_tm_projects:markowitz_weights]
+related: [Q13, A5, RK18, RK56]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Global Minimum-Variance Portfolio
 
 **Ledger ID RK60** · rank 60 of 14,225 in the

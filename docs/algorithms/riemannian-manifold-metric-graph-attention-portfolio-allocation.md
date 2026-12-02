@@ -1,3 +1,30 @@
+---
+name: riemannian-manifold-metric-graph-attention-portfolio-allocation
+title: Riemannian Manifold Metric Graph Attention Portfolio Allocation
+description: >-
+  Use graph attention over asset relations to produce weights on the SPD manifold of
+  covariance matrices. Portfolio weights do not live on the SPD manifold; the covariance
+  matrix does.
+kind: algorithm
+id: RK237
+rank: 237
+family: Geometric deep learning / Graph attention networks / Portfolio allocation
+roles: [allocator]
+inputs: [fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:riemannian_gat_weights]
+related: [RK230, RK232]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Riemannian Manifold Metric Graph Attention Portfolio Allocation
 
 **Ledger ID RK237** · rank 237 of 14,225 in the

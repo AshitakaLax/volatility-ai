@@ -1,3 +1,31 @@
+---
+name: generative-score-based-diffusion-cross-sectional-factor-synthesizer
+title: Generative Score-Based Diffusion Cross-Sectional Factor Synthesizer
+description: >-
+  Generate realistic cross-sections of stock returns with a diffusion model that
+  respects a low-dimensional factor structure, for risk and portfolio testing. This is
+  exactly the diffusion factor model of Chen, Xu, Xu and Zhang, whose error bounds scale
+  with the number of factors rather than stocks.
+kind: algorithm
+id: RK399
+rank: 399
+family: Generative AI / Diffusion models / Quantitative equity
+roles: [allocator, forecaster]
+inputs: [macro_releases, fundamentals, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:FactorDiffusion]
+related: [RK395, RK200]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Cross-Sectional Factor Synthesizer
 
 **Ledger ID RK399** · rank 399 of 14,225 in the

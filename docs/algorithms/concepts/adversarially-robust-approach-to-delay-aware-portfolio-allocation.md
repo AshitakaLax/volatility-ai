@@ -1,3 +1,29 @@
+---
+name: adversarially-robust-approach-to-delay-aware-portfolio-allocation
+title: Adversarially robust approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The adversarially robust version trains against
+  worst-case perturbations of its inputs.
+kind: concept
+rank: 1301
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adversarially robust approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **62** of the 14,225 rows of the

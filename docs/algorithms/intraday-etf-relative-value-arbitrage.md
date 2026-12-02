@@ -1,3 +1,30 @@
+---
+name: intraday-etf-relative-value-arbitrage
+title: Intraday ETF Relative-Value Arbitrage
+description: >-
+  Trade brief divergences between ETFs on the same index (SPY against IVV) or an ETF and
+  its benchmark. Marshall, Nguyen and Visaltanachoti found divergences that close within
+  minutes, profitable before broker fees; the trade is a speed and cost game.
+kind: algorithm
+id: RK108
+rank: 108
+family: Statistical arbitrage / intraday
+roles: [relative_value, signal]
+inputs: [trades_tick, ohlcv_intraday, fund_nav, benchmark_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [sector_etfs, index_etfs, futures, stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.excluded:ib_hft_signals, research.catalog.excluded:ib_pairs_long_only]
+related: [A6, RK24]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Intraday ETF Relative-Value Arbitrage
 
 **Ledger ID RK108** · rank 108 of 14,225 in the

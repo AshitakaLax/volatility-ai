@@ -1,3 +1,31 @@
+---
+name: quantum-annealing-binary-matrix-factorization-portfolio-risk-model
+title: Quantum Annealing Binary Matrix Factorization Portfolio Risk Model
+description: >-
+  Factorise a risk-factor covariance into binary matrices by posing it as a quadratic
+  binary problem for a quantum annealer, to isolate latent crash drivers. Binary matrix
+  factorisation on annealers has been explored in machine learning; I found no finance
+  study.
+kind: algorithm
+id: RK270
+rank: 270
+family: Quantum computing / Matrix factorization / Risk management
+roles: [risk_overlay, allocator]
+inputs: [multi_asset_closes, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:binary_matrix_factorization]
+related: [RK260, RK229]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Annealing Binary Matrix Factorization Portfolio Risk Model
 
 **Ledger ID RK270** · rank 270 of 14,225 in the

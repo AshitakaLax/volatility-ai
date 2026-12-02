@@ -1,3 +1,30 @@
+---
+name: cointegration-based-pairs-trading
+title: Cointegration-Based Pairs Trading
+description: >-
+  Find two prices whose linear combination is stationary (Engle–Granger: regress one on
+  the other, test the residual for a unit root), then buy the spread when it is
+  unusually low and sell it when unusually high.
+kind: algorithm
+id: RK37
+rank: 37
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, futures, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.je_suis_tm:pair_trading_signals, research.strategies.pairs:engle_granger]
+related: [Q2, X3, RK36, RK72, RK73]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cointegration-Based Pairs Trading
 
 **Ledger ID RK37** · rank 37 of 14,225 in the

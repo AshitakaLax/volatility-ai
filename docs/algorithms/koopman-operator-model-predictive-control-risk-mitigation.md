@@ -1,3 +1,31 @@
+---
+name: koopman-operator-model-predictive-control-risk-mitigation
+title: Koopman Operator Model Predictive Control Risk Mitigation
+description: >-
+  Linearise macro state dynamics with a Koopman dictionary and use MPC to raise or cut
+  portfolio risk exposure ahead of predicted stress. The Koopman operator represents a
+  nonlinear system as a linear one acting on functions of the state (observables);
+  dynamic mode decomposition (DMD) is its standard data-driven approximation.
+kind: algorithm
+id: RK261
+rank: 261
+family: Operator theory / Model predictive control / Risk management
+roles: [risk_overlay, forecaster]
+inputs: [rates_curve, macro_releases, realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.koopman:koopman_risk_scale]
+related: [RK206, RK23]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Koopman Operator Model Predictive Control Risk Mitigation
 
 **Ledger ID RK261** · rank 261 of 14,225 in the

@@ -1,3 +1,32 @@
+---
+name: dynamic-amm-liquidity-provision-liquidity-mining
+title: Dynamic AMM Liquidity Provision / Liquidity Mining
+description: >-
+  Provide liquidity to AMM pools, concentrating it in price ranges and rebalancing as
+  prices move, to earn trading fees and token rewards. The measured outcome on Uniswap
+  v3 was negative: across 17 large pools, fees of $199.3 million against $260.1 million
+  of impermanent loss, so simply holding the tokens beat providing liquidity by about
+  $60.8 million.
+kind: algorithm
+id: RK299
+rank: 299
+family: Crypto / liquidity provision
+roles: [signal]
+inputs: [realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [crypto]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.defi:v3_amounts, research.catalog.defi:v3_liquidity, research.catalog.defi:lp_backtest]
+related: [RK298]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic AMM Liquidity Provision / Liquidity Mining
 
 **Ledger ID RK299** · rank 299 of 14,225 in the

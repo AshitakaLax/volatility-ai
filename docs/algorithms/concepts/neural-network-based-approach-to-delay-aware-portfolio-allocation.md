@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-delay-aware-portfolio-allocation
+title: Neural-network-based approach to delay-aware portfolio allocation
+description: >-
+  Model delayed or lagged relationships in market variables and use the estimated
+  dynamics to adjust portfolio weights. The neural-network version fits a neural network
+  to the task.
+kind: concept
+rank: 1730
+family: Delay-aware portfolio allocation
+roles: [allocator]
+inputs: [trained_model, macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK216, RK366]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to delay-aware portfolio allocation
 
 **Concept page** · shared by **10** of the 14,225 rows of the

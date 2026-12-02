@@ -1,3 +1,30 @@
+---
+name: multi-agent-evolutionary-reinforcement-learning-portfolio-optimizer
+title: Multi-Agent Evolutionary Reinforcement Learning Portfolio Optimizer
+description: >-
+  Evolve populations of reinforcement-learning portfolio agents with genetic algorithms
+  to find allocations robust across regimes. Evolutionary search and multi-agent RL are
+  each common in finance papers; I found no out-of-sample study of this combination.
+kind: algorithm
+id: RK227
+rank: 227
+family: Evolutionary algorithms / Reinforcement learning / Portfolio construction
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.deep_rl:evolve_portfolio_agents, research.catalog.deep_rl:genetic_search]
+related: [RK220, RK234]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Evolutionary Reinforcement Learning Portfolio Optimizer
 
 **Ledger ID RK227** · rank 227 of 14,225 in the

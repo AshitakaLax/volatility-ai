@@ -1,3 +1,30 @@
+---
+name: neural-rough-path-signature-hawkes-jump-diffusion-spread-arbitrage
+title: Neural Rough Path Signature Hawkes Jump-Diffusion Spread Arbitrage
+description: >-
+  Model a cointegrated spread with signature features and Hawkes-driven jumps. Signature
+  features have helped order-book forecasts and have a mean-variance trading theory; I
+  found no spread study combining them with Hawkes jumps.
+kind: algorithm
+id: RK190
+rank: 190
+family: Rough path theory / Point processes / Statistical arbitrage
+roles: [relative_value]
+inputs: [quotes_l1, trades_tick, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:signature_hawkes_forecast]
+related: [RK342, RK328]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Path Signature Hawkes Jump-Diffusion Spread Arbitrage
 
 **Ledger ID RK190** · rank 190 of 14,225 in the

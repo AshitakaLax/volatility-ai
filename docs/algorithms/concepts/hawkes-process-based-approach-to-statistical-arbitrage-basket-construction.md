@@ -1,3 +1,29 @@
+---
+name: hawkes-process-based-approach-to-statistical-arbitrage-basket-construction
+title: Hawkes-process-based approach to statistical-arbitrage basket construction
+description: >-
+  Score relative mispricing across a basket and build hedged, market-neutral positions,
+  subject to borrow, liquidity and costs. The Hawkes version models events (trades,
+  jumps, crashes) as self-exciting, each event raising the near-term chance of another.
+kind: concept
+rank: 854
+family: Statistical-arbitrage basket construction
+roles: [relative_value]
+inputs: [multi_asset_closes, stock_universe, ohlcv_daily, quotes_l1, trades_tick, ohlcv_intraday]
+timeframe: daily
+asset_classes: [index_etfs, stock_universe, individual_stocks]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK33, RK36, RK89, RK93]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-process-based approach to statistical-arbitrage basket construction
 
 **Concept page** · shared by **5** of the 14,225 rows of the

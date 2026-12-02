@@ -1,3 +1,32 @@
+---
+name: recurrent-neural-hawkes-point-process-dynamic-inventory-market-maker
+title: Recurrent Neural Hawkes Point Process Dynamic Inventory Market Maker
+description: >-
+  Forecast buy and sell order arrivals with a neural Hawkes process and widen or skew
+  quotes against inventory as the predicted flow turns one-sided. Hawkes order arrivals
+  have been built into market-making models; the neural version has no market-making
+  study, and the CSV's reference, arXiv 2104.09876, is a heat-pump health-monitoring
+  paper, unrelated to trading.
+kind: algorithm
+id: RK356
+rank: 356
+family: Point processes / Recurrent neural networks / Market making
+roles: [market_making]
+inputs: [order_book_l2, portfolio_state, trained_model]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:hawkes_inventory_quotes]
+related: [RK304, RK274, RK246]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recurrent Neural Hawkes Point Process Dynamic Inventory Market Maker
 
 **Ledger ID RK356** · rank 356 of 14,225 in the

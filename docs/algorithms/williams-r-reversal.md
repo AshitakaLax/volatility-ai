@@ -1,3 +1,31 @@
+---
+name: williams-r-reversal
+title: Williams %R Reversal
+description: >-
+  Trade reversals when the close sits near the top or bottom of its recent range. It is
+  the stochastic oscillator inverted. Park and Irwin's review finds technical-rule
+  evidence mixed in stocks and plagued by data snooping; I found no study specific to
+  %R.
+kind: algorithm
+id: RK148
+rank: 148
+family: Mean reversion
+roles: [signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: [research.strategies.indicator_library]
+related: [V15, RK162]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Williams %R Reversal
 
 **Ledger ID RK148** · rank 148 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-riemannian-manifold-covariance-shrinkage
+title: Graph Attention Network Riemannian Manifold Covariance Shrinkage
+description: >-
+  Shrink covariance matrices with graph attention while keeping them on the
+  positive-definite manifold. Shrinkage (Ledoit-Wolf) is the baseline. GNN covariance
+  estimators appear only in work I could not read (RK232), and I found nothing for this
+  combination.
+kind: algorithm
+id: RK400
+rank: 400
+family: Graph neural networks / Riemannian geometry / Covariance estimation
+roles: [forecaster]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:gat_riemannian_shrinkage]
+related: [RK232, RK237, RK396]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Riemannian Manifold Covariance Shrinkage
 
 **Ledger ID RK400** · rank 400 of 14,225 in the

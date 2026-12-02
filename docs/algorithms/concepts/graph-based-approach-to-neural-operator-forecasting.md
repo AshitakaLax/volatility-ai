@@ -1,3 +1,29 @@
+---
+name: graph-based-approach-to-neural-operator-forecasting
+title: Graph-based approach to neural-operator forecasting
+description: >-
+  Learn a map from market-state histories or feature fields to a forecast or allocation.
+  The graph-based version represents assets as a network of correlation or causality
+  links and acts on its structure.
+kind: concept
+rank: 3850
+family: Neural-operator forecasting
+roles: [forecaster]
+inputs: [trained_model, ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK291]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph-based approach to neural-operator forecasting
 
 **Concept page** · shared by **10** of the 14,225 rows of the

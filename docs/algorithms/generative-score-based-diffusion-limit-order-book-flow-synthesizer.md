@@ -1,3 +1,30 @@
+---
+name: generative-score-based-diffusion-limit-order-book-flow-synthesizer
+title: Generative Score-Based Diffusion Limit Order Book Flow Synthesizer
+description: >-
+  Synthesize order-book flow with a score-based diffusion model, the same idea as RK336
+  used to augment training data rather than to simulate. TRADES is the nearest published
+  system.
+kind: algorithm
+id: RK343
+rank: 343
+family: Generative AI / Diffusion models / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:DDPM, research.catalog.generative:order_messages]
+related: [RK336, RK332]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Limit Order Book Flow Synthesizer
 
 **Ledger ID RK343** · rank 343 of 14,225 in the

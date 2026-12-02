@@ -1,3 +1,31 @@
+---
+name: gamma-scalping-long-gamma-rebalancing
+title: Gamma Scalping / Long-Gamma Rebalancing
+description: >-
+  Buy options and delta-hedge them repeatedly, so the position earns when realised
+  volatility exceeds the implied volatility paid. On average it loses: delta- hedged
+  long option positions on the S&P 500 earn negative returns, the signature of a
+  negative volatility risk premium, and the loss is larger when volatility is high.
+kind: algorithm
+id: RK309
+rank: 309
+family: Options / delta hedging
+roles: [options_structure, sizer, risk_overlay]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, rates_curve, dividends, realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:gamma_scalp_pnl]
+related: [RK352, Q12]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Gamma Scalping / Long-Gamma Rebalancing
 
 **Ledger ID RK309** · rank 309 of 14,225 in the

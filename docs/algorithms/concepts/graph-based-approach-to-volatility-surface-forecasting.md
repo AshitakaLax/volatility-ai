@@ -1,3 +1,29 @@
+---
+name: graph-based-approach-to-volatility-surface-forecasting
+title: Graph-based approach to volatility-surface forecasting
+description: >-
+  Forecast the implied-volatility surface across strikes and expiries for option
+  valuation, risk limits or hedging. The graph-based version represents assets as a
+  network of correlation or causality links and acts on its structure.
+kind: concept
+rank: 3819
+family: Volatility-surface forecasting
+roles: [forecaster]
+inputs: [realized_volatility, options_chain, stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, options]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK168, RK240]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph-based approach to volatility-surface forecasting
 
 **Concept page** · shared by **10** of the 14,225 rows of the

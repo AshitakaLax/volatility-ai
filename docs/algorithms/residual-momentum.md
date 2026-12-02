@@ -1,3 +1,31 @@
+---
+name: residual-momentum
+title: Residual Momentum
+description: >-
+  Instead of ranking stocks on their total return, regress each stock on the Fama-French
+  factors and rank on the trailing return of the residual. Total-return momentum loads
+  heavily on whatever factor just won, so it inherits that factor's reversals; residual
+  momentum strips that out.
+kind: algorithm
+id: RK16
+rank: 16
+family: Factor / systematic equity
+roles: [allocator, signal]
+inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:residual_momentum]
+code: [research.strategies.allocator_library:residual_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:residual_momentum]
+related: [RK6, C-MR2]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Residual Momentum
 
 **Ledger ID RK16** · rank 16 of 14,225 in the

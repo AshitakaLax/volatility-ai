@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-dynamic-copula-portfolio-optimizer
+title: Fractional Order Cointegration Dynamic Copula Portfolio Optimizer
+description: >-
+  Model tail dependence across fractionally cointegrated assets with time-varying
+  copulas and optimise a portfolio on it. Fractional cointegration itself is established
+  econometrics; I found no study trading it in this form, and it inherits the short leg
+  and the parameter fragility of any spread trade.
+kind: algorithm
+id: RK165
+rank: 165
+family: Fractional time series / Copulas / Portfolio construction
+roles: [relative_value, allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:vine_cvar_weights]
+related: [RK296, RK139]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Dynamic Copula Portfolio Optimizer
 
 **Ledger ID RK165** · rank 165 of 14,225 in the

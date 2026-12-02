@@ -1,3 +1,30 @@
+---
+name: macd-signal-line-crossover
+title: MACD Signal-Line Crossover
+description: >-
+  MACD is the gap between a 12- and a 26-period EMA; its signal line is a 9-period EMA
+  of that gap. Long when MACD crosses above the signal line, out (or short) when it
+  crosses below, sometimes only when MACD is above zero.
+kind: algorithm
+id: RK46
+rank: 46
+family: Trend / momentum
+roles: [signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.trend_regimes:macd_risk_on, research.catalog.je_suis_tm:macd_crossover]
+related: [Q1, Q5, RK62]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # MACD Signal-Line Crossover
 
 **Ledger ID RK46** · rank 46 of 14,225 in the

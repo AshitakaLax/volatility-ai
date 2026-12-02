@@ -1,3 +1,30 @@
+---
+name: lstm-sequence-forecasting
+title: LSTM Sequence Forecasting
+description: >-
+  Recurrent networks learn from sequences of prices or features. The best known positive
+  result: an LSTM on S&P 500 constituents earned 0.46% a day with a Sharpe ratio of 5.8
+  before costs (1992–2015), beating a random forest and a deep net.
+kind: algorithm
+id: RK292
+rank: 292
+family: Machine learning
+roles: [forecaster]
+inputs: [macro_releases, fundamentals, corporate_actions, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures]
+project_fit: rejected
+implemented: research
+strategy_ids: []
+code: [research.catalog.forecasting:LSTMForecaster]
+related: [C-RJ4, RK290, RK291]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # LSTM Sequence Forecasting
 
 **Ledger ID RK292** · rank 292 of 14,225 in the

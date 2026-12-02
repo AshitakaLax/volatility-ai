@@ -1,3 +1,33 @@
+---
+name: continuous-time-mean-variance-reinforcement-learning-agent
+title: Continuous-Time Mean-Variance Reinforcement Learning Agent
+description: >-
+  Learn a continuous-time mean-variance policy with an actor-critic method under entropy
+  regularisation, which makes the optimal exploration policy Gaussian and handles
+  Markowitz's time inconsistency. Wang and Zhou's framework proves a policy-improvement
+  theorem; follow-up S&P 500 tests report over 10% annualised returns, ahead of
+  econometric and deep-RL baselines, and later work finds it among the best strategies
+  in bear markets.
+kind: algorithm
+id: RK220
+rank: 220
+family: Reinforcement Learning / Portfolio Theory
+roles: [sizer, allocator]
+inputs: [risk_free_rate, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk220_emv]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:EmvSizer, research.catalog.deep_rl:EMVAgent]
+related: [RK227, RK234]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Continuous-Time Mean-Variance Reinforcement Learning Agent
 
 **Ledger ID RK220** · rank 220 of 14,225 in the

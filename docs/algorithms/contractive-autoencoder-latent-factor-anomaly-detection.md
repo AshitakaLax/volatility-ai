@@ -1,3 +1,30 @@
+---
+name: contractive-autoencoder-latent-factor-anomaly-detection
+title: Contractive Autoencoder Latent Factor Anomaly Detection
+description: >-
+  Train an autoencoder with a penalty on the encoder's Jacobian (contractive), so its
+  latent factors are robust to small input changes, and flag returns it cannot
+  reconstruct as anomalies.
+kind: algorithm
+id: RK382
+rank: 382
+family: Deep learning / Contractive autoencoders / Anomaly detection
+roles: [allocator, signal]
+inputs: [order_book_l2, realized_volatility, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:ContractiveAutoencoder]
+related: [RK89, RK243]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Contractive Autoencoder Latent Factor Anomaly Detection
 
 **Ledger ID RK382** · rank 382 of 14,225 in the

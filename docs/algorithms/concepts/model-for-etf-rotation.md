@@ -1,3 +1,29 @@
+---
+name: model-for-etf-rotation
+title: Model for ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The title names no method beyond "model", so
+  this page judges the task itself.
+kind: concept
+rank: 8435
+family: ETF rotation
+roles: [allocator]
+inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, event_calendar, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, individual_stocks, options, stock_universe]
+project_fit: worth_testing
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for ETF rotation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

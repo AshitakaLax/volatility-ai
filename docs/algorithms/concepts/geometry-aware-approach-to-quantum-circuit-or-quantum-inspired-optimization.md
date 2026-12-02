@@ -1,3 +1,29 @@
+---
+name: geometry-aware-approach-to-quantum-circuit-or-quantum-inspired-optimization
+title: Geometry-aware approach to quantum-circuit or quantum-inspired optimization
+description: >-
+  Optimise a circuit or encode a discrete optimisation subproblem; the title names no
+  financial objective and shows no quantum advantage. The geometry-aware version works
+  on the curved space of covariance matrices or another manifold.
+kind: concept
+rank: 2067
+family: Quantum-circuit or quantum-inspired optimisation
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK397, RK420]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Geometry-aware approach to quantum-circuit or quantum-inspired optimization
 
 **Concept page** · shared by **62** of the 14,225 rows of the

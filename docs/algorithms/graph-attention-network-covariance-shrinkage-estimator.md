@@ -1,3 +1,31 @@
+---
+name: graph-attention-network-covariance-shrinkage-estimator
+title: Graph Attention Network Covariance Shrinkage Estimator
+description: >-
+  Run a graph attention network over the asset correlation graph to produce a
+  nonlinearly shrunk covariance matrix for Markowitz optimisation. Shrinkage
+  (Ledoit–Wolf) and eigenvalue clipping from random matrix theory are the classical
+  answers to noisy covariance matrices.
+kind: algorithm
+id: RK232
+rank: 232
+family: Graph neural networks / Covariance estimation / Portfolio construction
+roles: [allocator, forecaster]
+inputs: [fundamentals, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.spd_covariance:GATShrinkage]
+related: [RK235, RK267, RK237]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Graph Attention Network Covariance Shrinkage Estimator
 
 **Ledger ID RK232** · rank 232 of 14,225 in the

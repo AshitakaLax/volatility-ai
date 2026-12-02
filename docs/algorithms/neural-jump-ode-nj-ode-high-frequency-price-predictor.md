@@ -1,3 +1,30 @@
+---
+name: neural-jump-ode-nj-ode-high-frequency-price-predictor
+title: Neural Jump ODE (NJ-ODE) High-Frequency Price Predictor
+description: >-
+  Predict prices between irregular tick observations with a neural jump ODE, which
+  evolves a neural ODE between observations and jumps when one arrives, and provably
+  converges to the optimal (conditional-expectation) prediction.
+kind: algorithm
+id: RK408
+rank: 408
+family: Continuous-Time Deep Learning / Microstructure
+roles: [forecaster]
+inputs: [order_book_l2, trades_tick, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.neural_models:NeuralJumpODE]
+related: [RK333, RK334]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Jump ODE (NJ-ODE) High-Frequency Price Predictor
 
 **Ledger ID RK408** · rank 408 of 14,225 in the

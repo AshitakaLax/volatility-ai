@@ -1,3 +1,30 @@
+---
+name: wasserstein-distributionally-robust-hawkes-jump-diffusion-optimal-execution
+title: Wasserstein Distributionally Robust Hawkes Jump-Diffusion Optimal Execution
+description: >-
+  Minimise worst-case execution cost over a Wasserstein ball of Hawkes jump-diffusion
+  order-arrival models. Wasserstein robustness has portfolio results (RK225); I found no
+  robust execution study of this form.
+kind: algorithm
+id: RK424
+rank: 424
+family: Robust statistics / Point processes / Optimal execution
+roles: [execution]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:robust_hawkes_schedule, research.catalog.point_processes:robust_branching]
+related: [RK371, RK367]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Hawkes Jump-Diffusion Optimal Execution
 
 **Ledger ID RK424** · rank 424 of 14,225 in the

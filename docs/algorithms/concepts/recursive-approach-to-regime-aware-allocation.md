@@ -1,3 +1,29 @@
+---
+name: recursive-approach-to-regime-aware-allocation
+title: Recursive approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The recursive version updates its estimates one observation at a time
+  (recursive least squares, Kalman-style updates).
+kind: concept
+rank: 7406
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [macro_releases, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recursive approach to regime-aware allocation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

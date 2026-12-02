@@ -1,3 +1,29 @@
+---
+name: robust-approach-to-etf-rotation
+title: Robust approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The robust version estimates its inputs with
+  outlier-resistant statistics, so a few extreme days do not drive the result.
+kind: concept
+rank: 1231
+family: ETF rotation
+roles: [allocator]
+inputs: [stock_universe, ohlcv_daily, order_book_l2]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, options]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to ETF rotation
 
 **Concept page** · shared by **64** of the 14,225 rows of the

@@ -1,3 +1,29 @@
+---
+name: markov-state-based-approach-to-regime-aware-allocation
+title: Markov-state-based approach to regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. The Markov-state version infers hidden states (calm, turbulent, crisis) and
+  conditions on the current one.
+kind: concept
+rank: 8497
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [macro_releases, order_book_l2, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: worth_testing
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK102, RK104]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Markov-state-based approach to regime-aware allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the

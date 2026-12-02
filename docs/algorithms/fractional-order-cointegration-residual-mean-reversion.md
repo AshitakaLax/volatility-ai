@@ -1,3 +1,31 @@
+---
+name: fractional-order-cointegration-residual-mean-reversion
+title: Fractional Order Cointegration Residual Mean-Reversion
+description: >-
+  Fractionally difference a cointegrated spread to isolate its long-memory mean
+  reversion and trade the residual. Fractional cointegration itself is established
+  econometrics; I found no study trading it in this form, and it inherits the short leg
+  and the parameter fragility of any spread trade.
+kind: algorithm
+id: RK128
+rank: 128
+family: Statistical arbitrage / Fractional time series
+roles: [relative_value, signal]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.econometrics:fracdiff, research.catalog.stat_arb:band_positions]
+related: [RK239, RK340, RK36]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional Order Cointegration Residual Mean-Reversion
 
 **Ledger ID RK128** · rank 128 of 14,225 in the

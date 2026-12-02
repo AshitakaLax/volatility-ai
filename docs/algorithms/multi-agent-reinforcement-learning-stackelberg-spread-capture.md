@@ -1,3 +1,31 @@
+---
+name: multi-agent-reinforcement-learning-stackelberg-spread-capture
+title: Multi-Agent Reinforcement Learning Stackelberg Spread Capture
+description: >-
+  Use a Stackelberg leader-follower formulation to learn quotes that maximise spread
+  captured from following traders. RL methods for Stackelberg equilibria exist, and one
+  paper uses a price-skewing market maker as a test environment; I found no
+  market-making performance study.
+kind: algorithm
+id: RK345
+rank: 345
+family: Multi-agent reinforcement learning / Game theory / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:stackelberg_spread, research.catalog.market_making:trader_demand_response]
+related: [RK341, RK344, RK339]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Stackelberg Spread Capture
 
 **Ledger ID RK345** · rank 345 of 14,225 in the

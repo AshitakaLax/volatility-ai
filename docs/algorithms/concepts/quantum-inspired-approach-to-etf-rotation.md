@@ -1,3 +1,30 @@
+---
+name: quantum-inspired-approach-to-etf-rotation
+title: Quantum-inspired approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The quantum-inspired version solves the
+  problem with a classical algorithm modelled on a quantum one (annealing, tensor
+  networks).
+kind: concept
+rank: 8445
+family: ETF rotation
+roles: [allocator]
+inputs: [ohlcv_daily, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum-inspired approach to ETF rotation
 
 **Concept page** · shared by **2** of the 14,225 rows of the

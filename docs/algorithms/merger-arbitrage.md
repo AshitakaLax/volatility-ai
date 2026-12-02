@@ -1,3 +1,30 @@
+---
+name: merger-arbitrage
+title: Merger Arbitrage
+description: >-
+  After a takeover is announced, the target trades below the offer price because the
+  deal might fail. Buy the target (and, in a stock deal, short the acquirer at the
+  exchange ratio) and collect the spread when the deal closes.
+kind: algorithm
+id: RK39
+rank: 39
+family: Event-driven / relative value
+roles: [allocator, relative_value, signal]
+inputs: [deals, risk_free_rate, shorting_data, ohlcv_daily]
+timeframe: event
+asset_classes: [options, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:merger_arbitrage]
+code: [research.strategies.allocator_library:merger_arbitrage, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.stat_arb:merger_arb_return, research.catalog.stat_arb:merger_implied_probability]
+related: [RK47]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Merger Arbitrage
 
 **Ledger ID RK39** · rank 39 of 14,225 in the

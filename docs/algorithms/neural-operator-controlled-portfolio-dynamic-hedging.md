@@ -1,3 +1,29 @@
+---
+name: neural-operator-controlled-portfolio-dynamic-hedging
+title: Neural Operator Controlled Portfolio Dynamic Hedging
+description: >-
+  Learn the map from market-state paths to hedge ratios with a neural operator. The
+  CSV's reference is the Fourier neural operator paper itself (arXiv 2010.08895).
+kind: algorithm
+id: RK325
+rank: 325
+family: Neural operators / Stochastic control / Derivatives hedging
+roles: [risk_overlay, allocator]
+inputs: [options_chain, realized_volatility, trained_model]
+timeframe: daily
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:DeepHedger]
+related: [RK352, RK323]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Operator Controlled Portfolio Dynamic Hedging
 
 **Ledger ID RK325** · rank 325 of 14,225 in the

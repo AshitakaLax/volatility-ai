@@ -1,3 +1,31 @@
+---
+name: wasserstein-distributionally-robust-neural-rough-volatility-hedging
+title: Wasserstein Distributionally Robust Neural Rough Volatility Hedging
+description: >-
+  Hedge against the worst rough-volatility model in a Wasserstein ball around the
+  calibrated one. Robust hedging with neural SDEs has a direct antecedent: price bounds
+  and hedges over the family of calibrated neural SDEs, tied to causal optimal
+  transport.
+kind: algorithm
+id: RK329
+rank: 329
+family: Robust statistics / Rough path theory / Derivatives hedging
+roles: [risk_overlay]
+inputs: [options_chain, realized_volatility, trained_model]
+timeframe: daily
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:DeepHedger, research.catalog.derivatives:worst_case_sampler, research.catalog.derivatives:rough_bergomi_paths]
+related: [RK377, RK352, RK391]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Neural Rough Volatility Hedging
 
 **Ledger ID RK329** · rank 329 of 14,225 in the

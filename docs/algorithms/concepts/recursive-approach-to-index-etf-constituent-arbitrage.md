@@ -1,3 +1,29 @@
+---
+name: recursive-approach-to-index-etf-constituent-arbitrage
+title: Recursive approach to index/ETF constituent arbitrage
+description: >-
+  Estimate fair-value gaps between an index-linked instrument and its constituent basket
+  and trade the convergence after fees and slippage. The recursive version updates its
+  estimates one observation at a time (recursive least squares, Kalman-style updates).
+kind: concept
+rank: 1668
+family: Index / ETF constituent arbitrage
+roles: [relative_value]
+inputs: [stock_universe, ohlcv_daily, fundamentals, macro_releases]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK24, C-RJ6]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Recursive approach to index/ETF constituent arbitrage
 
 **Concept page** · shared by **7** of the 14,225 rows of the

@@ -1,3 +1,30 @@
+---
+name: neural-rough-volatility-fractional-signature-deep-hedging
+title: Neural Rough Volatility Fractional signature Deep Hedging
+description: >-
+  Deep hedging under rough volatility, with signature features of the path as the
+  network's inputs. Deep hedging has been studied under rough volatility directly: the
+  original architecture struggles with non-Markovian paths and needs path-aware designs.
+kind: algorithm
+id: RK391
+rank: 391
+family: Rough path theory / Neural SDEs / Derivatives hedging
+roles: [risk_overlay]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility, trained_model]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:DeepHedger, research.catalog.derivatives:rough_bergomi_paths]
+related: [RK352, RK303, RK328]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Volatility Fractional signature Deep Hedging
 
 **Ledger ID RK391** · rank 391 of 14,225 in the

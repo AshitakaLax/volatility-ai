@@ -1,3 +1,30 @@
+---
+name: dynamic-copula-evt-tail-risk-relative-value-arbitrage
+title: Dynamic Copula-EVT Tail Risk Relative Value Arbitrage
+description: >-
+  Model index tail dependence with time-varying copulas and the tails themselves with a
+  generalised Pareto (EVT) fit, and trade the gap between that model's tail prices and
+  the market's option prices.
+kind: algorithm
+id: RK101
+rank: 101
+family: Extreme value theory / Copulas / Relative value
+roles: [relative_value, risk_overlay, signal]
+inputs: [ohlcv_intraday, options_chain, realized_volatility, ohlcv_daily]
+timeframe: intraday
+asset_classes: [options]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.concepts:pot_var_es, research.catalog.econometrics:fit_cvine]
+related: [RK74, RK94, RK130]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dynamic Copula-EVT Tail Risk Relative Value Arbitrage
 
 **Ledger ID RK101** · rank 101 of 14,225 in the

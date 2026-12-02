@@ -1,3 +1,32 @@
+---
+name: randomized-matrix-pencil-lead-lag-cross-asset-predictor
+title: Randomized Matrix Pencil Lead-Lag Cross-Asset Predictor
+description: >-
+  Extract damped exponentials from cross-asset price series with a randomised matrix
+  pencil and read lead-lag relations from them. Lead-lag detection has several finance
+  methods (thermal optimal path, multireference alignment, Hayashi–Yoshida); I found
+  none using the matrix pencil, and the CSV's reference, arXiv 2101.05432, could not be
+  identified.
+kind: algorithm
+id: RK196
+rank: 196
+family: Signal processing / Matrix pencil / Lead-lag arbitrage
+roles: [relative_value, forecaster, signal]
+inputs: [quotes_l1, trades_tick, multi_asset_closes]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.leads:hy_lead_lag]
+related: [RK204, RK221]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Randomized Matrix Pencil Lead-Lag Cross-Asset Predictor
 
 **Ledger ID RK196** · rank 196 of 14,225 in the

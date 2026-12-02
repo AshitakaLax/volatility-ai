@@ -1,3 +1,30 @@
+---
+name: information-theoretic-causality-flow-macro-asset-allocator
+title: Information-Theoretic Causality Flow Macro Asset Allocator
+description: >-
+  Weight asset classes by the transfer entropy and directed information flowing to them
+  from macro indicators. Transfer entropy is an established measurement of directional
+  information flow between markets (RK221); I found no study using it this way.
+kind: algorithm
+id: RK257
+rank: 257
+family: Information theory / Causal inference / Macro allocation
+roles: [allocator]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.information:te_macro_allocation]
+related: [RK221, RK264, RK41]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Information-Theoretic Causality Flow Macro Asset Allocator
 
 **Ledger ID RK257** · rank 257 of 14,225 in the

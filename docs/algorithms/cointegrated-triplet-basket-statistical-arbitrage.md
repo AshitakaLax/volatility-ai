@@ -1,3 +1,30 @@
+---
+name: cointegrated-triplet-basket-statistical-arbitrage
+title: Cointegrated Triplet Basket Statistical Arbitrage
+description: >-
+  RK36 with exactly three assets: find a stationary combination A − αB − βC among three
+  related stocks (the CSV's example is Chevron, ExxonMobil and ConocoPhillips) with the
+  Johansen test, and trade the residual's mean reversion.
+kind: algorithm
+id: RK93
+rank: 93
+family: Statistical arbitrage / Quantitative equity
+roles: [relative_value]
+inputs: [ohlcv_intraday, filings_events, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:cointegrated_triplets, research.catalog.stat_arb:johansen_basket]
+related: [RK36, RK37]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cointegrated Triplet Basket Statistical Arbitrage
 
 **Ledger ID RK93** · rank 93 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: topological-persistence-diagram-clustering-crisis-detector
+title: Topological Persistence Diagram Clustering Crisis Detector
+description: >-
+  Cluster rolling persistence diagrams by Wasserstein distance and alert when the
+  cluster structure changes abruptly. The core evidence is Gidea and Katz (2018):
+  landscape norms of four US indices' returns grew before the dot-com and Lehman
+  crashes.
+kind: algorithm
+id: RK263
+rank: 263
+family: Topological data analysis / Risk management / Crash prediction
+roles: [regime_filter, risk_overlay, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.topology:diagram_clusters, research.catalog.topology:diagram_distance]
+related: [RK254, RK255, RK262, RK268, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Topological Persistence Diagram Clustering Crisis Detector
 
 **Ledger ID RK263** · rank 263 of 14,225 in the

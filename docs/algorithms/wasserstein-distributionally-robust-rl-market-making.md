@@ -1,3 +1,33 @@
+---
+name: wasserstein-distributionally-robust-rl-market-making
+title: Wasserstein Distributionally Robust RL Market Making
+description: >-
+  Train a market-making agent against the worst order-flow model inside a Wasserstein
+  ball around the estimated one, so its quotes survive regime shifts. Robust market
+  making has closed-form relatives (ambiguity-averse Avellaneda-Stoikov variants); I
+  found no Wasserstein-robust RL market maker, and the CSV's reference, arXiv
+  2110.09876, is a particle-physics review ("Light Sterile Neutrinos"), unrelated to
+  trading.
+kind: algorithm
+id: RK335
+rank: 335
+family: Reinforcement learning / Robust statistics / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick, portfolio_state]
+timeframe: tick
+asset_classes: [crypto]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:train_rl_market_maker]
+related: [RK234, RK313]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust RL Market Making
 
 **Ledger ID RK335** · rank 335 of 14,225 in the

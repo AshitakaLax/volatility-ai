@@ -1,3 +1,32 @@
+---
+name: price-earnings-momentum
+title: Price + Earnings Momentum
+description: >-
+  Combine price momentum with earnings momentum (a standardised earnings surprise, or
+  upward analyst revisions) and buy stocks strong on both. Chan, Jegadeesh and
+  Lakonishok found each predicts future returns after controlling for the other, with
+  little later reversal, and that analysts' forecasts themselves adjust slowly: the
+  market takes time to absorb news.
+kind: algorithm
+id: RK29
+rank: 29
+family: Factor / event-driven
+roles: [allocator, signal]
+inputs: [fundamentals, earnings_surprises, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:price_earnings_momentum]
+code: [research.strategies.allocator_library:price_earnings_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:price_earnings_momentum, research.catalog.factors:sue]
+related: [RK6, RK40, RK45, V6]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Price + Earnings Momentum
 
 **Ledger ID RK29** · rank 29 of 14,225 in the

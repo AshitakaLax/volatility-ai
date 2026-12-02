@@ -1,3 +1,29 @@
+---
+name: neural-network-based-approach-to-neural-operator-forecasting
+title: Neural-network-based approach to neural-operator forecasting
+description: >-
+  Learn a map from market-state histories or feature fields to a forecast or allocation.
+  The neural-network version fits a neural network to the task. I found no study of this
+  method on this task.
+kind: concept
+rank: 1843
+family: Neural-operator forecasting
+roles: [forecaster]
+inputs: [trained_model, ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK291]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural-network-based approach to neural-operator forecasting
 
 **Concept page** · shared by **63** of the 14,225 rows of the

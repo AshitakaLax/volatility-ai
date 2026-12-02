@@ -1,3 +1,32 @@
+---
+name: attention-based-recurrent-neural-hawkes-point-process-alpha
+title: Attention-Based Recurrent Neural Hawkes Point Process Alpha
+description: >-
+  Replace the recurrent intensity of a neural Hawkes process with self-attention (as in
+  the Transformer Hawkes process) and trade short-term order-arrival bursts.
+  Attention-based Hawkes models exist in machine learning; I found no alpha study, and
+  the CSV's reference, arXiv 2104.09876, is a heat-pump health-monitoring paper,
+  unrelated to trading.
+kind: algorithm
+id: RK414
+rank: 414
+family: Recurrent neural networks / Attention / Point processes
+roles: [signal]
+inputs: [order_book_l2, quotes_l1, trades_tick, trained_model]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.point_processes:NeuralHawkes]
+related: [RK304, RK248]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Attention-Based Recurrent Neural Hawkes Point Process Alpha
 
 **Ledger ID RK414** · rank 414 of 14,225 in the

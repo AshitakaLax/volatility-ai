@@ -1,3 +1,28 @@
+---
+name: stochastic-process-based-approach-to-leveraged-etf-exposure-rebalancing
+title: Stochastic-process-based approach to leveraged-ETF exposure rebalancing
+description: >-
+  Hold a target exposure through a leveraged ETF, rebalancing as the daily reset and the
+  path of returns pull the realised leverage away from target, net of costs.
+kind: concept
+rank: 8420
+family: Leveraged-ETF exposure rebalancing
+roles: [sizer]
+inputs: [portfolio_state, order_book_l2, trades_tick, options_chain, realized_volatility, event_calendar]
+timeframe: tick
+asset_classes: [leveraged_etfs, index_etfs, individual_stocks, options, stock_universe]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V16, N7, V18, C-MS6, RK22]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Stochastic-process-based approach to leveraged-ETF exposure rebalancing
 
 **Concept page** · shared by **2** of the 14,225 rows of the

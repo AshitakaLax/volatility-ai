@@ -1,3 +1,30 @@
+---
+name: quantum-adiabatic-tensor-network-portfolio-optimization
+title: Quantum Adiabatic Tensor Network Portfolio Optimization
+description: >-
+  Combine matrix-product-state tensor networks with adiabatic quantum evolution to solve
+  large allocation problems. Mugel et al. tested tensor networks and annealing side by
+  side, not together; I found no study of the combination.
+kind: algorithm
+id: RK238
+rank: 238
+family: Quantum computing / Tensor networks / Portfolio optimization
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.quantum:mps_portfolio, research.catalog.quantum:adiabatic_evolution]
+related: [RK223, RK229]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quantum Adiabatic Tensor Network Portfolio Optimization
 
 **Ledger ID RK238** · rank 238 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: causal-discovery-directed-acyclic-graph-dag-pair-selection
+title: Causal Discovery Directed Acyclic Graph (DAG) Pair Selection
+description: >-
+  Run a causal-discovery algorithm (PC, NOTEARS, PCMCI) over stock returns to infer a
+  directed graph, then choose pairs, or leader→follower trades, from direct causal links
+  rather than correlation, which breaks in shocks.
+kind: algorithm
+id: RK100
+rank: 100
+family: Causal inference / Statistical arbitrage
+roles: [relative_value]
+inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.stat_arb:pc_skeleton, research.catalog.stat_arb:orient_v_structures, research.catalog.stat_arb:causal_pairs, research.catalog.stat_arb:lagged_causal_links]
+related: [RK37, RK72]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Causal Discovery Directed Acyclic Graph (DAG) Pair Selection
 
 **Ledger ID RK100** · rank 100 of 14,225 in the

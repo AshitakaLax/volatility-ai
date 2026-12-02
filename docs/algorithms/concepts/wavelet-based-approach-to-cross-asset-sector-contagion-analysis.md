@@ -1,3 +1,29 @@
+---
+name: wavelet-based-approach-to-cross-asset-sector-contagion-analysis
+title: Wavelet-based approach to cross-asset/sector contagion analysis
+description: >-
+  Represent assets or sectors as a network, estimate how shocks propagate, and use that
+  to adjust exposure or hedges. The wavelet version decomposes series by time scale and
+  acts scale by scale.
+kind: concept
+rank: 1767
+family: Cross-asset / sector contagion analysis
+roles: [signal]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "no"
+strategy_ids: []
+code: []
+related: [RK258, RK262, RK264, RK269]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wavelet-based approach to cross-asset/sector contagion analysis
 
 **Concept page** · shared by **136** of the 14,225 rows of the

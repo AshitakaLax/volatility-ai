@@ -1,3 +1,31 @@
+---
+name: fed-otc-liquidity-sweep-reverse-repo-arbitrage
+title: FED OTC Liquidity Sweep & Reverse Repo Arbitrage
+description: >-
+  Trade short Treasury bill yields against the Federal Reserve's overnight reverse repo
+  (ON RRP) rate and SOFR. The ON RRP rate is meant to be a floor for money-market rates,
+  yet bills and private repo traded below it in 2021 as the facility took in about $2
+  trillion.
+kind: algorithm
+id: RK92
+rank: 92
+family: Macro / Fixed Income relative value
+roles: [relative_value, signal]
+inputs: [risk_free_rate, rates_curve, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:cash_venue]
+related: [RK28]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # FED OTC Liquidity Sweep & Reverse Repo Arbitrage
 
 **Ledger ID RK92** · rank 92 of 14,225 in the

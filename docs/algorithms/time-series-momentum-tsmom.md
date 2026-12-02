@@ -1,3 +1,29 @@
+---
+name: time-series-momentum-tsmom
+title: Time-Series Momentum (TSMOM)
+description: >-
+  Hold each asset long when its own return over the past year is positive and short (or
+  flat) when it is negative, sized so every asset contributes the same volatility.
+kind: algorithm
+id: RK1
+rank: 1
+family: Trend / momentum
+roles: [signal, regime_filter]
+inputs: [rates_curve, realized_volatility, ohlcv_daily]
+timeframe: monthly
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, fx, futures, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.trend_following:tsmom_weights, tools/rotation.py]
+related: [X7, X3, V16, Q1, Q3, Q5, Q8, RK2, RK3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Time-Series Momentum (TSMOM)
 
 **Ledger ID RK1** · rank 1 of 14,225 in the

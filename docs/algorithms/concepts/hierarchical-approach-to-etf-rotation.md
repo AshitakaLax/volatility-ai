@@ -1,3 +1,29 @@
+---
+name: hierarchical-approach-to-etf-rotation
+title: Hierarchical approach to ETF rotation
+description: >-
+  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
+  with a defensive asset and a cost model. The hierarchical version organises assets or
+  states in a tree and allocates or pools estimates down it.
+kind: concept
+rank: 8399
+family: ETF rotation
+roles: [allocator]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs, sector_etfs, individual_stocks, stock_universe]
+project_fit: reference_only
+implemented: partial
+strategy_ids: []
+code: []
+related: [X3, X2, RK3, RK17, C-E2, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical approach to ETF rotation
 
 **Concept page** · shared by **1** of the 14,225 rows of the

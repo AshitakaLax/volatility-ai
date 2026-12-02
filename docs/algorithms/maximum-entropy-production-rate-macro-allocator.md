@@ -1,3 +1,32 @@
+---
+name: maximum-entropy-production-rate-macro-allocator
+title: Maximum Entropy Production Rate Macro Allocator
+description: >-
+  Treat capital flows between macro asset classes as a non-equilibrium thermodynamic
+  system and allocate to maximise the rate of entropy production. The
+  maximum-entropy-production principle is a contested hypothesis in physics; I found no
+  finance study applying it to allocation, and the CSV's reference (arXiv 1709.08765)
+  could not be identified.
+kind: algorithm
+id: RK222
+rank: 222
+family: Thermodynamic finance / Macro allocation
+roles: [allocator]
+inputs: [rates_curve, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:maxent_weights, research.catalog.allocation:mep_rebalance, research.catalog.allocation:entropy_production_rate]
+related: [RK41, RK257]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Maximum Entropy Production Rate Macro Allocator
 
 **Ledger ID RK222** · rank 222 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: robust-wasserstein-distributionally-robust-portfolio-optimization
+title: Robust Wasserstein Distributionally Robust Portfolio Optimization
+description: >-
+  Choose weights that do best under the worst return distribution within a Wasserstein
+  ball around the historical one. The theory is strong: Mohajerin Esfahani and Kuhn give
+  finite-sample guarantees and convex reformulations, and Blanchet, Chen and Zhou show
+  the mean-variance version is regularised variance minimisation (RK225).
+kind: algorithm
+id: RK122
+rank: 122
+family: Portfolio optimization / Robust statistics
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.allocation:wdro_mean_variance, research.catalog.allocation:cvar_weights]
+related: [RK225, RK88, RK181]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust Wasserstein Distributionally Robust Portfolio Optimization
 
 **Ledger ID RK122** · rank 122 of 14,225 in the

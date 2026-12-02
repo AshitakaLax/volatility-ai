@@ -1,3 +1,29 @@
+---
+name: multi-agent-reinforcement-learning-stackelberg-market-maker
+title: Multi-Agent Reinforcement Learning Stackelberg Market Maker
+description: >-
+  Treat the market maker as a Stackelberg leader that quotes first and the other traders
+  as followers that best-respond, and learn the leader's quotes with RL.
+kind: algorithm
+id: RK341
+rank: 341
+family: Multi-agent reinforcement learning / Game theory / Market making
+roles: [market_making]
+inputs: [order_book_l2, trades_tick]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.market_making:stackelberg_spread, research.catalog.market_making:trader_demand_response]
+related: [RK344, RK345, RK339]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Multi-Agent Reinforcement Learning Stackelberg Market Maker
 
 **Ledger ID RK341** · rank 341 of 14,225 in the

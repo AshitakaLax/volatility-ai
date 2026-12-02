@@ -1,3 +1,31 @@
+---
+name: wasserstein-generative-adversarial-network-multi-asset-allocation-wgan-ma
+title: Wasserstein Generative Adversarial Network Multi-Asset Allocation (WGAN-MA)
+description: >-
+  Train a Wasserstein GAN with gradient penalty on return scenarios and optimise weights
+  over its samples. The closest work (an autoencoding conditional GAN for allocation; a
+  decision-aware conditional GAN) describes methods without results I could read; a
+  NeurIPS 2025 diffusion-model relative reports beating Markowitz and 1/N.
+kind: algorithm
+id: RK198
+rank: 198
+family: Generative machine learning / Robust portfolio allocation
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: not_useful
+implemented: research
+strategy_ids: []
+code: [research.catalog.generative:ConditionalWGANGP, research.catalog.generative:scenario_portfolio]
+related: [RK200, RK228, RK383]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Generative Adversarial Network Multi-Asset Allocation (WGAN-MA)
 
 **Ledger ID RK198** · rank 198 of 14,225 in the

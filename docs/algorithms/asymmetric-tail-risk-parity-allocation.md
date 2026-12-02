@@ -1,3 +1,31 @@
+---
+name: asymmetric-tail-risk-parity-allocation
+title: Asymmetric Tail-Risk Parity Allocation
+description: >-
+  Risk parity (RK61) equalises each asset's contribution to portfolio variance, which
+  treats upside and downside moves alike. This variant equalises contributions to a
+  downside measure instead: semivariance (only below-mean returns) or expected
+  shortfall.
+kind: algorithm
+id: RK95
+rank: 95
+family: Portfolio construction / Risk parity
+roles: [allocator, risk_overlay]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:tail_risk_parity]
+code: [research.strategies.allocator_library:tail_risk_parity, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:downside_risk_parity, research.catalog.allocation:cvar_risk_parity]
+related: [RK61, RK53, A5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Asymmetric Tail-Risk Parity Allocation
 
 **Ledger ID RK95** · rank 95 of 14,225 in the

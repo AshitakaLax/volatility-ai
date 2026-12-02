@@ -1,3 +1,30 @@
+---
+name: index-futures-vs-cash-basis-arbitrage
+title: Index Futures vs Cash Basis Arbitrage
+description: >-
+  An index future's fair value is the spot index carried forward at the financing rate
+  minus the expected dividends. When the future trades outside a band set by trading
+  costs, buy the cheap side and sell the rich one (program trading).
+kind: algorithm
+id: RK25
+rank: 25
+family: Index arbitrage / basis
+roles: [relative_value]
+inputs: [order_book_l2, futures_curve, risk_free_rate, rates_curve, dividends, stock_universe, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:index_fair_value, research.catalog.carry_rates:basis_signal]
+related: [RK24, RK26]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Index Futures vs Cash Basis Arbitrage
 
 **Ledger ID RK25** · rank 25 of 14,225 in the

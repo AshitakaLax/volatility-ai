@@ -1,3 +1,29 @@
+---
+name: fixed-income-carry-and-roll-down
+title: Fixed-Income Carry and Roll-Down
+description: >-
+  A bond earns its yield, and if the curve is upward-sloping and does not move, it also
+  gains as it ages into a shorter, lower-yielding maturity (roll-down).
+kind: algorithm
+id: RK28
+rank: 28
+family: Fixed income / relative value
+roles: [relative_value, signal]
+inputs: [risk_free_rate, rates_curve, credit_spreads, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs, index_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:bond_carry_rolldown]
+related: [RK4, RK20, RK86, X5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fixed-Income Carry and Roll-Down
 
 **Ledger ID RK28** · rank 28 of 14,225 in the

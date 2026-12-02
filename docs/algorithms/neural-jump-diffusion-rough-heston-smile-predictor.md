@@ -1,3 +1,30 @@
+---
+name: neural-jump-diffusion-rough-heston-smile-predictor
+title: Neural Jump-Diffusion Rough Heston Smile Predictor
+description: >-
+  Predict the implied-volatility smile with a rough Heston model, whose volatility is
+  driven by a fractional kernel with Hurst exponent near 0.1, extended with jumps and
+  neural-network components.
+kind: algorithm
+id: RK303
+rank: 303
+family: Stochastic volatility / Deep learning / Derivatives pricing
+roles: [forecaster]
+inputs: [quotes_l1, ohlcv_intraday, options_chain, realized_volatility, trained_model, ohlcv_daily]
+timeframe: intraday
+asset_classes: [options]
+project_fit: out_of_scope
+implemented: research
+strategy_ids: []
+code: [research.catalog.derivatives:rough_heston_cf, research.catalog.derivatives:rough_heston_smile, research.catalog.derivatives:fit_smile]
+related: [RK379, RK391, RK377]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Jump-Diffusion Rough Heston Smile Predictor
 
 **Ledger ID RK303** · rank 303 of 14,225 in the
