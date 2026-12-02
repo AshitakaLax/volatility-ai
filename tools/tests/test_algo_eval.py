@@ -158,6 +158,86 @@ def test_the_audit_catches_lookahead(fn, ok):
     assert result["ok"] is ok, result
 
 
+def _monthly(bars, months=10, leak=False):
+    """Faber's rule on month-end closes. leak=True applies each month's own
+    verdict to every day of that month, reading its last close early."""
+    close = bars["close"]
+    period = close.index.to_period("M")
+    month_close = close.groupby(period).last()
+    sma = month_close.rolling(months).mean()
+    verdict = (month_close > sma).astype(float).where(sma.notna())
+    by_month = verdict if leak else verdict.shift(1)
+    return pd.Series(by_month.reindex(period).to_numpy(), index=bars.index)
+
+
+def test_the_default_audit_catches_a_leak_through_a_month_end():
+    """Found by a test run: eight cuts let this leak through; the default
+    audit is dense enough to catch it, and the causal form still passes."""
+    bars = _momentum_market(3000)
+    to_series = lambda o: ev._as_decisions(o, bars.index, False, 1.0)  # noqa: E731
+    leaky = ev.causality_audit(
+        lambda b: _monthly(b, leak=True), bars, {}, None, to_series=to_series
+    )
+    causal = ev.causality_audit(lambda b: _monthly(b), bars, {}, None, to_series=to_series)
+    assert leaky["ok"] is False and leaky["cuts"] >= 100
+    assert causal["ok"] is True
+
+
+def test_zero_cuts_means_every_session():
+    bars = _momentum_market(300)
+    result = ev.causality_audit(
+        trailing_momentum,
+        bars,
+        {},
+        None,
+        n_cuts=0,
+        to_series=lambda o: ev._as_decisions(o, bars.index, False, 1.0),
+    )
+    valid = trailing_momentum(bars).dropna()
+    assert result["ok"] and result["cuts"] == len(valid) - 2 - 5 + 1
+
+
+# ---------------------------------------------------------------- reading bars
+
+
+def test_a_bare_date_stays_that_session(tmp_path):
+    """Found by a test run: dates were read as midnight UTC and moved back a
+    day into New York, so Monday's bar became Sunday's."""
+    path = tmp_path / "X.csv"
+    path.write_text(
+        "timestamp,open,high,low,close,volume\n"
+        "2024-01-08,10,11,9,10.5,100\n2024-01-09,10.5,11,10,10.8,100\n",
+        encoding="utf-8",
+    )
+    bars = ev.load_bars_csv(path)
+    assert [d.date().isoformat() for d in bars.index] == ["2024-01-08", "2024-01-09"]
+    assert list(bars.index.day_of_week) == [0, 1]
+
+
+def test_close_stamps_and_minute_bars_are_dated_in_new_york(tmp_path):
+    closes = tmp_path / "C.csv"
+    closes.write_text(
+        "timestamp,close\n2024-01-08 21:00:00+00:00,10\n2024-01-09 21:00:00+00:00,11\n",
+        encoding="utf-8",
+    )
+    assert [d.date().isoformat() for d in ev.load_bars_csv(closes).index] == [
+        "2024-01-08",
+        "2024-01-09",
+    ]
+    minutes = tmp_path / "M.csv"
+    minutes.write_text(
+        "timestamp,open,high,low,close,volume\n"
+        "2024-03-08 09:30:00-05:00,10,10,10,10,1\n"
+        "2024-03-08 15:59:00-05:00,10,12,9,11,1\n"
+        "2024-03-11 09:30:00-04:00,11,11,11,11,1\n"
+        "2024-03-11 15:59:00-04:00,11,13,10,12,1\n",
+        encoding="utf-8",
+    )
+    bars = ev.load_bars_csv(minutes)
+    assert [d.date().isoformat() for d in bars.index] == ["2024-03-08", "2024-03-11"]
+    assert bars.loc["2024-03-08", "close"] == 11 and bars.loc["2024-03-11", "high"] == 13
+
+
 # ---------------------------------------------------------------- evaluation
 
 

@@ -219,6 +219,8 @@ Useful flags:
   flagged in the report.
 - `--cost-bps`, `--cash-yield`, `--max-exposure`, `--allow-short`.
 - `--null 200 --seed 7`: the null's size and seed.
+- `--audit-cuts 120`: truncation points in the causality audit (0: every session; use
+  0 for a rule that decides on period ends).
 - `--windows-from QQQ --correction-depth 0.10`: the correction reference.
 
 `python tools/algo_eval.py score <folder>` rewrites the scorecard and report from

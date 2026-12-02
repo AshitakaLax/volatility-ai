@@ -63,7 +63,7 @@ merely worse.
 WHAT IT WRITES (--out)
 
 run.json        the exact invocation, data fingerprints, settings, commit
-causality.json  the audit, per asset and parameter set
+causality.json  the audit, per asset and parameter set (cut count, first and last cut)
 metrics.json    per parameter set and asset: strategy, buy-and-hold, null
                 distribution, percentiles, halves, correction windows
 scorecard.json  the aggregate and the SUGGESTED tier, with its reasons
@@ -182,9 +182,24 @@ def find_bars_file(directory: Path, symbol: str) -> Path | None:
     return None
 
 
+def parse_times(values) -> pd.DatetimeIndex:
+    """Timestamps as written. A bare date ("2016-01-04") is that session's
+    label and stays that date: reading it as midnight UTC and converting to
+    New York would move every session back a day. A time with an offset
+    ("2016-01-04 21:00:00+00:00", the external lake's close stamp) keeps it,
+    and to_daily dates it in New York; mixed offsets (minute bars across a
+    DST change) are read through UTC."""
+    text = pd.Series(values).astype(str).str.strip()
+    try:
+        return pd.DatetimeIndex(pd.to_datetime(text, format="mixed"))
+    except (ValueError, TypeError):
+        return pd.DatetimeIndex(pd.to_datetime(text, utc=True, format="mixed"))
+
+
 def to_daily(frame: pd.DataFrame) -> pd.DataFrame:
     """Index by session date; intraday rows aggregate to one bar per date
-    (open first, high max, low min, close last, volume sum)."""
+    (open first, high max, low min, close last, volume sum). Aware times are
+    dated in New York; naive ones (bare dates) are taken as they are."""
     index = pd.DatetimeIndex(frame.index)
     if index.tz is not None:
         index = index.tz_convert("America/New_York").tz_localize(None)
@@ -203,7 +218,7 @@ def load_bars_csv(path: Path) -> pd.DataFrame:
     time_col = next(
         (lower[c] for c in ("timestamp", "date", "datetime", "time") if c in lower), raw.columns[0]
     )
-    frame = pd.DataFrame(index=pd.to_datetime(raw[time_col], utc=True, format="mixed"))
+    frame = pd.DataFrame(index=parse_times(raw[time_col]))
     for col in ("open", "high", "low", "close", "volume"):
         source = lower.get(col) or (lower.get("adj close") if col == "close" else None)
         if source is not None:
@@ -424,24 +439,33 @@ def causality_audit(
     data,
     params: dict,
     extras: dict | None,
-    n_cuts: int = 8,
+    n_cuts: int = 120,
     tail: int = 5,
     tol: float = 1e-7,
     to_series=None,
 ) -> dict:
-    """Re-run on data truncated at n_cuts dates; the last `tail` decisions
-    before each cut must equal the full run's. Works for a Series (signal)
-    or a DataFrame (allocator) result."""
+    """Re-run on data truncated at n_cuts dates (0: at every session); the
+    last `tail` decisions before each cut must equal the full run's. Works
+    for a Series (signal) or a DataFrame (allocator) result.
+
+    Dense by default: a leak through a period end (a month's last close read
+    before the month is over) shows only at a cut inside a month whose
+    verdict changes before it ends. Eight cuts missed one such leak in a
+    test run; cutting at every session caught it."""
     full = to_series(_call(fn, data, params, extras))
     valid = full.dropna(how="all") if isinstance(full, pd.DataFrame) else full.dropna()
     if len(valid) < tail + 2:
         return {
             "ok": False,
             "reason": "fewer decisions than the audit needs",
-            "cuts": [],
+            "cuts": 0,
             "mismatches": [],
         }
-    positions = np.unique(np.linspace(tail, len(valid) - 2, num=n_cuts).astype(int))
+    last = len(valid) - 2
+    if n_cuts <= 0 or n_cuts >= last - tail + 1:
+        positions = np.arange(tail, last + 1)
+    else:
+        positions = np.unique(np.linspace(tail, last, num=n_cuts).astype(int))
     cuts = [valid.index[p] for p in positions]
     mismatches = []
     for cut in cuts:
@@ -456,7 +480,9 @@ def causality_audit(
             mismatches.append({"cut": str(cut.date()), "dates": [str(d.date()) for d in dates]})
     return {
         "ok": not mismatches,
-        "cuts": [str(c.date()) for c in cuts],
+        "cuts": len(cuts),
+        "first_cut": str(cuts[0].date()),
+        "last_cut": str(cuts[-1].date()),
         "mismatches": mismatches,
         "reason": ""
         if not mismatches
@@ -464,12 +490,17 @@ def causality_audit(
     }
 
 
-def audit_every_set(fn, data, param_sets: list[dict], extras: dict | None, to_series) -> dict:
+def audit_every_set(
+    fn, data, param_sets: list[dict], extras: dict | None, to_series, n_cuts: int = 120
+) -> dict:
     """The audit for EVERY parameter set: each set's metrics reach the
     scorecard (robustness, deflated Sharpe), so a lookahead in any one of
     them makes the whole run invalid, not only one in the first."""
     sets = [
-        {"params": params, **causality_audit(fn, data, params, extras, to_series=to_series)}
+        {
+            "params": params,
+            **causality_audit(fn, data, params, extras, n_cuts=n_cuts, to_series=to_series),
+        }
         for params in param_sets
     ]
     return {"ok": all(s["ok"] for s in sets), "sets": sets}
@@ -1093,6 +1124,7 @@ def cmd_run(args) -> int:
             param_sets,
             extras,
             to_series=lambda o: o.reindex(closes.index).astype(float),
+            n_cuts=args.audit_cuts,
         )
         for params in param_sets:
             cell = evaluate_allocator(
@@ -1122,6 +1154,7 @@ def cmd_run(args) -> int:
                 to_series=lambda o, b=bars: _as_decisions(
                     o, b.index, args.allow_short, args.max_exposure
                 ),
+                n_cuts=args.audit_cuts,
             )
         for params in param_sets:
             assets = {}
@@ -1193,13 +1226,14 @@ def cmd_audit(args) -> int:
             param_sets,
             extras,
             to_series=lambda o, b=bars: _as_decisions(o, b.index, True, 1e9),
+            n_cuts=args.audit_cuts,
         )
         ok &= result["ok"]
         for audit in result["sets"]:
             label = json.dumps(audit["params"]) if audit["params"] else "defaults"
             print(
                 f"{sym} {label}: {'pass' if audit['ok'] else 'FAIL'} "
-                f"({len(audit['cuts'])} cuts) {audit['reason']}"
+                f"({audit['cuts']} cuts) {audit['reason']}"
             )
             for m in audit["mismatches"][:3]:
                 print(f"    cut {m['cut']}: decisions differ on {m['dates'][0]}..{m['dates'][-1]}")
@@ -1230,6 +1264,12 @@ def _add_common(p) -> None:
     )
     p.add_argument("--warehouse", action="store_true", help="read bars from the warehouse instead")
     p.add_argument("--params", action="append", help="k=v,k=v; repeat for each parameter set")
+    p.add_argument(
+        "--audit-cuts",
+        type=int,
+        default=120,
+        help="truncation points in the causality audit per asset and parameter set (0: every session)",
+    )
     p.add_argument("--extra", action="append", help="NAME=path.csv, passed as extras[NAME]")
     p.add_argument(
         "--extra-lag", action="append", help="NAME=sessions to shift an extra (publication lag)"
