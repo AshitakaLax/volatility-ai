@@ -1,5 +1,66 @@
 # Changelog
 
+## Feature: the Android app keeps its accounts across an uninstall
+
+**Asked for the app to keep its connection info when it is uninstalled, and
+to check for it at start-up after it is installed again.** Android gives an
+app no moment at uninstall: it wipes the app's storage without running any
+of its code. So the app keeps its accounts, all the time, in two places an
+uninstall does not reach, and its first start looks for them.
+
+- **Android's own backup** (`AccountsBackupAgent`). It holds the accounts
+  (each listener's address, key, name and broker, and what it notifies
+  about), and only those.
+  - Only into a backup end-to-end encrypted with the phone's screen lock, or
+    a transfer straight to a new phone. Into any other, nothing, and what an
+    earlier one put in is taken out. A key in a backup Google can read would
+    break the app's rule that keys stay private.
+  - Key/value backup, not Auto Backup. Auto Backup stops the app to back it
+    up and waits while it is in the foreground, and the watching service
+    always is. Key/value runs beside it every few hours while the phone
+    charges.
+  - Android restores it before the app first opens, and only into an app
+    with no account of its own (`AccountBackup.restore`). It needs the same
+    signing key, so it covers a release after a release, a reset phone and a
+    new phone.
+- **The backup file**, kept on the Connect page under **Keep your accounts**,
+  for every reinstall Android's backup cannot restore: a debug build (each
+  has a throwaway key), a phone with backup off or no screen lock.
+  - The file is chosen once in Android's picker, opened on Documents.
+  - A passphrase of at least 8 characters seals it: PBKDF2-HMAC-SHA256 at
+    600,000 rounds (OWASP's 2023 count), then AES-256-GCM. The tag also
+    covers the plain header (when it was written, how many accounts), so no
+    part of the file can be changed unnoticed.
+  - The app keeps the derived key, never the passphrase. `Keeper` writes the
+    file again whenever an account changes, so it is never behind the
+    accounts. A change neither backup keeps (a notification's "Mute 1 h")
+    writes nothing.
+  - Each start checks the file is still there and says so on the Connect
+    page if it is not.
+- **The start-up check.** Installed again, the app opens on Connect:
+  - **Your accounts are back** when Android's backup restored them (they
+    are watched at once);
+  - **Restore from a backup file** when there are none.
+
+  Restoring a file over existing accounts replaces them, after asking, and
+  that file becomes the one kept.
+- **Not "Keep app data".** Android 10's uninstall dialog can keep an app's
+  data (`hasFragileUserData`). But kept data blocks installing a build signed
+  with another key, which is exactly the debug-to-release switch that loses
+  the accounts today.
+- **Checked off-device.**
+  - Core: `BackupTest.kt`, 10 tests. Its vector, `backup-file-v1.json`, was
+    sealed by an independent implementation (Python's `cryptography`,
+    written from the format's description), so the PBKDF2 and AES-GCM
+    parameters and the header the tag covers are checked across two
+    implementations.
+  - The app module compiles against Robolectric's Android 15 framework jar,
+    with core as a jar of its own.
+  - The Connect page's new states and the passphrase dialogs were rendered
+    in light and dark.
+  - The backup agent, the picker and the restore at install need a phone:
+    the PR's "Android app" check builds the APK.
+
 ## Feature: News and Forecast pages in the Android app
 
 **Asked for a News tab with the day's items that move the forecast, and a

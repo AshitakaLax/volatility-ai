@@ -42,7 +42,10 @@ the seventh.
   there): your accounts, each
   a listener's address and key; a three-step check that the one selected
   works (reachable, key accepted, a test notification received); the switch
-  that starts and stops watching; and what to be told about.
+  that starts and stops watching; what to be told about; and the backup file
+  that keeps your accounts. Installed again, it says that Android's backup
+  brought them back, or offers that file to restore them from
+  ([Reinstalling](#reinstalling)).
 - **All accounts**, with more than one (where the app opens once set up):
   today's realised profit, open lots and trades, and what the accounts are
   worth and have free to trade, real money and paper totalled apart, never
@@ -250,6 +253,41 @@ whether the bridge is ready to trade, or what is in the way. It starts again
 after a reboot if it was watching before. **Watch the bridge** on the Connect
 page turns watching off and on.
 
+### Reinstalling
+
+Uninstalling an Android app wipes everything it keeps, and Android gives the
+app no moment to save anything as it goes. So the app keeps your accounts in
+two places an uninstall does not reach, updated whenever they change, and
+looks for them when it first starts again.
+
+- **Android's own backup.** With the phone's backup on and a screen lock
+  set, Android's backup holds your accounts, end-to-end encrypted so that
+  only that screen lock opens them. Without a screen lock the app puts
+  nothing in it. Android puts them back when the app is installed again,
+  before it first opens. The app then starts on Connect, says **Your
+  accounts are back**, and is already watching them.
+  - It needs the same app: a release installed after a release, signed with
+    the same key. Not a debug build.
+  - Android backs apps up every few hours while the phone charges. **Back up
+    now** in the phone's backup settings does it at once.
+- **A backup file.** Under **Keep your accounts** on the Connect page, **Keep
+  a backup file** asks where to save it (Documents to start with) and for a
+  passphrase of at least 8 characters, which seals it (PBKDF2-HMAC-SHA256,
+  AES-256-GCM).
+  - The app writes it again whenever an account changes, so it is never
+    behind your accounts.
+  - It survives any reinstall, a debug build's too, and it moves to another
+    phone.
+  - Installed with no account, the app's Connect page starts with **Restore
+    from a backup file**. Choose the file and enter its passphrase, and the
+    app watches its accounts and keeps that file up to date from then on.
+  - Restoring when the app already has accounts replaces them, after asking.
+
+Either keeps each account's address, key, name and broker, and what it
+notifies you about. Nothing else: no history, no Activity, none of the app's
+own settings. Nothing recovers a lost passphrase, so keep it in a password
+manager.
+
 ### What to expect
 
 - **The bridge is always on.** Between sessions the app stays connected
@@ -287,8 +325,14 @@ page turns watching off and on.
   own network or a VPN. For `wss://`, put the bridge behind a TLS proxy. The
   app trusts the system's certificate authorities and any you install
   yourself.
-- **The key is stored in the app's private storage,** excluded from backups
-  and device transfers.
+- **The keys are stored in the app's private storage.** Two copies leave it,
+  both for a reinstall and both encrypted:
+  - Android's backup, which gets your accounts only when it is end-to-end
+    encrypted, or for a transfer straight to a new phone.
+  - The backup file, if you keep one, sealed with your passphrase.
+
+  Nothing else the app keeps is backed up or transferred
+  ([Reinstalling](#reinstalling)).
 - **The app locks itself.** It asks for your fingerprint, face or screen
   lock (PIN, pattern or password) when it opens, and when it comes back
   after a minute away; until then a lock screen covers the pages, and its
@@ -311,8 +355,9 @@ page turns watching off and on.
 | `core/src/main/.../History.kt` | Each account's profit day by day: the listener's `days` merged into what the app kept. |
 | `core/src/main/.../DailySummary.kt` | When an account's end-of-day note is due, and for which day. |
 | `core/src/main/.../Updates.kt` | The latest release on GitHub, and whether its APK is a newer app. |
+| `core/src/main/.../Backup.kt` | The accounts as kept for a reinstall: Android's backup's text (`AccountBackup`), and the backup file sealed with a passphrase (`BackupFile`). `vectors/backup-file-v1.json` is a file an independent implementation sealed; every version must still open it. |
 | `core/src/main/.../Forecast.kt` | The status's `forecast`: the coming session's calendar and the report in force, and which account's forecast a page shows (`Forecasts.pick`). `vectors/forecast-part-v1.json` is the shape the trader notifier's tests make. |
-| `app/` | The Android app: a foreground service (`MonitorService.kt`) holding one `BridgeClient` per account, the phone's notifications (`Alerts.kt`), settings (`Prefs.kt`), each account's Activity list on disk (`Recents.kt`), each broker's colours (`BrokerLook.kt`), the lock (`LockGate.kt`: BiometricPrompt on Android 10+, the screen-lock check before), a notification's Mute 1 h (`AlertActions.kt`), the update check (`UpdateChecker.kt`), the history chart (`HistoryChart.kt`) and one screen (`MainActivity.kt`) with seven pages (`OverviewScreen.kt` is All accounts; `NewsScreen.kt` and `ForecastScreen.kt` the fund's coming session, drawn from `ForecastViews.kt`, whose `RangeBar` is the day's range). Plain framework views; no AndroidX. Colours are named in `res/values/colors.xml`, with their dark counterparts in `res/values-night/`. |
+| `app/` | The Android app: a foreground service (`MonitorService.kt`) holding one `BridgeClient` per account, the phone's notifications (`Alerts.kt`), settings (`Prefs.kt`), each account's Activity list on disk (`Recents.kt`), each broker's colours (`BrokerLook.kt`), the lock (`LockGate.kt`: BiometricPrompt on Android 10+, the screen-lock check before), a notification's Mute 1 h (`AlertActions.kt`), the update check (`UpdateChecker.kt`), keeping the accounts across a reinstall (`Keeper.kt`: Android's backup through `AccountsBackupAgent.kt`, and the backup file, which `BackupCard.kt` sets up and restores on the Connect page), the history chart (`HistoryChart.kt`) and one screen (`MainActivity.kt`) with seven pages (`OverviewScreen.kt` is All accounts; `NewsScreen.kt` and `ForecastScreen.kt` the fund's coming session, drawn from `ForecastViews.kt`, whose `RangeBar` is the day's range). Plain framework views; no AndroidX. Colours are named in `res/values/colors.xml`, with their dark counterparts in `res/values-night/`. |
 
 ## Develop
 
@@ -375,7 +420,8 @@ repository: without them, no later APK can update the installed app.
 Without the secrets, a release gets the debug APK instead
 (`…-debug.apk`), and the workflow warns about it. Each debug build is signed
 with a throwaway key, so installing the next one means uninstalling the app
-first, which loses its settings.
+first, which loses its settings. A backup file brings the accounts back
+([Reinstalling](#reinstalling)).
 
 To sign a release build on your own computer, set the same names as
 environment variables, with `BRIDGE_NOTIFIER_KEYSTORE` the keystore's path:

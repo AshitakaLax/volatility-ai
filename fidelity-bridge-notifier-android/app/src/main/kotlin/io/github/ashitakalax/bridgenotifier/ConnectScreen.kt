@@ -38,13 +38,17 @@ import java.time.Instant
  * check that it works, the switch that starts and stops watching, whether
  * Android will let the alerts through, and what that account is to notify
  * the phone about (its trades one by one or in one note after the close,
- * muted, or muted for an hour from a notification). Then the app's own
- * settings, and its version against the latest release.
+ * muted, or muted for an hour from a notification). Then keeping the
+ * accounts across a reinstall (BackupCard: with none, restoring them comes
+ * first), the app's own settings, and its version against the latest
+ * release.
  */
 class ConnectScreen(
     private val ui: Ui,
     private val prefs: Prefs,
     private val askToNotify: () -> Unit,
+    /** startActivityForResult, for the backup file's picker. */
+    start: (Intent, Int) -> Unit,
     private val onConnected: () -> Unit,
 ) : Screen {
     private val accountList = ui.column(gap = 8)
@@ -95,6 +99,9 @@ class ConnectScreen(
         }
     }
 
+    /** Keeping the accounts where an uninstall does not reach, and restoring them. */
+    private val backup = BackupCard(ui, prefs, start, replaced = ::replacedFromFile, redraw = { last?.let(::render) })
+
     /** Adding a new account rather than editing the one shown. */
     private var adding = false
 
@@ -109,6 +116,9 @@ class ConnectScreen(
         page.addView(ui.eyebrow(ui.string(R.string.app_name)))
         page.addView(ui.text(ui.string(R.string.connect_title), size = 26f, bold = true))
         page.addView(ui.text(ui.string(R.string.connect_intro), color = R.color.muted))
+        // Installed again: Android's backup brought the accounts back, or a backup file can.
+        page.addView(backup.notice)
+        page.addView(backup.offer)
 
         page.addView(
             ui.card(gap = 8).apply {
@@ -183,6 +193,7 @@ class ConnectScreen(
                 addView(mutes)
             },
         )
+        page.addView(backup.card)
         page.addView(
             ui.card(gap = 2).apply {
                 addView(checkbox(ui.string(R.string.alert_unreachable), prefs.alertWhenUnreachable) { prefs.alertWhenUnreachable = it })
@@ -264,7 +275,28 @@ class ConnectScreen(
         lockUnavailable.visibility = if (LockGate.available(ui.context)) View.GONE else View.VISIBLE
         renderChecks(snapshot, account)
         renderMutes(account)
+        backup.render()
         renderUpdates()
+    }
+
+    /** The backup file's picker answered (MainActivity); false if it was not this page's question. */
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean =
+        backup.onActivityResult(requestCode, resultCode, data)
+
+    /**
+     * A backup file's accounts took the place of [old]: what those said is
+     * gone with them (an account of the same id starts afresh), and the
+     * service connects to the new ones.
+     */
+    private fun replacedFromFile(old: List<Account>) {
+        val recents = NotifierApplication.recents(ui.context)
+        old.forEach { recents.clear(it.id) }
+        adding = false
+        filledFor = null
+        MonitorState.update { it.copy(states = emptyMap()) }
+        MonitorState.setAccounts(prefs.accounts, prefs.currentId)
+        MonitorService.restart(ui.context)
+        askToNotify()
     }
 
     /** The switch shows what is so; set without its listener hearing it. */

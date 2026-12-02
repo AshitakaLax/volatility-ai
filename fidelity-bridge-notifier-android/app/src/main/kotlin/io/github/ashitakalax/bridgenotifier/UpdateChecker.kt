@@ -62,7 +62,8 @@ object UpdateChecker {
     /**
      * How the newer one goes on: over this one, or -- a debug build on
      * either side, each signed with a key of its own -- only after
-     * uninstalling this one, which loses its accounts and keys.
+     * uninstalling this one, which loses its accounts and keys unless a
+     * backup file keeps them (Keeper).
      */
     fun howToInstall(context: Context, release: Updates.Release): String = context.getString(
         if (release.debugOnly || BuildConfig.DEBUG) R.string.update_body_reinstall else R.string.update_body,

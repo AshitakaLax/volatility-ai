@@ -30,7 +30,9 @@ enum class Tab { CONNECT, OVERVIEW, HOME, LOTS, ACTIVITY, NEWS, FORECAST }
 /**
  * Pages over a tab bar: Connect at start-up (until switched off there), then
  * Home, Lots, Activity, News and Forecast -- and, with more than one account,
- * All accounts first. News and Forecast are the fund's coming session: what
+ * All accounts first. The start-up check: installed again, the app opens on
+ * Connect, which says Android's backup brought the accounts back (watched
+ * again at once) or, with none, offers the backup file to restore them from. News and Forecast are the fund's coming session: what
  * is scheduled, and the forecast in force (the trader notifier's `forecast`).
  * Each page redraws from MonitorState's snapshot, for the account shown: the
  * whole screen wears that account's broker colour (Alpaca yellow, Fidelity
@@ -44,6 +46,7 @@ class MainActivity : Activity() {
     private lateinit var ui: Ui
     private lateinit var screens: Map<Tab, Screen>
     private lateinit var lots: LotsScreen
+    private lateinit var connect: ConnectScreen
     private lateinit var root: View
     private lateinit var accountBar: View
     private lateinit var accountChips: LinearLayout
@@ -86,8 +89,9 @@ class MainActivity : Activity() {
         addContentView(gate.view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         MonitorState.setAccounts(prefs.accounts, prefs.currentId)
         lots = LotsScreen(ui)
+        connect = ConnectScreen(ui, prefs, ::askToNotify, start = ::startActivityForResult) { show(Tab.HOME) }
         screens = mapOf(
-            Tab.CONNECT to ConnectScreen(ui, prefs, ::askToNotify) { show(Tab.HOME) },
+            Tab.CONNECT to connect,
             Tab.OVERVIEW to OverviewScreen(ui, prefs, open = { account -> pick(account.id, Tab.HOME) }, go = ::show),
             Tab.HOME to HomeScreen(ui, prefs, ::show),
             Tab.LOTS to lots,
@@ -114,7 +118,7 @@ class MainActivity : Activity() {
         savedInstanceState?.let { state -> screens.values.forEach { it.restore(state) } }
         val saved = savedInstanceState?.getString(TAB)?.let(::tabNamed)
         val asked = if (savedInstanceState == null) opened(intent) else null
-        show(saved ?: asked ?: if (!prefs.isConfigured || prefs.openConnectAtStart) Tab.CONNECT else landing())
+        show(saved ?: asked ?: if (startOnConnect()) Tab.CONNECT else landing())
 
         // Watching, but the process was gone (an update, the system): pick it up again.
         if (prefs.monitoring && prefs.isConfigured) MonitorService.start(this)
@@ -142,6 +146,14 @@ class MainActivity : Activity() {
         return page
     }
 
+    /**
+     * Connect first with no account (restore them, or add one), with the
+     * accounts just brought back by Android's backup (it says so), or when
+     * asked to.
+     */
+    private fun startOnConnect(): Boolean =
+        !prefs.isConfigured || prefs.restoredNames != null || prefs.openConnectAtStart
+
     /** Home with one account; with more, all of them at once. */
     private fun landing(): Tab = if (prefs.accounts.size > 1) Tab.OVERVIEW else Tab.HOME
 
@@ -166,6 +178,8 @@ class MainActivity : Activity() {
         gate.started()
         main.postDelayed(refresh, REFRESH_MILLIS)
         UpdateChecker.maybeCheck(this)
+        // The backup file holds the accounts as they are, and is still there.
+        Keeper.refresh(this)
     }
 
     override fun onStop() {
@@ -179,7 +193,8 @@ class MainActivity : Activity() {
     @Deprecated("Activity.onActivityResult; this app has no AndroidX")
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!gate.onActivityResult(requestCode, resultCode)) super.onActivityResult(requestCode, resultCode, data)
+        if (gate.onActivityResult(requestCode, resultCode)) return
+        if (!connect.onActivityResult(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
     }
 
     @Deprecated("Activity.onBackPressed; this app has no AndroidX")
