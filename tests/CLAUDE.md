@@ -57,9 +57,10 @@ not a routine dependency:
   the day they drift.
 - `test_cli_docker_entrypoint.py`, `test_cli_backtest_window.py` —
   `cli.py` itself is the root-level entrypoint, owned by no section.
-- `test_run_instructions_blocks.py`, `test_task_7_9_macro_signals_discovery.py`
-  — whole-repo documentation/consumer audits that scan more than one
-  section's source by design.
+- `test_run_instructions_blocks.py`, `test_task_7_9_macro_signals_discovery.py`,
+  `test_docs_links.py` — whole-repo documentation/consumer audits that scan
+  more than one section's source by design (the last: every relative link
+  in `docs/`, the top-level guides and each section's `CLAUDE.md` resolves).
 
 ## The regression baseline
 

@@ -30,8 +30,8 @@ Work through it in order; a failure early on caps the verdict.
 
 ### 1. Validity: can these numbers be trusted?
 
-- **Causality.** `causality.json` passes on every asset, with cuts spread across the
-  window. A failure means `invalid`; stop.
+- **Causality.** `causality.json` passes on every asset and every parameter set, with
+  cuts spread across the window. A failure means `invalid`; stop.
 - **Adapter fidelity.** Read `signal.py` against README.md's stated form:
   - it computes what README.md says it does;
   - it does not lag the decision itself (the harness already does);

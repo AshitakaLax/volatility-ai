@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -26,12 +27,23 @@ def _factor_panel(t=400, seed=0):
     return r, f, b
 
 
-def test_every_researched_concept_page_has_functions():
-    pages = {p.stem for p in (ROOT / "docs/algorithms/concepts").glob("*.md")}
-    for slug, names in c.CONCEPTS.items():
-        assert slug in pages
-        assert all(callable(getattr(c, n)) for n in names)
+def test_every_researched_concept_has_functions():
+    """All 34 concepts are code here. Only those with a form inside the owner's rules keep a
+    page in docs/algorithms/concepts/ (the ledger's "Researched concepts" table records all 34),
+    and each kept page names functions that exist under its own slug."""
     assert len(c.CONCEPTS) == 34
+    for slug, names in c.CONCEPTS.items():
+        assert all(callable(getattr(c, n)) for n in names), slug
+    cited = 0
+    for page in sorted((ROOT / "docs/algorithms/concepts").glob("*.md")):
+        text = page.read_text(encoding="utf-8")
+        row = re.search(r"in `research\.catalog\.concepts`: ([^;]+);", text)
+        if row is None:
+            continue
+        cited += 1
+        assert page.stem in c.CONCEPTS, page.name
+        assert set(re.findall(r"`(\w+)`", row.group(1))) <= set(c.CONCEPTS[page.stem]), page.name
+    assert cited == 16
 
 
 def test_trend_filters():

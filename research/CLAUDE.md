@@ -69,6 +69,11 @@ sync by hand.
 
 Not everything research-shaped is in this directory, on purpose:
 
+- `docs/research/` — the design log of every study. **Start a new algorithm
+  at `docs/research/README.md`**: the owner's brief, the measurement
+  protocol the studies share, what has been built and learned, the open
+  leads, and `TEMPLATE.md` for the write-up. `docs/algorithm_ledger.md` is
+  the prior-art check (published algorithms and their verdicts).
 - `tools/` — the one-off probes and measurements (`probe_*`, `measure_*`,
   `stage*`). Left where they are because ~130 command lines across
   `README.md`, `plan.md` and `docs/` name those paths; see

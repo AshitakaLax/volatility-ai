@@ -411,6 +411,50 @@ def test_audit_command_fails_on_lookahead(market_dir):
     assert ev.main(args) == 1
 
 
+PEEKS_WITH_ONE_PARAMETER = """
+def signal(bars, peek=False):
+    close = bars["close"]
+    reference = close.shift(-1) if peek else close.shift(1)
+    return (close > reference).astype(float).where(reference.notna())
+"""
+
+
+def test_every_parameter_set_is_audited(market_dir):
+    """A lookahead in any parameter set, not only the first, invalidates the
+    run: every set's metrics reach the scorecard."""
+    (market_dir / "peeks.py").write_text(PEEKS_WITH_ONE_PARAMETER, encoding="utf-8")
+    out = market_dir / "evals" / "peeks"
+    common = ["--signal", f"{market_dir / 'peeks.py'}:signal", "--bars", str(market_dir)]
+    code = ev.main(
+        [
+            "run",
+            *common,
+            "--assets",
+            "AAA",
+            "BBB",
+            "CCC",
+            "--params",
+            "peek=false",
+            "--params",
+            "peek=true",
+            "--null",
+            "20",
+            "--out",
+            str(out),
+        ]
+    )
+    assert code == 0
+    causality = json.loads((out / "causality.json").read_text())
+    assert [s["ok"] for s in causality["AAA"]["sets"]] == [True, False]
+    assert causality["AAA"]["ok"] is False
+    card = json.loads((out / "scorecard.json").read_text())
+    assert card["causality_ok"] is False and card["suggested_tier"] == "invalid"
+    assert [p["causality_ok"] for p in card["param_sets"]] == [True, False]
+    audit = ["audit", *common, "--assets", "AAA", "--params", "peek=false"]
+    assert ev.main(audit) == 0
+    assert ev.main([*audit, "--params", "peek=true"]) == 1
+
+
 def test_missing_bars_say_what_to_do(market_dir):
     with pytest.raises(FileNotFoundError, match="fetch them first or ask the user"):
         ev.main(

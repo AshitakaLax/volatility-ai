@@ -1,6 +1,6 @@
 """tools/algorithm_index.py: every page in docs/algorithms/ carries valid
-frontmatter, INDEX.md is current, and the frontmatter writer, validator,
-lookups and migration do what the skill relies on."""
+frontmatter, INDEX.md is current, and the frontmatter writer, validator and
+lookups do what the skill relies on."""
 
 from __future__ import annotations
 
@@ -9,7 +9,6 @@ import re
 import pytest
 
 from tools import algorithm_index as ai
-from tools.build_algorithm_ledger import GENERATED_MARK
 
 SCHEMA = ai.load_schema()
 
@@ -204,11 +203,33 @@ def test_concept_pages_live_in_concepts(tmp_path):
     assert any("concepts/" in p for p in ai.validate_page(page, SCHEMA, evals=tmp_path))
 
 
-def test_generated_cards_are_not_pages(tmp_path):
-    (tmp_path / "card.md").write_text(f"{GENERATED_MARK} from x. -->\n# Card\n", encoding="utf-8")
+def test_readme_and_index_are_not_pages(tmp_path):
     (tmp_path / "README.md").write_text("# Readme\n", encoding="utf-8")
+    (tmp_path / "INDEX.md").write_text("# Index\n", encoding="utf-8")
     _page(tmp_path, _meta())
-    assert [p.name for p in ai.page_paths(tmp_path)] == ["demo-algorithm.md"]
+    _page(tmp_path, _meta(name="a-concept", kind="concept"), concepts=True)
+    assert [p.relative_to(tmp_path).as_posix() for p in ai.page_paths(tmp_path)] == [
+        "demo-algorithm.md",
+        "concepts/a-concept.md",
+    ]
+
+
+def test_an_unlisted_algorithm_is_expected_to_say_no(tmp_path):
+    page = _page(tmp_path, _meta(implemented="research"))
+    problems = ai.validate_page(page, SCHEMA, {"some-other-page": "yes"}, evals=tmp_path)
+    assert any("says 'no'" in p for p in problems)
+    assert ai.validate_page(_page(tmp_path, _meta()), SCHEMA, {}, evals=tmp_path) == []
+
+
+def test_status_names_map_to_page_slugs(tmp_path):
+    assert ai.slugify("12\u20131 Momentum (Skip-Month)") == "12-1-momentum-skip-month"
+    assert ai.slugify("Time-Series Momentum (TSMOM)") == "time-series-momentum-tsmom"
+    status = tmp_path / "status.csv"
+    status.write_text(
+        "algorithm,status,ledger,code,note\nTime-Series Momentum (TSMOM),research,RK1,,x\n",
+        encoding="utf-8",
+    )
+    assert ai.expected_implemented(status) == {"time-series-momentum-tsmom": "research"}
 
 
 # ---------------------------------------------------------------- lookups
@@ -332,117 +353,3 @@ def test_every_schema_input_says_how_to_obtain_it():
         assert spec.get("obtain") and spec.get("pit") and spec.get("label"), key
         if spec["repo"] in ("available", "fetchable"):
             assert spec.get("check"), f"{key}: an available input needs a check"
-
-
-# ---------------------------------------------------------------- migration helpers
-
-
-HEADER = """# Demo Breakout
-
-**Ledger ID RK77** · rank 77 of 14,225 in the list · researched 2026-10-27
-
-| | |
-|---|---|
-| Family | Trend / breakout |
-| Fit with this project | ⛔ as published (short side) · ⏳ as a long-or-cash regime |
-| Useful for volatility-ai | **Reference only.** Nothing new to test. |
-| Implemented in volatility-ai | **Research code** in `research.catalog.x` |
-| Related ledger entries | X7 (a sleeve), V16 / Q1, RK2 |
-
-## In one paragraph
-
-Buy when the close breaks the **20-day high**, as in [Donchian](x.md). It worked in
-futures for decades. A third sentence that should not be needed here at all because
-the first two already say enough.
-
-## The rule
-"""
-
-
-def test_parse_header_reads_title_table_and_summary():
-    head = ai.parse_header(HEADER)
-    assert head["title"] == "Demo Breakout"
-    assert head["table"]["Family"] == "Trend / breakout"
-    assert "Ledger ID RK77" in head["byline"]
-    assert head["paragraph"].startswith("Buy when the close breaks")
-
-
-def test_summarize_strips_markdown_and_ends_on_a_sentence():
-    text = ai.summarize(ai.parse_header(HEADER)["paragraph"], "fallback")
-    assert text.startswith("Buy when the close breaks the 20-day high, as in Donchian. It worked")
-    assert "**" not in text and "](" not in text
-    assert text.endswith(".") and len(text.split()) <= 70
-
-
-def test_summarize_keeps_a_long_first_sentence_alone():
-    first = "Hold " + "the asset and " * 12 + "rebalance monthly."
-    assert ai.summarize(f"{first} Second sentence here.", "") == first
-
-
-def test_summarize_falls_back_to_the_csv_description():
-    assert ai.summarize("", "Fade **gaps** at the open.") == "Fade gaps at the open."
-
-
-@pytest.mark.parametrize(
-    ("table", "fit"),
-    [
-        (
-            {
-                "Useful for volatility-ai": "**Reference only.** x",
-                "Fit with this project": "✅ in use",
-            },
-            "reference_only",
-        ),
-        ({"Fit with this project": "⛔ as published · ⏳ as a long-or-cash regime"}, "candidate"),
-        (
-            {"Fit with this project": "⛔ not useful · out of scope or without evidence"},
-            "not_useful",
-        ),
-        ({"Fit with this project": "🧪 worth testing · a concrete test is below"}, "worth_testing"),
-        ({"Fit with this project": "⛔ (no evidence)"}, "not_useful"),
-        ({"Fit with this project": "❌ rejected on mechanism"}, "rejected"),
-        ({"Fit with this project": "🔬 this is the project's own regime work"}, "in_use"),
-        ({}, "candidate"),
-    ],
-)
-def test_project_fit_reads_the_page_verdict(table, fit):
-    assert ai.project_fit(table) == fit
-
-
-@pytest.mark.parametrize(
-    ("cell", "status"),
-    [
-        ("**Research code** in `research.catalog.concepts`", "research"),
-        ("Nothing.", "no"),
-        ("**Yes.** wired", "yes"),
-        ("`tools/rotation.py --mode relative_strength` runs it", "partial"),
-        ("Macro series are in the warehouse", "no"),
-    ],
-)
-def test_concept_implemented(cell, status):
-    assert ai.concept_implemented(cell) == status
-
-
-def test_rules_map_free_text_to_the_vocabulary():
-    for _, values in ai.ASSET_RULES:
-        assert set(values) <= set(SCHEMA["asset_classes"])
-    for _, values in ai.ROLE_RULES:
-        assert set(values) <= set(SCHEMA["roles"])
-    assert {v for _, v in ai.INPUT_RULES} <= set(SCHEMA["inputs"])
-    assert {v for _, v in ai.TIMEFRAME_RULES} <= set(SCHEMA["timeframes"])
-    inputs = ai._match_all(
-        ai.INPUT_RULES, "adjusted close or ohlcv bars; vix level; optional macro sequences"
-    )
-    assert inputs[:2] == ["vix_family", "macro_releases"] and "ohlcv_daily" in inputs
-    assert "options_chain" not in inputs  # "optional" is not "options"
-    assets = ai._match_all(ai.ASSET_RULES, "equity/sector etfs, stocks, futures, fx, crypto")
-    assert {"sector_etfs", "index_etfs", "futures", "fx", "crypto", "individual_stocks"} <= set(
-        assets
-    )
-
-
-def test_migrate_leaves_pages_with_frontmatter_alone(tmp_path):
-    page = _page(tmp_path, _meta())
-    before = page.path.read_text(encoding="utf-8")
-    assert ai.migrate(pages_dir=tmp_path, dry_run=False) == []
-    assert page.path.read_text(encoding="utf-8") == before

@@ -7,8 +7,8 @@ description: >-
   At most ~80 words.
 kind: algorithm
 id: <RK<n> or another ledger ID; delete the line if it has none>
-rank: <the CSV's Potential Effectiveness Rank; delete if none>
-family: <the CSV's Algorithm Family>
+rank: <its rank in the ledger's ranked list, §8C; delete if none>
+family: <the ranked list's Algorithm Family>
 roles: [<roles from schema.yaml>]
 inputs: [<input keys from schema.yaml>]
 timeframe: <tick | intraday | daily | weekly | monthly | event>

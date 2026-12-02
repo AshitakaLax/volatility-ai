@@ -63,7 +63,7 @@ merely worse.
 WHAT IT WRITES (--out)
 
 run.json        the exact invocation, data fingerprints, settings, commit
-causality.json  the audit, per asset
+causality.json  the audit, per asset and parameter set
 metrics.json    per parameter set and asset: strategy, buy-and-hold, null
                 distribution, percentiles, halves, correction windows
 scorecard.json  the aggregate and the SUGGESTED tier, with its reasons
@@ -464,6 +464,17 @@ def causality_audit(
     }
 
 
+def audit_every_set(fn, data, param_sets: list[dict], extras: dict | None, to_series) -> dict:
+    """The audit for EVERY parameter set: each set's metrics reach the
+    scorecard (robustness, deflated Sharpe), so a lookahead in any one of
+    them makes the whole run invalid, not only one in the first."""
+    sets = [
+        {"params": params, **causality_audit(fn, data, params, extras, to_series=to_series)}
+        for params in param_sets
+    ]
+    return {"ok": all(s["ok"] for s in sets), "sets": sets}
+
+
 # ---------------------------------------------------------------- one evaluation
 
 
@@ -818,8 +829,17 @@ def scorecard(metrics_doc: dict) -> dict:
     skills = [p["skill_score"] for p in per_set if p["skill_score"] is not None]
     primary["robust_min_skill"] = min(skills) if skills else None
     primary["param_sets"] = [
-        {"params": p["params"], "skill_score": p["skill_score"], "breadth": p["breadth"]}
-        for p in per_set
+        {
+            "params": p["params"],
+            "skill_score": p["skill_score"],
+            "breadth": p["breadth"],
+            "causality_ok": all(
+                audit["sets"][i]["ok"]
+                for audit in metrics_doc.get("causality", {}).values()
+                if i < len(audit.get("sets", []))
+            ),
+        }
+        for i, p in enumerate(per_set)
     ]
     primary["causality_ok"] = causality_ok
     primary["mode"] = mode
@@ -1067,14 +1087,13 @@ def cmd_run(args) -> int:
         extras = _align_extras(raw_extras, closes.index)
         if execution == "next_open":
             execution = "next_close"
-        audit = causality_audit(
+        doc["causality"]["portfolio"] = audit_every_set(
             fn,
             closes,
-            param_sets[0],
+            param_sets,
             extras,
             to_series=lambda o: o.reindex(closes.index).astype(float),
         )
-        doc["causality"]["portfolio"] = audit
         for params in param_sets:
             cell = evaluate_allocator(
                 fn,
@@ -1095,10 +1114,10 @@ def cmd_run(args) -> int:
                 execution = "next_close"
         for sym, bars in frames.items():
             extras = _align_extras(raw_extras, bars.index)
-            doc["causality"][sym] = causality_audit(
+            doc["causality"][sym] = audit_every_set(
                 fn,
                 bars,
-                param_sets[0],
+                param_sets,
                 extras,
                 to_series=lambda o, b=bars: _as_decisions(
                     o, b.index, args.allow_short, args.max_exposure
@@ -1164,23 +1183,26 @@ def cmd_audit(args) -> int:
     fn = resolve_callable(args.signal)
     frames, _ = _load_assets(args)
     raw_extras, _ = _load_extras(args)
-    params = parse_params(args.params[0] if args.params else "")
+    param_sets = [parse_params(p) for p in (args.params or [""])]
     ok = True
     for sym, bars in frames.items():
         extras = _align_extras(raw_extras, bars.index)
-        result = causality_audit(
+        result = audit_every_set(
             fn,
             bars,
-            params,
+            param_sets,
             extras,
             to_series=lambda o, b=bars: _as_decisions(o, b.index, True, 1e9),
         )
         ok &= result["ok"]
-        print(
-            f"{sym}: {'pass' if result['ok'] else 'FAIL'} ({len(result['cuts'])} cuts) {result['reason']}"
-        )
-        for m in result["mismatches"][:3]:
-            print(f"    cut {m['cut']}: decisions differ on {m['dates'][0]}..{m['dates'][-1]}")
+        for audit in result["sets"]:
+            label = json.dumps(audit["params"]) if audit["params"] else "defaults"
+            print(
+                f"{sym} {label}: {'pass' if audit['ok'] else 'FAIL'} "
+                f"({len(audit['cuts'])} cuts) {audit['reason']}"
+            )
+            for m in audit["mismatches"][:3]:
+                print(f"    cut {m['cut']}: decisions differ on {m['dates'][0]}..{m['dates'][-1]}")
     return 0 if ok else 1
 
 

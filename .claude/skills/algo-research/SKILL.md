@@ -18,10 +18,18 @@ description: >-
 # Algorithm research
 
 One algorithm at a time: understand it, write its page so the next agent grasps it in a
-minute, measure how much it actually matters, and rank it. The catalog is
-`docs/algorithms/`: 425 algorithm pages and 378 concept pages, each opening with YAML
-frontmatter whose vocabulary lives in `docs/algorithms/schema.yaml`, indexed by
-`docs/algorithms/INDEX.md` (generated). Two tools do the mechanical work:
+minute, screen how much it actually matters, and rank it. Where things live:
+
+- **`docs/research/README.md`**: read it first. It holds the owner's brief, how studies
+  measure, the algorithms built so far, the measured lessons and every study.
+- **`docs/algorithm_ledger.md`**: every published algorithm considered, with its
+  verdict.
+- **`docs/algorithms/`**: the ledger's in-scope entries in long form (about 150
+  algorithm pages and 29 concept pages). Each page opens with YAML frontmatter whose
+  vocabulary is `docs/algorithms/schema.yaml`, and the pages are indexed by
+  `docs/algorithms/INDEX.md` (generated).
+
+Two tools do the mechanical work:
 
 - `tools/algorithm_index.py`: `show`, `query`, `related`, `inputs`, `validate`, `build`
 - `tools/algo_eval.py`: `run`, `audit`, `score` (the isolated evaluation)
@@ -41,15 +49,29 @@ knowing how much the algorithm matters, not only what it is. If the evaluation's
 missing, finish the research, ask for the data (step 1), and say the evaluation is
 pending.
 
+The evaluation here is a **screen**: one rule, isolated, on daily bars, against an
+exposure-matched null. It decides which algorithms deserve a **study**. A study is the
+real engine measurement that `docs/research/README.md` ("Starting a study",
+"Measuring") describes, written up from `docs/research/TEMPLATE.md`. Say which of the
+two a number came from.
+
 ## Ground rules, and why
 
-- **The owner's rules decide fit, not compatibility.** `docs/algorithm_ledger.md` §1:
-  long-only stocks and ETFs (leveraged long ETFs in), no shorts, options, inverse or
-  volatility ETFs, futures or crypto; a lot sells below cost only through a regime exit
-  (`lots_to_liquidate` + `execution.allow_signal_exit`); the objective is better return
-  AND drawdown in market corrections. Document where an algorithm works in general
-  (asset classes, roles), then say what survives the rules (project fit). An algorithm
-  out of scope today may not be tomorrow (`engine/roadmap.md` items 10-15).
+- **The owner's rules decide fit, not compatibility.** They are in
+  `docs/research/README.md`, "The brief", and the ledger's §1:
+  - long stocks and ETFs only, leveraged long ETFs included;
+  - no shorts, options, futures, inverse or volatility ETFs;
+  - a lot sells below cost only through a regime exit (`lots_to_liquidate` +
+    `execution.allow_signal_exit`);
+  - the objective is better return for the drawdown taken, with QQQ corrections and
+    2022 counting as much as CAGR.
+
+  Document where an algorithm works in general (asset classes, roles), then say what
+  survives the rules (project fit). An algorithm out of scope today may not be tomorrow
+  (`engine/roadmap.md` items 10-15).
+- **A page is for an entry a study could build.** `docs/algorithms/` keeps only in-scope
+  entries; out-of-scope ones keep their verdict in the ledger alone
+  (`docs/algorithms/README.md`, "Adding a page").
 - **Causality before any number.** Both measurement caveats in the ledger (§1) were
   silent lookahead. Every evaluation runs the causality audit; a failure means the
   number is invalid, not merely worse. Never weaken the audit to pass it: fix the
@@ -101,8 +123,11 @@ python tools/algorithm_index.py related <RK id | slug>
 ```
 
 Read the page, its row in `docs/algorithms/implementation_status.csv`, and the code its
-`code` field cites. Then read the frontmatter and summaries of the top `related`
-candidates and decide which each is:
+`code` field cites. Check what is already known: "What has been learned" and "Every
+study" in `docs/research/README.md`, the ledger's §2 summary and the algorithm's own
+entry. An idea already ruled out needs a reason it would come out differently this
+time. Then read the frontmatter and summaries of the top `related` candidates and
+decide which each is:
 
 - **equivalent**: the same rule under another name or parameterisation (any linear
   filter of past prices is a weighted sum of time-series momentum signals, so a
@@ -112,9 +137,16 @@ candidates and decide which each is:
 
 Record equivalents and variants in `related` and in the page's "Related and equivalent
 algorithms" section. If the algorithm is equivalent to one already *evaluated*, say so
-and reuse that evaluation rather than repeating it, unless the user asks otherwise. An
-algorithm with no page gets one from `assets/algorithm_template.md` (slug = lowercase
-title with non-alphanumerics as hyphens).
+and reuse that evaluation rather than repeating it, unless the user asks otherwise.
+
+An algorithm with no page:
+
+- **Out of scope** under the brief: record it, with its verdict and reason, in the
+  ledger only.
+- **In scope**: give it a page from `assets/algorithm_template.md` (slug = the
+  lowercase title with non-alphanumerics as hyphens). Then link it from its ledger
+  entry and the README's table, add its `implementation_status.csv` row if it has
+  code, and register its ID in `research/catalog/registry.py`.
 
 ### Step 1: Input structures, and whether they are here
 
@@ -245,10 +277,12 @@ Read `references/evaluation-protocol.md` before the first run. In short:
 
 6. **If the causality audit fails,** the adapter is reading the future: fix it and
    re-run. Record what was wrong.
-7. **Run the engine layer when the warehouse is available.** It applies to an
-   algorithm wired as an `rk<N>_<signal>` strategy, a regime or an allocator. It
-   measures the effect on the grid itself; see the protocol's engine section. Write the
-   result in `evals/<slug>/engine.md`.
+7. **Propose a study when the screen earns one,** and run it only if the user agrees.
+   The bar is a tier of moderate or better, or a clear effect on TQQQ. A study needs the
+   warehouse's minute bars and the real engine. It is a study in
+   `docs/research/<study>.md` from `docs/research/TEMPLATE.md`, measured as that
+   README's "Measuring" says; see the protocol's engine section. Link it from
+   `evals/<slug>/README.md` and the page.
 
 The run writes `run.json`, `causality.json`, `metrics.json`, `scorecard.json` and
 `report.md`. Commit these text artifacts. Never commit the bars: the fingerprints in
@@ -276,7 +310,8 @@ summary and a link to `evals/<slug>/`. Then `python tools/algorithm_index.py bui
 the leaderboard at the top of `INDEX.md` updates. `references/influence-ranking.md`
 defines the tiers and what "influence" means here: timing skill against an
 exposure-matched null on the project objective, with the total effect against
-buy-and-hold beside it.
+buy-and-hold beside it. The tier ranks screened influence. When a study measures the
+algorithm, the study's result is the one to quote, and the page says so.
 
 ## Before you finish
 

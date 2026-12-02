@@ -22,12 +22,12 @@ validator rejects anything else. Write each list as a one-line flow list
 | Field | How to decide it |
 |---|---|
 | `name` | The file's slug. Never changes once a page exists: ledger, README and INDEX link it. |
-| `title` | The algorithm's name as the CSV import or the ledger gives it. |
+| `title` | The algorithm's name as the ledger gives it. |
 | `description` | See section 2. |
-| `kind` | `algorithm` for one specific rule. `concept` for a description shared by many title-reconstructed rows (`concepts/`). |
-| `id` | The ledger ID: `RK<rank>` for ranks 1-425; `X<n>`, `C-…` for ledger entries outside the CSV. Omit it for concepts. |
-| `rank` | The CSV's Potential Effectiveness Rank (1 = strongest). For a concept, its best-ranked member. |
-| `family` | The CSV's Algorithm Family, or for a concept its task. |
+| `kind` | `algorithm` for one specific rule. `concept` for a description shared by many of the ranked list's title-generated rows (`concepts/`). |
+| `id` | The ledger ID: `RK<rank>` for the ranked list's ranks 1-425; `X<n>`, `C-…` for the ledger's other entries. Omit it for concepts. |
+| `rank` | The ranked list's Potential Effectiveness Rank (ledger §8C; 1 = strongest). For a concept, its best-ranked member. |
+| `family` | The ranked list's Algorithm Family, or for a concept its task. |
 | `roles` | Every way it can act on a book (schema `roles`), most natural first. A breakout rule is a `signal`. Used to pause buys it is also an `entry_gate`. Roles describe the algorithm, not only how this project uses it. |
 | `inputs` | Every input structure the rule needs, required ones first (schema `inputs`). Optional enhancements go in the body's input table, not here. |
 | `timeframe` | The cadence it decides on. A monthly-rebalanced factor is `monthly` even if its data is daily. |

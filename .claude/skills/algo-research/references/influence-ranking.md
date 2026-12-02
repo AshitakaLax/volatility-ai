@@ -7,6 +7,9 @@ in cash a third of the time cuts drawdown by being in cash; influence is what th
 algorithm adds beyond that. The total effect against buy-and-hold is reported beside it,
 because that is what using the algorithm actually does.
 
+It ranks a **screen** (`docs/research/README.md`, "Measuring"): it says which algorithms
+deserve a study, not which to trade.
+
 ## Contents
 
 1. The scorecard
@@ -82,8 +85,8 @@ scorecard's `skill_score`, unchanged.
 at the top of `docs/algorithms/INDEX.md`, ordered by tier, then skill score. Read it as
 "which algorithms' information mattered most, under the same harness". It is not a
 league table of strategies to trade. An algorithm's value to the grid also depends on
-interaction effects only the engine layer measures; that goes in `engine.md` and the
-page.
+interaction effects only the engine layer measures. A study in `docs/research/` measures
+those, and when one exists its result is the one to quote.
 
 ## 5. Re-evaluating
 

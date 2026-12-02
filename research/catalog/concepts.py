@@ -1,10 +1,12 @@
 """
 The 34 researched concepts shared by ranks 426-700 of the ranked list
-(docs/algorithms/concepts/): twelve approaches to momentum/trend
-forecasting, eleven to factor risk-parity allocation, five to covariance
-estimation, four to tail-risk hedging, and one model each for sector and
-regime-aware allocation. Each function is keyed to its concept page by
-the CONCEPTS table at the bottom. Trend and tail functions are
+(docs/algorithm_ledger.md, "Researched concepts"): twelve approaches to
+momentum/trend forecasting, eleven to factor risk-parity allocation, five
+to covariance estimation, four to tail-risk hedging, and one model each
+for sector and regime-aware allocation. Each function is keyed to its
+concept's slug by the CONCEPTS table at the bottom; the 16 concepts with a
+form inside the owner's rules keep a page under docs/algorithms/concepts/
+by that slug. Trend and tail functions are
 single-instrument and long-only (1 = hold, 0 = flat, fractions = scaled
 exposure); the allocation and covariance ones need a multi-asset book.
 Research code only: the pages record that most of these approaches have

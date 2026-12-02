@@ -1,8 +1,9 @@
 """research/catalog/registry.py -- every ledger ID is mapped, once, to code
-that exists (or to a reason it has none)."""
+that exists (or to a reason it has none); docs/algorithms/ agrees with it."""
 
 from __future__ import annotations
 
+import csv
 import re
 from pathlib import Path
 
@@ -21,8 +22,21 @@ from research.catalog.registry import (
 
 ROOT = Path(__file__).resolve().parents[2]
 LEDGER = ROOT / "docs" / "algorithm_ledger.md"
+PAGES = ROOT / "docs" / "algorithms"
+STATUS = PAGES / "implementation_status.csv"
 ID = r"[A-Z]+(?:-[A-Z]+)?\d+[a-z]?"
 DASH = chr(0x2013)  # the ledger writes ID ranges with an en dash
+
+
+def _status_rows() -> list[dict[str, str]]:
+    with STATUS.open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _split_refs(field: str) -> list[str]:
+    """implementation_status.csv's ';'- or whitespace-separated lists: ledger IDs,
+    or 'module:qualname', 'package.module' and 'tools/x.py' references."""
+    return [r for r in re.split(r"[;\s]+", field) if r]
 
 
 def _ledger_ids() -> set[str]:
@@ -75,3 +89,28 @@ def test_aliases_and_leads_point_at_known_entries():
 def test_implementations_helper():
     objs = implementations("C-RJ5")
     assert callable(objs[0]) and objs[0].__name__ == "ghost_trader"
+
+
+@pytest.mark.parametrize(
+    "ref", sorted({r for row in _status_rows() for r in _split_refs(row["code"])})
+)
+def test_every_status_code_reference_resolves(ref):
+    """docs/algorithms/implementation_status.csv names code that exists."""
+    if ref.endswith(".py"):
+        assert (ROOT / ref).is_file(), ref
+    else:
+        assert resolve(ref) is not None
+
+
+def test_every_ledger_id_in_the_status_file_is_registered():
+    cited = {i for row in _status_rows() for i in _split_refs(row["ledger"])}
+    assert cited - set(REGISTRY) == set()
+
+
+def test_every_algorithm_page_is_a_registered_entry():
+    """Each page in docs/algorithms/ is the long form of one ledger entry."""
+    for page in sorted(PAGES.glob("*.md")):
+        if page.name in ("README.md", "INDEX.md"):  # INDEX.md: tools/algorithm_index.py
+            continue
+        m = re.search(rf"\*\*Ledger ID ({ID})\*\*", page.read_text(encoding="utf-8"))
+        assert m and m.group(1) in REGISTRY, page.name

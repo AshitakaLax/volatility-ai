@@ -1,5 +1,5 @@
 # Vocabulary for the YAML frontmatter on every page in docs/algorithms/
-# (<slug>.md and concepts/<slug>.md).
+# (<slug>.md and concepts/<slug>.md): the in-scope entries of docs/algorithm_ledger.md.
 #
 #   python tools/algorithm_index.py validate   # every page against this file
 #   python tools/algorithm_index.py build      # regenerate INDEX.md from the frontmatter
@@ -8,6 +8,7 @@
 # Add a value here first, then use it on a page: the validator rejects any
 # role, asset class, input, fit or tier that is not listed. The algo-research
 # skill (.claude/skills/algo-research/) explains how each field is decided.
+# The owner's rules behind `scope` and `project_fit`: docs/research/README.md, "The brief".
 version: 1
 
 # --------------------------------------------------------------------------
@@ -25,8 +26,8 @@ fields:
       Written for an agent deciding whether to open the page.
   kind: {required: true, about: "algorithm | concept"}
   id: {required: false, about: "ledger ID (RK<n>, X<n>, C-...); algorithms only"}
-  rank: {required: false, about: "Potential Effectiveness Rank in the CSV import (1 = strongest); a concept's best-ranked member"}
-  family: {required: true, about: "the CSV's Algorithm Family, or a concept's task"}
+  rank: {required: false, about: "rank in the ledger's ranked list, §8C (1 = strongest); a concept's best-ranked member"}
+  family: {required: true, about: "the ranked list's Algorithm Family, or a concept's task"}
   roles: {required: true, about: "how it influences the outcome; see roles below"}
   inputs: {required: true, about: "input structures it needs to decide; see inputs below"}
   timeframe: {required: true, about: "the bar or cadence it decides on; see timeframes"}
@@ -37,29 +38,30 @@ fields:
   code: {required: false, about: "module:qualname references, as implementation_status.csv cites them"}
   related: {required: false, about: "ledger IDs or page slugs of related or equivalent algorithms"}
   evidence: {required: true, about: "strength of the published evidence; see evidence"}
-  influence_tier: {required: true, about: "from an isolated evaluation; unrated until one is run"}
+  influence_tier: {required: true, about: "from the isolated screen; unrated until one is run"}
   influence_score: {required: false, about: "the scorecard's skill score, -100..100; null until evaluated"}
-  evaluated: {required: false, about: "date of the last isolated evaluation (YYYY-MM-DD)"}
+  evaluated: {required: false, about: "date of the last isolated screen (YYYY-MM-DD)"}
   doc_status: {required: true, about: "migrated | researched | evaluated"}
   updated: {required: true, about: "date the frontmatter was last written (YYYY-MM-DD)"}
 
 kinds:
-  algorithm: one specific algorithm (ranks 1-425 of the import, or a ledger entry)
+  algorithm: one specific algorithm (RK1-RK425 of the ledger's ranked list, or another ledger entry)
   concept: a description shared by many title-reconstructed rows (concepts/)
 
 doc_status:
   migrated: >-
-    Frontmatter derived mechanically by `tools/algorithm_index.py migrate` from the
-    page's header table, the CSV import and implementation_status.csv. roles,
-    inputs, timeframe and asset_classes are KEYWORD GUESSES from the CSV's free
-    text: verify them before relying on them.
+    Frontmatter derived mechanically on 2026-12-02 from the page's header table, the
+    CSV import (since removed) and implementation_status.csv. roles, inputs,
+    timeframe and asset_classes are KEYWORD GUESSES from the CSV's free text: verify
+    them before relying on them.
   researched: >-
     The algo-research skill has checked every field against the sources and the
     code, and the body follows the template (inputs, influence, utilization,
     asset compatibility, references).
   evaluated: >-
-    Researched, plus an isolated evaluation across the asset spread with a judge
-    verdict, under docs/algorithms/evals/<slug>/.
+    Researched, plus an isolated screen across the asset spread with a judge
+    verdict, under docs/algorithms/evals/<slug>/. A screen, not a study: the
+    measurement that counts is docs/research/README.md's "Measuring".
 
 # --------------------------------------------------------------------------
 # How an algorithm influences the outcome. A page lists every role it can

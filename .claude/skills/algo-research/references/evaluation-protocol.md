@@ -6,13 +6,16 @@ against what any rule with the same exposure would have done (the null). It runs
 a spread of assets, causally. Two layers:
 
 1. **Standalone** (`tools/algo_eval.py`). Is the algorithm's information worth anything,
-   on which assets, and how robustly? It runs anywhere there are daily bars.
-2. **Engine** (the real backtester). What does the algorithm do to the grid this project
-   actually trades? It needs the warehouse.
+   on which assets, and how robustly? It runs anywhere there are daily bars. In
+   `docs/research/README.md`'s terms this is a **screen**: simplified execution and
+   costs, one rule in isolation.
+2. **Engine**: a **study**. What does the algorithm do to the books this project actually
+   trades, measured the way `docs/research/README.md` ("Measuring") requires? It needs
+   the warehouse's minute bars and the real engine.
 
-Run the standalone layer for every evaluation. Run the engine layer whenever the
-warehouse is available and the algorithm is wired as a grid component, regime or
-allocator.
+Run the standalone layer for every evaluation. Propose the engine layer when the screen
+earns it (section 7), and run it with the user's agreement: a study is a larger
+commitment.
 
 ## Contents
 
@@ -241,49 +244,46 @@ Two numbers answer different questions. Keep both in the page:
 - **Skill** (against the null): whether its timing carried information. This is what
   the tier rests on.
 
-## 7. The engine layer
+## 7. The engine layer: a study
 
-When the warehouse is present (`python tools/algorithm_index.py inputs ohlcv_intraday --symbols TQQQ`
-reports `present`):
+A screen that earns a tier of `moderate` or better, or a clear effect on TQQQ, is a
+candidate for a study. Propose it to the user rather than starting it: a study is days
+of engine runs, not minutes. The study follows `docs/research/README.md`:
 
-**A grid component.** It has an `rk<N>_<signal>` strategy id. Copy a config whose
-strategy is `hf_entry_gated` (for example `config/hf_entry_gated_rsp.yaml`) twice into
-`evals/<slug>/`:
+- **Starting a study** (its steps 1-8): the owner's question and bar, what is already
+  known, `cp docs/research/TEMPLATE.md docs/research/<study>.md`, the algorithm in
+  `research/strategies/`, a `tools/probe_<study>.py` with named stages (reuse
+  `tools/probe_daily_ultimate.py`'s `run_one`), the write-up, and its row in "Every
+  study".
+- **Measuring**: the real engine, causal intrabar fills, the dynamic-slippage costs,
+  warehouse minute bars from 2016, whole shares on $250,000, 2017-2021 and 2022 apart,
+  QQQ corrections, stress paths, a null beside every signal, and the number of trials.
 
-- `engine_on.yaml`: `strategy_id: rk<N>_<signal>`, any `signal_params`.
-- `engine_off.yaml`: the same strategy id with `strategy_params.signal: "off"`, which
-  is `hf_entry_gated` exactly.
+The study needs warehouse bars:
+`python tools/algorithm_index.py inputs ohlcv_intraday --symbols TQQQ` should report
+`present`. Ask the user if it does not.
 
-Set `backtest.symbol` to each fund, then run:
+A quick look before a study is still a screen (level fills or simplified costs), so
+label it as one. It is useful for deciding whether the study is worth it:
 
-```bash
-python cli.py backtest --config docs/algorithms/evals/<slug>/engine_on.yaml --output output/<slug>-on
-python cli.py backtest --config docs/algorithms/evals/<slug>/engine_off.yaml --output output/<slug>-off
-```
+- **A grid component** with an `rk<N>_<signal>` id. Copy a config whose strategy is
+  `hf_entry_gated` (for example `config/hf_entry_gated_rsp.yaml`) twice into
+  `evals/<slug>/`:
+  - `engine_on.yaml`: `strategy_id: rk<N>_<signal>`;
+  - `engine_off.yaml`: the same, with `strategy_params.signal: "off"`, which is
+    `hf_entry_gated` exactly.
 
-**A regime.**
+  Then run each with
+  `python cli.py backtest --config docs/algorithms/evals/<slug>/engine_on.yaml --output output/<slug>-on`.
+- **A regime**: `python -m tools.leverage_stepdown --regime <name> --regime-from qqq --lag 1 --min-hold 5`,
+  against `--regime natr`, the measured incumbent.
+- **An allocator**: `python -m tools.portfolio_book --allocator <name> --universe QQQ RSP TLT GLD`.
+- **A buy or sell policy**: `python tools/sweep_composed.py --buy <id> --local-only`
+  (composition).
 
-```bash
-python -m tools.leverage_stepdown --regime <name> --regime-from qqq --lag 1 --min-hold 5
-```
-
-Compare it with `--regime natr`, the measured incumbent.
-
-**An allocator.**
-
-```bash
-python -m tools.portfolio_book --allocator <name> --universe QQQ RSP TLT GLD
-```
-
-**A buy or sell policy in the composition.**
-
-```bash
-python tools/sweep_composed.py --buy <id> --local-only
-```
-
-Write `evals/<slug>/engine.md` with each command, the CAGR, max drawdown, Calmar and
-trade counts on and off, and the caveats (fill model, cost model). Keep `output/` out
-of git.
+Put a quick look's commands and numbers in `evals/<slug>/engine.md`, labelled as a
+screen. Link a study from `evals/<slug>/README.md` and from the page's Evaluation
+section. Keep `output/` out of git.
 
 ## 8. When things go wrong
 

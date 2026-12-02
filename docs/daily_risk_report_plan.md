@@ -1,6 +1,7 @@
 # Daily risk report — the nightly LLM forecast as the next session's risk
 
-Nov 20, 2026 · **Phases 0 and 1 are built; Phase 2's tools are built and its runs are pending** ([the measurement](research/risk-overlay.md)) · for the TQQQ deployments
+Nov 20, 2026 · **Phases 0 and 1 are built; Phase 2 is measured: no proxy-driven lever passes its
+gate, so reports stay advisory** ([the measurement](research/risk-overlay.md)) · for the TQQQ deployments
 (`paper`, `paper-ultimate`, `live`, `fidelity`) · the owner's decisions are recorded in
 [Owner decisions](#owner-decisions)
 

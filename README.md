@@ -589,7 +589,7 @@ volatility-ai/
 ├── tools/                  # ops, data prep, probes; experiments/ holds past sweep runners
 ├── config/                 # sweep, champion and deployment YAMLs
 ├── tests/                  # cross-section tests, e2e, shared fixtures
-├── docs/                   # setup, deployment, sweeps, research logs; history/ for finished plans
+├── docs/                   # setup, deployment, sweeps; research/ (start at its README), the algorithm ledger
 ├── plan.md                 # the staged indicator sweep and its results
 ├── CHANGELOG.md            # why decisions were made
 ├── CLAUDE.md / AGENTS.md   # the map and rules for agents (AGENTS.md is a symlink)

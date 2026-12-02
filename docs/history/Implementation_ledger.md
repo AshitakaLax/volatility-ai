@@ -1,7 +1,8 @@
 # Implementation ledger
 
 State tracker for the web UI build. Updated at the end of every response.
-Roadmap: `implementation_plan.md`.
+Roadmap: `implementation_plan.md` (removed 2026-12-02, finished; in git history at
+`034c813`). Kept for its architectural decisions (D1 onward), recorded nowhere else.
 
 ---
 

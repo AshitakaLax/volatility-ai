@@ -1,7 +1,9 @@
-# Isolated evaluations
+# Isolated evaluations (screens)
 
 One folder per evaluated algorithm, named by its page's slug, written by the
-`algo-research` skill (`.claude/skills/algo-research/`). Every algorithm page whose
+`algo-research` skill (`.claude/skills/algo-research/`). Each is a screen in the sense
+of [docs/research](../../research/README.md#measuring): one rule on daily bars against an
+exposure-matched null, to decide whether the algorithm deserves a study. Every algorithm page whose
 `influence_tier` is not `unrated` has one: the validator
 (`tools/algorithm_index.py validate`) checks for its `scorecard.json`.
 
