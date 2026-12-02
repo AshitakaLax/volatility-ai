@@ -65,6 +65,7 @@ A re-derivation is a second implementation that can drift.
 
 ```python
 """RK17 as a daily long-or-cash rule on a 200-session SMA (Gayed & Bilello's form)."""
+
 import pandas as pd
 
 from research.strategies.trend_regimes import sma_risk_on
@@ -85,10 +86,10 @@ cannot know the month is over without seeing the next session.
 def signal(bars: pd.DataFrame, months: int = 10) -> pd.Series:
     close = bars["close"]
     period = close.index.to_period("M")
-    month_close = close.groupby(period).last()        # the current month's is partial
+    month_close = close.groupby(period).last()  # the current month's is partial
     sma = month_close.rolling(months).mean()
     above = (month_close > sma).astype(float).where(sma.notna())
-    by_month = above.shift(1)                         # this month trades last month's verdict
+    by_month = above.shift(1)  # this month trades last month's verdict
     return pd.Series(by_month.reindex(period).to_numpy(), index=bars.index)
 ```
 
@@ -106,7 +107,7 @@ on a sample against the function shifted forward by one.
 ```python
 def signal(bars, lookback=252):
     past = bars["close"] / bars["close"].shift(lookback) - 1.0
-    return (past > 0).astype(float).where(past.notna())   # long-or-cash TSMOM
+    return (past > 0).astype(float).where(past.notna())  # long-or-cash TSMOM
 ```
 
 ### Pattern 4: extra inputs (VIX, a benchmark, a macro series)
@@ -117,9 +118,10 @@ the decision of session D + n.
 
 ```python
 def signal(bars, extras, lookback=252, threshold=0.8):
-    vix = extras["vix"]                                   # aligned to bars.index, lagged
+    vix = extras["vix"]  # aligned to bars.index, lagged
     rank = vix.rolling(lookback).rank(pct=True)
-    return (rank >= threshold).astype(float).where(rank.notna())   # contrarian: risk-on when fear is high
+    # contrarian: risk-on when fear is high
+    return (rank >= threshold).astype(float).where(rank.notna())
 ```
 
 ### Pattern 5: an allocator
