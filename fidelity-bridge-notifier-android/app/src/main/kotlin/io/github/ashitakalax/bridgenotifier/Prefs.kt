@@ -2,7 +2,9 @@ package io.github.ashitakalax.bridgenotifier
 
 import android.content.Context
 import io.github.ashitakalax.bridgenotifier.core.Account
+import io.github.ashitakalax.bridgenotifier.core.AccountBackup
 import io.github.ashitakalax.bridgenotifier.core.Accounts
+import io.github.ashitakalax.bridgenotifier.core.BackupFile
 import io.github.ashitakalax.bridgenotifier.core.Book
 import io.github.ashitakalax.bridgenotifier.core.Broker
 import io.github.ashitakalax.bridgenotifier.core.DayFigures
@@ -12,13 +14,19 @@ import io.github.ashitakalax.bridgenotifier.core.PositionStore
 import io.github.ashitakalax.bridgenotifier.core.ProfitHistory
 import io.github.ashitakalax.bridgenotifier.core.Updates
 import java.time.LocalDate
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * The app's settings, its accounts, and where each left off. Private to the
- * app and kept out of backups (AndroidManifest.xml): the keys only read
- * notifications, but they are still keys.
+ * app: the keys only read notifications, but they are still keys. Only the
+ * accounts are kept anywhere else (Keeper): in Android's own backup where
+ * that is end-to-end encrypted (AccountsBackupAgent), and in the backup file
+ * sealed with a passphrase, if one is kept.
  */
 class Prefs(context: Context) {
+    private val app = context.applicationContext
     private val prefs = context.getSharedPreferences("bridge_notifier", Context.MODE_PRIVATE)
 
     init {
@@ -29,7 +37,11 @@ class Prefs(context: Context) {
     /** Every account the app watches, in the order they were added. */
     var accounts: List<Account>
         get() = Accounts.decode(prefs.getString(ACCOUNTS, null))
-        private set(value) = prefs.edit().putString(ACCOUNTS, Accounts.encode(value)).apply()
+        private set(value) {
+            val before = accounts
+            prefs.edit().putString(ACCOUNTS, Accounts.encode(value)).apply()
+            Keeper.changed(app, before, value, keptFile, keptHash, failing = keptError != null)
+        }
 
     /** The account the pages show; the first when the one chosen is gone. */
     var currentId: String?
@@ -165,6 +177,98 @@ class Prefs(context: Context) {
     val isConfigured: Boolean
         get() = accounts.isNotEmpty()
 
+    /** The backup file the app keeps written (Keeper), or null for none. A new one has not been written yet. */
+    var keptFile: KeptFile?
+        get() {
+            val uri = prefs.getString(KEPT_URI, null) ?: return null
+            val key = BackupFile.Key.decode(prefs.getString(KEPT_KEY, null)) ?: return null
+            return KeptFile(uri, prefs.getString(KEPT_NAME, null) ?: BackupFile.SUGGESTED_NAME, key)
+        }
+        set(value) {
+            prefs.edit().apply {
+                if (value == null) {
+                    remove(KEPT_URI).remove(KEPT_NAME).remove(KEPT_KEY)
+                } else {
+                    putString(KEPT_URI, value.uri).putString(KEPT_NAME, value.name).putString(KEPT_KEY, value.key.encode())
+                }
+                remove(KEPT_HASH).remove(KEPT_AT).remove(KEPT_ERROR)
+            }.apply()
+        }
+
+    /** The accounts as the backup file last took them (AccountBackup.fingerprint); null before it has. */
+    val keptHash: String?
+        get() = prefs.getString(KEPT_HASH, null)
+
+    /** When the backup file last took the accounts (epoch milliseconds); 0 never. */
+    val keptAt: Long
+        get() = prefs.getLong(KEPT_AT, 0L)
+
+    /** Why the backup file could not be written, or is no longer there; null while it is fine. */
+    val keptError: String?
+        get() = prefs.getString(KEPT_ERROR, null)
+
+    fun keptWritten(hash: String, at: Long) {
+        prefs.edit().putString(KEPT_HASH, hash).putLong(KEPT_AT, at).remove(KEPT_ERROR).apply()
+    }
+
+    fun keptFailed(error: String) {
+        prefs.edit().putString(KEPT_ERROR, error).apply()
+    }
+
+    /** The backup file is there, and now called [name] (renamed where it is). */
+    fun keptFound(name: String?) {
+        prefs.edit().apply {
+            if (name != null) putString(KEPT_NAME, name)
+        }.remove(KEPT_ERROR).apply()
+    }
+
+    /**
+     * The names of the accounts Android's backup brought back when the app
+     * was installed, until the Connect page has said so (the start-up check,
+     * MainActivity); null otherwise.
+     */
+    var restoredNames: List<String>?
+        get() = prefs.getString(RESTORED, null)?.let { text ->
+            (runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonArray)
+                ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+        }
+        set(value) = prefs.edit().apply {
+            if (value == null) remove(RESTORED) else putString(RESTORED, JsonArray(value.map { JsonPrimitive(it) }).toString())
+        }.apply()
+
+    /**
+     * [kept] as Android's backup restored them (AccountsBackupAgent): taken
+     * only by an app with no account of its own, which then watches them.
+     * Written at once, not later: Android may end the process as soon as
+     * the restore is done. True if they were taken.
+     */
+    fun restoreFromAndroid(kept: List<Account>): Boolean {
+        val restored = AccountBackup.restore(accounts, kept) ?: return false
+        return prefs.edit()
+            .putString(ACCOUNTS, Accounts.encode(restored))
+            .putString(CURRENT, restored.first().id)
+            .putBoolean(MONITORING, true)
+            .putString(RESTORED, JsonArray(restored.map { JsonPrimitive(it.name) }).toString())
+            .commit()
+    }
+
+    /**
+     * The backup file's accounts in place of these, watched from now on:
+     * what each of these kept goes with them, so an account of the same id
+     * starts afresh. One change, so the backup file is written once.
+     */
+    fun replaceAccounts(restored: List<Account>) {
+        val edit = prefs.edit()
+        for (old in accounts) {
+            edit.remove(STREAM + old.id).remove(LAST_ID + old.id).remove(HISTORY + old.id)
+                .remove(SUMMARY_DONE + old.id).remove(HEARD + old.id)
+            histories.remove(old.id)
+        }
+        edit.putString(CURRENT, restored.firstOrNull()?.id).putBoolean(MONITORING, restored.isNotEmpty())
+            .remove(RESTORED).apply()
+        accounts = restored
+    }
+
     /** Where one account left off, so a restart does not show anything twice. */
     fun positions(id: String): PositionStore = object : PositionStore {
         override fun load(): Position? {
@@ -238,6 +342,13 @@ class Prefs(context: Context) {
         private const val RELEASE_DEBUG = "release_debug_only"
         private const val ANNOUNCED = "update_announced"
         private const val DISMISSED = "update_dismissed"
+        private const val KEPT_URI = "kept_file_uri"
+        private const val KEPT_NAME = "kept_file_name"
+        private const val KEPT_KEY = "kept_file_key"
+        private const val KEPT_HASH = "kept_file_hash"
+        private const val KEPT_AT = "kept_file_at"
+        private const val KEPT_ERROR = "kept_file_error"
+        private const val RESTORED = "restored_from_android"
 
         /** Each account's history, read once: every screen and the service share one process. Main thread only. */
         private val histories = mutableMapOf<String, List<DayFigures>>()

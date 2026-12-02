@@ -17,9 +17,17 @@
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
 
+    <!-- Backup: only the accounts, and only end-to-end encrypted or straight
+         to a new phone (AccountsBackupAgent). Key/value, not Auto Backup, which stops the
+         app to back it up and waits while it is in the foreground: the
+         watching service always is. restoreAnyVersion: an older version
+         reads the accounts a newer one kept. data_extraction_rules keeps
+         everything else out, wherever Android would back up the whole app. -->
     <application
         android:name=".NotifierApplication"
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:backupAgent=".AccountsBackupAgent"
+        android:restoreAnyVersion="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

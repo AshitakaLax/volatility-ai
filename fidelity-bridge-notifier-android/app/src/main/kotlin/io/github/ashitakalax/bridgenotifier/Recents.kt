@@ -10,7 +10,8 @@ import java.util.concurrent.Executors
  * Each account's Activity list, kept between runs. A listener replays only
  * what the app has not seen, so without this the page would be empty every
  * time Android restarted the app. A file per account in the app's private
- * storage, out of backups like the rest (AndroidManifest.xml).
+ * storage, never backed up: Android's backup keeps the accounts alone
+ * (AccountsBackupAgent).
  */
 class Recents(context: Context) {
     private val dir = context.filesDir

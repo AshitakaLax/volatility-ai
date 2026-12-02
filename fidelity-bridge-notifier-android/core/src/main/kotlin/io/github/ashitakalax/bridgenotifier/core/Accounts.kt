@@ -88,7 +88,10 @@ object Accounts {
         return generateSequence(1) { it + 1 }.map { "a$it" }.first { it !in taken }
     }
 
-    fun encode(accounts: List<Account>): String = buildJsonArray {
+    fun encode(accounts: List<Account>): String = toJson(accounts).toString()
+
+    /** The list as [encode] writes it, as JSON: also what the backups keep (AccountBackup). */
+    fun toJson(accounts: List<Account>): JsonArray = buildJsonArray {
         for (account in accounts) {
             add(
                 buildJsonObject {
@@ -107,12 +110,15 @@ object Accounts {
                 },
             )
         }
-    }.toString()
+    }
 
     /** What [encode] wrote; anything unreadable is left out rather than failing. */
-    fun decode(text: String?): List<Account> {
-        val array = text?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
-            as? JsonArray ?: return emptyList()
+    fun decode(text: String?): List<Account> =
+        fromJson(text?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonArray)
+
+    /** What [toJson] made; anything unreadable is left out rather than failing. */
+    fun fromJson(array: JsonArray?): List<Account> {
+        if (array == null) return emptyList()
         return array.mapNotNull { element ->
             val obj = element as? JsonObject ?: return@mapNotNull null
             val id = obj.string("id") ?: return@mapNotNull null

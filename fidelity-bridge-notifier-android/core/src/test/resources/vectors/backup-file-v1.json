@@ -1,0 +1,12 @@
+{
+    "format": "fidelity-bridge-notifier-backup/v1",
+    "about": "Bridge Notifier's accounts, sealed with the passphrase chosen for this file. Restore them on the app's Connect page.",
+    "savedAt": "2026-12-02T15:04:05Z",
+    "accounts": 2,
+    "kdf": "PBKDF2WithHmacSHA256",
+    "iterations": 1000,
+    "salt": "AAECAwQFBgcICQoLDA0ODw==",
+    "cipher": "AES/GCM/NoPadding",
+    "nonce": "ZGVmZ2hpamtsbW5v",
+    "sealed": "nrOFgcIWZlM7rXc9iAz1vB4zTtcNuyxf/3kynW/AyoEGqIpdkBd9qekQ7JO6odrENZQ8bminLFkHoVKu0kUMWMydGa83ZrHAOJYz3mtqGDo5tIE6gcTQlYq3fTMAb+OE0OG2SYUt0DMr4CErbX6BLriT2wUVqws3nmLjJqdpAUfWV/u1uIGsgcdk/MUbjwJZWfzLyk3BaHzNl/aIVtiDinO1SdBkQZaEZ45Uvpx8ZT+EIagx6LGemaAr/5jw7eSICihvoQDuAwhm6p9EcKcpHqvnan12qHO4QLbSWguOpXsSjPv+/PGWQDqWrhW6AqgYJz5UpNjKndG6euj4OKWbnCb857K/EHQ1ttzJLQQY+wEOeVWMFbJQarGN7DUYXRMCLlHx9zoLzJPiaoj5Ve2XCPOBjIhbw+cCjaF2O8kpn8a9ASOqG7d+ftKzsj5CzBlMPAwFWByC8HP/c3gwO6Sa/sRgEc+VfifcAunNgfQdqyRwRnt7mrZjcvF3JDBj47MG27qOsLtt14FlrLyckaFs86wSoj7Lo6NPQ71jZW2d7RqEW5PiosfanFAyq0EYStPObb+i+U85aBWZxGMcobRn6IoaAMJIA8Ze3U3sJcN/f9r3RqPYGh1G9c2kBI4OUirT3+12"
+}

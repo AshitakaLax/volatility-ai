@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The settings hold the bridge's notification key, and the files hold the
-     Activity page's history of trades: never backed up, never copied to
-     another phone. -->
+<!-- Android's backup of the whole app (Auto Backup), wherever it would be
+     used: nothing. The settings hold the listeners' keys, and the files the
+     Activity page's history of trades. What Android's backup does keep is
+     the accounts alone, through AccountsBackupAgent, and only end-to-end
+     encrypted or straight to a new phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="." />
