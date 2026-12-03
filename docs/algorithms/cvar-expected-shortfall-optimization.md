@@ -1,3 +1,31 @@
+---
+name: cvar-expected-shortfall-optimization
+title: CVaR / Expected-Shortfall Optimization
+description: >-
+  Choose portfolio weights to minimise (or cap) conditional value-at-risk, the average
+  loss in the worst α% of scenarios, instead of variance. Rockafellar and Uryasev showed
+  it reduces to a linear programme over historical or simulated scenarios, which is why
+  every optimisation library offers it.
+kind: algorithm
+id: RK53
+rank: 53
+family: Portfolio construction
+roles: [allocator]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:min_cvar]
+code: [research.strategies.allocator_library:min_cvar, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:cvar_weights, research.catalog.allocation:portfolio_cvar]
+related: [A5, RK60, RK88, RK95]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # CVaR / Expected-Shortfall Optimization
 
 **Ledger ID RK53** · rank 53 of 14,225 in the

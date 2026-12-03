@@ -1,3 +1,30 @@
+---
+name: intangibles-adjusted-value-and-profitability-factor
+title: Intangibles-Adjusted Value and Profitability Factor
+description: >-
+  Book value misses capital that firms build by spending: R&D, brand and organisation.
+  Capitalise those expenses into an intangible asset, add it to book equity and adjust
+  profitability to match, then rank stocks on the adjusted value and profitability.
+kind: algorithm
+id: RK31
+rank: 31
+family: Equity factor / fundamental valuation / intangible capital
+roles: [allocator, signal]
+inputs: [fundamentals, corporate_actions, stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: monthly
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:intangibles_value]
+code: [research.strategies.allocator_library:intangibles_value, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:intangibles_adjusted, research.catalog.factors:intangible_capital]
+related: [RK48, RK12, RK13]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Intangibles-Adjusted Value and Profitability Factor
 
 **Ledger ID RK31** · rank 31 of 14,225 in the

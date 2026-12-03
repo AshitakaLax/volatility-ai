@@ -1,3 +1,30 @@
+---
+name: 12-1-momentum-skip-month
+title: 12–1 Momentum (Skip-Month)
+description: >-
+  Each month, rank stocks by their return over the past twelve months excluding the most
+  recent month, buy the winners (and, in the academic form, short the losers), and hold
+  for a month.
+kind: algorithm
+id: RK6
+rank: 6
+family: Trend / momentum
+roles: [allocator, signal, regime_filter]
+inputs: [corporate_actions, multi_asset_closes, ohlcv_daily]
+timeframe: monthly
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:momentum_12_1]
+code: [research.strategies.allocator_library:momentum_12_1, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:momentum_12_1, research.catalog.factors:quantile_weights]
+related: [X3, RK3, RK7, RK14, RK16]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # 12–1 Momentum (Skip-Month)
 
 **Ledger ID RK6** · rank 6 of 14,225 in the

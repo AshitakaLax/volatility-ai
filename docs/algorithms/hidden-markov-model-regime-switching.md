@@ -1,3 +1,31 @@
+---
+name: hidden-markov-model-regime-switching
+title: Hidden Markov Model Regime Switching
+description: >-
+  Infer hidden market states (calm, trending, volatile) from returns or volatility with
+  a hidden Markov model and switch exposure by state. Regime switching has the best
+  out-of-sample support of the regime methods: Kritzman, Page and Turkington forecast
+  regimes out of sample and beat static allocations.
+kind: algorithm
+id: RK102
+rank: 102
+family: Regime / machine learning
+roles: [entry_gate, regime_filter]
+inputs: [realized_volatility, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk102_hmm]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:HmmRegimeGate, research.strategies.regime_models:GaussianHMM, research.strategies.regime_models:GaussianMixture]
+related: [C-R3, V17, N5, RK10]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hidden Markov Model Regime Switching
 
 **Ledger ID RK102** · rank 102 of 14,225 in the

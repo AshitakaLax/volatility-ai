@@ -1,3 +1,31 @@
+---
+name: xgboost-cross-sectional-ranking
+title: XGBoost Cross-Sectional Ranking
+description: >-
+  Train a gradient-boosted tree model (XGBoost, LightGBM) to predict relative returns,
+  or with a ranking loss, and hold the top of the ranking. In the largest academic
+  comparison, trees and neural networks were the best cross-sectional forecasters,
+  through nonlinear interactions of momentum, liquidity and volatility signals.
+kind: algorithm
+id: RK214
+rank: 214
+family: ML / cross-sectional selection
+roles: [allocator]
+inputs: [fundamentals, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:lambdarank]
+code: [research.strategies.allocator_library:lambdarank, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.technical_ml:train_ranker, research.catalog.technical_ml:rank_select, research.catalog.technical_ml:relevance_labels]
+related: [RK291, RK216, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # XGBoost Cross-Sectional Ranking
 
 **Ledger ID RK214** · rank 214 of 14,225 in the

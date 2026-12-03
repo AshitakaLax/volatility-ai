@@ -1,3 +1,30 @@
+---
+name: maximum-diversification-portfolio
+title: Maximum-Diversification Portfolio
+description: >-
+  Choose weights that maximise the diversification ratio: the weighted-average
+  volatility of the assets divided by the portfolio's volatility. The ratio is high when
+  the book holds assets whose risks cancel.
+kind: algorithm
+id: RK66
+rank: 66
+family: Portfolio optimization
+roles: [allocator]
+inputs: [multi_asset_closes, realized_volatility, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:max_diversification]
+code: [research.strategies.allocator_library:max_diversification, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:max_diversification_weights, research.catalog.allocation:diversification_ratio]
+related: [A5, RK56, RK60, RK61]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Maximum-Diversification Portfolio
 
 **Ledger ID RK66** · rank 66 of 14,225 in the

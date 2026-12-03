@@ -1,3 +1,31 @@
+---
+name: distributionally-robust-cvar-allocation
+title: Distributionally Robust CVaR Allocation
+description: >-
+  CVaR optimisation (RK53) trusts the historical scenarios. The distributionally robust
+  version instead minimises the worst-case CVaR over every distribution within a
+  Wasserstein distance ε of the empirical one, a hedge against the sample missing the
+  next crisis.
+kind: algorithm
+id: RK88
+rank: 88
+family: Portfolio optimization / tail risk
+roles: [allocator, risk_overlay]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:dro_cvar]
+code: [research.strategies.allocator_library:dro_cvar, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:cvar_weights]
+related: [RK53, RK97]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Distributionally Robust CVaR Allocation
 
 **Ledger ID RK88** · rank 88 of 14,225 in the

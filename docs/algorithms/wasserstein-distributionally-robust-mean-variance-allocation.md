@@ -1,3 +1,32 @@
+---
+name: wasserstein-distributionally-robust-mean-variance-allocation
+title: Wasserstein Distributionally Robust Mean-Variance Allocation
+description: >-
+  Choose weights that minimise variance under the worst return distribution within a
+  Wasserstein ball around the empirical one. Blanchet, Chen and Zhou show this is
+  empirical variance minimisation plus a regularisation term, with the ball's radius
+  chosen from data; their S&P 500 back-tests compare it with Fama-French and
+  Black-Litterman benchmarks.
+kind: algorithm
+id: RK225
+rank: 225
+family: Robust statistics / Mean-variance optimization
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:wdro_mean_variance]
+code: [research.strategies.allocator_library:wdro_mean_variance, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:wdro_mean_variance]
+related: [RK88, RK233, RK61]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Wasserstein Distributionally Robust Mean-Variance Allocation
 
 **Ledger ID RK225** · rank 225 of 14,225 in the

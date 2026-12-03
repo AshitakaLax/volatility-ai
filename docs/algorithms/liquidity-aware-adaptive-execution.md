@@ -1,3 +1,31 @@
+---
+name: liquidity-aware-adaptive-execution
+title: Liquidity-Aware Adaptive Execution
+description: >-
+  Execution algorithms that adjust aggressiveness and child-order timing to live
+  spreads, depth, volume, volatility and the deadline, trading off market impact against
+  the risk of the price moving before the order completes (Almgren and Chriss's
+  framework).
+kind: algorithm
+id: RK244
+rank: 244
+family: Execution / market microstructure
+roles: [execution]
+inputs: [order_book_l2, quotes_l1, ohlcv_intraday, realized_volatility]
+timeframe: intraday
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [engine.execution.limit_pricing:grid_buy, engine.execution.limit_pricing:marketable_buy]
+related: [RK250, RK251, RK249]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Liquidity-Aware Adaptive Execution
 
 **Ledger ID RK244** · rank 244 of 14,225 in the

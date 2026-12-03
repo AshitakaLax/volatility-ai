@@ -1,3 +1,31 @@
+---
+name: arrival-price-adaptive-limit-vs-market-execution
+title: Arrival-Price Adaptive Limit-vs-Market Execution
+description: >-
+  Decide between a resting limit and a marketable order using how far the price has
+  moved since the order arrived, urgency, volatility and the quantity left, and judge
+  the result by implementation shortfall: the gap between the paper portfolio at the
+  decision price and what was actually filled.
+kind: algorithm
+id: RK250
+rank: 250
+family: Execution / transaction-cost optimization
+roles: [execution, allocator]
+inputs: [order_book_l2, quotes_l1, benchmark_closes, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [engine.execution.limit_pricing:grid_buy, engine.execution.limit_pricing:marketable_buy]
+related: [RK244, RK249]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Arrival-Price Adaptive Limit-vs-Market Execution
 
 **Ledger ID RK250** · rank 250 of 14,225 in the

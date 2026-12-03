@@ -1,3 +1,31 @@
+---
+name: quality-profitability-factor
+title: Quality / Profitability Factor
+description: >-
+  Rank firms by profitability (gross profits, operating profitability, ROE/ROA), margins
+  and balance-sheet strength, and favour the strongest. It is the broad family of which
+  gross profitability (RK13), RMW in the five-factor model (RK9) and the profitability
+  leg of QMJ (RK11) are specific definitions.
+kind: algorithm
+id: RK12
+rank: 12
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [fundamentals, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:operating_profitability]
+code: [research.strategies.allocator_library:operating_profitability, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:operating_profitability, research.catalog.factors:quantile_weights]
+related: [RK9, RK11, RK13]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quality / Profitability Factor
 
 **Ledger ID RK12** · rank 12 of 14,225 in the

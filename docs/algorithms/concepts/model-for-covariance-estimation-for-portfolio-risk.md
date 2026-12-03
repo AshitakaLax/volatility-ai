@@ -1,3 +1,29 @@
+---
+name: model-for-covariance-estimation-for-portfolio-risk
+title: Model for covariance estimation for portfolio risk
+description: >-
+  Estimate the covariance matrix of asset returns for portfolio risk. The established
+  answers are shrinkage (Ledoit and Wolf) for the level and DCC-GARCH (Engle) for time
+  variation; any model must beat them out of sample.
+kind: concept
+rank: 675
+family: Covariance estimation for portfolio risk
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily, macro_releases, fundamentals, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK60, RK61, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for covariance estimation for portfolio risk
 
 **Concept page** · shared by **6** of the 14,225 rows of the

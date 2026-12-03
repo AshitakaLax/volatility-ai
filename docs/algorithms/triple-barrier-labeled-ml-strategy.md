@@ -1,3 +1,30 @@
+---
+name: triple-barrier-labeled-ml-strategy
+title: Triple-Barrier Labeled ML Strategy
+description: >-
+  Label each candidate trade by which barrier it touches first: a profit target, a stop
+  (or lower barrier) or a time limit; then train a classifier on those labels, often as
+  a meta-model deciding whether to take a primary signal's trade and how large.
+kind: algorithm
+id: RK294
+rank: 294
+family: Machine learning / event-based labels
+roles: [entry_gate]
+inputs: [realized_volatility, trained_model, ohlcv_daily]
+timeframe: event
+asset_classes: [fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk294_triple_barrier]
+code: [research.strategies.signal_gates:TripleBarrierGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.ml.barrier_labels:triple_barrier_labels, research.ml.meta_dataset:barrier_outcomes, research.ml.meta_label_sizing:MetaLabelSizing]
+related: [C-ML1, RK213, RK271, V13]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Triple-Barrier Labeled ML Strategy
 
 **Ledger ID RK294** · rank 294 of 14,225 in the

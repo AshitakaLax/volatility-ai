@@ -1,3 +1,31 @@
+---
+name: equal-weight-rebalancing
+title: Equal-Weight Rebalancing
+description: >-
+  Hold assets in equal weights and rebalance periodically. Because estimation error
+  ruins most optimisers, 1/N is the benchmark that more sophisticated rules must beat
+  (DeMiguel et al.), and periodic rebalancing harvests some mean reversion between
+  assets.
+kind: algorithm
+id: RK117
+rank: 117
+family: Portfolio construction
+roles: [allocator, sizer]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [book:equal_weight]
+code: [research.strategies.allocators:equal_weight, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.excluded:rebalanced_mix]
+related: [X5, RK116, RK129]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Equal-Weight Rebalancing
 
 **Ledger ID RK117** · rank 117 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: quality-minus-junk-qmj
+title: Quality Minus Junk (QMJ)
+description: >-
+  Score every stock on profitability, growth, safety and payout, go long the
+  high-quality ("quality") and short the low-quality ("junk"). Asness, Frazzini and
+  Pedersen find high-quality stocks trade at only modestly higher prices yet earn high
+  risk-adjusted returns, in the US and across 24 countries.
+kind: algorithm
+id: RK11
+rank: 11
+family: Equity factor / quality
+roles: [allocator]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.factors:quality_score]
+related: [RK12, RK13, RK58]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Quality Minus Junk (QMJ)
 
 **Ledger ID RK11** · rank 11 of 14,225 in the

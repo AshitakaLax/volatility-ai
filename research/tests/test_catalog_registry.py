@@ -110,7 +110,7 @@ def test_every_ledger_id_in_the_status_file_is_registered():
 def test_every_algorithm_page_is_a_registered_entry():
     """Each page in docs/algorithms/ is the long form of one ledger entry."""
     for page in sorted(PAGES.glob("*.md")):
-        if page.name == "README.md":
+        if page.name in ("README.md", "INDEX.md"):  # INDEX.md: tools/algorithm_index.py
             continue
         m = re.search(rf"\*\*Ledger ID ({ID})\*\*", page.read_text(encoding="utf-8"))
         assert m and m.group(1) in REGISTRY, page.name

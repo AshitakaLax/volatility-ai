@@ -1,3 +1,32 @@
+---
+name: finbert-sentiment-driven-event-arbitrage
+title: FinBERT Sentiment-Driven Event Arbitrage
+description: >-
+  Score the sentiment of news, filings or call transcripts with FinBERT, a BERT model
+  further trained on financial text, and trade the price reaction. FinBERT is a better
+  classifier than dictionaries: it beats the Loughran-McDonald word lists on
+  analyst-report sentences, and it shows conference calls to be more informative than
+  other methods do.
+kind: algorithm
+id: RK311
+rank: 311
+family: NLP / Machine learning / Event-driven
+roles: [entry_gate, relative_value]
+inputs: [sentiment_text, event_calendar, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk311_event_sentiment]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:EventSentimentGate, research.catalog.technical_ml:SentenceClassifier, research.catalog.technical_ml:event_sentiment_trades]
+related: [RK293, V6, RK45]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # FinBERT Sentiment-Driven Event Arbitrage
 
 **Ledger ID RK311** · rank 311 of 14,225 in the

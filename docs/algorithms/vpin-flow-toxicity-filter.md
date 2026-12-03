@@ -1,3 +1,30 @@
+---
+name: vpin-flow-toxicity-filter
+title: VPIN Flow-Toxicity Filter
+description: >-
+  VPIN estimates order-flow toxicity, the risk that liquidity providers are trading with
+  better-informed counterparties, from the imbalance between buy- and sell-classified
+  volume in equal-volume buckets.
+kind: algorithm
+id: RK247
+rank: 247
+family: Market microstructure / risk filter
+roles: [entry_gate, regime_filter]
+inputs: [quotes_l1, trades_tick]
+timeframe: daily
+asset_classes: [futures]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk247_vpin]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:VpinGate, research.strategies.microstructure:vpin]
+related: [C-MM4, RK259, V7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # VPIN Flow-Toxicity Filter
 
 **Ledger ID RK247** · rank 247 of 14,225 in the

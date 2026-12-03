@@ -1,3 +1,30 @@
+---
+name: hierarchical-risk-parity-hrp
+title: Hierarchical Risk Parity (HRP)
+description: >-
+  Cluster assets by correlation into a tree, then split capital down the tree in inverse
+  proportion to each branch's variance. It needs no expected returns and no matrix
+  inversion, so it avoids the instability and concentration of mean-variance optimisers.
+kind: algorithm
+id: RK56
+rank: 56
+family: Portfolio construction
+roles: [allocator]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.hrp:hrp_weights, tools/rotation.py]
+related: [A5, Q13, RK60, RK61]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hierarchical Risk Parity (HRP)
 
 **Ledger ID RK56** · rank 56 of 14,225 in the

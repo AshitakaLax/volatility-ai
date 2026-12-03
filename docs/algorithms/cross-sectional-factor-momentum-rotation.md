@@ -1,3 +1,32 @@
+---
+name: cross-sectional-factor-momentum-rotation
+title: Cross-Sectional Factor Momentum Rotation
+description: >-
+  Rank a fixed set of factor portfolios (value, momentum, quality, low volatility,
+  size…) by trailing return and tilt toward the leaders. The evidence is genuinely
+  mixed: several studies find factor returns positively autocorrelated and factor
+  momentum subsuming industry momentum; another finds the effect concentrated in a
+  quarter of factors and no better than holding the factors long-only.
+kind: algorithm
+id: RK65
+rank: 65
+family: Factor investing / cross-sectional momentum / allocation
+roles: [allocator, signal]
+inputs: [multi_asset_closes, benchmark_closes, ohlcv_daily]
+timeframe: monthly
+asset_classes: [index_etfs, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:factor_momentum]
+code: [research.strategies.allocator_library:factor_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:factor_momentum]
+related: [X3, RK7, RK19]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Cross-Sectional Factor Momentum Rotation
 
 **Ledger ID RK65** · rank 65 of 14,225 in the

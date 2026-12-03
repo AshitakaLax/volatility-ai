@@ -1,3 +1,31 @@
+---
+name: lead-lag-cross-asset-predictive-trading
+title: Lead-Lag Cross-Asset Predictive Trading
+description: >-
+  When one market absorbs news before a related one, the leader's last move forecasts
+  the follower's next. At tick level the effect is well documented: liquid assets lead
+  illiquid ones and index futures lead their stocks, and the leader's past predicts the
+  lagger's next mid-quote move about 60% of the time.
+kind: algorithm
+id: RK204
+rank: 204
+family: Cross-asset / statistical
+roles: [entry_gate, forecaster]
+inputs: [benchmark_closes, multi_asset_closes, quotes_l1]
+timeframe: tick
+asset_classes: [index_etfs, commodity_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk204_lead_lag]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:LeadLagGate, research.catalog.leads:lagged_cross_correlation, research.catalog.leads:hy_lead_lag]
+related: [RK100, RK221, RK257]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Lead-Lag Cross-Asset Predictive Trading
 
 **Ledger ID RK204** · rank 204 of 14,225 in the

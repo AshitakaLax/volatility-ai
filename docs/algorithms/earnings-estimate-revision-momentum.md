@@ -1,3 +1,30 @@
+---
+name: earnings-estimate-revision-momentum
+title: Earnings Estimate Revision Momentum
+description: >-
+  Rank companies by the direction and size of recent revisions to analysts' earnings
+  estimates and hold the improvers. Analysts update slowly, especially after bad news,
+  so revisions trend and prices follow.
+kind: algorithm
+id: RK40
+rank: 40
+family: Fundamental / event momentum
+roles: [allocator, forecaster, signal]
+inputs: [fundamentals, earnings_surprises, corporate_actions, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:estimate_revisions]
+code: [research.strategies.allocator_library:estimate_revisions, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:revision_score]
+related: [RK45, RK6]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Earnings Estimate Revision Momentum
 
 **Ledger ID RK40** · rank 40 of 14,225 in the

@@ -1,3 +1,31 @@
+---
+name: state-filtered-momentum
+title: State-Filtered Momentum
+description: >-
+  Run a momentum strategy only when the market is in a state where momentum has
+  historically paid. The founding result: US stock momentum earned about 0.93% a month
+  after the market had risen over the prior three years and about −0.37% after it had
+  fallen.
+kind: algorithm
+id: RK10
+rank: 10
+family: Factor / regime-aware
+roles: [allocator, regime_filter, signal, entry_gate]
+inputs: [stock_universe, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:state_filtered_momentum]
+code: [research.strategies.allocators:state_filtered_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.natr_regime:calm_by_date, tools/rotation.py]
+related: [X3, N5, V16, RK6, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # State-Filtered Momentum
 
 **Ledger ID RK10** · rank 10 of 14,225 in the

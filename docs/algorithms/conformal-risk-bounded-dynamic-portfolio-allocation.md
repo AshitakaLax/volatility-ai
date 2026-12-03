@@ -1,3 +1,31 @@
+---
+name: conformal-risk-bounded-dynamic-portfolio-allocation
+title: Conformal Risk-Bounded Dynamic Portfolio Allocation
+description: >-
+  Wrap a return-forecasting model in split conformal intervals and scale leverage so the
+  bound on losses holds with a stated probability. Conformal methods give finite-sample
+  coverage under exchangeability; portfolio uses appear in recent preprints (conformal
+  robust optimisation, conformal bandits) without trading evidence.
+kind: algorithm
+id: RK132
+rank: 132
+family: Conformal prediction / Risk management
+roles: [allocator, risk_overlay, forecaster]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [book:conformal_allocation]
+code: [research.strategies.allocators:conformal_allocation, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.position_sizing:conformal_long_size]
+related: [V13, RK127]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal Risk-Bounded Dynamic Portfolio Allocation
 
 **Ledger ID RK132** · rank 132 of 14,225 in the

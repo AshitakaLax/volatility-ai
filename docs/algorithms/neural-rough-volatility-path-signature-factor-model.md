@@ -1,3 +1,30 @@
+---
+name: neural-rough-volatility-path-signature-factor-model
+title: Neural Rough Volatility Path Signature Factor Model
+description: >-
+  Describe each asset's recent path, including its volatility's roughness, by its
+  signature (the iterated integrals of rough path theory) and use those features as
+  factors.
+kind: algorithm
+id: RK328
+rank: 328
+family: Rough path theory / Signature methods / Quantitative equity
+roles: [allocator]
+inputs: [trades_tick, fundamentals, stock_universe, realized_volatility, trained_model, ohlcv_daily]
+timeframe: tick
+asset_classes: [futures, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.cross_section:signature_trading, research.catalog.cross_section:rough_hurst]
+related: [RK342, RK391, RK330]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Neural Rough Volatility Path Signature Factor Model
 
 **Ledger ID RK328** · rank 328 of 14,225 in the

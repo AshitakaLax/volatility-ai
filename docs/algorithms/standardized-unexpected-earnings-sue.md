@@ -1,3 +1,30 @@
+---
+name: standardized-unexpected-earnings-sue
+title: Standardized Unexpected Earnings (SUE)
+description: >-
+  Standardised unexpected earnings: this quarter's EPS minus a forecast (the same
+  quarter a year ago, or the analyst consensus), divided by the standard deviation of
+  past surprises.
+kind: algorithm
+id: RK207
+rank: 207
+family: Factor / event-driven
+roles: [allocator]
+inputs: [fundamentals, earnings_surprises, corporate_actions, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:standardized_unexpected_earnings]
+code: [research.strategies.allocator_library:standardized_unexpected_earnings, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:sue]
+related: [RK45, RK40, V6]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Standardized Unexpected Earnings (SUE)
 
 **Ledger ID RK207** · rank 207 of 14,225 in the

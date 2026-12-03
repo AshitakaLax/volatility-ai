@@ -1,3 +1,29 @@
+---
+name: generative-moment-matching-network-gmmn-portfolio-simulator
+title: Generative Moment Matching Network (GMMN) Portfolio Simulator
+description: >-
+  A generative moment matching network maps uniform noise to samples by minimising the
+  maximum mean discrepancy to the data, a simpler objective than a GAN's.
+kind: algorithm
+id: RK373
+rank: 373
+family: Generative Machine Learning / Portfolio Stress Testing
+roles: [allocator, forecaster]
+inputs: [ohlcv_intraday, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:gmmn_scenarios]
+code: [research.strategies.allocator_library:gmmn_scenarios, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.generative:GMMN, research.catalog.generative:mmd2, research.catalog.generative:expected_shortfall]
+related: [RK349, RK200, RK53]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Moment Matching Network (GMMN) Portfolio Simulator
 
 **Ledger ID RK373** · rank 373 of 14,225 in the

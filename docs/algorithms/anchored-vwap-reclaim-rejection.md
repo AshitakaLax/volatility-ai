@@ -1,3 +1,30 @@
+---
+name: anchored-vwap-reclaim-rejection
+title: Anchored VWAP Reclaim / Rejection
+description: >-
+  VWAP anchored at an event (an earnings release, a swing low, the open) is the average
+  price paid by everyone who traded since. Price reclaiming it says the buyers since the
+  event are back in profit; rejection says the opposite.
+kind: algorithm
+id: RK208
+rank: 208
+family: Intraday price/volume
+roles: [entry_gate]
+inputs: [ohlcv_intraday, event_calendar, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk208_avwap]
+code: [research.strategies.signal_gates:AnchoredVwapGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.intraday_gates:session_vwap, research.strategies.intraday_gates:VwapGate]
+related: [C-MS3, C-M1, RK79]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Anchored VWAP Reclaim / Rejection
 
 **Ledger ID RK208** · rank 208 of 14,225 in the

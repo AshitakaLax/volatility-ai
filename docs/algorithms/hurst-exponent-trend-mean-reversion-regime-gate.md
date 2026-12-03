@@ -1,3 +1,31 @@
+---
+name: hurst-exponent-trend-mean-reversion-regime-gate
+title: Hurst-Exponent Trend / Mean-Reversion Regime Gate
+description: >-
+  Estimate the Hurst exponent on a rolling window and allow trend signals when it is
+  above 0.5 and mean-reversion signals when below. The idea is sound in principle, but
+  Hurst estimates on a few hundred bars have standard errors comparable to the distance
+  from 0.5, and the only trading study found is a student working paper.
+kind: algorithm
+id: RK103
+rank: 103
+family: Regime filter
+roles: [entry_gate, regime_filter, signal]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk103_hurst_regime]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:HurstRegimeGate, research.strategies.mean_reversion:hurst_exponent, research.strategies.mean_reversion:variance_ratio]
+related: [C-MR4, RK202, RK297]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hurst-Exponent Trend / Mean-Reversion Regime Gate
 
 **Ledger ID RK103** · rank 103 of 14,225 in the

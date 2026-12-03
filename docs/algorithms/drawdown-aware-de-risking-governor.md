@@ -1,3 +1,31 @@
+---
+name: drawdown-aware-de-risking-governor
+title: Drawdown-Aware De-Risking Governor
+description: >-
+  Cut risk as the book's drawdown from its peak deepens, by steps or continuously, and
+  restore it by pre-set rules. The theory is Grossman and Zhou's: to never lose more
+  than a fixed fraction of the peak, hold risky assets in proportion to the cushion
+  above the drawdown floor.
+kind: algorithm
+id: RK23
+rank: 23
+family: Risk management
+roles: [risk_overlay]
+inputs: [realized_volatility, portfolio_state]
+timeframe: daily
+asset_classes: [leveraged_etfs]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.position_sizing:DrawdownLadder, research.catalog.leads:cppi_path, research.catalog.leads:grossman_zhou_multiplier]
+related: [V11, S3, RK22]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Drawdown-Aware De-Risking Governor
 
 **Ledger ID RK23** · rank 23 of 14,225 in the

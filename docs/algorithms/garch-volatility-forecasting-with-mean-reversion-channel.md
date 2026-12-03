@@ -1,3 +1,30 @@
+---
+name: garch-volatility-forecasting-with-mean-reversion-channel
+title: GARCH Volatility Forecasting with Mean-Reversion Channel
+description: >-
+  Fit GARCH(1,1) to returns and use its volatility forecast to widen or narrow
+  mean-reversion bands. Hansen and Lunde found little consistently beats GARCH(1,1) as a
+  volatility forecaster (with leverage-effect models better for stocks).
+kind: algorithm
+id: RK195
+rank: 195
+family: Econometric / Volatility modeling
+roles: [sizer, forecaster, signal]
+inputs: [options_chain, realized_volatility, ohlcv_daily]
+timeframe: tick
+asset_classes: [options, individual_stocks]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [rk195_garch]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:GarchSizer, research.catalog.econometrics:garch11_fit, research.catalog.econometrics:garch11_forecast]
+related: [C-G2, S4, RK94]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # GARCH Volatility Forecasting with Mean-Reversion Channel
 
 **Ledger ID RK195** · rank 195 of 14,225 in the

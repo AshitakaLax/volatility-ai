@@ -1,3 +1,30 @@
+---
+name: inverse-volatility-allocation
+title: Inverse-Volatility Allocation
+description: >-
+  Weight assets inversely to their volatility so each carries similar risk. Across
+  assets it is the simplest risk-parity rule; for a single asset it is volatility
+  targeting, which has good evidence for equities (RK2) and is wired on the grid.
+kind: algorithm
+id: RK129
+rank: 129
+family: Portfolio construction / risk scaling
+roles: [allocator, sizer]
+inputs: [realized_volatility, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [inverse_etfs, index_etfs, bond_etfs, commodity_etfs]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: [book:inverse_volatility]
+code: [research.strategies.allocators:inverse_volatility, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.hrp:hrp_weights]
+related: [S4, A5, RK2, RK117]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Inverse-Volatility Allocation
 
 **Ledger ID RK129** · rank 129 of 14,225 in the

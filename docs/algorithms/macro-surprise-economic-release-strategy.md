@@ -1,3 +1,30 @@
+---
+name: macro-surprise-economic-release-strategy
+title: Macro Surprise / Economic Release Strategy
+description: >-
+  Trade rates, FX or equity-index futures in the seconds and minutes after a scheduled
+  release when the number differs from consensus. That reaction is a speed game for
+  institutional desks.
+kind: algorithm
+id: RK211
+rank: 211
+family: Macro / event-driven
+roles: [signal]
+inputs: [quotes_l1, ohlcv_intraday, macro_releases, event_calendar]
+timeframe: intraday
+asset_classes: [fx, index_etfs, bond_etfs, commodity_etfs]
+project_fit: in_use
+implemented: partial
+strategy_ids: []
+code: [research.strategies.high_frequency_sizing:HighFrequencyLocalReferenceSizing]
+related: [V6, RK45]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Macro Surprise / Economic Release Strategy
 
 **Ledger ID RK211** · rank 211 of 14,225 in the

@@ -1,3 +1,29 @@
+---
+name: shareholder-yield-factor
+title: Shareholder Yield Factor
+description: >-
+  Rank firms by everything they return to shareholders (dividends plus net buybacks, and
+  in some versions debt paydown) relative to market value, and buy the highest.
+kind: algorithm
+id: RK27
+rank: 27
+family: Equity factor / capital return
+roles: [allocator]
+inputs: [fundamentals, filings_events, dividends, corporate_actions]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:shareholder_yield]
+code: [research.strategies.allocator_library:shareholder_yield, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:shareholder_yield]
+related: [RK35, RK52]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Shareholder Yield Factor
 
 **Ledger ID RK27** · rank 27 of 14,225 in the

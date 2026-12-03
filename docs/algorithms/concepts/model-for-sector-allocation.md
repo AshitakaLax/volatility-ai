@@ -1,3 +1,29 @@
+---
+name: model-for-sector-allocation
+title: Model for sector allocation
+description: >-
+  Allocate across sector ETFs by forecast returns or risk. The best-documented signal is
+  industry momentum: buying past winning industries and selling losers was highly
+  profitable, and it explains much of individual-stock momentum.
+kind: concept
+rank: 587
+family: Sector allocation
+roles: [allocator]
+inputs: [multi_asset_closes, stock_universe, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, individual_stocks, stock_universe, index_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [X3, RK7, RK3, A5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for sector allocation
 
 **Concept page** · shared by **13** of the 14,225 rows of the

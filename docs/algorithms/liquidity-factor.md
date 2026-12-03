@@ -1,3 +1,32 @@
+---
+name: liquidity-factor
+title: Liquidity Factor
+description: >-
+  Two different ideas share the name. The level version: illiquid stocks earn a premium
+  for being costly to trade (Amihud 2002). The risk version: stocks whose returns fall
+  when market-wide liquidity dries up earn a premium for that exposure (Pástor &
+  Stambaugh 2003: 7.5% a year between high and low sensitivity, 1966–1999, after market,
+  size, value and momentum).
+kind: algorithm
+id: RK59
+rank: 59
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [quotes_l1, fundamentals, shorting_data, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [research.strategies.microstructure:amihud_illiquidity, research.strategies.microstructure:kyle_lambda]
+related: [C-MS5, RK58]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Liquidity Factor
 
 **Ledger ID RK59** · rank 59 of 14,225 in the

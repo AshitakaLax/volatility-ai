@@ -1,3 +1,30 @@
+---
+name: order-book-imbalance-signal
+title: Order-Book Imbalance Signal
+description: >-
+  Order-book imbalance compares resting buy and sell volume near the mid, often over
+  several levels and standardised against its own recent history; a positive imbalance
+  predicts an upward mid move over the next ticks.
+kind: algorithm
+id: RK322
+rank: 322
+family: Market microstructure / alpha
+roles: [signal]
+inputs: [order_book_l2]
+timeframe: tick
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.strategies.microstructure:depth_imbalance]
+related: [RK306, C-MS2, C-MS1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Order-Book Imbalance Signal
 
 **Ledger ID RK322** · rank 322 of 14,225 in the

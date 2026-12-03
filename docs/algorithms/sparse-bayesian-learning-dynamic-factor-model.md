@@ -1,3 +1,32 @@
+---
+name: sparse-bayesian-learning-dynamic-factor-model
+title: Sparse Bayesian Learning Dynamic Factor Model
+description: >-
+  Put sparsity priors (automatic relevance determination) on a dynamic factor model so
+  that irrelevant factors shrink to zero and only active ones remain. The strongest
+  related evidence is Bayesian: averaging over 2.25 quadrillion candidate factor models
+  produced a stochastic discount factor that beat existing models in and out of sample,
+  and showed which factors are weakly identified.
+kind: algorithm
+id: RK218
+rank: 218
+family: Bayesian statistics / Systematic equity
+roles: [allocator]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:sparse_bayesian_factor]
+code: [research.strategies.allocator_library:sparse_bayesian_factor, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:ard_factor_loadings, research.catalog.allocation:dynamic_ard_loadings]
+related: [RK9, RK205]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Sparse Bayesian Learning Dynamic Factor Model
 
 **Ledger ID RK218** · rank 218 of 14,225 in the

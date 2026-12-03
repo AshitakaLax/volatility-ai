@@ -1,3 +1,29 @@
+---
+name: hawkes-jump-diffusion-multivariate-event-detection
+title: Hawkes-Jump Diffusion Multivariate Event Detection
+description: >-
+  Model returns as diffusion plus jumps whose arrival rate is a Hawkes process: each
+  jump raises the chance of more, in the same market and in others.
+kind: algorithm
+id: RK314
+rank: 314
+family: Point process / Event-driven microstructure
+roles: [entry_gate]
+inputs: [order_book_l2, quotes_l1, trades_tick]
+timeframe: tick
+asset_classes: [stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk314_hawkes_jumps]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:JumpIntensityGate, research.catalog.point_processes:detect_jumps, research.catalog.point_processes:mutually_exciting_jump_intensity, research.catalog.point_processes:fit_jump_excitation]
+related: [RK248, RK277, RK333]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Hawkes-Jump Diffusion Multivariate Event Detection
 
 **Ledger ID RK314** · rank 314 of 14,225 in the

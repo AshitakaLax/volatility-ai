@@ -1,3 +1,30 @@
+---
+name: robust-approach-to-factor-risk-parity-allocation
+title: Robust approach to factor risk-parity allocation
+description: >-
+  Equalise factor risk contributions using robust estimates of the factor covariance, so
+  outliers and estimation error matter less. Robust estimators make minimum-variance
+  portfolios less sensitive to the return distribution (DeMiguel and Nogales); I found
+  no study of robust factor risk parity specifically.
+kind: concept
+rank: 428
+family: Factor risk-parity allocation
+roles: [allocator]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes, stock_universe, rates_curve, dividends]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK61, A5, RK60]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Robust approach to factor risk-parity allocation
 
 **Concept page** · shared by **18** of the 14,225 rows of the

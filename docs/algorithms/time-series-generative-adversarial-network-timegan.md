@@ -1,3 +1,30 @@
+---
+name: time-series-generative-adversarial-network-timegan
+title: Time-Series Generative Adversarial Network (TimeGAN)
+description: >-
+  TimeGAN generates realistic multivariate time series by training an embedding and
+  recovery network, a supervised next-step loss in the latent space, and an adversarial
+  loss together, so the generated series keep their step-to-step dynamics.
+kind: algorithm
+id: RK349
+rank: 349
+family: Generative machine learning / Data augmentation
+roles: [allocator, forecaster]
+inputs: [options_chain, macro_releases, realized_volatility]
+timeframe: daily
+asset_classes: [futures]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:timegan_scenarios]
+code: [research.strategies.allocator_library:timegan_scenarios, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.generative:TimeGAN]
+related: [RK200, RK373, RK378]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Time-Series Generative Adversarial Network (TimeGAN)
 
 **Ledger ID RK349** · rank 349 of 14,225 in the

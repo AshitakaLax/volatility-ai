@@ -1,3 +1,29 @@
+---
+name: adaptive-approach-to-tail-risk-hedging-and-allocation
+title: Adaptive approach to tail-risk hedging and allocation
+description: >-
+  Estimate stress or extreme-loss risk and shift into defensive assets or hedges to cut
+  downside. The adaptive version lets its parameters or thresholds move with recent
+  data.
+kind: concept
+rank: 3659
+family: Tail-risk hedging and allocation
+roles: [risk_overlay, allocator]
+inputs: [rates_curve, macro_releases, dividends]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: in_use
+implemented: "no"
+strategy_ids: []
+code: []
+related: [V17, N5, V11, V18, X5, X8, RK22, RK130]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adaptive approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **1** of the 14,225 rows of the

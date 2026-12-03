@@ -1,3 +1,32 @@
+---
+name: ornstein-uhlenbeck-spread-trading
+title: Ornstein–Uhlenbeck Spread Trading
+description: >-
+  Model a spread as an Ornstein–Uhlenbeck process (it is pulled back toward a long-run
+  mean at speed κ, with noise σ). Estimate the parameters, then set entry and exit bands
+  from them: as a z-score of the equilibrium spread (Avellaneda–Lee's s-score), or as
+  the band that maximises expected return or Sharpe per unit time (Bertram's
+  first-passage solution).
+kind: algorithm
+id: RK75
+rank: 75
+family: Statistical arbitrage
+roles: [relative_value]
+inputs: [risk_free_rate, realized_volatility]
+timeframe: daily
+asset_classes: [index_etfs, commodity_etfs, futures, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.strategies.mean_reversion:s_score, research.strategies.mean_reversion:half_life]
+related: [C-MR2, C-MR4, RK33, RK73]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Ornstein–Uhlenbeck Spread Trading
 
 **Ledger ID RK75** · rank 75 of 14,225 in the

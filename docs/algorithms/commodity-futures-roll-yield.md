@@ -1,3 +1,30 @@
+---
+name: commodity-futures-roll-yield
+title: Commodity Futures Roll Yield
+description: >-
+  Rank commodity futures by the slope of their curve and hold those in backwardation
+  (rolling into a cheaper contract earns a positive roll yield), avoiding or shorting
+  those in steep contango.
+kind: algorithm
+id: RK32
+rank: 32
+family: Carry / macro
+roles: [signal]
+inputs: [futures_curve]
+timeframe: daily
+asset_classes: [commodity_etfs, futures]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:roll_yield, research.catalog.carry_rates:basis_factor]
+related: [RK8, RK42, RK4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Commodity Futures Roll Yield
 
 **Ledger ID RK32** · rank 32 of 14,225 in the

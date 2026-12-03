@@ -1,3 +1,31 @@
+---
+name: dual-moving-average-crossover
+title: Dual Moving Average Crossover
+description: >-
+  Long while a short moving average is above a long one (50/200 is the "golden cross"),
+  flat or short below. It is the oldest systematic trend rule and, in general form, the
+  same family as time-series momentum (Levine & Pedersen 2016: moving-average crossovers
+  and TSMOM are equivalent representations).
+kind: algorithm
+id: RK62
+rank: 62
+family: Trend / momentum
+roles: [entry_gate, signal, regime_filter]
+inputs: [dividends, corporate_actions, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk62_ma_cross]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:MovingAverageCrossGate, research.catalog.je_suis_tm:macd_crossover, research.strategies.tactical_allocation:faber_targets]
+related: [Q1, C-E2, V16, RK17, RK46, RK64]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dual Moving Average Crossover
 
 **Ledger ID RK62** · rank 62 of 14,225 in the

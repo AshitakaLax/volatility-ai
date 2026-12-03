@@ -1,3 +1,30 @@
+---
+name: volatility-targeting-risk-scaling
+title: Volatility Targeting / Risk Scaling
+description: >-
+  Scale exposure so the book's expected volatility stays near a target: more exposure
+  when markets are calm, less when they are wild. It is the scaling half of
+  volatility-scaled trend following (RK2), used on its own.
+kind: algorithm
+id: RK22
+rank: 22
+family: Risk management
+roles: [sizer, risk_overlay]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [leveraged_etfs, index_etfs, futures, individual_stocks, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.gated_local_reference_sizing:GatedLocalReferenceSizing, research.strategies.volatility_estimators:SessionVolatility]
+related: [S4, S3, V18, V7, RK2, RK54]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Volatility Targeting / Risk Scaling
 
 **Ledger ID RK22** · rank 22 of 14,225 in the

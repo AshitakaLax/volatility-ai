@@ -1,3 +1,31 @@
+---
+name: 10-month-moving-average-risk-filter
+title: 10-Month Moving-Average Risk Filter
+description: >-
+  Hold an asset while its month-end price is above its 10-month moving average; hold
+  cash otherwise. Mebane Faber's version of this rule gave "equity-like returns with
+  bond-like volatility and drawdown" over a century of US stocks and from 1973 across
+  asset classes.
+kind: algorithm
+id: RK17
+rank: 17
+family: Trend / risk filter
+roles: [regime_filter, signal, entry_gate]
+inputs: [ohlcv_daily]
+timeframe: monthly
+asset_classes: [leveraged_etfs, index_etfs, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.trend_regimes:sma_risk_on, research.strategies.tactical_allocation:faber_targets]
+related: [V16, C-E2, RK1, RK62]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # 10-Month Moving-Average Risk Filter
 
 **Ledger ID RK17** · rank 17 of 14,225 in the

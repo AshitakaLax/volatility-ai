@@ -1,3 +1,31 @@
+---
+name: sector-momentum-rotation
+title: Sector Momentum Rotation
+description: >-
+  Rank the eleven sector ETFs by trailing return and hold the strongest one or few,
+  rebalancing monthly. It is the retail-friendly form of industry momentum, which
+  Moskowitz & Grinblatt found accounts for much of individual-stock momentum and
+  survives controls for size, value and stock momentum.
+kind: algorithm
+id: RK19
+rank: 19
+family: Trend / allocation
+roles: [signal, regime_filter, allocator]
+inputs: [multi_asset_closes, event_calendar, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.allocators:cross_sectional_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, tools/rotation.py]
+related: [X3, RK3, RK7, RK10]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Sector Momentum Rotation
 
 **Ledger ID RK19** · rank 19 of 14,225 in the

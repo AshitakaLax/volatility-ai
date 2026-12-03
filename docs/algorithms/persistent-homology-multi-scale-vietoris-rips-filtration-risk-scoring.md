@@ -1,3 +1,30 @@
+---
+name: persistent-homology-multi-scale-vietoris-rips-filtration-risk-scoring
+title: Persistent Homology Multi-Scale Vietoris-Rips Filtration Risk Scoring
+description: >-
+  Turn multi-scale Vietoris–Rips filtrations of rolling correlation matrices into a
+  single fragility score. The core evidence is Gidea and Katz (2018): landscape norms of
+  four US indices' returns grew before the dot-com and Lehman crashes.
+kind: algorithm
+id: RK268
+rank: 268
+family: Topological data analysis / Risk management
+roles: [entry_gate, risk_overlay]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk268_tda_rips]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RipsScoreGate, research.catalog.topology:multiscale_rips_score, research.catalog.topology:rips_persistence]
+related: [RK254, RK255, RK262, RK269]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Persistent Homology Multi-Scale Vietoris-Rips Filtration Risk Scoring
 
 **Ledger ID RK268** · rank 268 of 14,225 in the

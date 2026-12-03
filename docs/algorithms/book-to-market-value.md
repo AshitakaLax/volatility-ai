@@ -1,3 +1,29 @@
+---
+name: book-to-market-value
+title: Book-to-Market Value
+description: >-
+  Buy stocks with high book equity relative to market value (cheap), avoid or short the
+  expensive. HML, the value factor, is one of the founding factors of empirical finance.
+kind: algorithm
+id: RK48
+rank: 48
+family: Factor / systematic equity
+roles: [allocator, signal]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:book_to_market]
+code: [research.strategies.allocator_library:book_to_market, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:two_by_three_factor, research.catalog.factors:quantile_weights]
+related: [RK5, RK9, RK31, RK57]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Book-to-Market Value
 
 **Ledger ID RK48** · rank 48 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: rsi-oversold-overbought-reversion
+title: RSI Oversold/Overbought Reversion
+description: >-
+  Buy when RSI drops below a low threshold and recovers; sell or exit at a high
+  threshold. On its own the evidence is the technical-analysis literature's: mixed in
+  stocks and prone to data snooping (Park and Irwin).
+kind: algorithm
+id: RK160
+rank: 160
+family: Mean reversion
+roles: [signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.strategies.size_calculators:RsiMomentumSizing, research.catalog.je_suis_tm:rsi_overbought_oversold]
+related: [V3, Q10, RK146]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # RSI Oversold/Overbought Reversion
 
 **Ledger ID RK160** · rank 160 of 14,225 in the

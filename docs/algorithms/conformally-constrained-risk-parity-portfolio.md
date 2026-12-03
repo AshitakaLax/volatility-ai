@@ -1,3 +1,30 @@
+---
+name: conformally-constrained-risk-parity-portfolio
+title: Conformally Constrained Risk Parity Portfolio
+description: >-
+  Take an equal-risk-contribution portfolio (RK61) and add a constraint that a conformal
+  prediction interval for the portfolio's loss stays below a limit, so the tail bound
+  holds without assuming a distribution.
+kind: algorithm
+id: RK99
+rank: 99
+family: Conformal prediction / Portfolio construction
+roles: [allocator, forecaster]
+inputs: [multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:conformal_risk_parity]
+code: [research.strategies.allocators:conformal_risk_parity, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.strategies.position_sizing:split_conformal_interval, research.strategies.position_sizing:conformal_long_size]
+related: [RK61, A5, V13, S5]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformally Constrained Risk Parity Portfolio
 
 **Ledger ID RK99** · rank 99 of 14,225 in the

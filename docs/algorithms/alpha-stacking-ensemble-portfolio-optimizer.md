@@ -1,3 +1,31 @@
+---
+name: alpha-stacking-ensemble-portfolio-optimizer
+title: Alpha Stacking / Ensemble Portfolio Optimizer
+description: >-
+  Combine several alpha forecasts or strategy return streams with validation-based
+  weights or a stacking model. Combination is among the most robust results in
+  forecasting: Rapach, Strauss and Zhou's combined equity-premium forecasts beat the
+  historical mean out of sample when single predictors did not.
+kind: algorithm
+id: RK144
+rank: 144
+family: Portfolio construction / ensemble
+roles: [allocator]
+inputs: [corporate_actions, multi_asset_closes, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [book:alpha_stacking]
+code: [research.strategies.allocators:alpha_stacking, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.forecasting:stack_forecasts]
+related: [C-RJ4, RK127]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Alpha Stacking / Ensemble Portfolio Optimizer
 
 **Ledger ID RK144** · rank 144 of 14,225 in the

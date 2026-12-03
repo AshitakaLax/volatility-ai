@@ -1,3 +1,31 @@
+---
+name: closed-end-fund-discount-reversion
+title: Closed-End Fund Discount Reversion
+description: >-
+  Closed-end funds trade on exchanges at prices that can sit well below (or above) the
+  value of their holdings, and the discount mean-reverts. Buy funds at unusually wide
+  discounts and hold them for the narrowing (optionally hedging the holdings' asset
+  class or waiting for catalysts such as tender offers and activists).
+kind: algorithm
+id: RK82
+rank: 82
+family: Relative value / fund discounts
+roles: [allocator, relative_value, signal]
+inputs: [fund_nav, filings_events, ohlcv_daily]
+timeframe: event
+asset_classes: [index_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:cef_discount]
+code: [research.strategies.allocator_library:cef_discount, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.stat_arb:cef_discount, research.catalog.stat_arb:cef_positions]
+related: [RK24]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Closed-End Fund Discount Reversion
 
 **Ledger ID RK82** · rank 82 of 14,225 in the

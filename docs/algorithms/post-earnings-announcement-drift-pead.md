@@ -1,3 +1,30 @@
+---
+name: post-earnings-announcement-drift-pead
+title: Post-Earnings Announcement Drift (PEAD)
+description: >-
+  After an earnings surprise, prices keep moving in the surprise's direction for weeks.
+  Buy after large positive standardised surprises and sell (or short) after negative
+  ones.
+kind: algorithm
+id: RK45
+rank: 45
+family: Event-driven / earnings
+roles: [allocator, signal]
+inputs: [fundamentals, earnings_surprises, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:earnings_drift]
+code: [research.strategies.allocator_library:earnings_drift, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:sue, research.catalog.factors:event_drift_trades]
+related: [V6, RK40]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Post-Earnings Announcement Drift (PEAD)
 
 **Ledger ID RK45** · rank 45 of 14,225 in the

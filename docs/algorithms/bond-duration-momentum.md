@@ -1,3 +1,30 @@
+---
+name: bond-duration-momentum
+title: Bond Duration Momentum
+description: >-
+  Go long duration (bond futures, or a long-dated Treasury fund) when bonds' own
+  trailing return is positive and short or flat when it is negative, usually
+  volatility-scaled.
+kind: algorithm
+id: RK20
+rank: 20
+family: Fixed income / trend
+roles: [signal, regime_filter]
+inputs: [risk_free_rate, rates_curve, realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [bond_etfs, futures, index_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.carry_rates:duration_momentum]
+related: [X5, X2, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bond Duration Momentum
 
 **Ledger ID RK20** · rank 20 of 14,225 in the

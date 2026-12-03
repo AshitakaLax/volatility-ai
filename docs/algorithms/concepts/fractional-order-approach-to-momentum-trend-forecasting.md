@@ -1,3 +1,30 @@
+---
+name: fractional-order-approach-to-momentum-trend-forecasting
+title: Fractional-order approach to momentum/trend forecasting
+description: >-
+  Model long memory with fractional differencing or Hurst exponents and forecast the
+  persistence of trends. Evidence for long memory in stock returns is weak once
+  short-range dependence is accounted for (Lo 1991); the Hurst estimator exists here as
+  a diagnostic (C-MR4, RK297).
+kind: concept
+rank: 679
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, multi_asset_closes, macro_releases, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK202, RK297, RK300, C-MR4]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Fractional-order approach to momentum/trend forecasting
 
 **Concept page** · shared by **78** of the 14,225 rows of the

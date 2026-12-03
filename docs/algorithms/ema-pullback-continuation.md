@@ -1,3 +1,30 @@
+---
+name: ema-pullback-continuation
+title: EMA Pullback Continuation
+description: >-
+  In an established uptrend, buy a pullback toward a short or medium exponential moving
+  average once price resumes upward. It is a practitioner rule with no academic test
+  found.
+kind: algorithm
+id: RK115
+rank: 115
+family: Trend / pullback
+roles: [entry_gate, signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk115_ema_pullback]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:EmaPullbackGate, research.strategies.entry_gates]
+related: [V5, X1, RK17]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # EMA Pullback Continuation
 
 **Ledger ID RK115** · rank 115 of 14,225 in the

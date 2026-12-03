@@ -1,3 +1,30 @@
+---
+name: supertrend-atr-band-trend-following
+title: Supertrend ATR-Band Trend Following
+description: >-
+  Draw a band at the bar's midpoint plus and minus a multiple of ATR (commonly 3 ×
+  ATR(10)); the band ratchets with price, and the trend flips when the close crosses the
+  active band.
+kind: algorithm
+id: RK44
+rank: 44
+family: Trend / technical
+roles: [entry_gate, signal, regime_filter]
+inputs: [realized_volatility, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk44_supertrend]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:SupertrendGate, research.catalog.technical_ml:supertrend, research.catalog.technical_ml:atr]
+related: [RK70, RK38, V15]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Supertrend ATR-Band Trend Following
 
 **Ledger ID RK44** · rank 44 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: microprice-queue-imbalance-signal
+title: Microprice / Queue-Imbalance Signal
+description: >-
+  The micro-price adjusts the mid-price toward the side with less queued size, because a
+  thin queue is more likely to be depleted next. Its simplest form weights each quote by
+  the opposite side's size.
+kind: algorithm
+id: RK306
+rank: 306
+family: Market microstructure / alpha
+roles: [signal]
+inputs: [order_book_l2, quotes_l1, ohlcv_daily]
+timeframe: daily
+asset_classes: [crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.strategies.microstructure:micro_price, research.strategies.microstructure:depth_imbalance]
+related: [RK322, C-MS2, C-MS1, C-MM3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Microprice / Queue-Imbalance Signal
 
 **Ledger ID RK306** · rank 306 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: generative-score-based-diffusion-macro-factor-synthesizer
+title: Generative Score-Based Diffusion Macro Factor Synthesizer
+description: >-
+  Generate joint scenarios of macro factors with a score-based diffusion model for
+  stress testing. Diffusion models with an explicit factor structure have recent theory
+  for high-dimensional returns; I found no macro-factor application.
+kind: algorithm
+id: RK395
+rank: 395
+family: Generative AI / Diffusion models / Macroeconomic factor modeling
+roles: [allocator, forecaster]
+inputs: [rates_curve, macro_releases]
+timeframe: daily
+asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:factor_diffusion_scenarios]
+code: [research.strategies.allocator_library:factor_diffusion_scenarios, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.generative:FactorDiffusion, research.catalog.generative:DDPM]
+related: [RK200, RK399]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Generative Score-Based Diffusion Macro Factor Synthesizer
 
 **Ledger ID RK395** · rank 395 of 14,225 in the

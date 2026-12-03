@@ -1,3 +1,31 @@
+---
+name: bollinger-band-mean-reversion
+title: Bollinger Band Mean Reversion
+description: >-
+  Fade excursions outside volatility bands expecting a return toward the moving average.
+  Lento, Gradojevic and Wright found the conventional Bollinger rule did not beat buy
+  and hold after costs, while the contrarian reading (the mean-reversion form) improved
+  results.
+kind: algorithm
+id: RK161
+rank: 161
+family: Mean reversion
+roles: [entry_gate, signal]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk161_bollinger]
+code: [research.strategies.signal_gates:BandReversionGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.entry_gates:BollingerWGate, research.catalog.je_suis_tm:bollinger_w_trades]
+related: [Q9, X4, RK147]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bollinger Band Mean Reversion
 
 **Ledger ID RK161** · rank 161 of 14,225 in the

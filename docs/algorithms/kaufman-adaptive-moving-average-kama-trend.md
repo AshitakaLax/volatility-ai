@@ -1,3 +1,31 @@
+---
+name: kaufman-adaptive-moving-average-kama-trend
+title: Kaufman Adaptive Moving Average (KAMA) Trend
+description: >-
+  KAMA speeds up when price moves efficiently in one direction and slows in noise, using
+  Kaufman's efficiency ratio. It is a sensible smoother, but the one comparison found
+  says adaptive and simple averages win in different market conditions, and no reliable
+  published hit rate exists.
+kind: algorithm
+id: RK112
+rank: 112
+family: Adaptive trend
+roles: [entry_gate, signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [rk112_kama]
+code: [research.strategies.signal_gates:KamaTrendGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.indicator_library]
+related: [V15, RK17]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Kaufman Adaptive Moving Average (KAMA) Trend
 
 **Ledger ID RK112** · rank 112 of 14,225 in the

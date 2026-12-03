@@ -125,4 +125,7 @@ docker compose up -d --build                    # web (UI+engine, 127.0.0.1:8000
   `Run_Instructions` (a walkthrough whose code blocks the tests execute), `sweeps.md`,
   `ml_plan.md` and `daily_risk_report_plan.md` (the nightly LLM risk report as the next
   session's buy-side risk overlay; advisory, as no lever passed its gate)
+- `docs/algorithms/INDEX.md` — every algorithm page's YAML frontmatter (roles, inputs, asset classes,
+  fit, influence tier) in one table; query it with `tools/algorithm_index.py query`. To research,
+  document, screen or rank an algorithm, use the `algo-research` skill (`.claude/skills/algo-research/`)
 - `docs/history/` — the web UI build's implementation ledger, kept for its architectural decisions

@@ -1,3 +1,30 @@
+---
+name: small-cap-size-premium
+title: Small-Cap Size Premium
+description: >-
+  Tilt toward smaller companies. Banz (1981) found small US stocks earned more than
+  large ones beyond what beta explained; the premium then weakened for decades after its
+  discovery.
+kind: algorithm
+id: RK58
+rank: 58
+family: Factor / systematic equity
+roles: [allocator]
+inputs: [fundamentals, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:small_cap_quality]
+code: [research.strategies.allocator_library:small_cap_quality, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:size_with_quality]
+related: [RK11, RK9]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Small-Cap Size Premium
 
 **Ledger ID RK58** · rank 58 of 14,225 in the

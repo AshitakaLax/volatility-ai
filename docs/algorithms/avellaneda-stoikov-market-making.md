@@ -1,3 +1,30 @@
+---
+name: avellaneda-stoikov-market-making
+title: Avellaneda–Stoikov Market Making
+description: >-
+  The standard market-making model: quote around a reservation price that sits below mid
+  when long and above when short, with a spread set by risk aversion, volatility, time
+  left and how quickly fill probability decays with distance.
+kind: algorithm
+id: RK274
+rank: 274
+family: Market making
+roles: [entry_level, market_making]
+inputs: [order_book_l2, realized_volatility, portfolio_state]
+timeframe: tick
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: [rk274_avellaneda_stoikov]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:AvellanedaStoikovLevel, research.strategies.inventory_control:as_quotes, research.strategies.inventory_control:as_reservation_price]
+related: [C-MM1, RK246, RK245, C-G2]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Avellaneda–Stoikov Market Making
 
 **Ledger ID RK274** · rank 274 of 14,225 in the

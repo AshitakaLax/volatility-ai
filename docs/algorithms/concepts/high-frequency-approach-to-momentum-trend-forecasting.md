@@ -1,3 +1,29 @@
+---
+name: high-frequency-approach-to-momentum-trend-forecasting
+title: High-frequency approach to momentum/trend forecasting
+description: >-
+  Forecast direction or relative strength from past prices and turn the forecast into
+  exposure or rankings. The high-frequency version estimates its inputs from intraday
+  data instead of daily closes.
+kind: concept
+rank: 1598
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, fundamentals, stock_universe, macro_releases, multi_asset_closes]
+timeframe: tick
+asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
+project_fit: worth_testing
+implemented: partial
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK3, V16, X1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # High-frequency approach to momentum/trend forecasting
 
 **Concept page** · shared by **4** of the 14,225 rows of the

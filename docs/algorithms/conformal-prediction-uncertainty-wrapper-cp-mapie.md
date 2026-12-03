@@ -1,3 +1,30 @@
+---
+name: conformal-prediction-uncertainty-wrapper-cp-mapie
+title: Conformal Prediction Uncertainty Wrapper (CP-MAPIE)
+description: >-
+  Wrap any forecasting model in conformal prediction: calibrate the model's errors on
+  held-out data and turn each new prediction into an interval with guaranteed coverage,
+  provided past and future errors are exchangeable.
+kind: algorithm
+id: RK295
+rank: 295
+family: Uncertainty quantification / Machine learning filter
+roles: [sizer, forecaster, entry_gate]
+inputs: [trained_model]
+timeframe: daily
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk295_conformal]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:ConformalSizer, research.strategies.position_sizing:split_conformal_interval, research.strategies.position_sizing:conformal_long_size]
+related: [V13, RK99, S5]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Conformal Prediction Uncertainty Wrapper (CP-MAPIE)
 
 **Ledger ID RK295** · rank 295 of 14,225 in the

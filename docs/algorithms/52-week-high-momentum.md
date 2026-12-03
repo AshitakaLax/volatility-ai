@@ -1,3 +1,29 @@
+---
+name: 52-week-high-momentum
+title: 52-Week High Momentum
+description: >-
+  Rank stocks by how close the current price is to its own 52-week high and buy the
+  closest (short the farthest in the academic form).
+kind: algorithm
+id: RK14
+rank: 14
+family: Cross-sectional momentum
+roles: [entry_gate, allocator, signal]
+inputs: [corporate_actions, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk14_high52]
+code: [research.strategies.signal_gates:FiftyTwoWeekHighGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.ultimate_sizing:UltimateSizing]
+related: [RK6, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # 52-Week High Momentum
 
 **Ledger ID RK14** · rank 14 of 14,225 in the

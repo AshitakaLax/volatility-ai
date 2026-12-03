@@ -1,3 +1,30 @@
+---
+name: kalman-filter-dynamic-hedge-pairs
+title: Kalman-Filter Dynamic-Hedge Pairs
+description: >-
+  Instead of a fixed regression hedge ratio, let the hedge ratio (and intercept) follow
+  a random walk and estimate it bar by bar with a Kalman filter; the filter's forecast
+  error, scaled by its own variance, is the trading signal.
+kind: algorithm
+id: RK73
+rank: 73
+family: Statistical arbitrage
+roles: [relative_value, risk_overlay, entry_gate]
+inputs: [quotes_l1, shorting_data, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, futures, individual_stocks, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.strategies.pairs:KalmanHedgeRatio, research.strategies.pairs:spread_long_signal]
+related: [Q2, RK37, RK75]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Kalman-Filter Dynamic-Hedge Pairs
 
 **Ledger ID RK73** · rank 73 of 14,225 in the

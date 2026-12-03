@@ -1,3 +1,32 @@
+---
+name: long-term-industry-reversal-with-valuation-confirmation
+title: Long-Term Industry Reversal with Valuation Confirmation
+description: >-
+  Buy industries that have lagged badly over several years, but only where valuations
+  are cheap and fundamentals have stopped deteriorating. Diversify and scale in.
+  Industry returns do reverse over the long term: across 48 US industries from 1963 to
+  2013, long-horizon losers outperformed winners, and the valuation effects lasted up to
+  ten years.
+kind: algorithm
+id: RK90
+rank: 90
+family: Industry / sector rotation / long-horizon contrarian
+roles: [allocator, signal, entry_gate]
+inputs: [fundamentals, corporate_actions, ohlcv_daily]
+timeframe: daily
+asset_classes: [sector_etfs, index_etfs, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:industry_reversal]
+code: [research.strategies.allocator_library:industry_reversal, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:industry_reversal]
+related: [X3, RK19, RK7]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Long-Term Industry Reversal with Valuation Confirmation
 
 **Ledger ID RK90** · rank 90 of 14,225 in the

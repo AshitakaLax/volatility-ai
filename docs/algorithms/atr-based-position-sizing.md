@@ -1,3 +1,29 @@
+---
+name: atr-based-position-sizing
+title: ATR-Based Position Sizing
+description: >-
+  Size each position so that a move of one ATR (average true range), or the distance to
+  a stop, costs a fixed fraction of equity.
+kind: algorithm
+id: RK67
+rank: 67
+family: Position sizing
+roles: [sizer]
+inputs: [trades_tick, realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: tick
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk67_atr_sizing]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:AtrSizer, research.strategies.position_sizing:turtle_unit_shares, research.strategies.position_sizing:turtle_atr]
+related: [C-G5, V7, S4, RK43]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # ATR-Based Position Sizing
 
 **Ledger ID RK67** · rank 67 of 14,225 in the

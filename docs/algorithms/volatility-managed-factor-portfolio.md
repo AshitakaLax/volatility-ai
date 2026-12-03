@@ -1,3 +1,32 @@
+---
+name: volatility-managed-factor-portfolio
+title: Volatility-Managed Factor Portfolio
+description: >-
+  Scale a factor portfolio (market, value, momentum…) by the inverse of its recent
+  variance. Moreira and Muir found this raises Sharpe ratios for most factors because
+  volatility rises without a matching rise in expected return; for momentum, scaling by
+  its own volatility nearly doubles the Sharpe ratio and removes most crashes (Barroso &
+  Santa-Clara).
+kind: algorithm
+id: RK54
+rank: 54
+family: Equity factor / risk management
+roles: [risk_overlay, allocator]
+inputs: [realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [research.strategies.gated_local_reference_sizing:GatedLocalReferenceSizing]
+related: [S4, RK22, RK2]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Volatility-Managed Factor Portfolio
 
 **Ledger ID RK54** · rank 54 of 14,225 in the

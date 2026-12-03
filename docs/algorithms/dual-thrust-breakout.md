@@ -1,3 +1,30 @@
+---
+name: dual-thrust-breakout
+title: Dual Thrust Breakout
+description: >-
+  Each day, compute a range from the last N days, then go long if price breaks above the
+  open plus k₁ × range and short if it breaks below the open minus k₂ × range, reversing
+  on the opposite break and flat at the close.
+kind: algorithm
+id: RK68
+rank: 68
+family: Trend / breakout
+roles: [signal, regime_filter]
+inputs: [ohlcv_intraday, realized_volatility, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, fx, futures, individual_stocks]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: [research.catalog.je_suis_tm:dual_thrust_trades, research.strategies.entry_gates:BreakdownGate]
+related: [Q7, N1, RK69, RK77]
+evidence: thin
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Dual Thrust Breakout
 
 **Ledger ID RK68** · rank 68 of 14,225 in the

@@ -1,3 +1,30 @@
+---
+name: markov-state-based-approach-to-momentum-trend-forecasting
+title: Markov-state-based approach to momentum/trend forecasting
+description: >-
+  Infer hidden market states (bull, bear, turbulent) with a hidden Markov or
+  Markov-switching model and forecast the trend from the current state. Regime-based
+  allocation with two-state Gaussian HMMs has been shown to add value over static
+  weights and to cut drawdowns, out of sample after costs in a thesis version.
+kind: concept
+rank: 433
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [C-R3, V17, N5, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Markov-state-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **74** of the 14,225 rows of the

@@ -1,3 +1,31 @@
+---
+name: adversarial-domain-generalization-cross-market-momentum
+title: Adversarial Domain Generalization Cross-Market Momentum
+description: >-
+  Train a neural network to predict cross-sectional momentum returns while an adversary
+  tries to tell which market or regime each sample came from. Penalising what the
+  adversary can detect pushes the network toward features that work everywhere, so the
+  momentum rule should generalise to new markets and regimes.
+kind: algorithm
+id: RK98
+rank: 98
+family: Domain adaptation / Machine learning momentum
+roles: [allocator, signal]
+inputs: [macro_releases, fundamentals, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:domain_adversarial_momentum]
+code: [research.strategies.allocator_library:domain_adversarial_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.cross_section:DomainAdversarialForecaster, research.catalog.cross_section:momentum_features]
+related: [RK7, RK1]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Adversarial Domain Generalization Cross-Market Momentum
 
 **Ledger ID RK98** · rank 98 of 14,225 in the

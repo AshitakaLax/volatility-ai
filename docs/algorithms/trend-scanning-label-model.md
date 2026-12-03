@@ -1,3 +1,30 @@
+---
+name: trend-scanning-label-model
+title: Trend-Scanning Label Model
+description: >-
+  For each bar, fit linear trends over several forward windows and keep the window whose
+  slope has the largest t-value; the label is that t-value's sign, and its size is the
+  confidence.
+kind: algorithm
+id: RK213
+rank: 213
+family: ML / event labeling
+roles: [entry_gate, signal, regime_filter, forecaster]
+inputs: [trained_model, ohlcv_daily]
+timeframe: event
+asset_classes: [fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk213_trend_scan]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:TrendScanGate, research.ml.barrier_labels:trend_scanning_labels]
+related: [C-ML1, RK294, RK271, C-ML3]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Trend-Scanning Label Model
 
 **Ledger ID RK213** · rank 213 of 14,225 in the

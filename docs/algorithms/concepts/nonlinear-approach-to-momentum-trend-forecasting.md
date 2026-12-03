@@ -1,3 +1,30 @@
+---
+name: nonlinear-approach-to-momentum-trend-forecasting
+title: Nonlinear approach to momentum/trend forecasting
+description: >-
+  Forecast trends with nonlinear models or filters rather than moving averages. The
+  trend-filter review covers nonlinear estimators alongside linear ones; the gains over
+  linear filters in it are modest, and machine-learning versions have not beaten simple
+  momentum reliably (see RK292).
+kind: concept
+rank: 674
+family: Momentum / trend forecasting
+roles: [signal, regime_filter, forecaster]
+inputs: [ohlcv_daily, fundamentals, stock_universe, macro_releases, multi_asset_closes]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe, options, index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: research
+strategy_ids: []
+code: []
+related: [RK1, RK2, RK7, X3, RK292]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Nonlinear approach to momentum/trend forecasting
 
 **Concept page** · shared by **4** of the 14,225 rows of the

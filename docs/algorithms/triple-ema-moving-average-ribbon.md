@@ -1,3 +1,31 @@
+---
+name: triple-ema-moving-average-ribbon
+title: Triple EMA / Moving-Average Ribbon
+description: >-
+  Plot several moving averages and treat the trend as confirmed only when they are
+  stacked in order (fast above slow, all rising). The best-known version is Daryl
+  Guppy's Multiple Moving Average: six short EMAs (3–15) standing for traders and six
+  long EMAs (30–60) for investors, with a trend when both groups agree and separate.
+kind: algorithm
+id: RK64
+rank: 64
+family: Trend / momentum
+roles: [entry_gate, signal, regime_filter]
+inputs: [ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk64_ribbon]
+code: [research.strategies.signal_gates:RibbonGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.indicator_library]
+related: [V15, RK62, RK46]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Triple EMA / Moving-Average Ribbon
 
 **Ledger ID RK64** · rank 64 of 14,225 in the

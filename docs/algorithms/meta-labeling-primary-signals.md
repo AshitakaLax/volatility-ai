@@ -1,3 +1,31 @@
+---
+name: meta-labeling-primary-signals
+title: Meta-Labeling Primary Signals
+description: >-
+  Meta-labelling separates side from size. A primary model or rule decides when and
+  which way to trade; a secondary classifier, trained on whether the primary signal's
+  trades reached their profit target (triple-barrier labels), predicts the chance this
+  one will, and that probability filters or sizes the trade.
+kind: algorithm
+id: RK317
+rank: 317
+family: Machine learning / signal filtering
+roles: [forecaster, signal, entry_gate]
+inputs: [trained_model]
+timeframe: event
+asset_classes: [fx, futures, individual_stocks, stock_universe]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: []
+code: [research.ml.reachability_sizing:MLReachabilitySizing, research.ml.meta_label_sizing:MetaLabelSizing, research.ml.meta_training:train]
+related: [V13, C-ML1, V14, RK213]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Meta-Labeling Primary Signals
 
 **Ledger ID RK317** · rank 317 of 14,225 in the

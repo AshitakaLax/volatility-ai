@@ -1,3 +1,30 @@
+---
+name: bayesian-structural-time-series-bsts-causal-impact-macro-strategy
+title: Bayesian Structural Time Series (BSTS) Causal Impact Macro Strategy
+description: >-
+  CausalImpact (Brodersen et al., Google) builds a counterfactual for a series from
+  control series with a Bayesian structural time-series model and measures an event's
+  effect as actual minus counterfactual, with credible intervals.
+kind: algorithm
+id: RK217
+rank: 217
+family: Bayesian econometrics / Macro event trading
+roles: [entry_gate]
+inputs: [event_calendar, benchmark_closes, ohlcv_intraday, macro_releases, multi_asset_closes, ohlcv_daily]
+timeframe: intraday
+asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk217_causal_impact]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:CausalImpactGate, research.catalog.technical_ml:causal_impact]
+related: [RK211]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Bayesian Structural Time Series (BSTS) Causal Impact Macro Strategy
 
 **Ledger ID RK217** · rank 217 of 14,225 in the

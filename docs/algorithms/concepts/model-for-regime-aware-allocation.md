@@ -1,3 +1,31 @@
+---
+name: model-for-regime-aware-allocation
+title: Model for regime-aware allocation
+description: >-
+  Infer the market's state from prices, volatility or macro data and vary exposure by
+  regime. Regime-switching allocation has academic support (two-state HMMs beat static
+  weights and cut drawdowns), and it is the project's central research line: a
+  volatility regime that steps out of TQQQ when daily range expands is its strongest
+  result, pending a causal re-measurement.
+kind: concept
+rank: 588
+family: Regime-aware allocation
+roles: [regime_filter, allocator]
+inputs: [macro_releases, ohlcv_daily, stock_universe]
+timeframe: daily
+asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+project_fit: in_use
+implemented: research
+strategy_ids: []
+code: []
+related: [V17, N5, N6, C-R3, RK1]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Model for regime-aware allocation
 
 **Concept page** · shared by **12** of the 14,225 rows of the

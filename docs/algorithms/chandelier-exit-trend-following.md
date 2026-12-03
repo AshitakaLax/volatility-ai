@@ -1,3 +1,29 @@
+---
+name: chandelier-exit-trend-following
+title: Chandelier Exit Trend Following
+description: >-
+  A volatility-scaled trailing stop: for a long position, exit when price falls a
+  multiple of ATR (commonly 3 × the 22-period ATR) below the highest high since entry.
+kind: algorithm
+id: RK38
+rank: 38
+family: Trend / risk management
+roles: [risk_overlay, exit_rule, signal, regime_filter]
+inputs: [realized_volatility, portfolio_state, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, fx, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: partial
+strategy_ids: []
+code: [research.optimization.trailing_target:TrailingTargetPolicy, research.strategies.grid_lifecycle:psar_profit_exits]
+related: [V10, Q8, C-X2, X3, RK43, RK70]
+evidence: none
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Chandelier Exit Trend Following
 
 **Ledger ID RK38** · rank 38 of 14,225 in the

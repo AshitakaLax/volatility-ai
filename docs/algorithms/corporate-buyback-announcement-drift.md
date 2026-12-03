@@ -1,3 +1,30 @@
+---
+name: corporate-buyback-announcement-drift
+title: Corporate Buyback Announcement Drift
+description: >-
+  Buy after a company announces an open-market repurchase programme. The classic study
+  found a 12.1% four-year abnormal return after announcements in 1980–1990, 45.3% for
+  value stocks and nothing for glamour stocks.
+kind: algorithm
+id: RK209
+rank: 209
+family: Event-driven / corporate actions
+roles: [allocator, signal]
+inputs: [filings_events, ohlcv_daily]
+timeframe: event
+asset_classes: [individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:buyback_drift]
+code: [research.strategies.allocator_library:buyback_drift, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:event_drift_trades, research.catalog.factors:market_model_car]
+related: [RK27, RK35]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Corporate Buyback Announcement Drift
 
 **Ledger ID RK209** · rank 209 of 14,225 in the

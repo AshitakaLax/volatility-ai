@@ -1,3 +1,32 @@
+---
+name: ddpg-td3-continuous-control-trader
+title: DDPG / TD3 Continuous-Control Trader
+description: >-
+  Train a deep RL agent to choose positions or portfolio weights directly from market
+  state, rewarded by profit or a risk-adjusted return. DDPG learns a deterministic
+  policy for continuous actions with an off-policy critic; TD3 adds twin critics,
+  delayed policy updates and target smoothing to curb DDPG's overestimation (Lillicrap
+  et al. 2016; Fujimoto et al. 2018).
+kind: algorithm
+id: RK347
+rank: 347
+family: Reinforcement learning
+roles: [sizer]
+inputs: [portfolio_state, trained_model, ohlcv_daily]
+timeframe: daily
+asset_classes: [index_etfs, crypto, futures, individual_stocks]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [rk347_rl_ddpg]
+code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RLSizer, research.catalog.rl_agents:ddpg_target, research.catalog.rl_agents:td3_target]
+related: [RK346, RK372, A1, C-RL4]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # DDPG / TD3 Continuous-Control Trader
 
 **Ledger ID RK347** · rank 347 of 14,225 in the

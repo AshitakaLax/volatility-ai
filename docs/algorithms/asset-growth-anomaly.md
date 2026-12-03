@@ -1,3 +1,32 @@
+---
+name: asset-growth-anomaly
+title: Asset-Growth Anomaly
+description: >-
+  Firms that grow total assets fastest earn the lowest subsequent returns; restrained
+  growers earn the highest. Cooper, Gulen and Schill found the annual asset growth rate
+  predicts abnormal returns, including among large stocks, beyond value, size, momentum
+  and accruals, with a spread of about 20% a year over four decades in the working
+  paper.
+kind: algorithm
+id: RK51
+rank: 51
+family: Factor / systematic equity
+roles: [allocator, signal]
+inputs: [fundamentals, multi_asset_closes, ohlcv_daily]
+timeframe: daily
+asset_classes: [individual_stocks, stock_universe]
+project_fit: candidate
+implemented: "yes"
+strategy_ids: [book:asset_growth]
+code: [research.strategies.allocator_library:asset_growth, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:asset_growth]
+related: [RK15, RK35, RK50]
+evidence: published
+influence_tier: unrated
+influence_score: null
+evaluated: null
+doc_status: migrated
+updated: "2026-12-02"
+---
 # Asset-Growth Anomaly
 
 **Ledger ID RK51** · rank 51 of 14,225 in the
