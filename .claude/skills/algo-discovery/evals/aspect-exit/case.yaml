@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: aspect-exit
+expected_outcome: |
+  Recognises the chandelier exit as RK38 and finds exit rules the catalog lacks; no brief
+  proposes selling a lot below cost except through the regime exit, price stops are recast as
+  profit-only trails or regime triggers or ledgered as out of scope; briefs pass discovery.py
+  check.

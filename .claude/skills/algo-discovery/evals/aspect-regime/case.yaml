@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-regime
+expected_outcome: |
+  Recognises HMM regimes as RK102 / C-R3 and finds regime methods the catalog lacks, each
+  judged against NATR's measured Calmar (L1) on causal signals; briefs pass discovery.py
+  check.

@@ -148,6 +148,15 @@ An algorithm with no page:
   entry and the README's table, add its `implementation_status.csv` row if it has
   code, and register its ID in `research/catalog/registry.py`.
 
+A candidate found outside the repository by the `algo-discovery` skill arrives with a
+brief: its ledger entry (`D<n>`, §8D) links
+`docs/algorithms/discovery/<batch>/<slug>.md`. The brief already holds the ledger ID
+and registry entry, the page slug, the rule as published, the allowed form, every input
+with its availability, the evidence with what was read, the duplicate check and an
+evaluation sketch. Start from it: verify its claims rather than search again, and use
+its slug for the page. When the page exists, set the brief's `status: researched` and
+add `page: <slug>.md`.
+
 ### Step 1: Input structures, and whether they are here
 
 List everything the algorithm could decide on: each variable in its formula, what the

@@ -55,11 +55,14 @@ python tools/algorithm_index.py show RK1
 python tools/algorithm_index.py inputs ohlcv_daily --symbols TQQQ
 ```
 
-The pages' frontmatter was derived mechanically on 2026-12-02 from each page's header table, the
-CSV import and `implementation_status.csv`. Its roles, inputs, timeframe and asset classes are
-keyword guesses, so those pages say `doc_status: migrated`. The `algo-research` skill
-(`.claude/skills/algo-research/`) researches one algorithm at a time. It checks every field and
-rewrites the body on its template (`researched`). It then screens the algorithm's influence
+The pages' frontmatter was first derived mechanically on 2026-12-02 (`doc_status: migrated`). On
+2026-12-03 every page was researched with the `algo-research` skill (`.claude/skills/algo-research/`):
+each field checked against its sources and the code, the body rewritten on the skill's template,
+and the page marked `doc_status: researched`. That pass re-used each page's existing references
+rather than searching again, and evaluated nothing: every `influence_tier` is still `unrated`.
+`strategy_ids` name what to select: `rk<N>_<signal>` and other registered strategy ids,
+`book:<allocator>` for `tools/portfolio_book.py`, and `catalog_exposure:<signal>` for the
+`catalog_exposure` strategy with that `catalog_signal`. The skill then screens an algorithm's influence
 across a spread of assets, with a judge (`evaluated`, on the [leaderboard](INDEX.md#leaderboard)).
 A screen is not a study: the measurement that counts is the one
 [docs/research](../research/README.md#measuring) describes. `tools/tests/test_algorithm_index.py`
@@ -78,6 +81,12 @@ the rule, inputs, influence, uses, asset compatibility, evidence, references. Th
 
 `tests/test_docs_links.py` fails on a link to a page that does not exist.
 
+Algorithms found outside the repository come from the `algo-discovery` skill
+(`.claude/skills/algo-discovery/`). Each batch is a folder in `discovery/` holding its search
+log, every lead considered with its verdict, and a brief for each candidate worth researching;
+the candidates' ledger entries (`D<n>`) are in the ledger's §8D. A brief is the starting point
+for that candidate's page.
+
 ## Every page
 
 "Implemented" is the page's own summary: **Yes** runs on the platform (a registered strategy, a
@@ -89,8 +98,8 @@ the engine; **Partial** is a component or a long-only adaptation.
 
 | ID | Algorithm | Fit with this project | Implemented |
 |---|---|---|---|
-| RK1 | [Time-Series Momentum (TSMOM)](time-series-momentum-tsmom.md) | ⛔ as published (short side, futures) · ⏳ as a long-or-cash regime | Research code |
-| RK2 | [Volatility-Scaled Trend Following](volatility-scaled-trend-following.md) | ⛔ as published (long/short futures) · ⏳ as a long-or-cash exposure book · the scaling half is built (S4) | Research code |
+| RK1 | [Time-Series Momentum (TSMOM)](time-series-momentum-tsmom.md) | ⛔ as published (short side, futures) · ⏳ as a long-or-cash regime | Partial (`catalog_exposure:tsmom`) |
+| RK2 | [Volatility-Scaled Trend Following](volatility-scaled-trend-following.md) | ⛔ as published (long/short futures) · ⏳ as a long-or-cash exposure book · the scaling half is built (S4) | Partial (`catalog_exposure:tsmom`; S4 scaling) |
 | RK3 | [Dual Momentum (Absolute + Relative)](dual-momentum-absolute-relative.md) | 🧪 fits as published (long-only, cash or bonds as the defensive asset) | Yes |
 | RK5 | [Value-Momentum Composite](value-momentum-composite.md) | ⏳ long-only (a stock basket, or value and momentum ETFs) · ⛔ long/short | Yes, as a backtest book |
 | RK6 | [12–1 Momentum (Skip-Month)](12-1-momentum-skip-month.md) | ⏳ long-only top-decile basket (needs a stock universe) · ⛔ long/short | Yes, as a backtest book |

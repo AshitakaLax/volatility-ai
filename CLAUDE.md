@@ -127,5 +127,7 @@ docker compose up -d --build                    # web (UI+engine, 127.0.0.1:8000
   session's buy-side risk overlay; advisory, as no lever passed its gate)
 - `docs/algorithms/INDEX.md` — every algorithm page's YAML frontmatter (roles, inputs, asset classes,
   fit, influence tier) in one table; query it with `tools/algorithm_index.py query`. To research,
-  document, screen or rank an algorithm, use the `algo-research` skill (`.claude/skills/algo-research/`)
+  document, screen or rank an algorithm, use the `algo-research` skill (`.claude/skills/algo-research/`);
+  to find new ones outside the repository and hand them to it as briefs (`docs/algorithms/discovery/`),
+  the `algo-discovery` skill
 - `docs/history/` — the web UI build's implementation ledger, kept for its architectural decisions
