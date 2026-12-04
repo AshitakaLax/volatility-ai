@@ -2,55 +2,51 @@
 name: small-cap-size-premium
 title: Small-Cap Size Premium
 description: >-
-  Tilt toward smaller companies. Banz (1981) found small US stocks earned more than
-  large ones beyond what beta explained; the premium then weakened for decades after its
-  discovery.
+  Tilt toward smaller companies; the raw premium weakened after its discovery, but controlling
+  for low-quality "junk" revives a stable one not confined to micro-caps (Asness et al.
+  2018). Reach for it as a quality-screened small-cap allocator or a small-cap ETF in a
+  separate book that diversifies large-cap beta. Capacity and costs bite, small caps fall
+  hard in recessions, and the stock form needs fundamentals and a universe.
 kind: algorithm
 id: RK58
 rank: 58
-family: Factor / systematic equity
+family: Equity factor / size
 roles: [allocator]
-inputs: [fundamentals, ohlcv_daily]
-timeframe: daily
-asset_classes: [index_etfs, individual_stocks, stock_universe]
+inputs: [stock_universe, fundamentals, multi_asset_closes]
+timeframe: monthly
+asset_classes: [stock_universe, individual_stocks, index_etfs]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:small_cap_quality]
 code: [research.strategies.allocator_library:small_cap_quality, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:size_with_quality]
-related: [RK11, RK9]
+related: [RK11, RK9, RK117]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Small-Cap Size Premium
 
 **Ledger ID RK58** · rank 58 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Factor / systematic equity |
-| Potential effectiveness rank | 58 (1 = strongest) |
-| AI implementability rank | 89 (1 = easiest) |
-| Retail advantage rank | 81 (1 = strongest) |
-| Fit with this project | ⏳ long-only (small-cap ETF, ideally quality-screened) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator small_cap_quality` in the portfolio book (`python -m tools.portfolio_book` --data fundamentals=FILE; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `size_with_quality`; tested on synthetic data, not wired into the engine. RSP (equal-weight S&P 500) is traded and carries a mild size tilt relative to the cap-weighted index, but it is not a small-cap strategy. |
-| Related ledger entries | RK11, RK9 |
+## At a glance
 
-## In one paragraph
-
-Tilt toward smaller companies. Banz (1981) found small US stocks earned
-more than large ones beyond what beta explained; the premium then
-weakened for decades after its discovery. Asness and co-authors revived
-it by controlling for "junk": small, low-quality firms drag the premium
-down, and once quality is held constant a size premium reappears,
-stable over time and across markets and not confined to micro-caps.
+Tilt toward smaller companies. Banz (1981) found small US stocks earned more than large ones beyond
+what beta explained; the premium then weakened for decades. Asness et al. (2018) revived it by
+controlling for "junk": once quality is held constant, a size premium reappears, stable across
+seasons and markets and not confined to micro-caps. The stock form needs market caps, quality
+fundamentals and a universe, none in the repository; it is built as the long-only `small_cap_quality`
+allocator (backtest only), unmeasured. A small-cap ETF (IWM, in the core spread) is the in-scope
+vehicle; RSP's equal weighting is only a mild size tilt. Verdict: candidate, as a separate holding;
+the caveat is recession and credit sensitivity.
 
 ## The rule
+
+### As published (Banz 1981; Asness et al. 2018)
 
 ```
 market cap ranks (NYSE breakpoints); long the smallest 30% (SMB: minus the largest 30%), within value groups
@@ -58,44 +54,95 @@ quality-controlled version: size premium measured after neutralising QMJ (RK11) 
 retail form: a small-cap index fund, preferably with profitability screens
 ```
 
+Here: `allocator_library.small_cap_quality` holds small names that pass a quality screen
+(`factors.size_with_quality`).
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Raw SMB | no quality control | Fama & French 1993 |
+| Equal weight | a mild size tilt within an index | RK117 (RSP) |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Stock universe | `stock_universe` | the cross-section (required) | members as of each date | missing | ask the user (roadmap §5) |
+| Market cap, quality inputs | `fundamentals` | size and the junk control | filing date | file only | `--data fundamentals=FILE` (ask the user) |
+| Small-cap ETF closes | `multi_asset_closes` | the ETF form | after the close | present (IWM) | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+* **Return / drawdown:** small caps carry deeper recession drawdowns; diversifies large-cap tech beta
+  only partly.
+* **With the grid:** none; a separate book.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Quality-screened small-cap basket | `python -m tools.portfolio_book --allocator small_cap_quality --data fundamentals=FILE` | allowed; backtest only (roadmap §1) | built, unmeasured; blocked on data |
+| Small-cap ETF holding | IWM in a rotation or HRP book | allowed | runnable, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe`, `individual_stocks` | yes with a junk control | published (Asness et al. 2018) | in scope; data missing |
+| `index_etfs` | as a small-cap fund | mechanism | in scope (IWM) |
+
 ## Evidence
 
-* **Banz (1981):** small stocks have higher average returns than large,
-  not accounted for by beta. (As described by Asness et al.)
-* **Asness, Frazzini, Israel, Moskowitz & Pedersen (2018), *JFE* 129(3),
-  479–509:** the size premium's weaknesses (it disappeared, it is
-  concentrated in January and micro-caps, it is not robust) are
-  "dismantled" when controlling for quality; the resulting premium is
-  stable, robust, consistent across seasons and markets, and not
-  concentrated in micro-caps. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Banz (1981)**: small stocks earn more than beta explains. (As described by Asness et al.)
+* **Asness, Frazzini, Israel, Moskowitz & Pedersen (2018)**, *JFE* 129(3): controlling for quality
+  "dismantles" the size premium's weaknesses; the premium is stable, robust and not concentrated in
+  micro-caps. (Abstract.)
 
-* Capacity, trading costs and long stretches without a premium (the
-  CSV's caveat); the raw premium has been weak since the 1980s.
-* Small caps fall harder in recessions and credit stress.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Capacity, costs and long stretches without a premium; the raw premium has been weak since the
+  1980s.
+* Recession and credit-stress sensitivity.
 
-A small-cap ETF fits the instrument rule. It would be a separate
-holding; the grid's instruments are large-cap index funds and their
-leveraged versions, so a small-cap fund would mainly diversify beta.
+### What this repository has measured
 
-## What it would take
+Nothing.
 
-Bars for a small-cap ETF (and ideally a quality-screened one) through
-`tools/refresh_warehouse.py`, then the rotation or HRP harness. Reference
-entry until then.
+## Evaluation
+
+Not evaluated; the stock form is blocked on data. IWM is in the core spread of every screen as a
+small-cap reference.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Recessions** hit small caps hardest.
+2. **Costs** in small, illiquid names.
+
+## Related and equivalent algorithms
+
+* [Quality Minus Junk](quality-minus-junk-qmj.md) (RK11): the control that revives it.
+* [Fama–French Five-Factor](fama-french-five-factor-model-portfolio.md) (RK9): SMB.
+* [Equal-Weight Rebalancing](equal-weight-rebalancing.md) (RK117): a mild size tilt.
+
+## Open questions
+
+* None until a universe exists.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Banz, R. W. (1981). "The Relationship between Return and Market Value
-  of Common Stocks." *Journal of Financial Economics* 9(1), 3–18. As
-  described by Asness et al.; citation details from memory.
-* Asness, C., Frazzini, A., Israel, R., Moskowitz, T., Pedersen, L. H.
-  (2018). "Size Matters, if You Control Your Junk." *Journal of
-  Financial Economics* 129(3), 479–509.
+* Banz, R. W. (1981). "The Relationship between Return and Market Value of Common Stocks." *Journal
+  of Financial Economics* 9(1), 3–18. As described by Asness et al.
+* Asness, C., Frazzini, A., Israel, R., Moskowitz, T., Pedersen, L. H. (2018). "Size Matters, if You
+  Control Your Junk." *Journal of Financial Economics* 129(3), 479–509.
   <https://doi.org/10.1016/j.jfineco.2018.05.006>. Abstract.

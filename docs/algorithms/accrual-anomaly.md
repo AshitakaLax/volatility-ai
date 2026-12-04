@@ -2,55 +2,51 @@
 name: accrual-anomaly
 title: Accrual Anomaly
 description: >-
-  Earnings made of accruals (non-cash accounting adjustments) persist less than earnings
-  backed by cash, and investors did not price the difference: firms with the lowest
-  accruals outperformed those with the highest (Sloan 1996).
+  Favour firms whose earnings are backed by cash (low accruals) over those with large
+  non-cash accounting adjustments (Sloan 1996). The classic forensic-accounting anomaly and
+  the classic case of decay after publication: hedge returns are no longer reliably positive.
+  Reach for it only as a long-only "avoid high accruals" screen in a separate stock book, and
+  as a reminder of post-publication decay. Needs point-in-time statements and a stock universe.
 kind: algorithm
 id: RK50
 rank: 50
-family: Factor / systematic equity
-roles: [allocator, signal]
-inputs: [fundamentals, ohlcv_daily]
-timeframe: daily
-asset_classes: [individual_stocks, stock_universe]
-project_fit: candidate
+family: Equity factor / accounting quality
+roles: [allocator]
+inputs: [stock_universe, fundamentals, multi_asset_closes]
+timeframe: monthly
+asset_classes: [stock_universe, individual_stocks]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [book:low_accruals]
 code: [research.strategies.allocator_library:low_accruals, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:accruals]
-related: [RK11, RK51]
+related: [RK11, RK12, RK51]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Accrual Anomaly
 
 **Ledger ID RK50** · rank 50 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Factor / systematic equity |
-| Potential effectiveness rank | 50 (1 = strongest) |
-| AI implementability rank | 135 (1 = easiest) |
-| Retail advantage rank | 180 (1 = strongest) |
-| Fit with this project | ⏳ long-only (avoid high-accrual stocks) · ⛔ long/short; evidence says the edge is gone |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator low_accruals` in the portfolio book (`python -m tools.portfolio_book` --data fundamentals=FILE; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `accruals`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK11, RK51 |
+## At a glance
 
-## In one paragraph
-
-Earnings made of accruals (non-cash accounting adjustments) persist less
-than earnings backed by cash, and investors did not price the
-difference: firms with the lowest accruals outperformed those with the
-highest (Sloan 1996). It is the classic forensic-accounting anomaly, and
-also the classic case of an anomaly that disappeared once it was
-published and hedge funds traded it.
+Earnings made of accruals (non-cash accounting adjustments) persist less than earnings backed by
+cash, and investors did not price the difference: firms with the lowest accruals outperformed those
+with the highest (Sloan 1996). It is also the classic case of an anomaly that disappeared once
+published and traded: Green, Hand & Soliman (2011) find the hedge returns decayed and no longer
+reliably positive. It needs point-in-time statements and a stock universe, neither in the
+repository; it is built as the long-only `low_accruals` allocator (backtest only), unmeasured.
+Verdict: reference only; its value here is as an example of post-publication decay, the risk every
+entry in this catalog carries.
 
 ## The rule
+
+### As published (Sloan 1996)
 
 ```
 accruals = (change in non-cash current assets - change in current liabilities
@@ -59,39 +55,89 @@ accruals = (change in non-cash current assets - change in current liabilities
 annually, after statements: long the lowest-accrual decile, short the highest
 ```
 
+The formula is the standard balance-sheet definition as recalled, not re-checked against Sloan's
+text. Here: `allocator_library.low_accruals` holds the lowest 20% by `factors.accruals`.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Cash-flow accruals | net income − operating cash flow | later practice |
+| Quality composites | accruals as one input | RK11 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Stock universe | `stock_universe` | the cross-section (required) | members as of each date | missing | ask the user (roadmap §5) |
+| Balance sheet and cash flow | `fundamentals` | accruals (required) | filing date | file only | `--data fundamentals=FILE` (ask the user) |
+| Daily closes | `multi_asset_closes` | returns | after the close | present for ETFs only | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`) in a stock book. No link to the grid.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-only low-accrual basket | `python -m tools.portfolio_book --allocator low_accruals --data fundamentals=FILE` | allowed; backtest only (roadmap §1) | built, unmeasured; blocked on data |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe`, `individual_stocks` | historically; decayed | published (Sloan 1996; Green et al. 2011) | in scope; data missing |
+
 ## Evidence
 
-* **Sloan (1996), *The Accounting Review* 71(3), 289–315:** a strategy
-  long the most negative accruals and short the most positive earns
-  abnormal returns; investors misjudge the persistence of the accrual
-  and cash components of earnings. (As described in reviews.)
+### For
 
-## Against, and failure modes
+* **Sloan (1996)**, *The Accounting Review* 71(3): long the most negative accruals and short the
+  most positive earns abnormal returns; investors misjudge the persistence of earnings components.
+  (As described in reviews; not opened.)
 
-* **Green, Hand & Soliman (2011), *Management Science* 57(5), 797–816:**
-  the hedge returns have decayed in US markets and are no longer reliably
-  positive, much of it explained by growing hedge-fund capital trading
-  extreme-accrual firms. (Abstract.) Other work dates the disappearance
-  to about 2002.
+### Against, and what it means here
+
+* **Green, Hand & Soliman (2011)**, *Management Science* 57(5): hedge returns decayed and are no
+  longer reliably positive, much of it explained by hedge-fund capital trading extreme-accrual
+  firms. (Abstract.) Other work dates the disappearance to about 2002.
 * Accounting schema changes and publication lags (the CSV's caveat).
 
-## Fit with volatility-ai
+### What this repository has measured
 
-Long-only "avoid high accruals" fits the instrument rule but needs
-statements for a stock universe; with the evidence that the premium has
-been arbitraged away, it is a reference entry. Its value here is as an
-example of post-publication decay, the risk every entry in this list
-carries.
+Nothing.
+
+## Evaluation
+
+Not evaluated; blocked on data and not a priority.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Arbitraged away** after publication.
+2. **Look-ahead** from statements dated before filing.
+
+## Related and equivalent algorithms
+
+* [Quality Minus Junk](quality-minus-junk-qmj.md) (RK11) and [Quality / Profitability](quality-profitability-factor.md)
+  (RK12): composites that include accrual-like measures.
+* [Asset Growth Anomaly](asset-growth-anomaly.md) (RK51): another balance-sheet anomaly.
+
+## Open questions
+
+* None for this project.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Sloan, R. G. (1996). "Do Stock Prices Fully Reflect Information in
-  Accruals and Cash Flows about Future Earnings?" *The Accounting Review*
-  71(3), 289–315. Described in reviews; not opened. The formula above is
-  the standard balance-sheet definition, as I recall it.
-* Green, J., Hand, J. R. M., Soliman, M. T. (2011). "Going, Going, Gone?
-  The Apparent Demise of the Accruals Anomaly." *Management Science*
-  57(5), 797–816. <https://doi.org/10.1287/mnsc.1110.1320>. Abstract.
+* Sloan, R. G. (1996). "Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about
+  Future Earnings?" *The Accounting Review* 71(3), 289–315. Described in reviews; not opened.
+* Green, J., Hand, J. R. M., Soliman, M. T. (2011). "Going, Going, Gone? The Apparent Demise of the
+  Accruals Anomaly." *Management Science* 57(5), 797–816. <https://doi.org/10.1287/mnsc.1110.1320>.
+  Abstract.

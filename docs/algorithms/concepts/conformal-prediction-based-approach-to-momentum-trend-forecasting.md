@@ -2,128 +2,135 @@
 name: conformal-prediction-based-approach-to-momentum-trend-forecasting
 title: Conformal-prediction-based approach to momentum/trend forecasting
 description: >-
-  Wrap a trend forecast in conformal prediction intervals, which have distribution- free
-  coverage, and trade only when the interval excludes zero or size by its width.
+  Concept page for ranked-list rows that wrap a trend forecast in conformal prediction
+  intervals and trade only when the interval excludes zero, or size by its width; adaptive
+  conformal inference keeps coverage under distribution shift. It quantifies a forecast's
+  uncertainty, it does not create the forecast. Reach for it as a sizing wrapper around a trend
+  or ML forecast; research code (`adaptive_conformal_positions`) and the `rk295_conformal` sizer
+  exist. Needs daily closes and a forecaster.
 kind: concept
 rank: 442
 family: Momentum / trend forecasting
-roles: [signal, regime_filter, forecaster]
-inputs: [macro_releases, multi_asset_closes, ohlcv_daily]
+roles: [sizer, signal, forecaster]
+inputs: [ohlcv_daily, trained_model]
 timeframe: daily
-asset_classes: [index_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, individual_stocks]
 project_fit: candidate
 implemented: research
-strategy_ids: []
-code: []
-related: [RK99, V13, RK1]
+strategy_ids: [rk295_conformal]
+code: [research.catalog.concepts:adaptive_conformal_positions, research.strategies.position_sizing:conformal_long_size]
+related: [RK295, RK127, RK132, RK99, V13, RK1]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Conformal-prediction-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **62** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (25 of them in ranks 426–700; best-ranked member #442) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Conformal prediction intervals around the forecast |
-| Fit with this project | 🧪 conformal sizing exists · ⏳ as an uncertainty wrapper |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `adaptive_conformal_positions`; tested on synthetic data, not wired into the engine. Related code already here: Split-conformal intervals and conformal long-only sizing are research code (`position_sizing.split_conformal_interval`, `conformal_long_size`; see RK99). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK99, V13, RK1 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: wrap a trend
+forecast in conformal prediction intervals, which have distribution-free coverage, and trade only when the
+interval excludes zero or size by its width. For time series, adaptive conformal inference keeps coverage
+under distribution shift and was robust on stock-volatility forecasting (Gibbs & Candès 2021, 2024). It needs
+daily closes and a forecaster. `concepts.adaptive_conformal_positions` is research code; the conformal lot
+sizer `rk295_conformal` (RK295) is built, unmeasured. Verdict: candidate as a sizing wrapper; the caveat is
+that it only bounds the forecast's uncertainty, and the forecasts here show no direction skill.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Conformal Scholarly Stock
-Momentum Predictor Sys-82") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: trend forecasting wrapped in conformal intervals.
 
-## In one paragraph
+## The task and its methods
 
-Wrap a trend forecast in conformal prediction intervals, which have
-distribution- free coverage, and trade only when the interval excludes
-zero or size by its width. For time series, adaptive conformal inference
-keeps coverage under distribution shift and has been tested on
-stock-market volatility. It quantifies a forecast's uncertainty; it does
-not create the forecast.
+```text
+forecast f_t of the next return (any trend model); residuals on a trailing calibration window
+adaptive conformal: alpha_(t+1) = alpha_t + gamma (alpha - err_t); interval [f_t - q_t, f_t + q_t]
+position: long only if the lower bound > 0; size by 1 / interval width (capped)
+```
 
-## The CSV's description
+## Input structures
 
-Proposed conformal-prediction-based approach to momentum/trend
-forecasting: Estimate directional or relative strength from historical
-prices, returns, or factor signals and translate the forecast into
-rankings or portfolio exposure; the forecast horizon and position rules
-are not specified. This is a concept-level interpretation of the title,
-not a complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | forecast and residuals (required) | calibration strictly before t | present | — |
+| A forecaster | `trained_model` | f_t | walk-forward | present (`research/ml/`) | — |
+
+## How it influences the outcome
+
+* **Channel:** size (`sizer`) or exposure timing (`signal`) from an interval `forecaster`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Conformal lot sizer | `strategy_id: rk295_conformal` | allowed | built, unmeasured |
+| Adaptive conformal trend positions | `concepts.adaptive_conformal_positions` | allowed | research code |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any forecast target | coverage under shift | published (Gibbs & Candès 2024) | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Gibbs & Candès (2021, NeurIPS; 2024, *JMLR* 25):** adaptive
-  conformal inference retunes interval width online; the 2024 paper is
-  robust to real distribution shifts in stock-volatility and COVID-19
-  forecasting. (Abstracts.)
+### For
 
-## Against, and failure modes
+* **Gibbs & Candès (2021, NeurIPS; 2024, *JMLR* 25)**: adaptive conformal inference retunes interval width
+  online; robust to real shifts in stock-volatility and COVID-19 forecasting. (Abstracts.)
+* The trend effect itself (MOP 2012; Hurst et al. 2017; RK1).
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Daniel & Moskowitz (2016)**: momentum crashes. (Abstract.)
+* An interval around a weak forecast is just volatility sizing.
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; see RK295.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Zero-skill inner forecast.**
+
+## Related and equivalent algorithms
+
+* [Conformal Wrapper](../conformal-prediction-uncertainty-wrapper-cp-mapie.md) (RK295),
+  [Conformal Alpha Stacking](../conformal-prediction-risk-bounded-alpha-stacking.md) (RK127),
+  [Conformal Allocation](../conformal-risk-bounded-dynamic-portfolio-allocation.md) (RK132),
+  [Conformally Constrained Risk Parity](../conformally-constrained-risk-parity-portfolio.md) (RK99).
+
+## Open questions
+
+* See RK295.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
+* Gibbs, I., Candès, E. (2024). "Conformal Inference for Online Prediction with Arbitrary Distribution
+  Shifts." *JMLR* 25. <https://arxiv.org/abs/2208.08401>. Abstract.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *JFE* 104(2). Standard
   reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
-  Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Gibbs, I., Candès, E. (2024). "Conformal Inference for Online
-  Prediction with Arbitrary Distribution Shifts." *JMLR* 25.
-  <https://arxiv.org/abs/2208.08401>. Abstract.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *JFE* 122(2), 221–247. Abstract.
 
 ## Members
 

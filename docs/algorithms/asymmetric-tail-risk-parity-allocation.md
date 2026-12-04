@@ -2,58 +2,50 @@
 name: asymmetric-tail-risk-parity-allocation
 title: Asymmetric Tail-Risk Parity Allocation
 description: >-
-  Risk parity (RK61) equalises each asset's contribution to portfolio variance, which
-  treats upside and downside moves alike. This variant equalises contributions to a
-  downside measure instead: semivariance (only below-mean returns) or expected
-  shortfall.
+  Equalise each asset's contribution to expected shortfall (or downside semivariance) instead of
+  variance, so only losses count (CVaR risk budgets, Boudt, Carl & Peterson). Reach for it as a
+  variant of risk parity across ETFs in a backtest book. Tail estimates need long samples,
+  equalising tails in a sample without a bond crash overweights bonds, and no out-of-sample
+  comparison with ordinary risk parity was found. Needs daily closes of the universe.
 kind: algorithm
 id: RK95
 rank: 95
-family: Portfolio construction / Risk parity
-roles: [allocator, risk_overlay]
-inputs: [ohlcv_daily]
-timeframe: daily
-asset_classes: [index_etfs, bond_etfs, commodity_etfs]
-project_fit: candidate
+family: Portfolio construction / risk parity
+roles: [allocator]
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, sector_etfs]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [book:tail_risk_parity]
 code: [research.strategies.allocator_library:tail_risk_parity, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:downside_risk_parity, research.catalog.allocation:cvar_risk_parity]
-related: [RK61, RK53, A5]
-evidence: none
+related: [RK61, RK53, RK88, RK99, RK56]
+evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Asymmetric Tail-Risk Parity Allocation
 
 **Ledger ID RK95** · rank 95 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Portfolio construction / risk parity |
-| Potential effectiveness rank | 95 (1 = strongest) |
-| AI implementability rank | 8 (1 = easiest) |
-| Retail advantage rank | 141 (1 = strongest) |
-| Fit with this project | ⏳ (an allocator; long-only weights) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator tail_risk_parity` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.allocation`: `downside_risk_parity`, `cvar_risk_parity`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK61, RK53, A5 |
+## At a glance
 
-## In one paragraph
-
-Risk parity (RK61) equalises each asset's contribution to portfolio
-*variance*, which treats upside and downside moves alike. This variant
-equalises contributions to a downside measure instead: semivariance
-(only below-mean returns) or expected shortfall. The expected-shortfall
-version has a clear source, CVaR risk budgets (Boudt, Carl & Peterson
-2013); a recent paper builds a CVaR-based risk parity with machine-learning
-forecasts. I found no study specific to the semivariance form, and
-nothing that shows either beats ordinary risk parity out of sample.
+Risk parity (RK61) equalises each asset's contribution to *variance*, treating upside and downside alike.
+This variant equalises contributions to a downside measure instead: semivariance or expected shortfall.
+The ES version has a clear source, CVaR risk budgets (Boudt, Carl & Peterson 2013), and a recent
+CVaR-based risk parity with ML forecasts (Sheng et al. 2025); no study of the semivariance form, and none
+showing either beats ordinary risk parity out of sample, was found. It needs daily closes, present for
+the core ETFs. It is built as the `tail_risk_parity` allocator (504-session ES at α = 0.95, backtest
+only), unmeasured. Verdict: reference only; the caveat is a decade's tails rest on a few crises.
 
 ## The rule
+
+### As published (Boudt, Carl & Peterson 2013)
 
 ```
 ES contribution:  ES_i = w_i x dES(w)/dw_i        # Euler decomposition, sums to portfolio ES
@@ -61,48 +53,91 @@ solve for w >= 0, sum w = 1 with ES_i equal (or each ES_i <= a budget)
 semivariance form: replace Sigma with the downside semicovariance matrix in the ERC problem
 ```
 
+Here: `allocator_library.tail_risk_parity(closes, lookback=504, alpha=0.95)` via
+`allocation.cvar_risk_parity`; `downside_risk_parity` is the semivariance form.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Variance ERC | symmetric risk | RK61 |
+| Minimum CVaR | minimise rather than equalise | RK53 |
+| Conformal bounds | prediction-set risk budgets | RK99 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | ES estimates (required) | sessions before the rebalance | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| ETF allocator | `python -m tools.portfolio_book --allocator tail_risk_parity` | allowed; backtest only (roadmap §1) | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| multi-asset ETF universes | as an optimiser | published (method) | in scope |
+
 ## Evidence
 
-* **Boudt, Carl & Peterson (2013), "Asset Allocation with Conditional
-  Value-at-Risk Budgets," *Journal of Risk* 15(3), 39–68:** two
-  strategies, minimising the largest ES risk contribution and bounding
-  each contribution. (As described by a citing paper.)
-* **Boudt, Peterson & Croux:** a modified ES estimator for non-normal
-  returns and a per-holding decomposition of VaR and ES. (Abstract.)
-* **Sheng et al. (2025), *Pacific-Basin Finance Journal* 93:** a
-  CVaR-based risk parity model that spreads tail risk evenly, with
-  machine-learning forecasts for rebalancing. (Abstract.)
-* **Gap:** no source found for semivariance-based risk parity, and no
-  out-of-sample comparison with variance-based risk parity. The
-  owner-supplied Gemini answer cites Roncalli (2013), *Introduction to
-  Risk Parity and Budgeting*, and Qian (2011), "Risk Parity and
-  Diversification" (*Journal of Investing*), both about risk budgeting
-  in general, and states drawdown results without naming a study.
+### For
 
-## Against, and failure modes
+* **Boudt, Carl & Peterson (2013)**, *Journal of Risk* 15(3): minimising the largest ES contribution and
+  bounding each. (Index record and a citing description.)
+* **Boudt, Peterson & Croux**: modified ES for non-normal returns and per-holding decomposition.
+  (Abstract.)
+* **Sheng et al. (2025)**, *PBFJ* 93: CVaR-based risk parity with ML forecasts. (Abstract.)
 
-* Tail estimates need long samples (the CSV's caveat); with a decade of
-  daily data the ES of each asset rests on a few crises.
-* Equalising tail contributions in a sample without a bond crash
-  overweights bonds, the 2022 problem again.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* No source for the semivariance form; no out-of-sample comparison with variance risk parity. The
+  owner-supplied answer cites Roncalli (2013) and Qian (2011), both general risk-budgeting works.
+* Tail estimates need long samples; without a bond crash in the sample, bonds are overweighted (2022).
 
-An allocator; same status as RK53 and RK61. Worth testing only as a
-variant once ERC is built.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; run with RK61 and RK53 as one family in `allocator` mode on the core spread, against equal
+weight.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Sample-dependent tails.**
+2. **Bond overweight** before a rate shock.
+
+## Related and equivalent algorithms
+
+* [Risk Parity](risk-parity-equal-risk-contribution.md) (RK61), [CVaR Optimization](cvar-expected-shortfall-optimization.md)
+  (RK53), [DRO CVaR](distributionally-robust-cvar-allocation.md) (RK88),
+  [Conformally Constrained Risk Parity](conformally-constrained-risk-parity-portfolio.md) (RK99),
+  [HRP](hierarchical-risk-parity-hrp.md) (RK56).
+
+## Open questions
+
+* Does it beat variance ERC out of sample on the core spread?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Boudt, K., Carl, P., Peterson, B. G. (2013). "Asset Allocation with
-  Conditional Value-at-Risk Budgets." *Journal of Risk* 15(3), 39–68.
-  <https://ideas.repec.org/a/rsk/journ4/2160992.html>. Index record and a
-  citing description.
-* Sheng et al. (2025). CVaR-based risk parity with machine-learning
-  forecasts. *Pacific-Basin Finance Journal* 93.
-  <https://ideas.repec.org/a/eee/pacfin/v93y2025ics0927538x25001945.html>.
-  Abstract.
-* The CSV's own references: Riskfolio-Lib, PyPortfolioOpt (both support
-  ES and semivariance risk measures).
+* Boudt, K., Carl, P., Peterson, B. G. (2013). "Asset Allocation with Conditional Value-at-Risk Budgets."
+  *Journal of Risk* 15(3), 39–68. Index record and a citing description.
+* Sheng et al. (2025). CVaR-based risk parity with machine-learning forecasts. *Pacific-Basin Finance
+  Journal* 93. Abstract.
+* The CSV's own references: Riskfolio-Lib, PyPortfolioOpt.

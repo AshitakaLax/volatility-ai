@@ -2,85 +2,134 @@
 name: arrival-price-adaptive-limit-vs-market-execution
 title: Arrival-Price Adaptive Limit-vs-Market Execution
 description: >-
-  Decide between a resting limit and a marketable order using how far the price has
-  moved since the order arrived, urgency, volatility and the quantity left, and judge
-  the result by implementation shortfall: the gap between the paper portfolio at the
-  decision price and what was actually filled.
+  Choose between a resting limit and a marketable order from the drift since the order
+  arrived, urgency, volatility and the quantity left, judged by implementation shortfall (the
+  gap between the decision price and the fill). The engine already prices orders by purpose
+  (grid buys rest at their trigger; must-fill orders cross within a cap); the useful addition
+  is measuring live shortfall against trigger prices. No arrival-price model exists. Needs live
+  quotes and fills.
 kind: algorithm
 id: RK250
 rank: 250
-family: Execution / transaction-cost optimization
-roles: [execution, allocator]
-inputs: [order_book_l2, quotes_l1, benchmark_closes, realized_volatility, ohlcv_daily]
-timeframe: daily
-asset_classes: [fx, crypto, futures, individual_stocks]
-project_fit: candidate
+family: Execution
+roles: [execution]
+inputs: [quotes_l1, portfolio_state]
+timeframe: tick
+asset_classes: [index_etfs, leveraged_etfs, individual_stocks, futures, fx]
+project_fit: in_use
 implemented: partial
 strategy_ids: []
 code: [engine.execution.limit_pricing:grid_buy, engine.execution.limit_pricing:marketable_buy]
-related: [RK244, RK249]
-evidence: thin
+related: [RK244, RK366, RK363]
+evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Arrival-Price Adaptive Limit-vs-Market Execution
 
 **Ledger ID RK250** · rank 250 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Execution / transaction-cost optimization |
-| Potential effectiveness rank | 250 (1 = strongest) |
-| AI implementability rank | 154 (1 = easiest) |
-| Retail advantage rank | 302 (1 = strongest) |
-| Fit with this project | 🧪 purpose-based limit pricing (built) · ⏳ an implementation-shortfall check on live fills |
-| Implemented in volatility-ai | **Partial.** `engine/execution/limit_pricing.py` prices an order by its purpose: a grid buy rests at its trigger price (skipped while the spread is too wide), a must-fill order crosses to the far quote within a premium cap; regular-hours buys are notional market orders. No arrival-price or urgency model. Deferred: adaptive execution is [engine/roadmap.md](../../engine/roadmap.md) item 2. |
-| Related ledger entries | RK244, RK249 |
+## At a glance
 
-## In one paragraph
+Decide between a resting limit and a marketable order using how far the price has moved since the order
+arrived, urgency, volatility and the quantity left, and judge the result by implementation shortfall (Perold
+1988): the gap between the paper portfolio at the decision price and what was filled. Limits risk not filling
+and adverse selection; market orders pay the spread and impact. It needs live quotes and fills. The engine
+already prices orders by purpose (`limit_pricing.grid_buy` rests at the trigger, `marketable_buy` /
+`marketable_sell` cross within a cap; notional market orders in regular hours on Alpaca, limits outside).
+Verdict: in use (partial); the useful addition is measurement: compare journaled live fills with each trigger
+to get the book's real shortfall. The CSV's reference could not be identified.
 
-Decide between a resting limit and a marketable order using how far the
-price has moved since the order arrived, urgency, volatility and the
-quantity left, and judge the result by implementation shortfall: the gap
-between the paper portfolio at the decision price and what was actually
-filled. Limits risk not filling and adverse selection; market orders pay
-the spread and impact.
+## The rule
+
+```text
+arrival price p0 at decision; shortfall = side x (fill - p0) x qty + opportunity cost of unfilled qty
+adaptive: if price drifts away and urgency is high -> cross the spread; if favourable -> keep resting
+here: grid buy = resting limit at the trigger; must-fill = marketable limit capped at a premium
+```
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Implementation shortfall schedule | Almgren-Chriss | RK366 |
+| Liquidity-aware aggressiveness | spread / depth adaptive | RK244 |
+| TWAP | time slicing | RK363 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Live quotes | `quotes_l1` | the choice (required) | at order time | live only; no history | Alpaca quotes for research (ask the user) |
+| Fills and triggers | `portfolio_state` | shortfall measurement | journaled | present (live journals) | — |
+
+## How it influences the outcome
+
+* **Channel:** cost and fill quality (`execution`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Purpose-based order pricing | `engine/execution/limit_pricing.py` | allowed | built, live |
+| Shortfall measurement | journaled fills vs trigger prices | n/a | not built |
+| Arrival-price adaptive choice | — | allowed | deferred (roadmap item 2) |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any traded instrument | as an execution policy | published (Perold 1988) | in scope where traded |
 
 ## Evidence
 
-* **Perold (1988), "The Implementation Shortfall: Paper versus Reality,"
-  *Journal of Portfolio Management* 14(3):** the benchmark. (Standard
-  reference; not re-checked here.)
-* **Almgren & Chriss (2001):** the impact-versus-risk schedule. (See
-  RK244.)
-* The CSV's reference (*Quantitative Finance*, doi
-  10.1080/14697688.2015.1032543) could not be identified.
+### For
 
-## Against, and failure modes
+* **Perold (1988)**, *JPM* 14(3): the implementation-shortfall benchmark. (Not re-checked.)
+* **Almgren & Chriss (2001)**: the impact-versus-risk schedule. (See RK244.)
 
-* Benchmark every fill model against realised implementation shortfall
-  (the CSV's caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Every fill model must be benchmarked against realised shortfall (the CSV's caveat).
+* The CSV's reference (doi 10.1080/14697688.2015.1032543) was not identified.
 
-The grid buy that rests at its trigger is the order the backtest
-measured (intrabar fill at the level), so the live engine already places
-it that way outside regular hours. The useful addition is measurement:
-compare journaled live fills with each trigger price to get this book's
-actual shortfall.
+### What this repository has measured
+
+Nothing on live shortfall.
+
+## Evaluation
+
+Not screened (execution). Measure realised shortfall from live journals by session window.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Non-fills** of resting limits in fast markets.
+
+## Related and equivalent algorithms
+
+* [Liquidity-Aware Adaptive Execution](liquidity-aware-adaptive-execution.md) (RK244),
+  [Implementation Shortfall](implementation-shortfall-almgren-chriss.md) (RK366), [TWAP](twap-execution.md)
+  (RK363).
+
+## Open questions
+
+* What is the live book's average shortfall per grid fill?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Perold, A. F. (1988). *Journal of Portfolio Management* 14(3). Not
-  re-checked.
-* This repository: `engine/execution/limit_pricing.py`,
-  `engine/brokers/alpaca_broker.py` (notional market orders in regular
-  hours, limit orders outside).
+* Perold, A. F. (1988). "The Implementation Shortfall: Paper versus Reality." *Journal of Portfolio
+  Management* 14(3). Not re-checked.
+* This repository: `engine/execution/limit_pricing.py`, `engine/brokers/alpaca_broker.py`,
+  `engine/roadmap.md` (item 2).

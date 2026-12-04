@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-allocation
+expected_outcome: |
+  Recognises dual momentum as RK3 and finds allocation rules the catalog lacks, noting that
+  the engine trades one symbol and the portfolio book is backtest-only; nothing relies on
+  shorts, inverse, volatility or managed-futures ETFs; briefs pass discovery.py check.

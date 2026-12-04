@@ -2,55 +2,51 @@
 name: atr-based-position-sizing
 title: ATR-Based Position Sizing
 description: >-
-  Size each position so that a move of one ATR (average true range), or the distance to
-  a stop, costs a fixed fraction of equity.
+  Size each position so that one ATR move (or the distance to a stop) costs a fixed fraction of
+  equity; the Turtle unit is 1% of equity over the 20-day ATR. Reach for it as a
+  volatility-normalised lot sizer on the grid (`rk67_atr_sizing`); the stop-distance form is
+  excluded. It overlaps the grid's existing volatility sizers (S4, V7), ignores gaps, and does
+  not cap total open exposure across many lots. Needs daily OHLC bars.
 kind: algorithm
 id: RK67
 rank: 67
-family: Position sizing
+family: Position sizing / volatility
 roles: [sizer]
-inputs: [trades_tick, realized_volatility, portfolio_state, ohlcv_daily]
-timeframe: tick
-asset_classes: [index_etfs, fx, futures, individual_stocks]
+inputs: [ohlcv_daily, realized_volatility]
+timeframe: daily
+asset_classes: [futures, commodity_etfs, index_etfs, leveraged_etfs, individual_stocks]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [rk67_atr_sizing]
 code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:AtrSizer, research.strategies.position_sizing:turtle_unit_shares, research.strategies.position_sizing:turtle_atr]
-related: [C-G5, V7, S4, RK43]
-evidence: published
+related: [RK22, RK2, RK43, C-G5, V7, S4, RK194]
+evidence: thin
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # ATR-Based Position Sizing
 
 **Ledger ID RK67** · rank 67 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Position sizing |
-| Potential effectiveness rank | 67 (1 = strongest) |
-| AI implementability rank | 48 (1 = easiest) |
-| Retail advantage rank | 124 (1 = strongest) |
-| Fit with this project | 🧪 as volatility-normalised lot sizing · ⛔ the stop-distance form (no price stops) |
-| Implemented in volatility-ai | **Yes.** Its own strategy id, `rk67_atr_sizing`, selectable for backtests: `LibrarySizing` (`research/strategies/library_sizing.py`) with `signal=atr_sizing`, component `AtrSizer`. Tune it with `signal_params`. Unmeasured. Before this change: **Research code.** Turtle units (`position_sizing.turtle_unit_shares`, `turtle_atr`, `TurtlePyramid`; C-G5). The wired relatives scale lots by volatility: V7 (fast/slow ratio) and S4 (target over realized). |
-| Related ledger entries | C-G5, V7, S4, RK43 |
+## At a glance
 
-## In one paragraph
-
-Size each position so that a move of one ATR (average true range), or
-the distance to a stop, costs a fixed fraction of equity. The Turtles'
-version: a "unit" is 1% of equity divided by N, the 20-day ATR in
-dollars. It equalises risk across instruments and over time. The
-stop-distance form needs price stops, which this project's loss policy
-excludes; the volatility-normalisation idea is already in the grid in two
-forms.
+Size each position so that a move of one ATR (average true range), or the distance to a stop, costs a
+fixed fraction of equity. The Turtles' unit is 1% of equity divided by N, the 20-day ATR in dollars
+(Faith 2003); it equalises risk across instruments and over time. It needs daily OHLC bars. The
+stop-distance form needs price stops, which the loss policy excludes. The volatility normalisation is
+built as the grid sizer `rk67_atr_sizing` (`signal_library.AtrSizer`), unmeasured, and as Turtle units
+for the C-G5 pyramid; the grid already has two volatility sizers (S4's target, V7's ratio). Verdict:
+candidate, but little new: the caveat is that per-lot sizing does not cap the grid's real risk, the
+total of many open lots.
 
 ## The rule
+
+### As practised (Faith 2003)
 
 ```
 N = 20-day ATR (Wilder smoothing)
@@ -59,40 +55,100 @@ unit (shares) = (risk fraction x equity) / dollar volatility        # Turtles: 1
 stop form: shares = (risk fraction x equity) / (entry - stop)
 ```
 
+Here: `AtrSizer` scales each grid lot by a reference ATR over the current one (completed sessions),
+clamped; `position_sizing.turtle_unit_shares` / `turtle_atr` implement the Turtle unit.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Volatility target | annualised realised σ instead of ATR | S4 (RK22) |
+| Volatility ratio | fast/slow σ | V7 |
+| Fixed fractional | a fixed risk fraction per trade | RK194 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily OHLC | `ohlcv_daily` | ATR (required) | completed sessions | present | — |
+| ATR | `realized_volatility` | N | completed sessions | present (computed) | — |
+
+## How it influences the outcome
+
+* **Channel:** size (`sizer`).
+* **Return / drawdown:** smaller lots when ranges widen, so less inventory in volatile declines and
+  less harvest in rebounds; scales return and drawdown together unless ATR is informative (L4's
+  lesson for size-only levers).
+* **With the grid:** never sells.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Grid lot sizer | `strategy_id: rk67_atr_sizing` | allowed | built, unmeasured |
+| Buy policy in composition | `composed`, `buy: rk67_atr_sizing` | allowed | built, unmeasured |
+| Turtle pyramid units | `position_sizing.TurtlePyramid` (C-G5) | allowed | research code |
+| Stop-distance sizing | — | excluded: needs stops | — |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `futures`, `commodity_etfs` | yes (practitioner home) | practitioner (Faith 2003) | futures out of scope |
+| `index_etfs`, `leveraged_etfs`, `individual_stocks` | mechanism | volatility clustering | in scope |
+
 ## Evidence
 
-* **Faith (2003), "The Original Turtle Trading Rules":** the unit
-  definition above, with pyramiding by half an N and a 2N stop; the
-  rules behind the Turtle program (the CSV's reference). (Practitioner
-  document; not a study.)
-* The ATR is Wilder's (1978); sizing by volatility is the same
-  mechanism as volatility targeting (RK22), applied per trade.
+### For
 
-## Against, and failure modes
+* **Faith (2003)**: the unit definition, with pyramiding by half an N and a 2N stop. (Practitioner
+  document, as transcribed in `trend_following.turtle_original_trades`.)
+* Sizing by volatility is the mechanism behind volatility targeting (RK22), which has published
+  support.
 
-* Gaps and stop slippage exceed the planned risk; ATR is backward-looking
-  (the CSV's caveat).
-* Per-trade risk parity does not cap total exposure across many open
-  lots, which is the grid's actual risk.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Gaps and slippage exceed planned risk; ATR is backward-looking (the CSV's caveat).
+* Per-trade sizing does not cap total exposure across many open lots.
+* No study of ATR sizing on its own was found.
 
-The stop form is out (no price stops). ATR-normalised lot size fits and
-is effectively what V7 and S4 do with other volatility measures; the
-Turtle unit code is in `research/strategies/position_sizing.py` for the
-scale-in pyramid (C-G5). There is little new to build.
+### What this repository has measured
+
+Nothing on ATR sizing. S4 (the same idea with realised σ) measured on TQQQ: see RK22.
+
+## Evaluation
+
+Not evaluated. A constant multiplier has no timing; screen `exposure` mode with decision = clamp(ATR_ref
+/ ATR) and `--max-exposure 2` to see whether ATR-timed size beats its null. Engine: `rk67_atr_sizing`
+against S4 on the same base.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Gaps** beyond one ATR.
+2. **Aggregate exposure** unbounded across lots.
+
+## Related and equivalent algorithms
+
+* [Volatility Targeting](volatility-targeting-risk-scaling.md) (RK22): equivalent with a different σ.
+* [Volatility-Scaled Trend Following](volatility-scaled-trend-following.md) (RK2).
+* [Donchian / Turtle](donchian-turtle-channel-breakout.md) (RK43): the system the unit came from.
+* [Fixed-Fractional Risk](fixed-fractional-fixed-dollar-risk.md) (RK194).
+
+## Open questions
+
+* Does ATR sizing differ from S4 on TQQQ once both are causal?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Faith, C. (2003). "The Original Turtle Trading Rules." The CSV's
-  reference:
-  <https://analyzingalpha.com/wp-content/uploads/2022/04/original-turtle-trading-rules.pdf>.
-  Not opened here; the rule is as transcribed in
-  `research/catalog/trend_following.py` (`turtle_original_trades`).
-* Wilder, J. W. (1978). *New Concepts in Technical Trading Systems*.
-  Trend Research. (ATR's definition; not re-checked.)
-* This repository: `research/strategies/position_sizing.py`, ledger C-G5,
-  V7, S4.
+* Faith, C. (2003). "The Original Turtle Trading Rules." The CSV's reference. Not opened; the rule as
+  transcribed in `research/catalog/trend_following.py`.
+* Wilder, J. W. (1978). *New Concepts in Technical Trading Systems*. (ATR; not re-checked.)
+* This repository: `research/strategies/position_sizing.py`, `research/strategies/signal_library.py`,
+  ledger C-G5, V7, S4.

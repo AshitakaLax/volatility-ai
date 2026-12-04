@@ -2,104 +2,125 @@
 name: model-for-sector-allocation
 title: Model for sector allocation
 description: >-
-  Allocate across sector ETFs by forecast returns or risk. The best-documented signal is
-  industry momentum: buying past winning industries and selling losers was highly
-  profitable, and it explains much of individual-stock momentum.
+  Concept page for ranked-list rows titled "model for sector allocation"; this page judges the
+  task: allocate across sector ETFs by forecast return or risk. The best-documented signal is
+  industry momentum, which explains much of stock momentum; long-only it is sector rotation,
+  built here as the portfolio-book allocator with the sectors preset and as X3. Unmeasured;
+  turnover and concentration are the costs. Needs daily closes of the sector ETFs.
 kind: concept
 rank: 587
 family: Sector allocation
 roles: [allocator]
-inputs: [multi_asset_closes, stock_universe, ohlcv_daily]
-timeframe: daily
-asset_classes: [sector_etfs, individual_stocks, stock_universe, index_etfs]
-project_fit: candidate
-implemented: research
-strategy_ids: []
-code: []
-related: [X3, RK7, RK3, A5]
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [sector_etfs, index_etfs]
+project_fit: worth_testing
+implemented: "yes"
+strategy_ids: [book:cross_sectional_momentum]
+code: [research.catalog.concepts:sector_momentum, research.strategies.allocators:cross_sectional_momentum, tools/rotation.py]
+related: [RK19, RK7, RK65, RK3, X3, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Model for sector allocation
 
 **Concept page** · shared by **13** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (2 of them in ranks 426–700; best-ranked member #587) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Sector allocation |
-| Method | Unspecified model |
-| Fit with this project | 🧪 relative-strength rotation is built (X3) · unmeasured |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `sector_momentum`; tested on synthetic data, not wired into the engine. Related code already here: `tools/rotation.py --mode relative_strength` (X3) rotates across a small ETF universe; HRP mode (A5). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | X3, RK7, RK3, A5 |
+## At a glance
+
+The title names no method beyond "model", so this page judges the task: allocate across sector ETFs by
+forecast returns or risk. The best-documented signal is industry momentum: buying past winning industries and
+selling losers was highly profitable after controls, and it explains much of individual-stock momentum
+(Moskowitz & Grinblatt 1999). Long-only it becomes sector rotation, built as the portfolio-book allocator
+`cross_sectional_momentum --preset sectors` (RK19), X3's rotation and `concepts.sector_momentum`, all
+unmeasured. It needs daily closes of the sector ETFs. Verdict: worth testing (see RK19); the caveats are
+turnover and that long-only keeps only part of the long/short premium.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Manifold-Valued Scholarly
-Sector ETF Allocator MK-14") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; with no method named, this page
+researches the task.
 
-## In one paragraph
+## The task and its methods
 
-Allocate across sector ETFs by forecast returns or risk. The
-best-documented signal is industry momentum: buying past winning
-industries and selling losers was highly profitable, and it explains
-much of individual-stock momentum. Long-only, it becomes sector
-rotation, which this repository builds as relative-strength rotation.
+See [Sector Momentum Rotation](../sector-momentum-rotation.md) (RK19).
 
-## The CSV's description
+## Input structures
 
-Proposed model for sector allocation: Compare sector-level return,
-trend, or risk signals and periodically adjust weights among sector
-funds; concentration and turnover need to be controlled. This is a
-concept-level interpretation of the title, not a complete trading
-specification: the exact model inputs/target, calibration, entry/exit or
-rebalance rules, and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Sector ETF closes | `multi_asset_closes` | the ranking (required) | month-end | partial (check ingestion) | Yahoo registry (ask first) |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`); a sleeve beside the grid.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Sector rotation book | `python -m tools.portfolio_book --allocator cross_sectional_momentum --preset sectors` | allowed; backtest only (roadmap §1) | built, unmeasured |
+| Grid in the leading sector | X3 | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `sector_etfs` | yes | published (Moskowitz & Grinblatt 1999) | in scope |
 
 ## Evidence
 
-* **Moskowitz & Grinblatt (1999), "Do Industries Explain Momentum?"
-  *Journal of Finance* 54(4), 1249–1290:** industry momentum is highly
-  profitable after controls and accounts for much of stock momentum.
-  (Abstract.)
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
+### For
 
-## Against, and failure modes
+* **Moskowitz & Grinblatt (1999)**, *Journal of Finance* 54(4): industry momentum profitable after controls;
+  explains much of stock momentum. (Abstract.)
 
-* Sector rotation adds turnover and taxes; the long-only half keeps only
-  part of the long-short premium.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Turnover and taxes; long-only keeps part of the premium; Arnott et al. (2023) attribute it to factor
+  momentum (RK19).
 
-Built as X3 (relative-strength rotation across a small ETF universe),
-not yet measured. A sector-rotation sleeve would sit beside the grid,
-not inside it.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+See RK19.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Concentration** in one or two sectors.
+
+## Related and equivalent algorithms
+
+* [Sector Momentum Rotation](../sector-momentum-rotation.md) (RK19), [Cross-Sectional Momentum](../cross-sectional-momentum.md)
+  (RK7), [Factor Momentum](../cross-sectional-factor-momentum-rotation.md) (RK65), [Dual Momentum](../dual-momentum-absolute-relative.md)
+  (RK3).
+* X3, A5.
+
+## Open questions
+
+* See RK19.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Grinblatt, M. (1999). *Journal of Finance* 54(4),
-  1249–1290. doi:10.1111/0022-1082.00146. Abstract.
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
-  reference.
+* Moskowitz, T., Grinblatt, M. (1999). "Do Industries Explain Momentum?" *Journal of Finance* 54(4),
+  1249–1290. Abstract.
 
 ## Members
 

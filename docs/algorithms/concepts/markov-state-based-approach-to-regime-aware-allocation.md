@@ -2,118 +2,127 @@
 name: markov-state-based-approach-to-regime-aware-allocation
 title: Markov-state-based approach to regime-aware allocation
 description: >-
-  Infer the market's state from prices, volatility or macro data and vary exposure by
-  regime. The Markov-state version infers hidden states (calm, turbulent, crisis) and
-  conditions on the current one.
+  Concept page for ranked-list rows that infer hidden market states (calm, turbulent, crisis)
+  with Markov-switching models and condition exposure on the current one. Markov regimes are the
+  best-studied form and improved a stock/bond/cash allocation out of sample. Reach for the
+  causal Gaussian HMM (C-R3, `rk102_hmm`) as a challenger to the NATR regime trigger; filtered
+  states lag turns. Needs daily bars.
 kind: concept
 rank: 8497
 family: Regime-aware allocation
-roles: [regime_filter, allocator]
-inputs: [macro_releases, order_book_l2, stock_universe]
+roles: [regime_filter, allocator, forecaster]
+inputs: [ohlcv_daily, macro_releases]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs]
 project_fit: worth_testing
-implemented: "no"
-strategy_ids: []
-code: []
-related: [V17, N5, N6, C-R3, RK102, RK104]
+implemented: partial
+strategy_ids: [rk102_hmm]
+code: [research.strategies.regime_models:GaussianHMM, research.strategies.regime_models:GaussianMixture]
+related: [RK102, RK106, C-R3, V17, N5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Markov-state-based approach to regime-aware allocation
 
 **Concept page** · shared by **5** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #8,497) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Regime-aware allocation |
-| Method | Hidden Markov / regime-switching states |
-| Fit with this project | 🧪 worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** HMM regimes forecast out of sample in the literature (Kritzman et al. 2012) and are built here (C-R3, RK102); test them against the NATR regime. |
-| Implemented in volatility-ai | The NATR regime exit (V17, causal N5) runs through the Ultimate family's `lots_to_liquidate` and `allow_signal_exit`; HMM and Gaussian-mixture regimes are research code (C-R3). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | V17, N5, N6, C-R3, RK102, RK104 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: infer hidden
+states (calm, turbulent, crisis) with a Markov-switching model and condition exposure on the current one.
+Markov-switching regimes are the best-studied form: forecast out of sample, they improved a stock/bond/cash
+allocation over static weights (Kritzman, Page & Turkington 2012). It needs daily bars. The causal Gaussian HMM
+and mixture are research code (C-R3) and the HMM is selectable as the grid gate `rk102_hmm`; it is not wired as
+the regime-exit trigger. Verdict: worth testing as the `lots_to_liquidate` trigger in place of NATR, with the
+same liquidation rule; the caveat is that filtered states lag turning points.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Markovian Scholarly Regime
-Switching Allocator Alpha-56") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: Markov-state regime allocation.
 
-## In one paragraph
+## The task and its methods
 
-Infer the market's state from prices, volatility or macro data and vary
-exposure by regime. The Markov-state version infers hidden states (calm,
-turbulent, crisis) and conditions on the current one. Markov-switching
-regimes are the best-studied form: forecast out of sample, they improved
-a stock/bond/cash allocation over static weights.
+See [Hidden Markov Model Regime Switching](../hidden-markov-model-regime-switching.md) (RK102).
 
-## The CSV's description
+## Input structures
 
-Proposed Markov-state-based approach to regime-aware allocation: Infer
-changing market states from available price, volatility, or
-macroeconomic signals and vary portfolio exposure by estimated regime;
-regime labels and transition rules require specification. This is a
-concept-level interpretation of the title, not a complete trading
-specification: the exact model inputs/target, calibration, entry/exit or
-rebalance rules, and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily bars | `ohlcv_daily` | the HMM (required) | fitted on past data | present | — |
+| Macro series | `macro_releases` | macro-state variants | lagged | present | — |
+
+## How it influences the outcome
+
+* **Channel:** whole-book exposure (`regime_filter`); sleeve weights (`allocator`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| HMM buy gate | `rk102_hmm` | allowed | built, unmeasured |
+| HMM regime exit | HMM state as Ultimate's trigger | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `bond_etfs`, `commodity_etfs` | yes | published (Kritzman et al. 2012) | in scope |
+| `leveraged_etfs` | mechanism | in scope |
 
 ## Evidence
 
-* **Nystrup, Hansson, Madsen & Lindström (2016), *Journal of Portfolio
-  Management* 42(1), 103–109:** regime-based allocation can beat static
-  weights; later work reports reduced drawdowns. (Abstract.)
-* **Kritzman, Page & Turkington (2012), *Financial Analysts Journal*
-  68(3):** Markov-switching regimes forecast out of sample and used to
-  tilt a stock/bond/cash mix beat static allocation (see RK102).
+### For
+
+* **Kritzman, Page & Turkington (2012)**, *FAJ* 68(3): out-of-sample regimes beat static allocation.
   (Abstract.)
-* **This repository (V17):** NATR(10) below its 100-day median,
-  liquidating on the flip, gave 38.64% CAGR at 26.68% maximum drawdown
-  against TQQQ's 39.15% at 81.68%, measured with a one-day lookahead;
-  the causal version (N5) is the open measurement.
+* **Nystrup et al. (2016)**, *JPM* 42(1). (Abstract.)
 
-## Against, and failure modes
+### Against, and what it means here
 
-* Regime labels are clear only after the fact; a causal signal lags, and
-  whipsaws cost.
-* States are clear only after the fact; causal (filtered) state
-  probabilities lag turning points.
+* Filtered states lag; a two-state model rediscovers a volatility threshold.
 
-## Fit with volatility-ai
+### What this repository has measured
 
-The project's central line of work (V17, N5, N6, C-R3). A new regime
-model earns a place only by beating the NATR regime on causal signals
-(N5).
+Nothing on the HMM; NATR is the bar (L1).
 
-## How to test it here
+## Evaluation
 
-Use the causal Gaussian HMM (C-R3) as a `lots_to_liquidate` trigger in
-place of the NATR regime, with the same liquidation rule, and compare
-against N5 on the same windows.
+See RK102.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Lag** at turning points.
+
+## Related and equivalent algorithms
+
+* [HMM Regime Switching](../hidden-markov-model-regime-switching.md) (RK102), [Hierarchical HMM](../hierarchical-hidden-markov-model-hhmm-regime-switcher.md)
+  (RK106).
+* C-R3, V17, N5.
+
+## Open questions
+
+* See RK102.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Nystrup, P., et al. (2016). *Journal of Portfolio Management* 42(1),
-  103–109. Abstract.
-* Kritzman, M., Page, S., Turkington, D. (2012). "Regime Shifts:
-  Implications for Dynamic Strategies." *Financial Analysts Journal*
-  68(3). Abstract.
-* This repository: `plan.md`, ledger V17, N5.
+* Kritzman, M., Page, S., Turkington, D. (2012). "Regime Shifts." *Financial Analysts Journal* 68(3).
+  Abstract.
+* Nystrup, P., et al. (2016). *JPM* 42(1), 103–109. Abstract.
 
 ## Members
 

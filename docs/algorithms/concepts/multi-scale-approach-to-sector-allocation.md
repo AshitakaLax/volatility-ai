@@ -2,115 +2,127 @@
 name: multi-scale-approach-to-sector-allocation
 title: Multi-scale approach to sector allocation
 description: >-
-  Compare sector-level return, trend or risk signals and periodically re-weight among
-  sector funds, controlling concentration and turnover. The multi-scale version combines
-  signals or estimates measured over several horizons.
+  Concept page for ranked-list rows that re-weight sector funds on signals measured over several
+  horizons, controlling concentration and turnover. Industry momentum is the documented sector
+  signal, and averaging lookbacks (13612W) is the standard way to make it less window-sensitive.
+  Reach for it as a score option for the built sector rotation (single lookback today); not
+  built. More horizons mean more weights to overfit. Needs daily closes of the sector ETFs.
 kind: concept
 rank: 1295
 family: Sector allocation
 roles: [allocator]
-inputs: [multi_asset_closes, ohlcv_daily, stock_universe]
-timeframe: daily
-asset_classes: [sector_etfs, individual_stocks, index_etfs, stock_universe, bond_etfs, commodity_etfs]
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [sector_etfs, index_etfs]
 project_fit: worth_testing
 implemented: partial
-strategy_ids: []
-code: []
-related: [X3, RK19, RK3, RK7, A5]
+strategy_ids: [book:cross_sectional_momentum]
+code: [research.strategies.allocators:cross_sectional_momentum, tools/rotation.py]
+related: [RK19, RK7, RK3, RK78, X3, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Multi-scale approach to sector allocation
 
 **Concept page** · shared by **64** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #1,295) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Sector allocation |
-| Method | Multi-scale (several horizons combined) |
-| Fit with this project | 🧪 worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Multi-lookback industry momentum is the documented signal in a form X3 can already run; measure it there. |
-| Implemented in volatility-ai | `tools/rotation.py --mode relative_strength` (X3) rotates across a small ETF universe, including sector momentum (RK19), with an HRP mode (A5). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | X3, RK19, RK3, RK7, A5 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: compare
+sector-level return, trend or risk signals over several horizons and re-weight among sector funds,
+controlling concentration and turnover. Industry momentum is the documented sector signal (Moskowitz &
+Grinblatt 1999), and averaging lookbacks (Keller & Keuning's 13612W) makes it less sensitive to one window. It
+needs daily closes of the sector ETFs. Sector rotation is built with one lookback (RK19's allocator, X3); a
+multi-horizon score is not. Verdict: worth testing as a score option on the sector rotation, against equal
+weight and QQQ; the caveat is overfit blend weights.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Multi-Scale Scholarly
-Sector Allocation Strategy Mod-165") combine a method word, "Scholarly",
-a task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: multi-horizon sector allocation.
 
-## In one paragraph
+## The task and its methods
 
-Compare sector-level return, trend or risk signals and periodically
-re-weight among sector funds, controlling concentration and turnover.
-The multi-scale version combines signals or estimates measured over
-several horizons. Industry momentum is the documented sector signal, and
-averaging several lookbacks is the standard way to make it less
-sensitive to one window.
+```text
+score = 13612W (12 r_1m + 4 r_3m + 2 r_6m + r_12m) per sector ETF; hold the top k; cap weights; monthly
+```
 
-## The CSV's description
+## Input structures
 
-Proposed multi-scale approach to sector allocation: Compare sector-level
-return, trend, or risk signals and periodically adjust weights among
-sector funds; concentration and turnover need to be controlled. This is
-a concept-level interpretation of the title, not a complete trading
-specification: the exact model inputs/target, calibration, entry/exit or
-rebalance rules, and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Sector ETF closes | `multi_asset_closes` | scores (required) | month-end | partial | Yahoo registry (ask first) |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Multi-horizon sector score | a score option for the sector allocator | allowed | not built |
+| Single-lookback sector rotation | `--allocator cross_sectional_momentum --preset sectors` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `sector_etfs` | yes | published (Moskowitz & Grinblatt 1999); practitioner (Keller & Keuning) | in scope |
 
 ## Evidence
 
-* **Moskowitz & Grinblatt (1999), "Do Industries Explain Momentum?"
-  *Journal of Finance* 54(4), 1249–1290:** industry momentum is highly
-  profitable after controls and accounts for much of stock momentum.
-  (Abstract.)
-* **Keller & Keuning, Protective Asset Allocation (2016, SSRN 2759734)
-  and Vigilant Asset Allocation (2017, SSRN 3002624):** ETF rotation
-  with crash protection; VAA's "13612W" momentum averages the 1-, 3-, 6-
-  and 12-month returns, weighting the recent ones most. Practitioner
-  research. (Summaries; the SSRN texts were not opened.)
+### For
 
-## Against, and failure modes
+* **Moskowitz & Grinblatt (1999)**: industry momentum. (Abstract.)
+* **Keller & Keuning** (SSRN 2759734, 3002624): 13612W. (Summaries.)
 
-* Sector rotation adds turnover and taxes; the long-only half keeps only
-  part of the long-short industry-momentum premium.
-* More horizons mean more weights to choose, and the blend can be
-  overfitted.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Turnover and taxes; long-only keeps part of the premium; overfit blends.
 
-Built as X3 (relative-strength rotation across a small ETF universe) and
-RK19 (sector momentum), neither yet measured. A sector sleeve would sit
-beside the grid, not inside it.
+### What this repository has measured
 
-## How to test it here
+Nothing.
 
-Run `tools/rotation.py --mode relative_strength` on the sector ETFs with
-a 13612W score in place of one lookback, against equal weight and the
-QQQ benchmark.
+## Evaluation
+
+Not evaluated; once built, `allocator` mode on the sector ETFs against the single-lookback version.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Overfit weights.**
+
+## Related and equivalent algorithms
+
+* [Sector Momentum Rotation](../sector-momentum-rotation.md) (RK19), [Cross-Sectional Momentum](../cross-sectional-momentum.md)
+  (RK7), [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3), [Multi-Timeframe Agreement](../multi-timeframe-trend-agreement.md)
+  (RK78).
+* X3, A5.
+
+## Open questions
+
+* Does 13612W reduce sector rotation's switches?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Grinblatt, M. (1999). *Journal of Finance* 54(4),
+* Moskowitz, T., Grinblatt, M. (1999). "Do Industries Explain Momentum?" *Journal of Finance* 54(4),
   1249–1290. Abstract.
-* Keller, W. J., Keuning, J. W. (2016, 2017). "Protective Asset
-  Allocation" (SSRN 2759734); "Vigilant Asset Allocation" (SSRN
-  3002624). Summaries.
+* Keller, W. J., Keuning, J. W. (2016, 2017). PAA (SSRN 2759734), VAA (SSRN 3002624). Summaries.
 
 ## Members
 

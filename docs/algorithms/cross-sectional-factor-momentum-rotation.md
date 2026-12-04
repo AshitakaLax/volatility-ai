@@ -2,60 +2,52 @@
 name: cross-sectional-factor-momentum-rotation
 title: Cross-Sectional Factor Momentum Rotation
 description: >-
-  Rank a fixed set of factor portfolios (value, momentum, quality, low volatility,
-  size…) by trailing return and tilt toward the leaders. The evidence is genuinely
-  mixed: several studies find factor returns positively autocorrelated and factor
-  momentum subsuming industry momentum; another finds the effect concentrated in a
-  quarter of factors and no better than holding the factors long-only.
+  Rank a fixed set of factor portfolios or factor ETFs (momentum, quality, value, low
+  volatility, size) by trailing return and tilt toward the leaders. Reach for it as a
+  long-only allocator over factor ETFs in a separate book. Evidence is mixed: factor returns
+  are autocorrelated, but only a quarter of factors continue strongly, and long-only factor
+  ETFs are mostly market beta, so the spread to rotate is small. Needs daily closes of the
+  factor ETFs.
 kind: algorithm
 id: RK65
 rank: 65
-family: Factor investing / cross-sectional momentum / allocation
-roles: [allocator, signal]
-inputs: [multi_asset_closes, benchmark_closes, ohlcv_daily]
+family: Trend / factor momentum
+roles: [allocator]
+inputs: [multi_asset_closes, factor_returns]
 timeframe: monthly
-asset_classes: [index_etfs, stock_universe]
+asset_classes: [index_etfs, sector_etfs, stock_universe]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:factor_momentum]
 code: [research.strategies.allocator_library:factor_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:factor_momentum]
-related: [X3, RK7, RK19]
+related: [RK7, RK19, RK6, RK5, X3]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Cross-Sectional Factor Momentum Rotation
 
 **Ledger ID RK65** · rank 65 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Factor investing / cross-sectional momentum / allocation |
-| Potential effectiveness rank | 65 (1 = strongest) |
-| AI implementability rank | 31 (1 = easiest) |
-| Retail advantage rank | 125 (1 = strongest) |
-| Fit with this project | ⏳ long-only over factor ETFs (X3's harness) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator factor_momentum` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `factor_momentum`; tested on synthetic data, not wired into the engine. Not run as a factor rotation; X3's harness would run it given factor ETFs as `--universe`. |
-| Related ledger entries | X3, RK7, RK19 |
+## At a glance
 
-## In one paragraph
-
-Rank a fixed set of factor portfolios (value, momentum, quality, low
-volatility, size…) by trailing return and tilt toward the leaders. The
-evidence is genuinely mixed: several studies find factor returns
-positively autocorrelated and factor momentum subsuming industry
-momentum; another finds the effect concentrated in a quarter of factors
-and no better than holding the factors long-only. With investable factor
-ETFs it is easy to run; whether it adds anything over equal-weighting
-them is the open question, and it is one of the five rows the CSV added
-with research references and no backtest.
+Rank a fixed set of factor portfolios by trailing return and tilt toward the leaders. The evidence is
+mixed: Ehsani & Linnainmaa (2022) and Gupta & Kelly (2019) find factor returns positively
+autocorrelated, and Arnott et al. (2023) find factor momentum subsumes industry momentum; Fan et al.
+(2022) find strong continuation in only 22–27% of factors and no gain over holding them long-only. It
+needs daily closes of factor ETFs (MTUM, QUAL, VLUE, USMV, SIZE; not ingested) or published factor
+returns (`factor_returns`, missing). It is built as the `factor_momentum` allocator (top 2 by 12-month
+return, backtest only), unmeasured; one of the CSV's rows added with references and no backtest.
+Verdict: candidate, as a separate book; the caveat is that long-only factor ETFs are mostly market beta.
 
 ## The rule
+
+### As published (Ehsani & Linnainmaa 2022; Arnott, Kalesnik & Linnainmaa 2023)
 
 ```
 universe: K long-only factor ETFs (e.g. MTUM, QUAL, VLUE, USMV, SIZE) or factor-return series (research only)
@@ -63,65 +55,99 @@ monthly: rank by trailing 1-, 6- or 12-month return; hold the top k equal-weight
 benchmarks: equal-weight all K; the static mix; the market
 ```
 
+Here: `allocator_library.factor_momentum(closes, lookback=12, top=2)` over the universe's monthly
+returns.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Time-series factor momentum | each factor long while its own trailing return > 0 | Gupta & Kelly 2019 |
+| Industry momentum | industries instead of factors | RK19 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Factor ETF closes | `multi_asset_closes` | the ranking (required, ETF form) | month-end; act next session | not ingested (MTUM QUAL VLUE USMV SIZE) | Yahoo registry (ask first) |
+| Factor returns | `factor_returns` | research on academic factors | known at month end | missing | Ken French / AQR (ask the user) |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`). No link to the grid.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Factor-ETF rotation | `python -m tools.portfolio_book --allocator factor_momentum --universe MTUM QUAL VLUE USMV SIZE` | allowed; backtest only (roadmap §1) | built, unmeasured; ETFs not ingested |
+| Via X3 | `tools/rotation.py --mode relative_strength --universe MTUM QUAL VLUE USMV SIZE` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe` (academic factors) | mixed | published (Ehsani & Linnainmaa; Gupta & Kelly; Fan et al.) | long/short out of scope |
+| `index_etfs` (factor ETFs) | unknown | mechanism (small long-only spreads) | in scope |
+| `sector_etfs` | related | published (Arnott et al. 2023) | in scope |
+
 ## Evidence
 
-* **For (time series):** Ehsani & Linnainmaa (2022): most factors are
-  positively autocorrelated, about 6 bp a month after a losing year and
-  51 bp after a winning one; factor momentum concentrates in the
-  highest-eigenvalue factors and subsumes most forms of stock momentum.
-  Gupta & Kelly (2019): across 65 factors, time-series factor momentum
-  earns a combined Sharpe ratio of about 0.84. (Abstracts.)
-* **For (cross-section):** Arnott, Kalesnik & Linnainmaa (2023): factors
-  show cross-sectional momentum that subsumes industry momentum; it is
-  distinct from time-series factor momentum. (Abstract.)
-* **Against:** Fan, Li, Liao & Liu (2022): weak at the individual-factor
-  level; only 22–27% of factors show strong continuation; factor
-  momentum strategies do not beat the corresponding long-only strategies.
-  (Abstract.)
+### For
 
-## Against, and failure modes
+* **Ehsani & Linnainmaa (2022)**, *Journal of Finance* 77(3): most factors autocorrelated, about 6 bp a
+  month after a losing year and 51 bp after a winning one; factor momentum subsumes most stock
+  momentum. (Abstract.)
+* **Gupta & Kelly (2019)**, *JPM* 45(3): across 65 factors, time-series factor momentum earns a combined
+  Sharpe of about 0.84. (Abstract and summaries.)
+* **Arnott, Kalesnik & Linnainmaa (2023)**, *RFS* 36(8): cross-sectional factor momentum subsumes
+  industry momentum. (Abstract; the CSV's reference.)
 
-* **Academic factors are long/short; ETFs are long-only.** A long-only
-  factor ETF is mostly market beta plus a modest tilt, so ranking them
-  is largely ranking the market several times; the spread between ETFs
-  is much smaller than between academic factors.
-* **Choice of factors and lookback** drives results (the CSV's caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Fan, Li, Liao & Liu (2022)**, *Financial Review* 57(3): weak at the factor level; 22–27% of factors
+  continue strongly; strategies do not beat long-only factors. (Abstract; the CSV's reference.)
+* Long-only factor ETFs are mostly market beta; choice of factors and lookback drive results.
+* The CSV's third reference (JBF 2024, an international study) was not opened.
 
-Long-only ETFs, fits the constraints, and the X3 harness can run it. It
-does not interact with the TQQQ grid; it is a separate allocation book
-whose value would be as a parking place for capital outside the grid.
+### What this repository has measured
 
-## How to test it here
+Nothing.
 
-Ingest five factor ETFs with long enough history and run:
+## Evaluation
 
-```bash
-python -m tools.rotation --mode relative_strength --universe MTUM QUAL VLUE USMV SIZE --rs-days 21
-python -m tools.rotation --mode relative_strength --universe MTUM QUAL VLUE USMV SIZE --rs-days 252
-```
+Not evaluated; the factor ETFs are not ingested (not asked in this pass). Pre-register `allocator` mode
+over the five ETFs, lookbacks 12 and 1 months, against equal weight and HRP.
 
-Compare against HRP over the same universe (`--mode hrp`) as the
-"no-momentum" baseline, and deflate the family (C-ML4).
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Small spreads** between long-only factor ETFs.
+2. **Short ETF histories** (most from 2013).
+
+## Related and equivalent algorithms
+
+* [Cross-Sectional Momentum](cross-sectional-momentum.md) (RK7) and [Sector Momentum](sector-momentum-rotation.md)
+  (RK19): the same rule on other universes.
+* [12-1 Momentum](12-1-momentum-skip-month.md) (RK6), [Value-Momentum](value-momentum-composite.md) (RK5).
+
+## Open questions
+
+* Does it beat equal-weighting the five factor ETFs?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Ehsani, S., Linnainmaa, J. T. (2022). "Factor Momentum and the Momentum
-  Factor." *Journal of Finance* 77(3), 1877–1919.
-  <https://www.nber.org/papers/w25551>. Abstract.
-* Gupta, T., Kelly, B. (2019). "Factor Momentum Everywhere." *Journal of
-  Portfolio Management* 45(3), 13–36. Abstract and summaries.
-* Arnott, R. D., Kalesnik, V., Linnainmaa, J. T. (2023). "Factor
-  Momentum." *Review of Financial Studies* 36(8), 3034–3070.
-  <https://academic.oup.com/rfs/article-abstract/36/8/3034/6988043>.
-  Abstract (the CSV's reference).
-* Fan, M., Li, Y., Liao, M., Liu, J. (2022). "A Reexamination of Factor
-  Momentum: How Strong Is It?" *Financial Review* 57(3), 585–615.
-  <https://onlinelibrary.wiley.com/doi/10.1111/fire.12300>. Abstract (the
-  CSV's reference).
-* The CSV's third reference (Journal of Banking & Finance 2024, S0378426624002462,
-  an international study) was not opened.
+* Ehsani, S., Linnainmaa, J. T. (2022). "Factor Momentum and the Momentum Factor." *Journal of Finance*
+  77(3), 1877–1919. Abstract.
+* Gupta, T., Kelly, B. (2019). "Factor Momentum Everywhere." *Journal of Portfolio Management* 45(3),
+  13–36. Abstract and summaries.
+* Arnott, R. D., Kalesnik, V., Linnainmaa, J. T. (2023). "Factor Momentum." *Review of Financial
+  Studies* 36(8), 3034–3070. Abstract (the CSV's reference).
+* Fan, M., Li, Y., Liao, M., Liu, J. (2022). "A Reexamination of Factor Momentum: How Strong Is It?"
+  *Financial Review* 57(3), 585–615. Abstract (the CSV's reference).

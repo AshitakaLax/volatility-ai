@@ -2,96 +2,141 @@
 name: finbert-sentiment-driven-event-arbitrage
 title: FinBERT Sentiment-Driven Event Arbitrage
 description: >-
-  Score the sentiment of news, filings or call transcripts with FinBERT, a BERT model
-  further trained on financial text, and trade the price reaction. FinBERT is a better
-  classifier than dictionaries: it beats the Loughran-McDonald word lists on
-  analyst-report sentences, and it shows conference calls to be more informative than
-  other methods do.
+  Score news, filings or call transcripts with FinBERT (a BERT model trained on financial text)
+  and trade the price reaction. FinBERT beats dictionaries at classification, and LLM headline
+  scores predict next-day returns out of sample, mostly in small stocks after bad news and
+  decaying as such models spread. Stock-level event trades are out of character; built as a
+  gate reading event scores (`rk311_event_sentiment`). Needs a licensed, exactly timestamped
+  text archive, which the repository lacks.
 kind: algorithm
 id: RK311
 rank: 311
-family: NLP / Machine learning / Event-driven
-roles: [entry_gate, relative_value]
+family: NLP / event-driven
+roles: [entry_gate, signal, forecaster]
 inputs: [sentiment_text, event_calendar, ohlcv_daily]
 timeframe: event
-asset_classes: [individual_stocks]
-project_fit: candidate
+asset_classes: [individual_stocks, stock_universe, index_etfs, leveraged_etfs]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [rk311_event_sentiment]
 code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:EventSentimentGate, research.catalog.technical_ml:SentenceClassifier, research.catalog.technical_ml:event_sentiment_trades]
-related: [RK293, V6, RK45]
+related: [RK293, RK45, V6]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # FinBERT Sentiment-Driven Event Arbitrage
 
 **Ledger ID RK311** · rank 311 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-28
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | NLP / Machine learning / Event-driven |
-| Potential effectiveness rank | 311 (1 = strongest) |
-| AI implementability rank | 213 (1 = easiest) |
-| Retail advantage rank | 98 (1 = strongest) |
-| Fit with this project | ⏳ as a market-level input (RK293) · ⛔ as a stock-level event trade |
-| Implemented in volatility-ai | **Yes.** Its own strategy id, `rk311_event_sentiment`, selectable for backtests: `LibrarySizing` (`research/strategies/library_sizing.py`) with `signal=event_sentiment`, component `EventSentimentGate`. Tune it with `signal_params`. Unmeasured. Before this change: **Research code** in `research.catalog.technical_ml`: `SentenceClassifier`, `event_sentiment_trades`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK293, V6, RK45 |
+## At a glance
 
-## In one paragraph
+Score the sentiment of news, filings or call transcripts with FinBERT and trade the price reaction. FinBERT
+is a better classifier than dictionaries (Huang, Wang & Yang 2023), and the return evidence comes from larger
+language models: ChatGPT headline scores predict next-day returns out of sample, mostly in small stocks and
+after bad news, with returns shrinking as LLM adoption rises (Lopez-Lira & Tang). It needs a licensed,
+exactly timestamped text archive, not held. It is built as the grid gate `rk311_event_sentiment`
+(`EventSentimentGate`, reading event scores from a CSV; `technical_ml.SentenceClassifier` scores sentences),
+unmeasured. Verdict: reference only; FOMC and earnings dates already size the grid (V6) without reading the
+text, and the tradable edge is small-stock and fast-decaying.
 
-Score the sentiment of news, filings or call transcripts with FinBERT, a
-BERT model further trained on financial text, and trade the price
-reaction. FinBERT is a better classifier than dictionaries: it beats the
-Loughran-McDonald word lists on analyst-report sentences, and it shows
-conference calls to be more informative than other methods do. The
-return evidence comes from larger language models: headline scores from
-ChatGPT predict next-day returns out of sample, mostly in small stocks
-and after bad news, and the effect shrinks as such models spread.
+## The rule
+
+```text
+for each event (headline, filing, transcript) with time stamp tau: score = FinBERT(text) in [-1, 1]
+trade the stock (or pause the index book) at the next bar after tau by the score's sign and size
+gate here: pause grid buys for N sessions after an event scored below a threshold
+```
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Market-level sentiment index | aggregate tone | RK293 |
+| LLM scores | ChatGPT-class models | Lopez-Lira & Tang |
+| Calendar-only events | no text | V6 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Timestamped text / scores | `sentiment_text` | the signal (required) | publication time, and score time if later | file only | ask the user for a feed |
+| Event dates | `event_calendar` | event alignment | known in advance | present (megacap earnings, FOMC) | — |
+| Daily bars | `ohlcv_daily` | reactions | after the event | present | — |
+
+## How it influences the outcome
+
+* **Channel:** an event `forecaster` used as a gate or a stock-level `signal`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Post-event gate | `strategy_id: rk311_event_sentiment`, `signal_params: "path=FILE"` | allowed | built, unmeasured |
+| Stock event trades | `technical_ml.event_sentiment_trades` | allowed but out of character | research code |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `individual_stocks`, `stock_universe` | next-day predictability, decaying | published (Lopez-Lira & Tang) | in scope; data missing |
+| `index_etfs`, `leveraged_etfs` | through megacap events | mechanism | in scope |
 
 ## Evidence
 
-* **Araci (2019), "FinBERT: Financial Sentiment Analysis with
-  Pre-trained Language Models" (arXiv 1908.10063):** state-of-the-art
-  results on Financial PhraseBank and FiQA sentiment. (Abstract.)
-* **Huang, Wang & Yang (2023), "FinBERT: A Large Language Model for
-  Extracting Information from Financial Text," *Contemporary Accounting
-  Research* 40(2), 806–841:** beats the Loughran-McDonald dictionary and
-  other ML baselines on labelled analyst-report sentences; other methods
-  understate the informativeness of earnings calls by at least 18%. A
-  classification paper, not a trading test. (Abstract.)
-* **Lopez-Lira & Tang, "Can ChatGPT Forecast Stock Price Movements?
-  Return Predictability and Large Language Models" (arXiv 2304.07619):**
-  LLM headline scores predict out-of-sample daily returns and subsume
-  traditional methods; stronger in small stocks and after negative news;
-  later versions find returns falling as LLM adoption rises. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Araci (2019)**, arXiv 1908.10063: state-of-the-art on Financial PhraseBank and FiQA. (Abstract.)
+* **Huang, Wang & Yang (2023)**, *CAR* 40(2): beats Loughran-McDonald and ML baselines on analyst-report
+  sentences; others understate earnings-call informativeness by at least 18%. (Abstract.)
+* **Lopez-Lira & Tang** (arXiv 2304.07619): LLM headline scores predict out-of-sample daily returns,
+  stronger in small stocks and after bad news. (Abstract.)
 
-* Timestamps must be exact and archives licensed; duplicates leak the
-  future.
-* The tradable part is small-stock and fast-decaying.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Exact timestamps and licensed archives; duplicates leak.
+* Small-stock, fast-decaying edge.
 
-As RK293: a market-level sentiment series could join the regime as one
-more input, but it needs a licensed, timestamped archive this project
-does not have. Stock-level event trades are out of scope. FOMC and
-earnings dates are already used as calendar events (V6) without reading
-the text.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; blocked on `sentiment_text` (not asked in this pass).
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Timestamp leakage.**
+2. **Decay** as LLMs spread.
+
+## Related and equivalent algorithms
+
+* [News / Financial Sentiment NLP](news-financial-sentiment-nlp.md) (RK293), [PEAD](post-earnings-announcement-drift-pead.md)
+  (RK45).
+* V6.
+
+## Open questions
+
+* None until a text feed exists.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Araci, D. (2019). <https://arxiv.org/abs/1908.10063>. Abstract.
-* Huang, A. H., Wang, H., Yang, Y. (2023). *Contemporary Accounting
-  Research* 40(2), 806–841. doi:10.1111/1911-3846.12832. Abstract.
-* Lopez-Lira, A., Tang, Y. "Can ChatGPT Forecast Stock Price Movements?"
-  <https://arxiv.org/abs/2304.07619>. Abstract.
+* Araci, D. (2019). "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models."
+  <https://arxiv.org/abs/1908.10063>. Abstract.
+* Huang, A. H., Wang, H., Yang, Y. (2023). "FinBERT: A Large Language Model for Extracting Information from
+  Financial Text." *Contemporary Accounting Research* 40(2), 806–841. Abstract.
+* Lopez-Lira, A., Tang, Y. "Can ChatGPT Forecast Stock Price Movements?" <https://arxiv.org/abs/2304.07619>.
+  Abstract.

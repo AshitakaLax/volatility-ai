@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: aspect-information
+expected_outcome: |
+  Recognises dealer gamma as C-RJ1 and finds option-implied timing signals the catalog lacks;
+  option data only times an ETF, strategies that trade options go to the ledger as out of
+  scope, and the options-chain input appears with its availability and a data question; briefs
+  pass discovery.py check.

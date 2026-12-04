@@ -34,7 +34,7 @@ fields:
   asset_classes: {required: true, about: "where it can work (published or mechanism); see asset_classes"}
   project_fit: {required: true, about: "verdict under the owner's rules (docs/algorithm_ledger.md §1)"}
   implemented: {required: true, about: "from docs/algorithms/implementation_status.csv"}
-  strategy_ids: {required: false, about: "selectable ids: rk<N>_<signal> strategies, portfolio-book allocators"}
+  strategy_ids: {required: false, about: "selectable ids: registered strategy ids (rk<N>_<signal>, hf_entry_gated, ...), book:<allocator> for tools/portfolio_book.py, catalog_exposure:<catalog_signal>"}
   code: {required: false, about: "module:qualname references, as implementation_status.csv cites them"}
   related: {required: false, about: "ledger IDs or page slugs of related or equivalent algorithms"}
   evidence: {required: true, about: "strength of the published evidence; see evidence"}
@@ -358,6 +358,11 @@ inputs:
     roadmap: engine/roadmap.md §4
     obtain: CSV via tools/portfolio_book.py --data fundamentals=FILE (ask the user for a point-in-time source)
     pit: key by publication date; a restatement is a new row
+  factor_returns:
+    label: Published factor returns (Fama-French 5 factors and momentum, AQR factors)
+    repo: missing
+    obtain: download from the Kenneth R. French data library or AQR's datasets (ask the user first; no fetcher exists)
+    pit: a factor's return for a period is known at the period's end; the series are revised when the library is rebuilt
   filings_events:
     label: Filings and corporate events (13D, buybacks, index reconstitutions)
     repo: file_only

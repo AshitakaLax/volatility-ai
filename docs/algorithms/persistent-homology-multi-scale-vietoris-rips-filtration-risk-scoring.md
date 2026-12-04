@@ -2,92 +2,122 @@
 name: persistent-homology-multi-scale-vietoris-rips-filtration-risk-scoring
 title: Persistent Homology Multi-Scale Vietoris-Rips Filtration Risk Scoring
 description: >-
-  Turn multi-scale Vietoris–Rips filtrations of rolling correlation matrices into a
-  single fragility score. The core evidence is Gidea and Katz (2018): landscape norms of
-  four US indices' returns grew before the dot-com and Lehman crashes.
+  Turn Vietoris-Rips filtrations of rolling correlation-distance matrices, at several window
+  lengths, into one fragility score. Reach for it only as a variant of RK254's landscape gate
+  (`rk268_tda_rips`); the evidence is the same two crashes, in sample, and the score largely
+  restates rising correlation and volatility. Needs daily closes of several assets.
 kind: algorithm
 id: RK268
 rank: 268
-family: Topological data analysis / Risk management
-roles: [entry_gate, risk_overlay]
-inputs: [multi_asset_closes, ohlcv_daily]
+family: Topological data analysis
+roles: [regime_filter, entry_gate, forecaster]
+inputs: [multi_asset_closes]
 timeframe: daily
-asset_classes: [index_etfs, bond_etfs, commodity_etfs]
-project_fit: candidate
+asset_classes: [index_etfs, sector_etfs, leveraged_etfs]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [rk268_tda_rips]
 code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RipsScoreGate, research.catalog.topology:multiscale_rips_score, research.catalog.topology:rips_persistence]
-related: [RK254, RK255, RK262, RK269]
-evidence: published
+related: [RK254, RK255, RK269]
+evidence: thin
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Persistent Homology Multi-Scale Vietoris-Rips Filtration Risk Scoring
 
 **Ledger ID RK268** · rank 268 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Topological data analysis / Risk management |
-| Potential effectiveness rank | 268 (1 = strongest) |
-| AI implementability rank | 123 (1 = easiest) |
-| Retail advantage rank | 204 (1 = strongest) |
-| Fit with this project | ⏳ as a regime input (crash early warning) |
-| Implemented in volatility-ai | **Yes.** Its own strategy id, `rk268_tda_rips`, selectable for backtests: `LibrarySizing` (`research/strategies/library_sizing.py`) with `signal=tda_rips`, component `RipsScoreGate`. Tune it with `signal_params`. Unmeasured. Before this change: **Research code** in `research.catalog.topology`: `multiscale_rips_score`, `rips_persistence`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK254, RK255, RK262, RK269 |
+## At a glance
 
-## In one paragraph
+Turn multi-scale Vietoris–Rips filtrations of rolling correlation matrices into a single fragility score. The
+only evidence for the family is Gidea & Katz (2018): landscape norms of four US indices rose before the 2000
+and 2008 crashes, two events in sample. It needs daily closes of several assets. It is built as the grid gate
+`rk268_tda_rips` (`RipsScoreGate` over `topology.multiscale_rips_score`), unmeasured. Verdict: reference only,
+a variant of RK254; a persistence score on correlation distances largely restates rising correlation.
 
-Turn multi-scale Vietoris–Rips filtrations of rolling correlation
-matrices into a single fragility score. The core evidence is Gidea and
-Katz (2018): landscape norms of four US indices' returns grew before the
-dot-com and Lehman crashes. That is two events, in sample. The CSV's
-reference (arXiv 1904.04044) is a set of pure-mathematics lecture notes
-on persistence ("Topological Persistence in Geometry and Analysis"), not
-a finance study.
+## The rule
+
+```text
+for each window w in {20, 60, 120}: d_ij = sqrt(2 (1 - corr_ij)); Rips persistence of d -> total persistence P_w
+score_t = mean_w z(P_w); gate here: pause grid buys while score_t is above its trailing percentile
+```
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Landscape norm | returns point cloud | RK254 |
+| Betti-0 merges | single-linkage heights | RK269 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | correlations (required) | trailing windows | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** a stress `forecaster` for buy permission.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Grid buy gate | `strategy_id: rk268_tda_rips` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `sector_etfs` | family evidence only | published (Gidea & Katz 2018, related method) | in scope |
+| `leveraged_etfs` | via the indices | mechanism | in scope |
 
 ## Evidence
 
-* **Gidea & Katz (2018), "Topological data analysis of financial time
-  series: Landscapes of crashes," *Physica A* 491, 820–834:**
-  sliding-window point clouds of daily log-returns of the S&P 500, DJIA,
-  Nasdaq and Russell 2000; the Lp-norms of persistence landscapes grow
-  before the primary peak of a crash, and their low-frequency spectral
-  density rises for about 250 trading days before the March 2000 dot-com
-  peak and the Lehman bankruptcy. Two crashes, in sample, no
-  out-of-sample test in the abstract. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Gidea & Katz (2018)**: landscape norms before 2000 and 2008. (Abstract; a related, not identical, method.)
 
-* Two crashes are not a test; window, embedding and threshold choices
-  are free parameters.
-* Topological features of returns move with volatility and correlation,
-  which simpler measures already track.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Two crashes; free windows and thresholds; restates correlation.
+* The CSV's reference (arXiv 1904.04044) is mathematics lecture notes.
 
-As a crash early-warning input to the regime it would fit (it never
-trades by itself). The evidence is two crashes, in sample; the NATR
-regime already reacts to rising volatility within days.
+### What this repository has measured
 
-## How to test it here
+Nothing.
 
-Compute persistence-landscape Lp-norms on a trailing window of daily
-QQQ, SPY, IWM and DIA returns (giotto-tda or ripser), causally, and
-check whether their rise leads the NATR regime's turbulent flag in 2000,
-2008, 2020 and 2022, with the threshold fixed before looking.
+## Evaluation
+
+Not evaluated; screen only if RK254 shows anything.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Correlation in disguise.**
+
+## Related and equivalent algorithms
+
+* [TDA Crash Predictor](persistent-homology-topological-data-analysis-tda-crash-predictor.md) (RK254),
+  [Landscape Crisis Predictor](persistent-homology-topological-landscape-crisis-predictor.md) (RK255),
+  [Betti-0 Contagion](persistent-homology-betti-0-multiscale-filtration-contagion-clustering.md) (RK269).
+
+## Open questions
+
+* None beyond RK254's.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Gidea, M., Katz, Y. (2018). *Physica A* 491, 820–834.
-  <https://arxiv.org/abs/1703.04385>. Abstract.
-* The CSV's references: giotto-tda; arXiv 1904.04044 (persistence
-  lecture notes; not finance).
+* Gidea, M., Katz, Y. (2018). *Physica A* 491, 820–834. <https://arxiv.org/abs/1703.04385>. Abstract.
+* The CSV's references: giotto-tda; arXiv 1904.04044 (not finance).

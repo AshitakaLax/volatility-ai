@@ -2,52 +2,45 @@
 name: top-k-with-dropout-portfolio-rotation
 title: Top-K with Dropout Portfolio Rotation
 description: >-
-  Qlib's portfolio rule: hold the top K assets by forecast score, but at each rebalance
-  replace at most N of them (sell the worst-ranked holdings, buy the best-ranked
-  non-holdings).
+  Qlib's portfolio rule: hold the top K assets by a score, but replace at most N of them per
+  rebalance (sell the worst-ranked holdings, buy the best-ranked non-holdings). A turnover
+  limiter for any ranking signal, not a signal itself. Reach for it to cap switching in a
+  multi-ETF rotation, where each switch out of a grid sleeve is a regime exit. No independent
+  study exists; its value depends on the signal, K, N and costs. Needs daily closes.
 kind: algorithm
 id: RK216
 rank: 216
-family: Portfolio strategy / ML signal deployment
-roles: [allocator, signal]
-inputs: [multi_asset_closes, ohlcv_daily]
-timeframe: daily
-asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
-project_fit: candidate
+family: Portfolio construction / turnover control
+roles: [allocator]
+inputs: [multi_asset_closes]
+timeframe: weekly
+asset_classes: [stock_universe, sector_etfs, index_etfs]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [book:topk_dropout]
 code: [research.strategies.allocator_library:topk_dropout, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:topk_dropout]
-related: [RK214, X3, RK7]
+related: [RK7, RK214, X3]
 evidence: none
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Top-K with Dropout Portfolio Rotation
 
 **Ledger ID RK216** · rank 216 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Portfolio strategy / ML signal deployment |
-| Potential effectiveness rank | 216 (1 = strongest) |
-| AI implementability rank | 104 (1 = easiest) |
-| Retail advantage rank | 24 (1 = strongest) |
-| Fit with this project | ⏳ as a turnover rule for a rotation |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator topk_dropout` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.allocation`: `topk_dropout`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK214, X3, RK7 |
+## At a glance
 
-## In one paragraph
-
-Qlib's portfolio rule: hold the top K assets by forecast score, but at
-each rebalance replace at most N of them (sell the worst-ranked
-holdings, buy the best-ranked non-holdings). It is a turnover limiter
-for a ranking signal, not a signal. I found no study of it beyond Qlib's
-own documentation and benchmarks.
+Qlib's portfolio rule: hold the top K assets by forecast score, but at each rebalance replace at most N of
+them (sell the worst-ranked holdings, buy the best-ranked non-holdings). It is a turnover limiter for a
+ranking signal, not a signal; no study beyond Qlib's documentation and benchmarks was found. It needs daily
+closes. It is built as the `topk_dropout` allocator (momentum score, backtest only), unmeasured. Verdict:
+reference only; useful if X3's rotation is widened to hold more than one ETF, since each switch there
+liquidates a grid sleeve.
 
 ## The rule
 
@@ -55,28 +48,77 @@ own documentation and benchmarks.
 each rebalance: rank by score; sell up to N held names ranked worst; buy the N best names not held; hold K in total
 ```
 
+Here: `allocator_library.topk_dropout` ranks by `lookback`-session momentum (`allocation.topk_dropout`).
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Plain top-k | replace freely | RK7 |
+| Learned score | a ranker as the score | RK214 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | the score (required) | sessions before the rebalance | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`); lower turnover than plain top-k.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| ETF rotation with a turnover cap | `python -m tools.portfolio_book --allocator topk_dropout` | allowed; backtest only (roadmap §1) | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any ranked universe | as a turnover control | documentation (Qlib) | in scope |
+
 ## Evidence
 
-* Qlib documentation: `TopkDropoutStrategy`, used in its published
-  benchmarks. (Documentation.)
-* **No independent study found**; its value is the turnover saved for a
-  given signal, which depends on that signal.
+### For
 
-## Against, and failure modes
+* Qlib's `TopkDropoutStrategy`, used in its published benchmarks. (Documentation.)
 
-* Performance depends on the alpha model, K, N and costs (the CSV's
-  caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **No independent study**; value depends on the signal, K, N and costs (the CSV's caveat).
 
-If X3's relative-strength rotation is ever widened to hold more than one
-ETF, a top-K-with-dropout rule is the simplest way to cap switching,
-which liquidates grid sleeves here. Not needed while X3 holds one name.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; compare against `cross_sectional_momentum` with the same score, reporting turnover beside
+returns.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Holding losers** the cap prevents replacing.
+
+## Related and equivalent algorithms
+
+* [Cross-Sectional Momentum](cross-sectional-momentum.md) (RK7), [XGBoost Ranking](xgboost-cross-sectional-ranking.md)
+  (RK214), X3.
+
+## Open questions
+
+* None until a multi-holding rotation exists.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Microsoft Qlib, strategy documentation (`TopkDropoutStrategy`) and
-  portfolio examples (the CSV's references).
+* Microsoft Qlib, strategy documentation (`TopkDropoutStrategy`) and portfolio examples (the CSV's
+  references).

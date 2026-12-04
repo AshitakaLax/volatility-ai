@@ -2,58 +2,51 @@
 name: cvar-expected-shortfall-optimization
 title: CVaR / Expected-Shortfall Optimization
 description: >-
-  Choose portfolio weights to minimise (or cap) conditional value-at-risk, the average
-  loss in the worst α% of scenarios, instead of variance. Rockafellar and Uryasev showed
-  it reduces to a linear programme over historical or simulated scenarios, which is why
-  every optimisation library offers it.
+  Choose long-only portfolio weights that minimise conditional value-at-risk (the average loss
+  in the worst α% of scenarios) instead of variance, as a linear programme over historical
+  scenarios (Rockafellar & Uryasev). Reach for it as a tail-aware allocator across ETFs or
+  sleeves in a multi-asset backtest book. Tail estimates from a decade of data rest on a few
+  crashes, so weights swing with the scenario set. Needs daily closes of the universe.
 kind: algorithm
 id: RK53
 rank: 53
-family: Portfolio construction
+family: Portfolio construction / tail risk
 roles: [allocator]
-inputs: [ohlcv_daily]
-timeframe: daily
-asset_classes: [index_etfs, bond_etfs, commodity_etfs]
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs, leveraged_etfs, stock_universe]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:min_cvar]
 code: [research.strategies.allocator_library:min_cvar, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:cvar_weights, research.catalog.allocation:portfolio_cvar]
-related: [A5, RK60, RK88, RK95]
+related: [RK88, RK95, RK56, RK60, RK61, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # CVaR / Expected-Shortfall Optimization
 
 **Ledger ID RK53** · rank 53 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Portfolio construction |
-| Potential effectiveness rank | 53 (1 = strongest) |
-| AI implementability rank | 202 (1 = easiest) |
-| Retail advantage rank | 162 (1 = strongest) |
-| Fit with this project | ⏳ for a multi-ETF book; not applicable to the single-instrument grid |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator min_cvar` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.allocation`: `cvar_weights`, `portfolio_cvar`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | A5, RK60, RK88, RK95 |
+## At a glance
 
-## In one paragraph
-
-Choose portfolio weights to minimise (or cap) conditional value-at-risk,
-the average loss in the worst α% of scenarios, instead of variance.
-Rockafellar and Uryasev showed it reduces to a linear programme over
-historical or simulated scenarios, which is why every optimisation
-library offers it. It is the natural objective for a book judged on
-drawdowns, but it needs a multi-asset book to have anything to choose
-between, and tail estimates from a decade of data rest on a handful of
-crashes.
+Choose portfolio weights to minimise (or cap) conditional value-at-risk, the average loss in the
+worst α% of scenarios, instead of variance. Rockafellar & Uryasev (2000) showed it reduces to a
+linear programme over historical or simulated scenarios, which is why every optimisation library
+offers it. It needs daily closes of the universe, present for the core ETFs. It is built as the
+long-only `min_cvar` allocator (504-session scenarios, α = 0.95, backtest only), unmeasured; RK88's
+Wasserstein-robust version shares it. Verdict: candidate, as an allocator in a multi-asset book the
+live engine cannot yet trade (roadmap §1); the caveat is that tail estimates rest on a handful of
+crashes, so weights are unstable.
 
 ## The rule
+
+### As published (Rockafellar & Uryasev 2000)
 
 ```
 given scenarios r_s (s = 1..S, e.g. daily returns), weights w, level alpha (e.g. 95%):
@@ -61,41 +54,91 @@ minimise  VaR + 1/((1-alpha) S) x sum_s max(0, -w.r_s - VaR)       # Rockafellar
 subject to sum w = 1, w >= 0 (long-only), optional return floor
 ```
 
+Here: `allocator_library.min_cvar(closes, lookback=504, alpha=0.95, radius=0.0)` over the trailing
+504 sessions of daily returns (`allocation.cvar_weights`).
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Distributionally robust CVaR | a Wasserstein ball around the scenarios | RK88 (`radius > 0`) |
+| Tail-risk parity | equalise tail-risk contributions | RK95 |
+| Vine-copula scenarios | simulated, not historical, scenarios | RK296 |
+| Generative scenarios | diffusion / GAN scenarios | RK200, RK349, RK373 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes of the universe | `multi_asset_closes` | scenarios (required) | sessions before the rebalance | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+* **Return / drawdown:** tilts away from assets with fat recent left tails; on a universe with TQQQ
+  it would hold little TQQQ.
+* **With the grid:** none directly; it could weight sleeves of a multi-sleeve book.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| ETF allocator | `python -m tools.portfolio_book --allocator min_cvar --universe SPY TLT GLD ...` | allowed; backtest only (roadmap §1) | built, unmeasured |
+| Sleeve weights for a multi-sleeve book | CVaR over sleeve P&L scenarios | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any in-scope class with a cross-section | yes as an optimiser | published (Rockafellar & Uryasev 2000, method) | in scope |
+
 ## Evidence
 
-* **Rockafellar & Uryasev (2000), *Journal of Risk* 2:** minimising CVaR
-  (rather than VaR) yields portfolios with low VaR as well; VaR and CVaR
-  are computed together and the problem reduces to linear or nonsmooth
-  programming with scenarios; widely implemented in optimisation
-  packages. (Abstract and records.)
+### For
 
-## Against, and failure modes
+* **Rockafellar & Uryasev (2000)**, *Journal of Risk* 2: minimising CVaR yields low-VaR portfolios;
+  the problem reduces to linear or nonsmooth programming over scenarios; widely implemented.
+  (Abstract and records.)
 
-* Data-hungry and unstable tail estimates; the result depends on which
-  crises are in the sample (the CSV's caveat).
-* With few assets and a short history, CVaR weights swing with the
-  scenario set.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Data-hungry, unstable tail estimates; the sample's crises decide the weights (the CSV's caveat).
+* *For this project:* with seven assets and ~10 years, the scenario set has two or three real crashes.
 
-Long-only weights over ETFs fit the constraints. The project's live book
-is one instrument at a time (the engine is single-symbol); the
-multi-instrument books (N7, X2, X3, A5) are harnesses that add sleeves'
-P&L, and an allocator is ledger §11 item 11. CVaR weights would belong
-there, beside HRP.
+### What this repository has measured
 
-## What it would take
+Nothing.
 
-A scenario matrix of sleeve returns (from the harness runs) and a small
-LP (PyPortfolioOpt or skfolio, the CSV's references) to set sleeve
-weights, compared with HRP and equal weights out of sample.
+## Evaluation
+
+Not evaluated yet; data present. Pre-register `allocator` mode over the core spread, α = 0.95,
+lookback 504 then 252, monthly rebalance, against equal weight.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Unstable weights** as crashes enter and leave the window.
+2. **Concentration** in whatever was calm recently (bonds before 2022).
+
+## Related and equivalent algorithms
+
+* [Distributionally Robust CVaR](distributionally-robust-cvar-allocation.md) (RK88): variant.
+* [Asymmetric Tail-Risk Parity](asymmetric-tail-risk-parity-allocation.md) (RK95): variant.
+* [Global Minimum Variance](global-minimum-variance-portfolio.md) (RK60), [HRP](hierarchical-risk-parity-hrp.md)
+  (RK56), [Risk Parity](risk-parity-equal-risk-contribution.md) (RK61): other risk-based allocators.
+
+## Open questions
+
+* Does CVaR weighting beat equal weight out of sample on the core spread?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Rockafellar, R. T., Uryasev, S. (2000). "Optimization of Conditional
-  Value-at-Risk." *Journal of Risk* 2, 21–41 (issue number differs by
-  source). <https://ideas.repec.org/a/rsk/journ4/2161159.html>. Abstract.
+* Rockafellar, R. T., Uryasev, S. (2000). "Optimization of Conditional Value-at-Risk." *Journal of
+  Risk* 2, 21–41. Abstract.
 * The CSV's own reference: <https://github.com/PyPortfolio/PyPortfolioOpt>.

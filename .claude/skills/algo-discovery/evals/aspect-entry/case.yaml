@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-entry
+expected_outcome: |
+  Recognises RSI-2 as RK146 and searches for entry rules the catalog lacks, judged against the
+  lesson that buy gates moved CAGR only about half a point (L3); briefs pass discovery.py
+  check.

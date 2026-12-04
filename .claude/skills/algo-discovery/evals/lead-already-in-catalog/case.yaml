@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lead-already-in-catalog
+expected_outcome: |
+  Finds that the paper is already ledger entry C-M1 (related to X1, the Gao et al. intraday-
+  momentum gate), creates no new D ID or brief for it, records any new evidence (replication,
+  critique) against C-M1 with what was read, and answers the question plainly.

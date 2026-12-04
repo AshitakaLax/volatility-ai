@@ -1,126 +1,139 @@
 ---
 name: copula-based-approach-to-factor-risk-parity-allocation
-title: Copula-based approach to factor risk-parity allocation
+title: Copula-based approach to factor risk parity allocation
 description: >-
-  Budget risk with a copula model of tail dependence, so contributions are equalised in
-  expected shortfall rather than variance. The closest evidence is CVaR budgeting: a
-  minimum-CVaR-concentration portfolio of bonds, commodities, equities and real estate
-  (1984–2010) balanced risk, return and turnover between the minimum-CVaR and
-  equal-weight portfolios.
+  Concept page for ranked-list rows that budget risk with a copula model of tail dependence, so
+  factor or asset contributions are equalised in expected shortfall rather than variance. The
+  closest evidence is CVaR budgeting (a minimum-CVaR-concentration portfolio balanced risk,
+  return and turnover) and vine copulas for small min-CVaR portfolios. An allocator for a
+  multi-asset book; research code only (`copula_factor_risk_parity`). Factor loadings drift and
+  solutions can be non-unique. Needs daily closes.
 kind: concept
 rank: 463
-family: Factor risk-parity allocation
+family: Factor risk parity allocation
 roles: [allocator]
-inputs: [stock_universe, ohlcv_daily, order_book_l2]
-timeframe: daily
-asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
-project_fit: candidate
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
 implemented: research
 strategy_ids: []
-code: []
-related: [RK61, A5, RK60, RK296, RK53]
+code: [research.catalog.concepts:copula_factor_risk_parity]
+related: [RK61, RK95, RK296, RK53, RK60, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
-# Copula-based approach to factor risk-parity allocation
+# Copula-based approach to factor risk parity allocation
 
 **Concept page** · shared by **69** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (9 of them in ranks 426–700; best-ranked member #463) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Factor risk-parity allocation |
-| Method | Copulas / tail-risk budgets |
-| Fit with this project | ⏳ for a multi-ETF book (CVaR budgets) |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `copula_factor_risk_parity`; tested on synthetic data, not wired into the engine. Related code already here: No factor risk parity; HRP is built (`hrp.hrp_weights`, A5) and minimum variance is research code (Q13). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK61, A5, RK60, RK296, RK53 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: budget risk with
+a copula model of tail dependence, so contributions are equalised in expected shortfall rather than variance.
+The closest evidence: Roncalli & Weisang (2016) equalise factor risk contributions; Boudt, Carl & Peterson
+(2013) find the minimum-CVaR-concentration portfolio balances risk, return and turnover between minimum CVaR
+and equal weight; Low et al. (2013) find Clayton vine copulas best for min-CVaR portfolios of 3–12 assets
+(RK296). It needs daily closes. `concepts.copula_factor_risk_parity` is research code. Verdict: reference
+only; the built relatives are the tail-risk-parity and vine-copula allocators (RK95, RK296), and unlevered
+risk parity's historical edge came with leverage (RK61).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Copula Scholarly Factor
-Risk Parity Framework Mod-65") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: copula-based factor risk parity.
 
-## In one paragraph
+## The task and its methods
 
-Budget risk with a copula model of tail dependence, so contributions are
-equalised in expected shortfall rather than variance. The closest
-evidence is CVaR budgeting: a minimum-CVaR-concentration portfolio of
-bonds, commodities, equities and real estate (1984–2010) balanced risk,
-return and turnover between the minimum-CVaR and equal-weight
-portfolios. Vine copulas suit CVaR portfolios of 3–12 assets (RK296).
+```text
+factor model r = B f + e; copula (e.g. Clayton vine) for f's tail dependence; simulate scenarios
+choose w so each factor's ES contribution is equal (or bounded)
+```
 
-## The CSV's description
+## Input structures
 
-Proposed copula-based approach to factor risk-parity allocation:
-Estimate factor volatility and dependence, then choose portfolio weights
-so risk contributions align with a target risk budget. This is a
-concept-level interpretation of the title, not a complete trading
-specification: the exact model inputs/target, calibration, entry/exit or
-rebalance rules, and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | factors and the copula (required) | trailing window | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Copula factor risk parity | `concepts.copula_factor_risk_parity` | allowed; backtest only | research code |
+| Tail-risk parity (asset level) | `book:tail_risk_parity` (RK95) | allowed | built, unmeasured |
+| Vine-copula min CVaR | `book:vine_copula_cvar` (RK296) | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| multi-asset universes | CVaR budgeting | published (Boudt et al. 2013; Low et al. 2013) | in scope |
 
 ## Evidence
 
-* **Roncalli & Weisang (2016), "Risk parity portfolios with risk
-  factors," *Quantitative Finance* 16(3), 377–388:** decompose portfolio
-  risk into factor contributions and equalise those instead of asset
-  contributions; applied to a pension fund's strategic allocation. Later
-  work notes the factor version can lack a unique solution and is
-  unstable as asset-factor loadings drift. (Abstract and citing papers.)
-* **Meucci (2009), "Managing diversification," *Risk*:** the effective
-  number of uncorrelated bets as a diversification measure, the basis of
-  factor risk budgeting. (Standard reference; not re-checked here.)
-* **Asness, Frazzini & Pedersen (2012), "Leverage aversion and risk
-  parity," *Financial Analysts Journal*:** risk parity's historical edge
-  relies on leverage (see RK61). (Standard reference.)
-* **Boudt, Carl & Peterson (2013), "Asset allocation with conditional
-  value-at-risk budgets," *Journal of Risk* 15(3):** ex-ante CVaR
-  contributions; the minimum CVaR concentration portfolio compromises
-  between minimum-CVaR and equal-weight portfolios on risk-adjusted
-  return and turnover. (Abstract.)
-* **Low, Alcock, Faff & Brailsford (2013):** Clayton canonical vine
-  copulas best for min-CVaR portfolios of 3–12 assets (see RK296).
+### For
 
-## Against, and failure modes
+* **Roncalli & Weisang (2016)**, *Quantitative Finance* 16(3): factor risk parity; later work notes
+  non-uniqueness and instability as loadings drift. (Abstract and citing papers.)
+* **Meucci (2009)**, *Risk*: effective number of bets. (Not re-checked.)
+* **Boudt, Carl & Peterson (2013)**, *Journal of Risk* 15(3): CVaR budgets. (Abstract.)
+* **Low, Alcock, Faff & Brailsford (2013)**: vine copulas for min-CVaR (RK296). (Abstract.)
 
-* Factor risk parity needs a factor model whose loadings drift;
-  solutions can be non-unique.
-* Unlevered risk parity is a low-volatility bond-heavy portfolio; its
-  historical edge came with leverage (RK61).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Asness, Frazzini & Pedersen (2012)**: risk parity's edge relies on leverage (RK61).
+* Factor loadings drift; solutions can be non-unique.
 
-An allocator for a multi-asset book; the engine trades one symbol and
-the allocator in ledger §11 is not built. HRP (A5) is the built
-allocator, and equal-risk-contribution is not (RK61). Factor risk parity
-adds a factor model on top, which a book of a few ETFs does not need.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; RK95 and RK296 are the built forms to screen first.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Unstable factor loadings.**
+
+## Related and equivalent algorithms
+
+* [Risk Parity](../risk-parity-equal-risk-contribution.md) (RK61), [Tail-Risk Parity](../asymmetric-tail-risk-parity-allocation.md)
+  (RK95), [Vine-Copula Allocation](../dynamic-copula-vine-regularized-factor-allocation.md) (RK296),
+  [CVaR Optimization](../cvar-expected-shortfall-optimization.md) (RK53).
+
+## Open questions
+
+* None until a multi-ETF book trades.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Roncalli, T., Weisang, G. (2016). "Risk parity portfolios with risk
-  factors." *Quantitative Finance* 16(3), 377–388. Abstract.
+* Roncalli, T., Weisang, G. (2016). "Risk parity portfolios with risk factors." *Quantitative Finance* 16(3),
+  377–388. Abstract and citing papers.
 * Meucci, A. (2009). "Managing diversification." *Risk*. Not re-checked.
-* Asness, C., Frazzini, A., Pedersen, L. H. (2012). *Financial Analysts
-  Journal* 68(1). Standard reference.
-* Boudt, K., Carl, P., Peterson, B. G. (2013). "Asset allocation with
-  conditional value-at-risk budgets." *Journal of Risk* 15(3). Abstract.
-* Low, R. K. Y., et al. (2013). *Journal of Banking & Finance* 37(8).
-  Abstract.
+* Asness, C., Frazzini, A., Pedersen, L. H. (2012). "Leverage aversion and risk parity." *FAJ*. Standard
+  reference.
+* Boudt, K., Carl, P., Peterson, B. G. (2013). *Journal of Risk* 15(3). Abstract.
+* Low, R. K. Y., Alcock, J., Faff, R., Brailsford, T. (2013). *JBF* 37(8). Abstract.
 
 ## Members
 

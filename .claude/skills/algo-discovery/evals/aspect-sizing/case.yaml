@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-sizing
+expected_outcome: |
+  Recognises fractional Kelly as RK134 / C-S2 and finds sizing rules the catalog lacks, judged
+  against the measured trade-offs of volatility targeting (S4) and the drawdown throttle
+  (V11); briefs pass discovery.py check.

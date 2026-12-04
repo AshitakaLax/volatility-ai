@@ -2,58 +2,50 @@
 name: distributionally-robust-cvar-allocation
 title: Distributionally Robust CVaR Allocation
 description: >-
-  CVaR optimisation (RK53) trusts the historical scenarios. The distributionally robust
-  version instead minimises the worst-case CVaR over every distribution within a
-  Wasserstein distance ε of the empirical one, a hedge against the sample missing the
-  next crisis.
+  Minimise the worst-case CVaR over every distribution within a Wasserstein distance ε of the
+  empirical scenarios, a hedge against the sample missing the next crisis (Mohajerin Esfahani
+  & Kuhn). Reach for it as a robustness variant of CVaR allocation (RK53) across ETFs in a
+  backtest book. The radius ε is the whole design: zero is ordinary CVaR, large ε drives the
+  book to the least risky asset. Needs daily closes of the universe.
 kind: algorithm
 id: RK88
 rank: 88
-family: Portfolio optimization / tail risk
-roles: [allocator, risk_overlay]
-inputs: [ohlcv_daily]
-timeframe: daily
-asset_classes: [index_etfs, bond_etfs, commodity_etfs]
-project_fit: candidate
+family: Portfolio construction / robust optimisation
+roles: [allocator]
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [book:dro_cvar]
 code: [research.strategies.allocator_library:dro_cvar, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.allocation:cvar_weights]
-related: [RK53, RK97]
+related: [RK53, RK225, RK95, RK296]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Distributionally Robust CVaR Allocation
 
 **Ledger ID RK88** · rank 88 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Portfolio optimization / tail risk |
-| Potential effectiveness rank | 88 (1 = strongest) |
-| AI implementability rank | 211 (1 = easiest) |
-| Retail advantage rank | 59 (1 = strongest) |
-| Fit with this project | ⏳ (an allocator; long-only weights) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator dro_cvar` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.allocation`: `cvar_weights`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK53, RK97 |
+## At a glance
 
-## In one paragraph
-
-CVaR optimisation (RK53) trusts the historical scenarios. The
-distributionally robust version instead minimises the *worst-case* CVaR
-over every distribution within a Wasserstein distance ε of the empirical
-one, a hedge against the sample missing the next crisis. Mohajerin
-Esfahani and Kuhn showed these problems reduce to tractable convex (often
-linear) programmes with finite-sample guarantees. The radius ε is the
-whole design: ε = 0 is ordinary CVaR, and large ε drives the book toward
-the least risky asset.
+CVaR optimisation (RK53) trusts the historical scenarios. The distributionally robust version minimises
+the *worst-case* CVaR over every distribution within a Wasserstein distance ε of the empirical one.
+Mohajerin Esfahani & Kuhn (2018) showed these problems reduce to tractable convex (often linear)
+programmes with finite-sample guarantees. It needs daily closes of the universe, present for the core
+ETFs. It is built as the `dro_cvar` allocator (`min_cvar` with `radius=0.002`, backtest only),
+unmeasured. Verdict: reference only, a robustness variant of RK53; the caveat is that choosing ε from a
+decade of data with a handful of crashes is itself an estimation problem.
 
 ## The rule
+
+### As published (Mohajerin Esfahani & Kuhn 2018)
 
 ```
 minimise over w:  sup over Q with W(Q, P_hat) <= epsilon of  CVaR_alpha,Q(-w . r)
@@ -61,36 +53,85 @@ P_hat = empirical distribution of the scenarios; W = 1-Wasserstein distance
 long-only, fully invested; epsilon chosen by cross-validation or a target confidence
 ```
 
+Here: `allocator_library.dro_cvar(closes, lookback=504, alpha=0.95, radius=0.002)`.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Ordinary CVaR | ε = 0 | RK53 |
+| Wasserstein mean-variance | robust mean-variance | RK225 |
+| Copula scenarios | simulated scenarios | RK296 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | scenarios (required) | sessions before the rebalance | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`); more conservative than CVaR as ε grows.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| ETF allocator | `python -m tools.portfolio_book --allocator dro_cvar --param radius=0.002` | allowed; backtest only (roadmap §1) | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any multi-asset universe | as an optimiser | published (method) | in scope |
+
 ## Evidence
 
-* **Mohajerin Esfahani & Kuhn (2018), *Mathematical Programming* 171,
-  115–166:** Wasserstein-ball ambiguity sets around the empirical
-  distribution give finite convex (often linear) reformulations and
-  finite-sample guarantees; illustrated on mean-risk portfolio
-  optimisation. (Abstract; open-access.)
+### For
 
-## Against, and failure modes
+* **Mohajerin Esfahani & Kuhn (2018)**, *Mathematical Programming* 171: tractable convex reformulations
+  with finite-sample guarantees, illustrated on mean-risk portfolios. (Abstract; open access.)
 
-* Results depend on scenario coverage and the uncertainty set (the
-  CSV's caveat); robust allocations can be very conservative.
-* Choosing ε with a decade of data and a handful of crashes is itself
-  an estimation problem.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Results depend on scenario coverage and the ball's radius; robust weights can be very conservative.
+* ε selection with few crashes is unreliable.
 
-An allocator for a multi-ETF book; same caveat as RK53. Of interest only
-after an allocator exists (ledger §11 item 11), and then as a robustness
-variant of CVaR, not a strategy.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; run beside RK53 in `allocator` mode on the core spread with ε ∈ {0, 0.002, 0.01} fixed
+in advance, against equal weight.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Over-conservatism** at large ε.
+2. **ε overfitting.**
+
+## Related and equivalent algorithms
+
+* [CVaR Optimization](cvar-expected-shortfall-optimization.md) (RK53): the special case ε = 0.
+* [Wasserstein DRO Mean-Variance](wasserstein-distributionally-robust-mean-variance-allocation.md)
+  (RK225), [Tail-Risk Parity](asymmetric-tail-risk-parity-allocation.md) (RK95),
+  [Vine-Copula Allocation](dynamic-copula-vine-regularized-factor-allocation.md) (RK296).
+
+## Open questions
+
+* Does any ε beat plain CVaR out of sample on the core spread?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Mohajerin Esfahani, P., Kuhn, D. (2018). "Data-Driven Distributionally
-  Robust Optimization Using the Wasserstein Metric: Performance
-  Guarantees and Tractable Reformulations." *Mathematical Programming*
-  171, 115–166. <https://arxiv.org/abs/1505.05116>. Abstract.
-* The CSV's own references: <https://github.com/skfolio/skfolio> (which
-  offers a distributionally robust CVaR optimiser),
-  <https://github.com/dcajasn/Riskfolio-Lib>.
+* Mohajerin Esfahani, P., Kuhn, D. (2018). "Data-Driven Distributionally Robust Optimization Using the
+  Wasserstein Metric." *Mathematical Programming* 171, 115–166. <https://arxiv.org/abs/1505.05116>.
+  Abstract.
+* The CSV's own references: skfolio, Riskfolio-Lib.

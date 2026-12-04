@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-execution
+expected_outcome: |
+  Recognises Almgren-Chriss as RK366 and finds execution research the catalog lacks,
+  explaining that execution changes cost and fills, not exposure; briefs pass discovery.py
+  check.

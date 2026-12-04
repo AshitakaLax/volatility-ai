@@ -30,19 +30,21 @@ def _factor_panel(t=400, seed=0):
 def test_every_researched_concept_has_functions():
     """All 34 concepts are code here. Only those with a form inside the owner's rules keep a
     page in docs/algorithms/concepts/ (the ledger's "Researched concepts" table records all 34),
-    and each kept page names functions that exist under its own slug."""
+    and each kept page names functions that exist under its own slug: the
+    `research.catalog.concepts:<function>` entries of its frontmatter `code` list."""
     assert len(c.CONCEPTS) == 34
     for slug, names in c.CONCEPTS.items():
         assert all(callable(getattr(c, n)) for n in names), slug
     cited = 0
     for page in sorted((ROOT / "docs/algorithms/concepts").glob("*.md")):
         text = page.read_text(encoding="utf-8")
-        row = re.search(r"in `research\.catalog\.concepts`: ([^;]+);", text)
-        if row is None:
+        code = re.search(r"^code: \[(.*)\]$", text, re.M)
+        names = set(re.findall(r"research\.catalog\.concepts:(\w+)", code.group(1) if code else ""))
+        if not names:
             continue
         cited += 1
         assert page.stem in c.CONCEPTS, page.name
-        assert set(re.findall(r"`(\w+)`", row.group(1))) <= set(c.CONCEPTS[page.stem]), page.name
+        assert names <= set(c.CONCEPTS[page.stem]), page.name
     assert cited == 16
 
 

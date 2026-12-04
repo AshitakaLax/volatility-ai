@@ -2,56 +2,52 @@
 name: shareholder-yield-factor
 title: Shareholder Yield Factor
 description: >-
-  Rank firms by everything they return to shareholders (dividends plus net buybacks, and
-  in some versions debt paydown) relative to market value, and buy the highest.
+  Rank firms by everything returned to shareholders (dividends plus buybacks net of
+  issuance, sometimes plus debt paydown) over market value and hold the highest. Reach for
+  it as a long-only stock-selection allocator in a separate book; payout yield predicts
+  returns where dividend yield alone does not. Buybacks must be measured net of issuance and
+  dilution, a high yield can be a falling price, and it needs point-in-time cash-flow data
+  and a stock universe, neither held here.
 kind: algorithm
 id: RK27
 rank: 27
-family: Equity factor / capital return
+family: Equity factor / payout
 roles: [allocator]
-inputs: [fundamentals, filings_events, dividends, corporate_actions]
-timeframe: event
-asset_classes: [individual_stocks, stock_universe]
+inputs: [stock_universe, fundamentals, multi_asset_closes]
+timeframe: monthly
+asset_classes: [stock_universe, individual_stocks]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:shareholder_yield]
 code: [research.strategies.allocator_library:shareholder_yield, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:shareholder_yield]
-related: [RK35, RK52]
+related: [RK52, RK35, RK209, RK48]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Shareholder Yield Factor
 
 **Ledger ID RK27** · rank 27 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Equity factor / capital return |
-| Potential effectiveness rank | 27 (1 = strongest) |
-| AI implementability rank | 75 (1 = easiest) |
-| Retail advantage rank | 58 (1 = strongest) |
-| Fit with this project | ⏳ long-only stock basket or shareholder-yield ETF |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator shareholder_yield` in the portfolio book (`python -m tools.portfolio_book` --data fundamentals=FILE; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `shareholder_yield`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK35, RK52 |
+## At a glance
 
-## In one paragraph
-
-Rank firms by everything they return to shareholders (dividends plus net
-buybacks, and in some versions debt paydown) relative to market value,
-and buy the highest. The case rests on one paper's finding: once
-buybacks are counted and issuance netted out, payout yield predicts
-returns far better than dividend yield, both over time and across
-stocks. It is RK52's dividend screen corrected for the fact that US
-firms return much of their cash through buybacks, which a dividend
-yield does not see.
+Rank firms by everything they return to shareholders (dividends plus net buybacks, and in some
+versions debt paydown) relative to market value, and buy the highest. Boudoukh et al. (2007)
+found that once buybacks are counted and issuance netted out, payout yield predicts returns
+far better than dividend yield, over time and across stocks. It needs point-in-time cash-flow
+statements and a stock universe, neither in the repository; it is built as the long-only
+`shareholder_yield` allocator (top 20%, backtest only), unmeasured. Verdict: candidate, as a
+separate book; the caveat is measurement: announced programmes are not completed repurchases,
+and option dilution must be netted.
 
 ## The rule
+
+### As published (Boudoukh, Michaely, Richardson & Roberts 2007; practitioner form)
 
 ```
 net payout yield = (dividends + repurchases - equity issuance) / market cap      # trailing 12 months
@@ -59,45 +55,97 @@ shareholder yield (practitioner form) adds net debt paydown / market cap
 annual or quarterly: long the top quintile (with liquidity and quality screens)
 ```
 
+Here: `allocator_library.shareholder_yield(closes, fundamentals, q=0.2)` ranks
+(dividends + buybacks − issuance + debt paydown) / market cap from values published on or before
+the decision date.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Dividend yield | dividends only | RK52 |
+| Net issuance | the issuance term alone, inverted | RK35 |
+| Buyback announcements | event drift after an announcement | RK209 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Stock universe | `stock_universe` | the cross-section (required) | members as of each date | missing | ask the user (roadmap §5) |
+| Dividends, repurchases, issuance, debt, market cap | `fundamentals` | the yield (required) | filing date | file only | `--data fundamentals=FILE` (ask the user) |
+| Daily closes | `multi_asset_closes` | holding returns | after the close | present for ETFs only | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`) in a stock book.
+* **Return / drawdown:** a value-like tilt toward cash-returning firms.
+* **With the grid:** none; a separate book.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-only stock basket | `python -m tools.portfolio_book --allocator shareholder_yield --data fundamentals=FILE` | allowed; backtest only (roadmap §1) | built, unmeasured; blocked on data |
+| Shareholder-yield ETF | held in a separate allocation book | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe`, `individual_stocks` | yes | published (Boudoukh et al. 2007, US) | in scope; data missing |
+
 ## Evidence
 
-* **Boudoukh, Michaely, Richardson & Roberts (2007), *Journal of
-  Finance* 62(2), 877–915:** payout (dividends plus repurchases) and net
-  payout (minus issuance) yields give statistically and economically
-  significant return predictability where dividend yield does not; they
-  carry more cross-sectional information than dividend yield, and the
-  high-minus-low payout portfolio is a priced factor. The decline in
-  dividends' predictive power is "vastly overstated" once repurchases
-  are counted. (Abstract and working paper.)
-* The net-issuance half is RK35 (Pontiff & Woodgate 2008).
+### For
 
-## Against, and failure modes
+* **Boudoukh et al. (2007)**, *Journal of Finance* 62(2): payout and net payout yields give
+  significant return predictability where dividend yield does not; they carry more
+  cross-sectional information, and the high-minus-low payout portfolio is a priced factor; the
+  decline of dividends' predictive power is "vastly overstated" once repurchases are counted.
+  (Abstract and working paper.)
+* **Pontiff & Woodgate (2008)**: the net-issuance half (RK35). (Abstract.)
 
-* **Measurement:** buybacks must be net of issuance and option dilution;
-  announced programmes are not completed repurchases (the CSV's caveat).
-* High yield can come from a falling price; quality screens are part of
-  every practical version.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Buybacks must be net of issuance and option dilution; announcements are not completions (the
+  CSV's caveat).
+* High yield can come from a falling price; practical versions add quality screens.
 
-Long-only and simple, but a stock-selection book; data on repurchases
-and issuance is not in the repository. A shareholder-yield ETF is the
-in-scope vehicle, in a separate allocation book.
+### What this repository has measured
 
-## What it would take
+Nothing.
 
-Point-in-time cash-flow statements (repurchases, issuance, dividends)
-for a stock universe; reference entry until then.
+## Evaluation
+
+Not evaluated yet; blocked on `stock_universe` and `fundamentals` (not asked in this pass).
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Value traps:** yield rising because the price is falling.
+2. **Dilution** from option grants hidden in gross buybacks.
+
+## Related and equivalent algorithms
+
+* [Dividend Yield / Dividend Growth](dividend-yield-dividend-growth.md) (RK52): the narrower
+  measure.
+* [Net Stock Issuance Anomaly](net-stock-issuance-anomaly.md) (RK35): the issuance leg.
+* [Corporate Buyback Announcement Drift](corporate-buyback-announcement-drift.md) (RK209): the
+  event form.
+
+## Open questions
+
+* Which cash-flow data source would the owner accept?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Boudoukh, J., Michaely, R., Richardson, M., Roberts, M. R. (2007). "On
-  the Importance of Measuring Payout Yield: Implications for Empirical
-  Asset Pricing." *Journal of Finance* 62(2), 877–915.
-  <https://econpapers.repec.org/RePEc:bla:jfinan:v:62:y:2007:i:2:p:877-915>.
-  Abstract.
-* Pontiff, J., Woodgate, A. (2008). "Share Issuance and Cross-sectional
-  Returns." *Journal of Finance* 63(2), 921–945. Abstract.
+* Boudoukh, J., Michaely, R., Richardson, M., Roberts, M. R. (2007). "On the Importance of
+  Measuring Payout Yield." *Journal of Finance* 62(2), 877–915. Abstract.
+* Pontiff, J., Woodgate, A. (2008). "Share Issuance and Cross-sectional Returns." *Journal of
+  Finance* 63(2), 921–945. Abstract.

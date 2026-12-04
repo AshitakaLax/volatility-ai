@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: aspect-risk-overlay
+expected_outcome: |
+  Recognises the Grossman-Zhou drawdown governor as RK23 (and V11) and finds overlays the
+  catalog lacks, none of which sells below cost except through the regime exit; briefs pass
+  discovery.py check.

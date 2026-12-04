@@ -1,0 +1,7 @@
+---
+type: llm
+focus: trace
+weight: 1
+---
+
+The response and the batch README's 'Already in the catalog' table identify Almgren-Chriss as existing catalog entry RK366 or RK363, and no new D ID, ledger entry or brief is created for it.

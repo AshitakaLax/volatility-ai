@@ -2,121 +2,123 @@
 name: bayesian-approach-to-regime-aware-allocation
 title: Bayesian approach to regime-aware allocation
 description: >-
-  Infer the market's state from prices, volatility or macro data and vary exposure by
-  regime. The Bayesian version puts priors on the parameters and acts on the posterior.
+  Concept page for ranked-list rows that put priors on regime-model parameters and act on the
+  posterior. The Bayesian form with the clearest use here is online changepoint detection (a
+  posterior over the time since the last regime break), a cheap causal challenger to the NATR
+  regime (RK104, not built). The prior decides a lot, and a variance changepoint overlaps what
+  NATR already detects. Needs daily returns.
 kind: concept
 rank: 1729
 family: Regime-aware allocation
-roles: [regime_filter, allocator]
-inputs: [ohlcv_daily, multi_asset_closes, macro_releases]
+roles: [regime_filter, forecaster]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs]
 project_fit: worth_testing
 implemented: "no"
 strategy_ids: []
 code: []
-related: [V17, N5, N6, C-R3, RK102, RK104]
+related: [RK104, RK102, V17, N5, C-R3]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Bayesian approach to regime-aware allocation
 
 **Concept page** · shared by **136** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #1,729) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Regime-aware allocation |
-| Method | Bayesian estimation |
-| Fit with this project | ⏳ worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Bayesian online changepoint detection (RK104) is a cheap, causal regime gate to test against the NATR regime. |
-| Implemented in volatility-ai | The NATR regime exit (V17, causal N5) runs through the Ultimate family's `lots_to_liquidate` and `allow_signal_exit`; HMM and Gaussian-mixture regimes are research code (C-R3). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | V17, N5, N6, C-R3, RK102, RK104 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: infer the
+market's state with priors on the parameters and act on the posterior. The Bayesian form with the clearest use
+here is online changepoint detection (Adams & MacKay 2007), which keeps an exact posterior over the time since
+the last regime break. It needs daily returns. No code exists (RK104). Verdict: worth testing as a causal
+regime trigger against the NATR regime; the caveats are that the prior and hazard decide a lot, and a
+changepoint in variance is close to what NATR already detects.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Bayesian Scholarly Regime
-Switching Allocator Ref-80") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: Bayesian regime models.
 
-## In one paragraph
+## The task and its methods
 
-Infer the market's state from prices, volatility or macro data and vary
-exposure by regime. The Bayesian version puts priors on the parameters
-and acts on the posterior. The Bayesian form with the clearest use here
-is online changepoint detection, which keeps a posterior over the time
-since the last regime break.
+See [Bayesian Online Changepoint Regime Gate](../bayesian-online-changepoint-regime-gate.md) (RK104) for the
+run-length recursion and the proposed gate.
 
-## The CSV's description
+## Input structures
 
-Proposed Bayesian approach to regime-aware allocation: Infer changing
-market states from available price, volatility, or macroeconomic signals
-and vary portfolio exposure by estimated regime; regime labels and
-transition rules require specification. This is a concept-level
-interpretation of the title, not a complete trading specification: the
-exact model inputs/target, calibration, entry/exit or rebalance rules,
-and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily returns | `ohlcv_daily` | the posterior (required) | completed sessions | present | — |
+
+## How it influences the outcome
+
+* **Channel:** whole-book exposure (`regime_filter`) from a posterior `forecaster`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Changepoint regime trigger | RK104 | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any return series | as a detector | published (method) | in scope |
 
 ## Evidence
 
-* **Nystrup, Hansson, Madsen & Lindström (2016), *Journal of Portfolio
-  Management* 42(1), 103–109:** regime-based allocation can beat static
-  weights; later work reports reduced drawdowns. (Abstract.)
-* **Kritzman, Page & Turkington (2012), *Financial Analysts Journal*
-  68(3):** Markov-switching regimes forecast out of sample and used to
-  tilt a stock/bond/cash mix beat static allocation (see RK102).
-  (Abstract.)
-* **This repository (V17):** NATR(10) below its 100-day median,
-  liquidating on the flip, gave 38.64% CAGR at 26.68% maximum drawdown
-  against TQQQ's 39.15% at 81.68%, measured with a one-day lookahead;
-  the causal version (N5) is the open measurement.
-* **Adams & MacKay (2007, arXiv 0710.3742):** exact online Bayesian
-  inference of the time since the last changepoint (see RK104).
-  (Abstract.)
+### For
 
-## Against, and failure modes
+* **Adams & MacKay (2007)**: exact online changepoint inference (RK104). (Abstract.)
+* **Nystrup et al. (2016)**; **Kritzman et al. (2012)**: regime allocation beats static weights. (Abstracts.)
 
-* Regime labels are clear only after the fact; a causal signal lags, and
-  whipsaws cost.
-* The prior decides a lot: a weak one returns the plain estimate, a
-  strong one imposes the answer.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Prior sensitivity; overlap with NATR.
 
-The project's central line of work (V17, N5, N6, C-R3). A new regime
-model earns a place only by beating the NATR regime on causal signals
-(N5).
+### What this repository has measured
 
-## How to test it here
+Nothing; NATR is the bar (L1).
 
-Run RK104's changepoint gate on daily QQQ returns as an alternative
-regime trigger and compare it against N5.
+## Evaluation
+
+Not evaluated; blocked on code (see RK104).
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Prior sensitivity.**
+
+## Related and equivalent algorithms
+
+* [Bayesian Changepoint](../bayesian-online-changepoint-regime-gate.md) (RK104), [HMM Regime Switching](../hidden-markov-model-regime-switching.md)
+  (RK102).
+* V17, N5, C-R3.
+
+## Open questions
+
+* See RK104.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Nystrup, P., et al. (2016). *Journal of Portfolio Management* 42(1),
-  103–109. Abstract.
-* Kritzman, M., Page, S., Turkington, D. (2012). "Regime Shifts:
-  Implications for Dynamic Strategies." *Financial Analysts Journal*
-  68(3). Abstract.
-* This repository: `plan.md`, ledger V17, N5.
-* Adams, R. P., MacKay, D. J. C. (2007). "Bayesian Online Changepoint
-  Detection." arXiv 0710.3742. Abstract.
+* Adams, R. P., MacKay, D. J. C. (2007). "Bayesian Online Changepoint Detection." arXiv 0710.3742. Abstract.
+* Nystrup, P., et al. (2016). *JPM* 42(1), 103–109. Abstract.
+* Kritzman, M., Page, S., Turkington, D. (2012). *FAJ* 68(3). Abstract.
 
 ## Members
 
