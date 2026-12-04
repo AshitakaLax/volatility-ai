@@ -1,119 +1,130 @@
 ---
 name: robust-approach-to-factor-risk-parity-allocation
-title: Robust approach to factor risk-parity allocation
+title: Robust approach to factor risk parity allocation
 description: >-
-  Equalise factor risk contributions using robust estimates of the factor covariance, so
-  outliers and estimation error matter less. Robust estimators make minimum-variance
-  portfolios less sensitive to the return distribution (DeMiguel and Nogales); I found
-  no study of robust factor risk parity specifically.
+  Concept page for ranked-list rows that equalise factor risk contributions using robust
+  estimates of the factor covariance, so outliers and estimation error matter less. Robust
+  estimators stabilise minimum-variance weights, but no study of robust factor risk parity was
+  found. An allocator for a multi-asset book; research code only (`robust_factor_risk_parity`,
+  `factor_risk_parity`). Factor loadings drift, and unlevered risk parity's edge came with
+  leverage. Needs daily closes.
 kind: concept
 rank: 428
-family: Factor risk-parity allocation
+family: Factor risk parity allocation
 roles: [allocator]
-inputs: [ohlcv_daily, macro_releases, multi_asset_closes, stock_universe, rates_curve, dividends]
-timeframe: daily
-asset_classes: [stock_universe, index_etfs, bond_etfs, commodity_etfs, individual_stocks]
-project_fit: candidate
+inputs: [multi_asset_closes]
+timeframe: monthly
+asset_classes: [index_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
 implemented: research
 strategy_ids: []
-code: []
-related: [RK61, A5, RK60]
-evidence: none
+code: [research.catalog.concepts:robust_factor_risk_parity, research.catalog.concepts:factor_risk_parity]
+related: [RK61, RK60, RK56, A5]
+evidence: thin
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
-# Robust approach to factor risk-parity allocation
+# Robust approach to factor risk parity allocation
 
 **Concept page** · shared by **18** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (3 of them in ranks 426–700; best-ranked member #428) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Factor risk-parity allocation |
-| Method | Robust estimation of the factor covariance |
-| Fit with this project | ⏳ for a multi-ETF book · no method-specific evidence |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `robust_factor_risk_parity`, `factor_risk_parity`; tested on synthetic data, not wired into the engine. Related code already here: No factor risk parity; HRP is built (`hrp.hrp_weights`, A5) and minimum variance is research code (Q13). |
-| Evidence | Unable to find more details (no study of this method on this task) |
-| Related ledger entries | RK61, A5, RK60 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: equalise factor
+risk contributions (Roncalli & Weisang 2016) using robust estimates of the factor covariance (DeMiguel &
+Nogales 2009), so outliers and estimation error matter less. No study of robust factor risk parity
+specifically was found. It needs daily closes. `concepts.robust_factor_risk_parity` and `factor_risk_parity`
+are research code. Verdict: reference only; the built asset-level relatives are ERC (`book:equal_risk_contribution`,
+RK61) and HRP (A5), and a few-ETF book does not need a factor layer.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Robust Scholarly Factor
-Risk Parity Framework Ref-25") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: robust factor risk parity.
 
-## In one paragraph
+## The task and its methods
 
-Equalise factor risk contributions using robust estimates of the factor
-covariance, so outliers and estimation error matter less. Robust
-estimators make minimum-variance portfolios less sensitive to the return
-distribution (DeMiguel and Nogales); I found no study of robust factor
-risk parity specifically.
+```text
+factors f (e.g. PCA of returns); robust Sigma_f (M-estimator); loadings B
+solve for w with equal factor risk contributions RC_k = (B'w)_k (Sigma_f B'w)_k / sigma_p
+```
 
-## The CSV's description
+## Input structures
 
-Proposed robust approach to factor risk-parity allocation: Estimate
-factor volatility and dependence, then choose portfolio weights so risk
-contributions align with a target risk budget. This is a concept-level
-interpretation of the title, not a complete trading specification: the
-exact model inputs/target, calibration, entry/exit or rebalance rules,
-and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | factors and Σ (required) | trailing window | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Robust factor risk parity | `concepts.robust_factor_risk_parity` | allowed; backtest only | research code |
+| Asset-level ERC | `book:equal_risk_contribution` (RK61) | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| multi-asset universes | no direct evidence | mechanism | in scope |
 
 ## Evidence
 
-* **Roncalli & Weisang (2016), "Risk parity portfolios with risk
-  factors," *Quantitative Finance* 16(3), 377–388:** decompose portfolio
-  risk into factor contributions and equalise those instead of asset
-  contributions; applied to a pension fund's strategic allocation. Later
-  work notes the factor version can lack a unique solution and is
-  unstable as asset-factor loadings drift. (Abstract and citing papers.)
-* **Meucci (2009), "Managing diversification," *Risk*:** the effective
-  number of uncorrelated bets as a diversification measure, the basis of
-  factor risk budgeting. (Standard reference; not re-checked here.)
-* **Asness, Frazzini & Pedersen (2012), "Leverage aversion and risk
-  parity," *Financial Analysts Journal*:** risk parity's historical edge
-  relies on leverage (see RK61). (Standard reference.)
-* **DeMiguel & Nogales (2009), "Portfolio selection with robust
-  estimation," *Operations Research* 57(3), 560–577:** M- and
-  S-estimators make minimum-variance weights more stable and less
-  sensitive to the return distribution. (Abstract and review.)
+### For
 
-## Against, and failure modes
+* **Roncalli & Weisang (2016)**: factor risk parity. (Abstract.)
+* **DeMiguel & Nogales (2009)**: robust estimators stabilise weights. (Abstract and review.)
+* **Meucci (2009)**: effective number of bets. (Not re-checked.)
 
-* Factor risk parity needs a factor model whose loadings drift;
-  solutions can be non-unique.
-* Unlevered risk parity is a low-volatility bond-heavy portfolio; its
-  historical edge came with leverage (RK61).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Asness, Frazzini & Pedersen (2012)**: risk parity's edge relies on leverage (RK61).
+* No study of the robust factor form.
 
-An allocator for a multi-asset book; the engine trades one symbol and
-the allocator in ledger §11 is not built. HRP (A5) is the built
-allocator, and equal-risk-contribution is not (RK61). Factor risk parity
-adds a factor model on top, which a book of a few ETFs does not need.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; screen RK61 first.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Drifting loadings; non-unique solutions.**
+
+## Related and equivalent algorithms
+
+* [Risk Parity](../risk-parity-equal-risk-contribution.md) (RK61), [Global Minimum Variance](../global-minimum-variance-portfolio.md)
+  (RK60), [HRP](../hierarchical-risk-parity-hrp.md) (RK56).
+* [Robust Covariance](robust-approach-to-covariance-estimation-for-portfolio-risk.md).
+
+## Open questions
+
+* None until a multi-ETF book trades.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Roncalli, T., Weisang, G. (2016). "Risk parity portfolios with risk
-  factors." *Quantitative Finance* 16(3), 377–388. Abstract.
-* Meucci, A. (2009). "Managing diversification." *Risk*. Not re-checked.
-* Asness, C., Frazzini, A., Pedersen, L. H. (2012). *Financial Analysts
-  Journal* 68(1). Standard reference.
-* DeMiguel, V., Nogales, F. J. (2009). *Operations Research* 57(3),
-  560–577. doi:10.1287/opre.1080.0566. Abstract.
+* Roncalli, T., Weisang, G. (2016). *Quantitative Finance* 16(3), 377–388. Abstract.
+* DeMiguel, V., Nogales, F. J. (2009). *Operations Research* 57(3), 560–577. Abstract and review.
+* Asness, C., Frazzini, A., Pedersen, L. H. (2012). *FAJ*. Standard reference.
 
 ## Members
 

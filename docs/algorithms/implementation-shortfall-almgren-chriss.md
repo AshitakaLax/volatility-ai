@@ -2,54 +2,47 @@
 name: implementation-shortfall-almgren-chriss
 title: Implementation-Shortfall / Almgren–Chriss
 description: >-
-  Implementation shortfall measures execution against the price when the decision was
-  made, counting impact, delay and the cost of what never filled (Perold). An
-  implementation-shortfall algorithm minimises expected shortfall plus a penalty on its
-  variance, which in the Almgren-Chriss model front-loads trading as risk aversion
-  rises.
+  Measure execution against the price at the decision (Perold's implementation shortfall) and
+  schedule a parent order to minimise expected shortfall plus a penalty on its variance; the
+  Almgren-Chriss optimum front-loads trading as risk aversion rises. The grid has no parent
+  orders to schedule; reach for the measurement half: log each live grid buy's shortfall against
+  its trigger. The trajectory is research code. Needs fills and quotes.
 kind: algorithm
 id: RK366
 rank: 366
-family: Execution / market microstructure
+family: Execution
 roles: [execution]
-inputs: [realized_volatility, ohlcv_daily]
-timeframe: daily
-asset_classes: [fx, futures, individual_stocks]
-project_fit: candidate
+inputs: [quotes_l1, portfolio_state, ohlcv_intraday]
+timeframe: intraday
+asset_classes: [index_etfs, leveraged_etfs, individual_stocks, futures, fx]
+project_fit: reference_only
 implemented: research
 strategy_ids: []
 code: [research.catalog.leads:almgren_chriss]
-related: [RK250, RK363, RK244]
-evidence: published
+related: [RK363, RK250, RK244]
+evidence: strong
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Implementation-Shortfall / Almgren–Chriss
 
 **Ledger ID RK366** · rank 366 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-28
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Execution / market microstructure |
-| Potential effectiveness rank | 366 (1 = strongest) |
-| AI implementability rank | 224 (1 = easiest) |
-| Retail advantage rank | 9,810 (1 = strongest) |
-| Fit with this project | 🧪 research code (the trajectory) · ⏳ as a measurement (shortfall of each fill, RK250) |
-| Implemented in volatility-ai | **Research code.** `leads.almgren_chriss` and `almgren_chriss_objective` compute the optimal holdings path, expected cost and variance; the live loop does not record shortfall. Deferred: execution scheduling is [engine/roadmap.md](../../engine/roadmap.md) item 2. |
-| Related ledger entries | RK250, RK363, RK244 |
+## At a glance
 
-## In one paragraph
-
-Implementation shortfall measures execution against the price when the
-decision was made, counting impact, delay and the cost of what never
-filled (Perold). An implementation-shortfall algorithm minimises
-expected shortfall plus a penalty on its variance, which in the
-Almgren-Chriss model front-loads trading as risk aversion rises.
+Implementation shortfall measures execution against the price when the decision was made, counting impact,
+delay and the cost of what never filled (Perold 1988). An implementation-shortfall algorithm minimises
+expected shortfall plus a penalty on its variance, which in the Almgren-Chriss (2001) model front-loads
+trading as risk aversion rises. It needs fills, decision prices and quotes. The trajectory is research code
+(`leads.almgren_chriss`, `almgren_chriss_objective`). Verdict: reference only; the grid's orders are small and
+price-triggered, so there is no schedule to optimise, but logging each live fill's shortfall against its
+trigger (as RK250 proposes) would show what extended-hours limit pricing costs. Scheduling is deferred
+(roadmap item 2).
 
 ## The rule
 
@@ -59,43 +52,83 @@ optimum: x_j = X sinh(kappa (T - t_j)) / sinh(kappa T), cosh(kappa tau) = 1 + ta
 shortfall of a fill = side x (fill price - decision price) x quantity (+ fees, + missed-fill opportunity cost)
 ```
 
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| TWAP | λ = 0 | RK363 |
+| Adaptive aggressiveness | live spreads and depth | RK244 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Quotes | `quotes_l1` | decision and fill prices | event time | live only | — |
+| Fills and triggers | `portfolio_state` | the measurement | journaled | present (live journals) | — |
+| Minute bars | `ohlcv_intraday` | volatility for the schedule | trailing | present | — |
+
+## How it influences the outcome
+
+* **Channel:** execution cost (`execution`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Shortfall measurement on live fills | journal vs trigger price | n/a | not built |
+| Scheduling | `leads.almgren_chriss` | n/a | research code; deferred |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any traded instrument | yes | published (Perold 1988; Almgren & Chriss 2001) | in scope |
+
 ## Evidence
 
-* **Perold (1988), "The implementation shortfall: paper versus reality,"
-  *Journal of Portfolio Management* 14(3), 4–9:** measures execution by
-  the gap between a paper portfolio traded at decision prices and the
-  real one, including the opportunity cost of unfilled orders; the Value
-  Line paper portfolio returned 26.2% a year (1979–1991) against 16.1%
-  for the real fund (a later paper's figures). (Secondary sources.)
-* **Almgren & Chriss (2001), "Optimal execution of portfolio
-  transactions," *Journal of Risk* 3(2), 5–39:** with linear impact, the
-  mean-variance optimal liquidation path is x_j = X sinh(κ(T − t_j)) /
-  sinh(κT); with zero risk aversion it is a straight line, TWAP. The
-  efficient frontier trades expected cost against timing risk. (The
-  CSV's reference; standard.)
+### For
 
-## Against, and failure modes
+* **Perold (1988)**, *JPM* 14(3): the paper-versus-real gap, including unfilled orders; the Value Line paper
+  portfolio returned 26.2% a year (1979–1991) against 16.1% for the real fund (a later paper's figures).
+  (Secondary sources.)
+* **Almgren & Chriss (2001)**: the mean-variance optimal path and efficient frontier. (Standard reference.)
 
-* Linear impact and known volatility are strong assumptions; the
-  parameters are hard to estimate for small traders.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Linear impact and known volatility are strong assumptions; parameters hard to estimate for small traders.
 
-The grid's orders are small against TQQQ's daily volume, price-triggered
-and single-venue; there is no parent order to schedule and no impact
-worth modelling. The measurement is the useful part: logging each live
-grid buy's shortfall against the trigger price, as RK250 proposes, would
-show what extended-hours limit pricing costs.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not applicable (execution); the measurement is a journal analysis.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Mis-estimated impact parameters.**
+
+## Related and equivalent algorithms
+
+* [TWAP](twap-execution.md) (RK363), [Arrival-Price Limit vs Market](arrival-price-adaptive-limit-vs-market-execution.md)
+  (RK250), [Adaptive Execution](liquidity-aware-adaptive-execution.md) (RK244).
+
+## Open questions
+
+* What is the shortfall of extended-hours limit buys at Fidelity?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Perold, A. F. (1988). "The implementation shortfall: paper versus
-  reality." *Journal of Portfolio Management* 14(3), 4–9. Secondary
-  sources.
-* Almgren, R., Chriss, N. (2001). "Optimal execution of portfolio
-  transactions." *Journal of Risk* 3(2), 5–39. Standard reference.
-* This repository: `research/catalog/leads.py` (`almgren_chriss`,
-  `almgren_chriss_objective`).
+* Perold, A. F. (1988). "The implementation shortfall: paper versus reality." *Journal of Portfolio
+  Management* 14(3), 4–9. Secondary sources.
+* Almgren, R., Chriss, N. (2001). "Optimal execution of portfolio transactions." *Journal of Risk* 3(2),
+  5–39. Standard reference.
+* This repository: `research/catalog/leads.py`.

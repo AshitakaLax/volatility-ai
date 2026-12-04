@@ -2,122 +2,130 @@
 name: multi-scale-approach-to-etf-rotation
 title: Multi-scale approach to ETF rotation
 description: >-
-  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
-  with a defensive asset and a cost model. The multi-scale version combines signals or
-  estimates measured over several horizons.
+  Concept page for ranked-list rows that rotate ETFs on signals measured over several horizons.
+  Averaging lookbacks is the documented refinement of single-lookback rotation: Keller and
+  Keuning's 13612W score weights 1-, 3-, 6- and 12-month returns and adds crash protection.
+  Reach for it as a score option for the existing rotation (X3, the portfolio book), which today
+  use one lookback; not built. More horizons mean more weights to overfit. Needs daily closes.
 kind: concept
 rank: 5050
 family: ETF rotation
-roles: [allocator]
-inputs: [stock_universe, ohlcv_daily, order_book_l2]
-timeframe: daily
-asset_classes: [index_etfs, individual_stocks, stock_universe, options]
+roles: [allocator, regime_filter]
+inputs: [multi_asset_closes, risk_free_rate]
+timeframe: monthly
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs]
 project_fit: worth_testing
 implemented: partial
-strategy_ids: []
-code: []
-related: [X3, X2, RK3, RK17, C-E2, A5]
+strategy_ids: [book:cross_sectional_momentum]
+code: [tools/rotation.py, research.strategies.allocators:cross_sectional_momentum]
+related: [X3, X2, RK3, RK17, RK78, C-E2, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Multi-scale approach to ETF rotation
 
 **Concept page** · shared by **67** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #5,050) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | ETF rotation |
-| Method | Multi-scale (several horizons combined) |
-| Fit with this project | 🧪 worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** 13612W-style multi-lookback momentum (Keller and Keuning) is the documented refinement of single-lookback rotation; X3 can run it. |
-| Implemented in volatility-ai | `tools/rotation.py` runs relative strength (X3), defensive rotation (X2), dual momentum (RK3) and HRP weights (A5); Faber's moving-average filter is built (`tactical_allocation`, C-E2, RK17). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | X3, X2, RK3, RK17, C-E2, A5 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: rank an ETF
+universe by signals combined over several horizons and rotate on a schedule, with a defensive asset. Averaging
+lookbacks is the documented refinement: Keller & Keuning's Protective and Vigilant Asset Allocation weight 1-,
+3-, 6- and 12-month returns (13612W) and add crash protection. It needs daily closes of the universe. The
+rotations are built (X3, X2, the portfolio book's `cross_sectional_momentum`) but each uses one lookback; a
+13612W score is not built. Verdict: worth testing as a score option; the caveat is that blend weights can be
+overfitted, and universe choice dominates. (The migrated metadata listed order-book and options inputs; none
+applies.)
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Multi-Scale Scholarly ETF
-Rotation Model Eng-155") combine a method word, "Scholarly", a task and
-a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: multi-horizon ETF rotation.
 
-## In one paragraph
+## The task and its methods
 
-Rank a defined ETF universe by momentum, trend or risk and rotate on a
-fixed schedule, with a defensive asset and a cost model. The multi-scale
-version combines signals or estimates measured over several horizons.
-Averaging several lookbacks is the documented refinement: Keller and
-Keuning's rules weight 1-, 3-, 6- and 12-month returns and add a
-crash-protection filter.
+```text
+13612W score = 12 x r_1m + 4 x r_3m + 2 x r_6m + 1 x r_12m
+rotate into the top k by score; crash protection: move to the defensive asset when several risk assets score negative
+```
 
-## The CSV's description
+## Input structures
 
-Proposed multi-scale approach to ETF rotation: Rank a defined ETF
-universe using a specified momentum, trend, or risk signal and rotate
-exposure on a fixed schedule, with a defined defensive allocation and
-trading-cost model. This is a concept-level interpretation of the title,
-not a complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | scores (required) | month-end; act next session | present for core ETFs | — |
+| T-bill rate | `risk_free_rate` | defensive leg | lag a day | present | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`) with a crash filter (`regime_filter`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| 13612W score in X3 / the portfolio book | a score option | allowed | not built |
+| Single-lookback rotation | X3; `cross_sectional_momentum` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `bond_etfs`, `commodity_etfs`, `sector_etfs` | practitioner evidence | Keller & Keuning (summaries) | in scope |
 
 ## Evidence
 
-* **Faber (2007), "A Quantitative Approach to Tactical Asset
-  Allocation":** a 10-month moving-average filter across asset classes
-  gave comparable returns with much lower volatility and drawdown (see
-  RK17). (Summaries.)
-* **Antonacci (2012, published 2017), "Risk Premia Harvesting Through
-  Dual Momentum":** relative strength picks the asset, absolute momentum
-  against T-bills decides whether to hold it (see RK3). (Paper summary.)
-* **Keller & Keuning, Protective Asset Allocation (2016, SSRN 2759734)
-  and Vigilant Asset Allocation (2017, SSRN 3002624):** ETF rotation
-  with crash protection; VAA's "13612W" momentum averages the 1-, 3-, 6-
-  and 12-month returns, weighting the recent ones most. Practitioner
-  research. (Summaries; the SSRN texts were not opened.)
+### For
 
-## Against, and failure modes
+* **Keller & Keuning**, PAA (2016, SSRN 2759734) and VAA (2017, SSRN 3002624): crash-protected ETF rotation;
+  13612W. Practitioner research. (Summaries; SSRN texts not opened.)
+* **Faber (2007)**; **Antonacci (2017)**: single-lookback rotation (RK17, RK3). (Summaries.)
 
-* Rotation results depend heavily on the universe and the rebalance day;
-  many published variants are fitted on the same few decades.
-* Momentum-based rotation lags turning points and whipsaws in sideways
-  markets.
-* More horizons mean more weights to choose, and the blend can be
-  overfitted.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Universe and rebalance-day dependence; overfit blends; lag at turns.
 
-Built as X3 (relative-strength rotation), X2 (defensive rotation), RK3
-(dual momentum) and C-E2 (Faber TAA), none yet measured. A rotation
-sleeve sits beside the TQQQ grid.
+### What this repository has measured
 
-## How to test it here
+Nothing.
 
-Add a 13612W score option to X3 and compare it with the single 12-month
-lookback on the same universe and dates.
+## Evaluation
+
+Not evaluated; compare 13612W with the single 12-month lookback on the same universe and dates once built.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Overfit weights.**
+
+## Related and equivalent algorithms
+
+* [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3), [10-Month MA](../10-month-moving-average-risk-filter.md)
+  (RK17), [Multi-Timeframe Agreement](../multi-timeframe-trend-agreement.md) (RK78).
+* X2, X3, C-E2, A5.
+
+## Open questions
+
+* Does 13612W cut rotation switches against a 12-month lookback?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Faber, M. T. (2007). "A Quantitative Approach to Tactical Asset
-  Allocation." *Journal of Wealth Management*. Summaries; see RK17.
-* Antonacci, G. (2017). "Risk Premia Harvesting Through Dual Momentum."
-  See RK3.
-* Keller, W. J., Keuning, J. W. (2016, 2017). "Protective Asset
-  Allocation" (SSRN 2759734); "Vigilant Asset Allocation" (SSRN
-  3002624). Summaries.
+* Keller, W. J., Keuning, J. W. (2016, 2017). PAA (SSRN 2759734), VAA (SSRN 3002624). Summaries.
+* Faber, M. T. (2007). See RK17.
+* Antonacci, G. (2017). See RK3.
 
 ## Members
 

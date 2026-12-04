@@ -2,57 +2,53 @@
 name: residual-momentum
 title: Residual Momentum
 description: >-
-  Instead of ranking stocks on their total return, regress each stock on the Fama-French
-  factors and rank on the trailing return of the residual. Total-return momentum loads
-  heavily on whatever factor just won, so it inherits that factor's reversals; residual
-  momentum strips that out.
+  Rank assets on the trailing return of their factor-model residuals (36-month regressions,
+  months t-12 to t-2, scaled by residual volatility) and hold the top group (Blitz, Huij &
+  Martens). Reach for it as a long-only momentum allocator that strips out factor reversals;
+  about twice the risk-adjusted profit of total-return momentum in stocks. Depends on the
+  factor model and window; the stock form needs a universe, the built ETF form only daily
+  closes.
 kind: algorithm
 id: RK16
 rank: 16
-family: Factor / systematic equity
-roles: [allocator, signal]
-inputs: [shorting_data, multi_asset_closes, ohlcv_daily]
-timeframe: daily
-asset_classes: [individual_stocks, stock_universe]
+family: Trend / momentum (cross-sectional)
+roles: [allocator]
+inputs: [multi_asset_closes, stock_universe, factor_returns]
+timeframe: monthly
+asset_classes: [stock_universe, individual_stocks, sector_etfs]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:residual_momentum]
 code: [research.strategies.allocator_library:residual_momentum, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:residual_momentum]
-related: [RK6, C-MR2]
+related: [RK6, RK7, RK9, RK33]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Residual Momentum
 
 **Ledger ID RK16** · rank 16 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Factor / systematic equity |
-| Potential effectiveness rank | 16 (1 = strongest) |
-| AI implementability rank | 34 (1 = easiest) |
-| Retail advantage rank | 29 (1 = strongest) |
-| Fit with this project | ⏳ long-only stock basket (needs stocks and factor returns) · ⛔ long/short |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator residual_momentum` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `residual_momentum`; tested on synthetic data, not wired into the engine. The closest code computes ETF-residual s-scores for mean reversion (C-MR2), the opposite sign of trade. |
-| Related ledger entries | RK6, C-MR2 |
+## At a glance
 
-## In one paragraph
-
-Instead of ranking stocks on their total return, regress each stock on
-the Fama-French factors and rank on the trailing return of the
-*residual*. Total-return momentum loads heavily on whatever factor just
-won, so it inherits that factor's reversals; residual momentum strips
-that out. Blitz, Huij and Martens report roughly twice the risk-adjusted
-profit of ordinary momentum, more consistent over time, and the result
-has held up out of sample.
+Instead of ranking stocks on total return, regress each on the Fama-French factors and rank
+on the trailing return of the *residual*. Total-return momentum loads on whatever factor just
+won and inherits that factor's reversals; residual momentum strips that out. Blitz, Huij &
+Martens (2011) report roughly twice the risk-adjusted profit of ordinary momentum, more
+consistent over time. The published form needs a stock universe and factor returns, neither
+held. The built allocator `residual_momentum` regresses on the universe's own equal-weight
+average instead of the Fama-French factors, so it runs on daily closes alone (for example on
+sector ETFs); unmeasured. Verdict: candidate; the caveat is that with a handful of ETFs and a
+one-factor market, the residual is a different object from the published one.
 
 ## The rule
+
+### As published (Blitz, Huij & Martens 2011)
 
 ```
 for each stock i, monthly:
@@ -61,47 +57,106 @@ for each stock i, monthly:
 long the top decile, short the bottom decile (academic form); hold one month
 ```
 
+Here: `allocator_library.residual_momentum(closes, formation=36, q=0.2)` takes month-end
+returns (the current month dropped), regresses each instrument on the universe's equal-weight
+mean over 36 months, scores the t−12..t−2 residual sum over its standard deviation, and holds
+the top 20% equal weight.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Three-factor residuals | the published model | Blitz et al. 2011 |
+| One-factor (universe mean) | runs without factor data | this repository |
+| Global universes | out-of-sample replication | Huij & Lansdorp 2017 (summary) |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes of the universe | `multi_asset_closes` | returns and the built one-factor form (required) | month-end, act next session | present for ETFs | — |
+| Stock universe | `stock_universe` | the published stock form | members as of each date | missing | ask the user (roadmap §5) |
+| Factor returns | `factor_returns` | the published three-factor residuals | known at month end | missing | Ken French library (ask the user) |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`).
+* **Return / drawdown:** a momentum tilt with less factor-reversal risk; still hurt by panic
+  rebounds, less than total-return momentum.
+* **With the grid:** none; a separate book.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| ETF rotation (one-factor) | `python -m tools.portfolio_book --allocator residual_momentum --preset sectors --rebalance monthly` | allowed; backtest only (roadmap §1) | built, unmeasured |
+| Stock basket (three-factor) | needs a universe and `factor_returns` | allowed | not built |
+| Long/short | — | excluded | — |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe`, `individual_stocks` | yes | published (Blitz et al. 2011; global replication) | in scope; universe missing |
+| `sector_etfs` | unknown | mechanism only (residuals against the sector average) | in scope; the built form's natural home |
+
 ## Evidence
 
-* **Blitz, Huij & Martens (2011):** residual momentum's risk-adjusted
-  profits are about twice those of total-return momentum, more
-  consistent over time and less concentrated in the extremes; results do
-  not support a priced-risk or microstructure explanation. (Abstract.)
-  Residuals come from 36-month three-factor regressions; ranking uses
-  months t−12 to t−2. (Summary.)
-* A later study by Huij & Lansdorp (2017) reports the findings robust
-  across global universes and out-of-sample periods. (Search-result
-  summary.)
+### For
 
-## Against, and failure modes
+* **Blitz, Huij & Martens (2011)**: risk-adjusted profits about twice those of total-return
+  momentum, more consistent, less concentrated in extremes; not explained by priced risk or
+  microstructure. Residuals from 36-month three-factor regressions, ranking on t−12..t−2.
+  (Abstract and summary.)
+* **Huij & Lansdorp (2017)**: robust across global universes and out of sample.
+  (Search-result summary only.)
 
-* **Model dependence.** The result depends on the factor model and the
-  regression window; a different model gives different residuals.
-* **Estimation noise** for young or thinly traded stocks; 36 months of
-  history is a hard filter on the universe.
-* Still a momentum strategy: rebounds after panics hurt it, though less
-  than total-return momentum.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Model dependence:** different factor models give different residuals. *For this project:*
+  the built one-factor form is not the published rule.
+* **Estimation noise** for young or thin names; 36 months of history filters the universe.
+* Still momentum: panic rebounds hurt it.
 
-A cross-sectional stock book with the same data gap as RK6, plus a need
-for factor returns (Ken French's library supplies them for research).
-Nothing in the grid or regime machinery uses it.
+### What this repository has measured
 
-## What it would take
+Nothing.
 
-A point-in-time US stock universe with delisting returns, monthly
-three-factor regressions, and a long-only top-decile book outside the
-grid engine (the engine is single-symbol). Until then this is a
-reference entry.
+## Evaluation
+
+Not evaluated yet. The one-factor ETF form is runnable: `allocator` mode over the sector ETFs
+against equal weight and against `momentum_12_1` on the same universe (the comparison is the
+point). The core seven are too few and too unlike for residuals to mean much.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Too few assets:** residuals against an average of seven funds are mostly the funds'
+   differences from each other.
+2. **Rebounds after panics.**
+3. **Short histories** excluded by the 36-month formation window.
+
+## Related and equivalent algorithms
+
+* [12-1 Momentum](12-1-momentum-skip-month.md) (RK6) and
+  [Cross-Sectional Momentum](cross-sectional-momentum.md) (RK7): the total-return form.
+* [Fama–French Five-Factor](fama-french-five-factor-model-portfolio.md) (RK9): the factor model.
+* [Market-Neutral Residual Mean Reversion](market-neutral-residual-mean-reversion.md) (RK33):
+  residuals traded the other way, at short horizons.
+
+## Open questions
+
+* On sector ETFs, does the one-factor residual beat plain 12-1 momentum?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Blitz, D., Huij, J., Martens, M. (2011). "Residual Momentum." *Journal
-  of Empirical Finance* 18(3), 506–521.
-  <https://repub.eur.nl/pub/22252>. Abstract and summary.
-* Huij, J., Lansdorp, S. (2017). Residual momentum revisited. Search-result
-  summary only; not opened.
+* Blitz, D., Huij, J., Martens, M. (2011). "Residual Momentum." *Journal of Empirical Finance*
+  18(3), 506–521. <https://repub.eur.nl/pub/22252>. Abstract and summary.
+* Huij, J., Lansdorp, S. (2017). Residual momentum revisited. Search-result summary only; not
+  opened.

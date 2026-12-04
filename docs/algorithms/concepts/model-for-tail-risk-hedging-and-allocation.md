@@ -2,112 +2,144 @@
 name: model-for-tail-risk-hedging-and-allocation
 title: Model for tail-risk hedging and allocation
 description: >-
-  Estimate extreme-loss risk and shift into defensive assets or hedges to cut downside.
-  The evidence on how to hedge is sobering: protective puts did worse per unit of return
-  than just holding less equity, while trend following has been positive in most of the
-  largest 60/40 drawdowns of the last century.
+  Concept page for ranked-list rows that estimate extreme-loss risk and shift into defensive
+  assets or hedges. Protective puts did worse per unit of return than simply holding less
+  equity; trend following paid in most large 60/40 drawdowns. This project steps out rather
+  than hedges (the NATR regime exit, the drawdown throttle and floor); a tail model earns a place
+  only as a better exit or sizing trigger, which `catalog_exposure:tail_budget` (exposure capped
+  by an expected-shortfall budget) tests. Needs daily returns.
 kind: concept
 rank: 426
 family: Tail-risk hedging and allocation
-roles: [risk_overlay, allocator]
-inputs: [ohlcv_daily, stock_universe]
+roles: [risk_overlay, sizer, forecaster]
+inputs: [ohlcv_daily, realized_volatility]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, stock_universe, bond_etfs, commodity_etfs]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, options]
 project_fit: in_use
-implemented: research
-strategy_ids: []
-code: []
-related: [V17, N5, V11, X5, X8, RK23]
+implemented: "yes"
+strategy_ids: [catalog_exposure:tail_budget, rk130_evt, ultimate, daily_harvest_dd]
+code: [research.catalog.concepts:pot_var_es, research.catalog.concepts:tail_budget_exposure]
+related: [RK130, RK23, RK22, V17, N5, V11, X5, X8]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Model for tail-risk hedging and allocation
 
 **Concept page** · shared by **142** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (6 of them in ranks 426–700; best-ranked member #426) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Tail-risk hedging and allocation |
-| Method | Unspecified model |
-| Fit with this project | 🔬 the project's equivalent is the regime exit (V17, N5) |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `pot_var_es`, `tail_budget_exposure`; tested on synthetic data, not wired into the engine. Related code already here: The tail-risk response is the regime exit (V17, N5) and drawdown throttle (V11); no hedge allocation. |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | V17, N5, V11, X5, X8, RK23 |
+## At a glance
+
+The title names no method beyond "model", so this page judges the task: estimate extreme-loss risk and shift
+into defensive assets or hedges to cut downside. The evidence on how to hedge is sobering: protective puts had
+worse drawdowns per unit of expected return than simply holding less equity (Israelov 2019), while trend
+following was positive in 8 of the 10 largest 60/40 drawdowns since 1880 (Hurst et al. 2017). It needs daily
+returns. This project's answer is to step out rather than hedge, and that is in use: the NATR regime exit
+(V17, N5; Ultimate), the drawdown throttle (V11) and Daily Harvest's floor. The tail model itself is built as
+`catalog_exposure:tail_budget` (peaks-over-threshold ES, exposure = min(1, 0.03 / ES)) and `rk130_evt`,
+unmeasured. Verdict: in use as the task; a tail model earns a place only as a better trigger for the existing
+exit. Treasuries as the hedge failed in 2022 (X5); long-volatility sleeves and options are excluded (X8).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Manifold-Valued Scholarly
-Tail-Risk Hedge Allocator MK-34") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; with no method named, this page
+researches the task. The CSV's description: "Estimate stress or extreme-loss risk and allocate defensive
+assets or hedges to reduce portfolio downside exposure."
 
-## In one paragraph
+## The task and its methods
 
-Estimate extreme-loss risk and shift into defensive assets or hedges to
-cut downside. The evidence on how to hedge is sobering: protective puts
-did worse per unit of return than just holding less equity, while trend
-following has been positive in most of the largest 60/40 drawdowns of
-the last century.
+```text
+step out (in use): NATR regime exit; drawdown throttle / floor; volatility targeting
+tail budget (built): ES_99 from a POT fit of the trailing 500 sessions; exposure = min(1, es_budget / ES)
+hedge (excluded): puts, VIX products; (rejected): Treasuries as an ungated hedge
+```
 
-## The CSV's description
+## Input structures
 
-Proposed model for tail-risk hedging and allocation: Estimate stress or
-extreme-loss risk and allocate defensive assets or hedges to reduce
-portfolio downside exposure. This is a concept-level interpretation of
-the title, not a complete trading specification: the exact model
-inputs/target, calibration, entry/exit or rebalance rules, and position
-sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily returns | `ohlcv_daily` | the tail estimate (required) | trailing window | present | — |
+| Volatility | `realized_volatility` | GARCH filtering / regimes | trailing | present | — |
+| Option chain | `options_chain` | put hedges | — | missing; out of scope | — |
+
+## How it influences the outcome
+
+* **Channel:** book-level de-risking (`risk_overlay`) or size (`sizer`) from a tail `forecaster`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| NATR regime exit | `ultimate` and the Ultimate family | allowed | in use |
+| Drawdown floor | `daily_harvest_dd` | allowed | in use |
+| ES-budget exposure book | `catalog_exposure:tail_budget` | allowed | built, unmeasured |
+| EVT lot sizer | `rk130_evt` | allowed | built, unmeasured |
+| Put hedges | — | excluded | — |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `leveraged_etfs` | stepping out works here | measured (Ultimate: 13.7% max DD) | in scope |
+| `bond_etfs` | not as a hedge in 2022 | measured (X5) | in scope |
+| `options` | worse than holding less equity | published (Israelov 2019) | out of scope |
 
 ## Evidence
 
-* **Israelov (2019), "Pathetic Protection: The Elusive Benefits of
-  Protective Puts," *Journal of Alternative Investments*:**
-  put-protected portfolios had worse peak-to-trough drawdowns per unit
-  of expected return than portfolios that simply held less equity; puts
-  help only when drawdowns line up with expiries. (Summaries.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Hurst, Ooi & Pedersen (2017)**: trend following positive in 8 of the 10 largest 60/40 drawdowns. (Abstract.)
 
-* Hedges cost carry in calm markets; a de-risking trigger whipsaws.
-* Fast crashes outrun daily triggers (V17's one-day lookahead caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Israelov (2019)**, *JAI*: put protection worse per unit of return than holding less equity; helps only
+  when drawdowns line up with expiries. (Summaries.)
+* Hedges cost carry; de-risking triggers whipsaw; fast crashes outrun daily triggers.
 
-This project's tail-risk answer is to step out rather than hedge: the
-regime exit (V17, causal N5) and the drawdown throttle (V11). Hedging
-assets were weighed and set aside: Treasuries as the hedge (X5, ❌) and a
-long-volatility sleeve (X8, excluded by the owner); options are outside
-the instrument rule. A tail-risk model would earn a place only as a
-better trigger for the existing exit.
+### What this repository has measured
+
+* Ultimate (NATR regime exit, bear filter): 29.7% CAGR at 13.7% max DD, positive in all 42 detected downturns
+  ([ultimate-algorithm.md](../../research/ultimate-algorithm.md)).
+* Daily Harvest floor; V11 throttle (RK23). X5 rejected TLT as a hedge.
+
+## Evaluation
+
+The in-use components are engine-measured. `catalog_exposure:tail_budget` could be screened in `exposure`
+mode against RK22's volatility target (see RK130).
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Fast crashes** before any trigger.
+2. **Whipsaw** of de-risking triggers.
+
+## Related and equivalent algorithms
+
+* [EVT Tail-Risk](../extreme-value-theory-evt-dynamic-tail-risk-hedge.md) (RK130), [Drawdown Governor](../drawdown-aware-de-risking-governor.md)
+  (RK23), [Volatility Targeting](../volatility-targeting-risk-scaling.md) (RK22).
+* V17, N5, V11, X5, X8.
+
+## Open questions
+
+* Does an ES budget trigger earlier than NATR in fast crashes?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Israelov, R. (2019). "Pathetic Protection." *Journal of Alternative
-  Investments*.
-  <https://www.aqr.com/insights/research/white-papers/pathetic-protection-the-elusive-benefits-of-protective-puts>.
-  Summaries.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
+* Israelov, R. (2019). "Pathetic Protection: The Elusive Benefits of Protective Puts." *Journal of
+  Alternative Investments*. Summaries.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence on Trend-Following Investing." *JPM*.
   Abstract.
 
 ## Members

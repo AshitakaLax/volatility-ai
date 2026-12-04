@@ -2,106 +2,152 @@
 name: post-earnings-announcement-drift-pead
 title: Post-Earnings Announcement Drift (PEAD)
 description: >-
-  After an earnings surprise, prices keep moving in the surprise's direction for weeks.
-  Buy after large positive standardised surprises and sell (or short) after negative
-  ones.
+  After an earnings surprise, prices kept drifting in its direction for weeks: buy after
+  large positive standardised surprises and hold about 60 sessions. Reach for it only as a
+  long-only small-cap event book; recent work finds the drift gone in large stocks since 2006
+  (disputed), so it is not worth building for the Nasdaq-100 megacaps that move this book.
+  Needs point-in-time EPS surprises with announcement times and a stock universe, neither held
+  here.
 kind: algorithm
 id: RK45
 rank: 45
 family: Event-driven / earnings
 roles: [allocator, signal]
-inputs: [fundamentals, earnings_surprises, ohlcv_daily]
+inputs: [earnings_surprises, stock_universe, event_calendar, multi_asset_closes]
 timeframe: event
-asset_classes: [individual_stocks, stock_universe]
-project_fit: candidate
+asset_classes: [stock_universe, individual_stocks]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [book:earnings_drift]
 code: [research.strategies.allocator_library:earnings_drift, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:sue, research.catalog.factors:event_drift_trades]
-related: [V6, RK40]
-evidence: published
+related: [RK207, RK29, RK40, V6]
+evidence: strong
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Post-Earnings Announcement Drift (PEAD)
 
 **Ledger ID RK45** · rank 45 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Event-driven / earnings |
-| Potential effectiveness rank | 45 (1 = strongest) |
-| AI implementability rank | 5 (1 = easiest) |
-| Retail advantage rank | 18 (1 = strongest) |
-| Fit with this project | ⏳ (long-only after positive surprises, small caps) · ⛔ (short side) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator earnings_drift` in the portfolio book (`python -m tools.portfolio_book` --data fundamentals=FILE; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `sue`, `event_drift_trades`; tested on synthetic data, not wired into the engine. The champion's earnings-day lot boost (V6) uses the same calendar of mega-cap earnings reactions, but it sizes lots on volatility, not on the surprise. |
-| Related ledger entries | V6, RK40 |
+## At a glance
 
-## In one paragraph
-
-After an earnings surprise, prices keep moving in the surprise's
-direction for weeks. Buy after large positive standardised surprises and
-sell (or short) after negative ones. It was one of the most robust
-anomalies for decades (Ball and Brown in 1968, Bernard and Thomas in
-1989). A 2022 study argues it has disappeared: since 2006 in large
-stocks, and more recently in microcaps, prices absorb the surprise on
-the announcement day. Others answer that the result depends on the
-research design, or that an overnight version persists.
+After an earnings surprise, prices kept moving in the surprise's direction for weeks. Buy after
+large positive standardised surprises (and short after negative ones in the academic form). It was
+one of the most robust anomalies for decades (Ball & Brown 1968; Bernard & Thomas 1989), but
+Martineau (2022) argues it has disappeared: since 2006 in large stocks, more recently in microcaps.
+Others answer that the result depends on research design, or that an overnight version persists.
+It needs EPS surprises with announcement times and a stock universe; the repository has release
+dates for the megacaps (EDGAR) but not surprises. It is built as the long-only `earnings_drift`
+allocator (backtest only), unmeasured. Verdict: reference only; for the megacaps that move TQQQ the
+drift appears gone, so a surprise-conditioned version of V6 is not worth building.
 
 ## The rule
+
+### As published (Bernard & Thomas 1989)
 
 ```
 SUE = (EPS - expected EPS) / std of past surprises (or the consensus surprise, or the announcement return)
 buy the top decile after the announcement, hold ~60 trading days; short the bottom decile in the academic form
 ```
 
+Here: `allocator_library.earnings_drift` holds the top SUE names for a fixed window after each
+announcement (`factors.sue`, `event_drift_trades`), from a fundamentals table dated by publication.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| SUE ranking (monthly) | cross-sectional, not event-timed | RK207 |
+| Overnight drift (OPEAD) | the overnight component only | 2025 working paper (summary) |
+| Revision-based surprise | analyst revisions | RK40 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| EPS surprises | `earnings_surprises` | SUE (required) | announcement time stamp; act the next session | file only (release dates only) | `--data fundamentals=FILE` (ask the user) |
+| Stock universe | `stock_universe` | the cross-section | members as of each date | missing | ask the user |
+| Earnings dates | `event_calendar` | timing | known in advance | present for megacaps (`earnings_calendar.py`, EDGAR file) | — |
+| Daily closes | `multi_asset_closes` | returns | after the close | present for ETFs only | — |
+
+## How it influences the outcome
+
+* **Channel:** event-timed weights (`allocator`) in a stock book.
+* **With the grid:** none. V6 already boosts lots on megacap earnings days for the volatility, not
+  the surprise.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-only event basket | `python -m tools.portfolio_book --allocator earnings_drift --data fundamentals=FILE` | allowed; backtest only (roadmap §1) | built, unmeasured; blocked on data |
+| Surprise-conditioned V6 on TQQQ | — | allowed | not worth building (drift gone in megacaps) |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe`, `individual_stocks` | historically yes; now disputed | published (Bernard & Thomas 1989; Martineau 2022) | in scope; data missing |
+
 ## Evidence
 
-* **Bernard & Thomas (1989), *Journal of Accounting Research*:** the
-  drift is a delayed price response, not a risk premium. (Standard
-  reference; not re-checked here.)
-* **Martineau (2022), "Rest in Peace Post-Earnings Announcement Drift,"
-  *Critical Finance Review* 11(3–4), 613–646:** prices now fully absorb
-  surprises on the announcement day; no drift in large stocks since 2006
-  and only recently gone in microcaps. (Abstract.)
-* **Pushback:** a 2025 working paper (Subrahmanyam) attributes the
-  disagreement to research design; another argues an overnight drift
-  ("OPEAD") persists. (Summaries.)
-* **Fink (2021), *Journal of Behavioral and Experimental Finance* 29,
-  100446 (the CSV's reference):** a survey of the drift literature;
-  explanations fall into risk, trading frictions and behavioural causes,
-  and no single one accounts for the drift. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Bernard & Thomas (1989)**: a delayed price response, not a risk premium. (Not re-checked.)
+* **Fink (2021)** (the CSV's reference): survey; explanations fall into risk, frictions and
+  behaviour, and none alone accounts for the drift. (Abstract.)
 
-* Evidence is sample-dependent and decaying; executing right after the
-  announcement is costly (the CSV's caveat).
-* What survives is in small, illiquid names.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Martineau (2022)**, *Critical Finance Review* 11(3–4): prices now absorb surprises on the
+  announcement day; no drift in large stocks since 2006, recently none in microcaps. (Abstract.)
+* **Pushback** (summaries): Subrahmanyam (2025 working paper) attributes the disagreement to design;
+  another paper finds an overnight drift.
+* *For this project:* what survives, if anything, is in small illiquid names.
 
-A long-only small-cap event basket would pass the instrument rule but is
-unrelated to the grid. For the Nasdaq-100 mega-caps that move this book,
-the evidence says the drift is gone, so a surprise-conditioned version
-of V6 is not worth building.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; blocked on surprises and a universe (not asked in this pass), and not a priority.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Decay:** the effect has weakened as markets absorbed it.
+2. **Execution cost** right after the announcement.
+
+## Related and equivalent algorithms
+
+* [Standardized Unexpected Earnings](standardized-unexpected-earnings-sue.md) (RK207): the ranking
+  form.
+* [Price + Earnings Momentum](price-earnings-momentum.md) (RK29) and
+  [Estimate Revision Momentum](earnings-estimate-revision-momentum.md) (RK40).
+* V6 (earnings-day lot boost on the grid).
+
+## Open questions
+
+* Does an overnight-only drift exist in Nasdaq-100 names?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Martineau, C. (2022). *Critical Finance Review* 11(3–4), 613–646.
-  <https://ideas.repec.org/a/now/jnlcfr/104.00000122.html>. Abstract.
-* Bernard, V. L., Thomas, J. K. (1989). "Post-Earnings-Announcement
-  Drift: Delayed Price Response or Risk Premium?" *Journal of Accounting
-  Research* 27. Not re-checked.
-* UCLA Anderson Review, "Is Post-Earnings Announcement Drift a Thing
-  Again?" Summary.
-* Fink, J. (2021). "A review of the post-earnings-announcement drift."
-  *Journal of Behavioral and Experimental Finance* 29, 100446.
-  <https://doi.org/10.1016/j.jbef.2020.100446> (the CSV's reference).
-  Abstract and publisher listing.
+* Martineau, C. (2022). "Rest in Peace Post-Earnings Announcement Drift." *Critical Finance Review*
+  11(3–4), 613–646. Abstract.
+* Bernard, V. L., Thomas, J. K. (1989). "Post-Earnings-Announcement Drift: Delayed Price Response or
+  Risk Premium?" *Journal of Accounting Research* 27. Not re-checked.
+* UCLA Anderson Review, "Is Post-Earnings Announcement Drift a Thing Again?" Summary.
+* Fink, J. (2021). "A review of the post-earnings-announcement drift." *Journal of Behavioral and
+  Experimental Finance* 29, 100446 (the CSV's reference). Abstract.

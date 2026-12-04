@@ -2,58 +2,52 @@
 name: long-term-industry-reversal-with-valuation-confirmation
 title: Long-Term Industry Reversal with Valuation Confirmation
 description: >-
-  Buy industries that have lagged badly over several years, but only where valuations
-  are cheap and fundamentals have stopped deteriorating. Diversify and scale in.
-  Industry returns do reverse over the long term: across 48 US industries from 1963 to
-  2013, long-horizon losers outperformed winners, and the valuation effects lasted up to
-  ten years.
+  Buy industries that lagged badly over several years, but only where valuations are cheap and
+  fundamentals have stopped deteriorating; scale in and hold one to three years. Industry
+  long-term reversal is documented (48 US industries, 1963–2013); the valuation filter is the
+  CSV's untested proposal. Reach for it as a slow sector-ETF allocator, the opposite of sector
+  momentum. Structural decline looks like a cheap loser. Needs sector ETF closes and, for the
+  filter, valuations.
 kind: algorithm
 id: RK90
 rank: 90
-family: Industry / sector rotation / long-horizon contrarian
-roles: [allocator, signal, entry_gate]
-inputs: [fundamentals, corporate_actions, ohlcv_daily]
-timeframe: daily
-asset_classes: [sector_etfs, index_etfs, individual_stocks]
+family: Mean reversion / industry
+roles: [allocator]
+inputs: [multi_asset_closes, fundamentals]
+timeframe: monthly
+asset_classes: [sector_etfs, stock_universe]
 project_fit: candidate
 implemented: "yes"
 strategy_ids: [book:industry_reversal]
 code: [research.strategies.allocator_library:industry_reversal, research.strategies.portfolio_book:run_portfolio, tools/portfolio_book.py, research.catalog.factors:industry_reversal]
-related: [X3, RK19, RK7]
+related: [RK19, RK7, RK48, RK215]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Long-Term Industry Reversal with Valuation Confirmation
 
 **Ledger ID RK90** · rank 90 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Industry rotation / long-horizon contrarian |
-| Potential effectiveness rank | 90 (1 = strongest) |
-| AI implementability rank | 39 (1 = easiest) |
-| Retail advantage rank | 50 (1 = strongest) |
-| Fit with this project | ⏳ (long-only sector ETFs; a separate book) |
-| Implemented in volatility-ai | **Yes, as a backtest book.** Selectable as `--allocator industry_reversal` in the portfolio book (`python -m tools.portfolio_book`; `research/strategies/allocator_library.py`), which routes every sale through the no-loss guard. Trading it live needs a multi-asset deployment ([engine/roadmap.md](../../engine/roadmap.md) item 1). Unmeasured. Before this change: **Research code** in `research.catalog.factors`: `industry_reversal`; tested on synthetic data, not wired into the engine. The rotation harness ranks ETFs by trailing *strength* (X3), not weakness. |
-| Related ledger entries | X3, RK19, RK7 |
+## At a glance
 
-## In one paragraph
-
-Buy industries that have lagged badly over several years, but only
-where valuations are cheap and fundamentals have stopped deteriorating.
-Diversify and scale in. Industry returns do reverse over the long term:
-across 48 US industries from 1963 to 2013, long-horizon losers
-outperformed winners, and the valuation effects lasted up to ten years.
-The valuation confirmation is the CSV's proposed filter, not an
-established result. It is the slow opposite of sector momentum (RK19).
+Buy industries that have lagged badly over several years, but only where valuations are cheap and
+fundamentals have stopped deteriorating; diversify and scale in. Industry returns do reverse over the
+long term: across 48 US industries from 1963 to 2013, long-horizon losers outperformed winners, with
+valuation effects lasting up to ten years (Bornholt, Gharaibeh & Malin 2015). The valuation filter is
+the CSV's proposal, not an established result. It needs sector ETF closes (partly ingested) and, for the
+filter, valuations (not held). It is built as the `industry_reversal` allocator (bottom quintile by
+1,260-session return, optional fundamentals, backtest only), unmeasured. Verdict: candidate, a slow
+separate book; the caveat is that sector ETFs begin in 1998, leaving few independent five-year periods.
 
 ## The rule
+
+### The CSV's specification (after Bornholt et al. 2015)
 
 ```
 rank industries (sector ETFs) on 3-5 year relative return; candidates = bottom quintile
@@ -61,46 +55,93 @@ confirm: valuation (P/E, P/B) in the cheapest third vs its history; margins/earn
 buy in tranches; hold 1-3 years; compare against the pure reversal baseline
 ```
 
+Here: `allocator_library.industry_reversal(closes, lookback=1260, q=0.2, fundamentals=None)`; without
+fundamentals it is the pure reversal baseline.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Pure long-term reversal | no valuation filter | Bornholt et al. 2015 |
+| Firm-level, by industry | firms in losing industries | Wu & Mazouz 2016 |
+| Short-horizon reversal | weeks, risk-neutralised | RK215 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Sector ETF closes | `multi_asset_closes` | the 5-year ranking (required) | month-end; act next session | partial (check which sector ETFs are ingested) | Yahoo registry (ask first) |
+| Valuations | `fundamentals` | the confirmation filter (optional) | publication date | file only | ask the user |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`); none on the grid.
+* **Return / drawdown:** long waits; multi-year drawdowns before any reversal.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Sector reversal book | `python -m tools.portfolio_book --allocator industry_reversal --preset sectors` | allowed; backtest only (roadmap §1) | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `sector_etfs` | likely | published for industry portfolios (Bornholt et al. 2015; Wu & Mazouz 2016) | in scope |
+| `stock_universe` | yes, by industry | published | data missing |
+
 ## Evidence
 
-* **Bornholt, Gharaibeh & Malin (2015), "Industry long-term return
-  reversal," *Journal of International Financial Markets, Institutions
-  and Money* 38, 65–78 (the CSV's reference):** strong reversals in
-  industries' long-term returns, persisting for many years, with
-  valuation effects up to 10 years later and formation periods up to
-  132 months; hard to square with simple overreaction. (Abstract; 48
-  industries, 1963–2013, per a summary.)
-* **Wu & Mazouz (2016), *Journal of Banking & Finance*:** UK firms in
-  losing industries beat those in winning industries over the next five
-  years. (Summary.)
-* The CSV's second reference (*Journal of Empirical Finance*, 2019,
-  PII S0927539819301033) was not identified.
+### For
 
-## Against, and failure modes
+* **Bornholt, Gharaibeh & Malin (2015)**, *JIFMIM* 38 (the CSV's reference): strong long-term industry
+  reversals persisting for years, formation periods up to 132 months. (Abstract; 48 industries,
+  1963–2013, per a summary.)
+* **Wu & Mazouz (2016)**, *JBF*: UK firms in losing industries beat winning industries over five years.
+  (Summary.)
 
-* Structural decline and disruption look like cheap losers; value traps;
-  multi-year drawdowns before any reversal (the CSV's caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Structural decline and disruption look like cheap losers (the CSV's caveat).
+* The CSV's second reference (*Journal of Empirical Finance*, 2019) was not identified.
+* *For this project:* sector ETFs from 1998 give few independent periods.
 
-Long-only sector ETFs pass the instrument rule; this would be a slow
-separate book, run on the rotation harness's universe with a reversed
-ranking. It has nothing to do with the TQQQ grid's daily volatility.
+### What this repository has measured
 
-## What it would take
+Nothing.
 
-`tools/rotation.py` with a "bottom of the five-year ranking" mode over
-the SPDR sector ETFs, a valuation input (not in the warehouse), and a
-long sample. The ETFs start in 1998, so few independent periods are
-available.
+## Evaluation
+
+Not evaluated yet. The pure reversal form can run on the sector ETFs if ingested (ask first), against
+equal weight; the screen would have very few independent decisions.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Value traps** in structurally declining industries.
+2. **Few independent periods** for statistics.
+
+## Related and equivalent algorithms
+
+* [Sector Momentum Rotation](sector-momentum-rotation.md) (RK19) and [Cross-Sectional Momentum](cross-sectional-momentum.md)
+  (RK7): the opposite ranking at shorter horizons.
+* [Book-to-Market Value](book-to-market-value.md) (RK48): the valuation idea.
+* [Cross-Sectional Reversal](cross-sectional-reversal-with-risk-neutralization.md) (RK215).
+
+## Open questions
+
+* Which valuation source for sector ETFs would the owner accept?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Bornholt, G., Gharaibeh, O., Malin, M. (2015). *Journal of
-  International Financial Markets, Institutions and Money* 38, 65–78.
-  <https://ideas.repec.org/a/eee/intfin/v38y2015icp65-78.html>. Abstract.
+* Bornholt, G., Gharaibeh, O., Malin, M. (2015). "Industry long-term return reversal." *Journal of
+  International Financial Markets, Institutions and Money* 38, 65–78. Abstract.
 * Wu, Y., Mazouz, K. (2016). *Journal of Banking & Finance*. Summary.
 * This repository: `tools/rotation.py` (X3).

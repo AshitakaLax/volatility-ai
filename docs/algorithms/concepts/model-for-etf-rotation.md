@@ -2,113 +2,139 @@
 name: model-for-etf-rotation
 title: Model for ETF rotation
 description: >-
-  Rank a defined ETF universe by momentum, trend or risk and rotate on a fixed schedule,
-  with a defensive asset and a cost model. The title names no method beyond "model", so
-  this page judges the task itself.
+  Concept page for ranked-list rows titled "model for ETF rotation", which name no method; this
+  page judges the task: rank an ETF universe by momentum, trend or risk and rotate on a schedule,
+  with a defensive asset and a cost model. Rotation with an absolute-momentum or moving-average
+  filter is the practitioner standard with long records of lower drawdowns. Built several ways
+  (X3, X2, RK3 dual momentum, Faber TAA, the portfolio book's allocators), none measured. Needs
+  daily closes of the universe.
 kind: concept
 rank: 8435
 family: ETF rotation
-roles: [allocator]
-inputs: [order_book_l2, trades_tick, options_chain, realized_volatility, event_calendar, ohlcv_daily]
-timeframe: tick
-asset_classes: [index_etfs, individual_stocks, options, stock_universe]
+roles: [allocator, regime_filter]
+inputs: [multi_asset_closes, risk_free_rate]
+timeframe: monthly
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs, leveraged_etfs]
 project_fit: worth_testing
-implemented: partial
-strategy_ids: []
-code: []
-related: [X3, X2, RK3, RK17, C-E2, A5]
+implemented: "yes"
+strategy_ids: [book:cross_sectional_momentum, book:state_filtered_momentum]
+code: [tools/rotation.py, research.strategies.tactical_allocation:faber_targets, research.strategies.allocators:cross_sectional_momentum]
+related: [X3, X2, RK3, RK17, RK7, RK19, C-E2, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Model for ETF rotation
 
 **Concept page** · shared by **5** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #8,435) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | ETF rotation |
-| Method | Unspecified model |
-| Fit with this project | 🧪 worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Long-only ETF rotation with a defensive asset is documented (Faber; Antonacci) and built here (X3, RK3); what is missing is the measurement. |
-| Implemented in volatility-ai | `tools/rotation.py` runs relative strength (X3), defensive rotation (X2), dual momentum (RK3) and HRP weights (A5); Faber's moving-average filter is built (`tactical_allocation`, C-E2, RK17). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | X3, X2, RK3, RK17, C-E2, A5 |
+## At a glance
+
+The title names no method beyond "model", so this page judges the task: rank a defined ETF universe by
+momentum, trend or risk and rotate on a fixed schedule, with a defensive asset and a cost model. Rotation with
+an absolute-momentum or moving-average filter is the practitioner standard, with long published records of
+lower drawdowns at similar returns (Faber 2007, RK17; Antonacci's dual momentum, RK3). It needs daily closes of
+the universe and a T-bill series, present for the core ETFs. It is built several ways, all unmeasured:
+`tools/rotation.py` (X3 relative strength, X2 defensive rotation, HRP), Faber TAA (C-E2), and the portfolio
+book's allocators (`cross_sectional_momentum`, `state_filtered_momentum`, …). Verdict: worth testing; the
+caveats are universe and rebalance-day dependence, and lag at turns. (The migrated metadata listed
+order-book, tick and options inputs; none applies.)
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Optimal Scholarly ETF
-Rotation Engine Ver-53") combine a method word, "Scholarly", a task and
-a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; the member names ("Optimal Scholarly
+ETF Rotation Engine Ver-53" and similar) carry no rule, and with no method named this page researches the task.
 
-## In one paragraph
+## The task and its methods
 
-Rank a defined ETF universe by momentum, trend or risk and rotate on a
-fixed schedule, with a defensive asset and a cost model. The title names
-no method beyond "model", so this page judges the task itself. Rotation
-with an absolute-momentum or moving-average filter is the practitioner
-standard, with long published track records of lower drawdowns at
-similar returns.
+See [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3), [Cross-Sectional Momentum](../cross-sectional-momentum.md)
+(RK7), [Sector Momentum](../sector-momentum-rotation.md) (RK19) and the [10-Month MA filter](../10-month-moving-average-risk-filter.md)
+(RK17) for the concrete rules.
 
-## The CSV's description
+## Input structures
 
-Proposed model for ETF rotation: Rank a defined ETF universe using a
-specified momentum, trend, or risk signal and rotate exposure on a fixed
-schedule, with a defined defensive allocation and trading-cost model.
-This is a concept-level interpretation of the title, not a complete
-trading specification: the exact model inputs/target, calibration,
-entry/exit or rebalance rules, and position sizing are not fully defined
-here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes of the universe | `multi_asset_closes` | rankings (required) | rebalance on past closes | present for core ETFs | Yahoo registry for more (ask first) |
+| T-bill rate | `risk_free_rate` | absolute-momentum hurdle | lag a day | present | — |
+
+## How it influences the outcome
+
+* **Channel:** cross-asset weights (`allocator`) with an absolute filter (`regime_filter`).
+* **With the grid:** a rotation sleeve sits beside the TQQQ grid; in X3 each switch liquidates a sleeve.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Relative-strength rotation of grid sleeves | `python -m tools.rotation --mode relative_strength` (X3) | allowed | built, unmeasured |
+| Defensive rotation | `--mode defensive` (X2) | allowed | built, unmeasured |
+| Portfolio-book rotation | `python -m tools.portfolio_book --allocator cross_sectional_momentum` | allowed; backtest only (roadmap §1) | built, unmeasured |
+| Faber TAA | `tactical_allocation.faber_targets` (C-E2) | allowed | research code |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `bond_etfs`, `commodity_etfs` | yes | published (Faber 2007; Antonacci) | in scope |
+| `sector_etfs` | yes | published (RK19) | in scope |
+| `leveraged_etfs` | via the index's ranking (L15) | mechanism | in scope |
 
 ## Evidence
 
-* **Faber (2007), "A Quantitative Approach to Tactical Asset
-  Allocation":** a 10-month moving-average filter across asset classes
-  gave comparable returns with much lower volatility and drawdown (see
-  RK17). (Summaries.)
-* **Antonacci (2012, published 2017), "Risk Premia Harvesting Through
-  Dual Momentum":** relative strength picks the asset, absolute momentum
-  against T-bills decides whether to hold it (see RK3). (Paper summary.)
+### For
 
-## Against, and failure modes
+* **Faber (2007)**: 10-month MA filter across asset classes; comparable returns, much lower volatility and
+  drawdown (RK17). (Summaries.)
+* **Antonacci (2012/2017)**: dual momentum (RK3). (Summary.)
 
-* Rotation results depend heavily on the universe and the rebalance day;
-  many published variants are fitted on the same few decades.
-* Momentum-based rotation lags turning points and whipsaws in sideways
-  markets.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Universe and rebalance-day dependence; many variants fitted on the same decades.
+* Lag at turns; whipsaw in sideways markets.
 
-Built as X3 (relative-strength rotation), X2 (defensive rotation), RK3
-(dual momentum) and C-E2 (Faber TAA), none yet measured. A rotation
-sleeve sits beside the TQQQ grid.
+### What this repository has measured
 
-## How to test it here
+Nothing on rotation.
 
-Run X3 and RK3 on a fixed universe (QQQ, SPY, sector ETFs, T-bills) with
-monthly rebalances and costs, and compare with buy-and-hold QQQ and with
-the grid alone.
+## Evaluation
+
+Not evaluated; see RK3's and RK7's pre-registered `allocator` screens.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Specification luck** in a small universe.
+2. **Switch costs** on grid sleeves.
+
+## Related and equivalent algorithms
+
+* [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3), [10-Month MA](../10-month-moving-average-risk-filter.md)
+  (RK17), [Cross-Sectional Momentum](../cross-sectional-momentum.md) (RK7), [Sector Momentum](../sector-momentum-rotation.md)
+  (RK19).
+* X2, X3, C-E2, A5.
+
+## Open questions
+
+* Grid-in-the-leader (X3) or hold-the-leader (portfolio book)?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Faber, M. T. (2007). "A Quantitative Approach to Tactical Asset
-  Allocation." *Journal of Wealth Management*. Summaries; see RK17.
-* Antonacci, G. (2017). "Risk Premia Harvesting Through Dual Momentum."
-  See RK3.
+* Faber, M. T. (2007). "A Quantitative Approach to Tactical Asset Allocation." *Journal of Wealth
+  Management*. Summaries; see RK17.
+* Antonacci, G. (2017). "Risk Premia Harvesting Through Dual Momentum." See RK3.
 
 ## Members
 

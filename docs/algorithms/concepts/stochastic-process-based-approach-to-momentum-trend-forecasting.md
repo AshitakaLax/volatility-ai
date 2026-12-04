@@ -2,131 +2,158 @@
 name: stochastic-process-based-approach-to-momentum-trend-forecasting
 title: Stochastic-process-based approach to momentum/trend forecasting
 description: >-
-  Estimate the trend as the drift of a stochastic process, filtered out of the noise
-  with a Kalman or L1 trend filter, and trade its sign or strength.
+  Concept page for ranked-list rows that estimate the trend as the drift of a stochastic
+  process, filtered from noise with a Kalman or l1 trend filter, and trade its sign. Reach for
+  it as a long-or-cash trend overlay on one ETF: `catalog_exposure:kalman_trend` and
+  `catalog_exposure:l1_trend` run the two filters, unmeasured. The underlying effect,
+  time-series momentum, is well documented; direction regimes measured poorly on the TQQQ
+  grid, and momentum crashes in rebounds. Needs daily closes.
 kind: concept
 rank: 430
 family: Momentum / trend forecasting
 roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, futures, individual_stocks]
 project_fit: candidate
-implemented: research
-strategy_ids: []
-code: []
-related: [RK1, RK2, RK7, X3]
+implemented: "yes"
+strategy_ids: [catalog_exposure:kalman_trend, catalog_exposure:l1_trend]
+code: [research.catalog.concepts:kalman_trend, research.catalog.concepts:l1_trend_filter, research.catalog.concepts:l1_trend_positions]
+related: [RK1, RK2, RK73, RK62, X3]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Stochastic-process-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **72** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (28 of them in ranks 426–700; best-ranked member #430) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Stochastic-process trend estimation (drift extraction with Kalman or L1 filters) |
-| Fit with this project | ⏳ as a long-or-cash overlay (as RK1) · ⛔ for stock members |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `kalman_trend`, `l1_trend_filter`, `l1_trend_positions`; tested on synthetic data, not wired into the engine. Related code already here: Time-series momentum weights exist as research code (`trend_following.tsmom_weights`, RK1); relative-strength rotation is built (X3). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK1, RK2, RK7, X3 |
+## At a glance
+
+The member rows (names like "… Scholarly Momentum Forecaster …") carry no executable rule, so this page
+researches the task with the method: estimate the trend as the drift of a stochastic process, filtered out of
+the noise with a Kalman or l1 trend filter, and trade its sign or strength. That is how much industry trend
+following is formalised (Bruder, Dao, Richard & Roncalli 2011), and the underlying effect, time-series
+momentum, is among the best documented in finance (RK1). It needs only daily closes. Two filters are built
+and selectable as long-or-cash exposure books: `catalog_exposure:kalman_trend` (local linear trend on log
+prices, long while the filtered slope is positive) and `catalog_exposure:l1_trend` (Kim et al.'s l1 filter on a
+trailing window); both unmeasured. Verdict: candidate, as a smoother TSMOM; the caveat is that direction
+regimes have cost more than they saved on the TQQQ grid (L1).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Stochastic Scholarly Stock
-Momentum Predictor Ref-182") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; the names combine a method word,
+"Scholarly", a task and a serial number, and their references are unrelated libraries. There is no specific
+algorithm behind each name, so this page researches what the members share. The CSV's description:
+"Estimate directional or relative strength from historical prices, returns, or factor signals and translate
+the forecast into rankings or portfolio exposure; the forecast horizon and position rules are not
+specified."
 
-## In one paragraph
+## The task and its methods
 
-Estimate the trend as the drift of a stochastic process, filtered out of
-the noise with a Kalman or L1 trend filter, and trade its sign or
-strength. This is how much of the industry's trend following is
-formalised: a review of linear and nonlinear trend filters applied to
-the S&P 500 calibrates them by prediction error, and an L1 filter
-extracts piecewise-linear trends. The underlying effect, time-series
-momentum, is one of the best documented in finance.
+```text
+Kalman local linear trend: level_t = level_(t-1) + slope_(t-1) + e1; slope_t = slope_(t-1) + e2; y_t = level_t + noise
+  -> long while the filtered slope > 0 (catalog_exposure:kalman_trend; q_level, q_slope, r)
+l1 trend filter: min 1/2 ||y - x||^2 + lam ||D2 x||_1 over a trailing window -> long while the last slope > 0
+  (catalog_exposure:l1_trend; window 120, lam 5)
+```
 
-## The CSV's description
+Recursive filters are restarted on each trailing window in `catalog_exposure`, long enough to forget their seed.
 
-Proposed stochastic-process-based approach to momentum/trend
-forecasting: Estimate directional or relative strength from historical
-prices, returns, or factor signals and translate the forecast into
-rankings or portfolio exposure; the forecast horizon and position rules
-are not specified. This is a concept-level interpretation of the title,
-not a complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | the filters (required) | sessions before D | present | — |
+| Stock universe | `stock_universe` | stock-predictor members | members as of each date | missing | ask the user |
+
+## How it influences the outcome
+
+* **Channel:** exposure timing (`signal`, `regime_filter`) from a trend `forecaster`.
+* **With the grid:** as an exposure book, "off" sells through signal exits; as a regime on the grid, each
+  flip would liquidate lots (L1, L7).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-or-cash exposure book | `catalog_exposure`, `catalog_signal: kalman_trend` or `l1_trend` | allowed | built, unmeasured |
+| Trend regime for the grid | a `kalman` entry in `trend_regimes` | allowed | not built |
+| Stock momentum predictor | — | needs a universe | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `futures`, `index_etfs`, `bond_etfs`, `commodity_etfs` | yes (TSMOM) | published (MOP 2012; Hurst et al. 2017) | futures out of scope |
+| `leveraged_etfs` | poorly as a grid regime, by analogy | measured for direction regimes (L1) | in scope |
+| `individual_stocks` | weak single-stock trends | mechanism | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Bruder, Dao, Richard & Roncalli (2011), "Trend Filtering Methods for
-  Momentum Strategies" (Lyxor white paper; SSRN 2289097):** reviews
-  linear and nonlinear trend estimators (moving averages, Kalman and L1
-  filters), univariate and multivariate, calibrated by prediction error,
-  applied to the S&P 500; Dao's L1 filter (arXiv 1403.4069) extracts
-  piecewise-linear trends. Practitioner research. (Abstracts.)
+### For
 
-## Against, and failure modes
+* **Moskowitz, Ooi & Pedersen (2012)**: TSMOM across 58 futures (RK1). (Standard reference.)
+* **Hurst, Ooi & Pedersen (2017)**: positive in 8 of the 10 largest 60/40 drawdowns since 1880. (Abstract.)
+* **Bruder, Dao, Richard & Roncalli (2011)**, Lyxor (SSRN 2289097): moving averages, Kalman and l1 filters
+  calibrated by prediction error on the S&P 500; Dao's l1 filter (arXiv 1403.4069) extracts piecewise-linear
+  trends. Practitioner research. (Abstracts.)
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Daniel & Moskowitz (2016)**: momentum crashes in rebounds after selloffs, when a long-only grid is buying.
+  (Abstract.)
+* One leveraged ETF offers few independent episodes; direction regimes measured poorly here (L1).
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+Nothing on these filters.
+
+## Evaluation
+
+Not evaluated; data present. Pre-register `exposure` mode with each filter's defaults on the core spread,
+against RK1's 252-session TSMOM.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Lag** at turns; **whipsaw** with a fast filter.
+2. **Momentum crashes** in rebounds.
+
+## Related and equivalent algorithms
+
+* [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1), [Vol-Scaled Trend](../volatility-scaled-trend-following.md)
+  (RK2): the effect.
+* [Kalman Hedge Pairs](../kalman-filter-dynamic-hedge-pairs.md) (RK73): the same filter on a spread.
+* [Dual MA Crossover](../dual-moving-average-crossover.md) (RK62): the linear-filter family.
+
+## Open questions
+
+* Does a Kalman slope flip less than TSMOM for the same lag?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
-  reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *Journal of Financial
+  Economics* 104(2). Standard reference.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence on Trend-Following Investing."
+  *Journal of Portfolio Management*. Abstract.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of Financial Economics* 122(2), 221–247.
   Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Bruder, B., Dao, T.-L., Richard, J.-C., Roncalli, T. (2011). "Trend
-  Filtering Methods for Momentum Strategies." Lyxor. SSRN 2289097.
-  Abstract.
+* Bruder, B., Dao, T.-L., Richard, J.-C., Roncalli, T. (2011). "Trend Filtering Methods for Momentum
+  Strategies." Lyxor. SSRN 2289097. Abstract.
+* This repository: `research/catalog/concepts.py`, `research/strategies/catalog_exposure_sizing.py`.
 
 ## Members
 

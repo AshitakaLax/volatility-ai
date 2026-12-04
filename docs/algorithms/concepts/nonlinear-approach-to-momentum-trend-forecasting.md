@@ -2,133 +2,128 @@
 name: nonlinear-approach-to-momentum-trend-forecasting
 title: Nonlinear approach to momentum/trend forecasting
 description: >-
-  Forecast trends with nonlinear models or filters rather than moving averages. The
-  trend-filter review covers nonlinear estimators alongside linear ones; the gains over
-  linear filters in it are modest, and machine-learning versions have not beaten simple
-  momentum reliably (see RK292).
+  Concept page for ranked-list rows that forecast trends with nonlinear models or filters (kernel
+  regression, neural networks) rather than moving averages. The trend-filter review finds modest
+  gains over linear filters, and ML versions have not beaten simple momentum reliably. The
+  catalog's kernel forecast is research code, left out of the exposure book because it trains
+  on future-labelled data. Reference only; needs daily closes and a trained model.
 kind: concept
 rank: 674
 family: Momentum / trend forecasting
-roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, fundamentals, stock_universe, macro_releases, multi_asset_closes]
+roles: [signal, forecaster]
+inputs: [ohlcv_daily, trained_model]
 timeframe: daily
-asset_classes: [individual_stocks, stock_universe, options, index_etfs, bond_etfs, commodity_etfs]
-project_fit: candidate
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, individual_stocks, stock_universe]
+project_fit: reference_only
 implemented: research
 strategy_ids: []
-code: []
-related: [RK1, RK2, RK7, X3, RK292]
+code: [research.catalog.concepts:kernel_trend_forecast]
+related: [RK1, RK290, RK291, RK292]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Nonlinear approach to momentum/trend forecasting
 
 **Concept page** · shared by **4** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (2 of them in ranks 426–700; best-ranked member #674) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Nonlinear filtering / nonlinear models |
-| Fit with this project | ⏳ via the trend-filter literature · ⛔ for ML variants |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `kernel_trend_forecast`; tested on synthetic data, not wired into the engine. Related code already here: Time-series momentum weights exist as research code (`trend_following.tsmom_weights`, RK1); relative-strength rotation is built (X3). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK1, RK2, RK7, X3, RK292 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: forecast trends
+with nonlinear models or filters rather than moving averages. Bruder et al.'s (2011) review covers nonlinear
+estimators alongside linear ones with modest gains, and machine-learning versions have not beaten simple
+momentum reliably (Fischer & Krauss 2018: an LSTM's picks were largely short-term reversal; RK292, ledger
+only). It needs daily closes and a trained model. `concepts.kernel_trend_forecast` is research code, left out
+of `catalog_exposure` because it needs a training split with labels from the future. Verdict: reference only;
+the repository's learned forecasters show no direction skill (TFT, Chronos-2).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Non-Linear Scholarly
-Trend-Following ETF System MK-35") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: nonlinear trend forecasting.
 
-## In one paragraph
+## The task and its methods
 
-Forecast trends with nonlinear models or filters rather than moving
-averages. The trend-filter review covers nonlinear estimators alongside
-linear ones; the gains over linear filters in it are modest, and
-machine-learning versions have not beaten simple momentum reliably (see
-RK292).
+```text
+kernel regression (or a neural net) of the next h-day return on lagged returns, fitted on a training split
+long while the forecast is positive
+```
 
-## The CSV's description
+## Input structures
 
-Proposed nonlinear approach to momentum/trend forecasting: Estimate
-directional or relative strength from historical prices, returns, or
-factor signals and translate the forecast into rankings or portfolio
-exposure; the forecast horizon and position rules are not specified.
-This is a concept-level interpretation of the title, not a complete
-trading specification: the exact model inputs/target, calibration,
-entry/exit or rebalance rules, and position sizing are not fully defined
-here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | features and labels (required) | labels only inside training windows | present | — |
+| A model | `trained_model` | the forecast | walk-forward | research code | — |
+
+## How it influences the outcome
+
+* **Channel:** a trend `forecaster` used as a `signal`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Kernel trend forecast | `concepts.kernel_trend_forecast` | allowed | research code (not causal as written for the exposure book) |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any | modest gains at best | published (Bruder et al. 2011) | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Bruder, Dao, Richard & Roncalli (2011), "Trend Filtering Methods for
-  Momentum Strategies" (Lyxor white paper; SSRN 2289097):** reviews
-  linear and nonlinear trend estimators (moving averages, Kalman and L1
-  filters), univariate and multivariate, calibrated by prediction error,
-  applied to the S&P 500; Dao's L1 filter (arXiv 1403.4069) extracts
-  piecewise-linear trends. Practitioner research. (Abstracts.)
-* **Fischer & Krauss (2018):** an LSTM's stock picks were largely
-  short-term reversal (see RK292).
+### For
 
-## Against, and failure modes
+* **Bruder, Dao, Richard & Roncalli (2011)**: nonlinear estimators reviewed beside linear ones. (Abstract.)
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Fischer & Krauss (2018)**: LSTM picks largely short-term reversal (RK292). (Ledger.)
+* Forecasts here see spread, not direction ([tft-composite.md](../../research/tft-composite.md)).
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+TFT and Chronos-2 forecasts: no direction skill (README lessons).
+
+## Evaluation
+
+Not evaluated; not a candidate.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Overfitting** nonlinear models.
+
+## Related and equivalent algorithms
+
+* [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1), [Random Forest](../random-forest-return-classification.md)
+  (RK290), [Gradient-Boosted Trees](../gradient-boosted-trees-return-prediction.md) (RK291); RK292 (LSTM, ledger only).
+
+## Open questions
+
+* None.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
+* Bruder, B., Dao, T.-L., Richard, J.-C., Roncalli, T. (2011). "Trend Filtering Methods for Momentum
+  Strategies." Lyxor. SSRN 2289097. Abstract.
+* Fischer, T., Krauss, C. (2018). Via ledger RK292; not re-checked.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *JFE* 104(2). Standard
   reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
-  Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Bruder, B., Dao, T.-L., Richard, J.-C., Roncalli, T. (2011). "Trend
-  Filtering Methods for Momentum Strategies." Lyxor. SSRN 2289097.
-  Abstract.
 
 ## Members
 

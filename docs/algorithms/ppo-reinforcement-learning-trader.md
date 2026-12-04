@@ -2,103 +2,133 @@
 name: ppo-reinforcement-learning-trader
 title: PPO Reinforcement-Learning Trader
 description: >-
-  Train a deep RL agent to choose positions or portfolio weights directly from market
-  state, rewarded by profit or a risk-adjusted return. Proximal policy optimisation
-  clips each policy update to stay near the previous policy, with advantages from
-  generalised advantage estimation; it is the default on-policy algorithm in most RL
-  libraries (Schulman et al. 2017).
+  Train a proximal policy optimisation agent (clipped on-policy updates with generalised
+  advantage estimation) to choose positions or lot sizes from market state. Built as a grid lot
+  sizer (`rk372_rl_ppo`), but deep RL is rejected for now (ledger A1): too many free
+  parameters, few corrections to learn from, and many published DRL profits are back-test
+  overfitting. Inside the no-loss guard it could only choose size, which V13 already does.
+  Needs bars and training.
 kind: algorithm
 id: RK372
 rank: 372
 family: Reinforcement learning
-roles: [sizer]
-inputs: [corporate_actions, portfolio_state]
+roles: [sizer, signal]
+inputs: [ohlcv_daily, trained_model]
 timeframe: daily
-asset_classes: [index_etfs, crypto, futures, individual_stocks]
-project_fit: candidate
+asset_classes: [index_etfs, leveraged_etfs, individual_stocks, stock_universe, crypto]
+project_fit: rejected
 implemented: "yes"
 strategy_ids: [rk372_rl_ppo]
 code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:RLSizer, research.catalog.rl_agents:ppo_clip_loss, research.catalog.rl_agents:gae]
-related: [RK346, RK347, A1, C-RL4]
-evidence: published
+related: [A1, RK346, RK347, RK220, V13]
+evidence: thin
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # PPO Reinforcement-Learning Trader
 
 **Ledger ID RK372** · rank 372 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-28
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Reinforcement learning |
-| Potential effectiveness rank | 372 (1 = strongest) |
-| AI implementability rank | 276 (1 = easiest) |
-| Retail advantage rank | 255 (1 = strongest) |
-| Fit with this project | 🧪 research code (A1) · ❌ for now as a trader (A1) |
-| Implemented in volatility-ai | **Yes.** Its own strategy id, `rk372_rl_ppo`, selectable for backtests: `LibrarySizing` (`research/strategies/library_sizing.py`) with `signal=rl_ppo`, component `RLSizer`. Tune it with `signal_params`. Unmeasured. Before this change: **Research code.** The algorithm's update targets are in `research/catalog/rl_agents.py` (ledger A1); no trained agent. |
-| Related ledger entries | RK346, RK347, A1, C-RL4 |
+## At a glance
 
-## In one paragraph
+Train a deep RL agent to choose positions directly from market state. Proximal policy optimisation clips each
+policy update to stay near the previous policy, with advantages from generalised advantage estimation; it is
+the default on-policy algorithm in most RL libraries (Schulman et al. 2017). FinRL's authors' ensemble of PPO,
+A2C and DDPG beat the Dow on Sharpe in their own back-test (Yang et al. 2020); the same group later showed
+many such profits are back-test overfitting (Gort et al. 2022). It needs bars and training. It is built as
+the grid sizer `rk372_rl_ppo` (`RLSizer` over `rl_agents.ppo_clip_loss`, `gae`), unmeasured. Verdict:
+rejected for now (ledger A1), for the same reasons as RK346 and RK347.
 
-Train a deep RL agent to choose positions or portfolio weights directly
-from market state, rewarded by profit or a risk-adjusted return.
-Proximal policy optimisation clips each policy update to stay near the
-previous policy, with advantages from generalised advantage estimation;
-it is the default on-policy algorithm in most RL libraries (Schulman et
-al. 2017). FinRL packages these agents for trading; its authors'
-ensemble of PPO, A2C and DDPG beat the Dow on Sharpe ratio in their own
-back-test. The same group later showed many such profits are back-test
-overfitting.
+## The rule
+
+```text
+policy pi_theta(a | s); ratio r_t = pi_theta / pi_old; advantage A_t by GAE(gamma, lambda)
+L = E[min(r_t A_t, clip(r_t, 1 - eps, 1 + eps) A_t)] - c1 value loss + c2 entropy
+action here: lot-size multiplier at each grid trigger
+```
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| SAC | off-policy, entropy-regularised | RK346 |
+| DDPG / TD3 | deterministic policy | RK347 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Bars | `ohlcv_daily` | state and reward (required) | past episodes only | present | — |
+| The agent | `trained_model` | the policy | walk-forward | research code | — |
+
+## How it influences the outcome
+
+* **Channel:** lot size (`sizer`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Grid lot sizer | `strategy_id: rk372_rl_ppo` | allowed | built, unmeasured; rejected for now |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `stock_universe` | authors' back-tests | published (Yang et al. 2020) | overfitting risk |
+| ETFs | mechanism | in scope |
+| `crypto` | overfitting study | published (Gort et al. 2022) | out of scope |
 
 ## Evidence
 
-* **Yang, Liu, Zhong & Walid (2020), "Deep Reinforcement Learning for
-  Automated Stock Trading: An Ensemble Strategy," ICAIF '20:** an
-  ensemble of PPO, A2C and DDPG on the 30 Dow stocks beats each
-  algorithm alone, the index and a minimum-variance portfolio on Sharpe
-  ratio. The FinRL authors' own back-test. (Abstract.)
-* **Gort, Liu, et al. (2022), "Deep Reinforcement Learning for
-  Cryptocurrency Trading: Practical Approach to Address Backtest
-  Overfitting" (arXiv 2209.05559):** earlier DRL trading profits may be
-  false positives from overfitting; the authors estimate each agent's
-  probability of backtest overfitting and discard the overfitted ones,
-  which then do better out of sample. (Abstract.)
-* **Hambly, Xu & Yang (2023), "Recent Advances in Reinforcement Learning
-  in Finance," *Mathematical Finance* 33(3), 437–503:** survey of RL for
-  execution, portfolios, hedging, market making and routing. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Schulman et al. (2017)**: PPO. (Standard reference.)
+* **Yang et al. (2020)**: ensemble beat the Dow in the authors' back-test. (Abstract.)
 
-* Agents overfit the back-test; reported profits are often false
-  positives (Gort et al.).
-* Reward design, hyperparameters and seeds move results more than the
-  algorithm does.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Gort et al. (2022)**: DRL profits often back-test overfitting. (Abstract.)
+* **Hambly, Xu & Yang (2023)**: survey; results sensitive to reward and seeds. (Abstract.)
 
-Deep RL agents are rejected for now in this project (ledger A1): far
-more free parameters than the repository's multiple-comparison
-discipline can support, and few correction episodes in the data to learn
-from. An agent that chose lot sizes at grid triggers would also need the
-no-loss guard around it, leaving it only the size decision, which V13's
-supervised model already makes with far fewer parameters.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; rejected for now.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Back-test overfitting.**
+
+## Related and equivalent algorithms
+
+* [SAC](sac-continuous-action-trading-agent.md) (RK346), [DDPG / TD3](ddpg-td3-continuous-control-trader.md)
+  (RK347), [Continuous-Time MV RL](continuous-time-mean-variance-reinforcement-learning-agent.md) (RK220).
+* A1, V13.
+
+## Open questions
+
+* None.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Schulman, J., Wolski, F., Dhariwal, P., Radford, A., Klimov, O.
-  (2017). "Proximal Policy Optimization Algorithms."
-  <https://arxiv.org/abs/1707.06347>.
-* Yang, H., Liu, X.-Y., Zhong, S., Walid, A. (2020). "Deep Reinforcement
-  Learning for Automated Stock Trading: An Ensemble Strategy." ICAIF
-  '20. Abstract.
-* Gort, B., Liu, X.-Y., et al. (2022).
-  <https://arxiv.org/abs/2209.05559>. Abstract.
+* Schulman, J., Wolski, F., Dhariwal, P., Radford, A., Klimov, O. (2017). "Proximal Policy Optimization
+  Algorithms." <https://arxiv.org/abs/1707.06347>.
+* Yang, H., Liu, X.-Y., Zhong, S., Walid, A. (2020). ICAIF '20. Abstract.
+* Gort, B., Liu, X.-Y., et al. (2022). <https://arxiv.org/abs/2209.05559>. Abstract.
 * This repository: `research/catalog/rl_agents.py` (A1).

@@ -2,109 +2,179 @@
 name: 52-week-high-momentum
 title: 52-Week High Momentum
 description: >-
-  Rank stocks by how close the current price is to its own 52-week high and buy the
-  closest (short the farthest in the academic form).
+  Rank assets by how close the price is to its own 52-week high and favour the nearest
+  (George & Hwang); nearness forecasts better than past returns and does not reverse. Reach
+  for its single-asset form here: a buy gate or re-entry filter that pauses the grid while
+  the fund is far below its high, which is already the Ultimate bear filter's shape. The
+  stock ranking needs a stock universe; the single-fund forms need only daily highs and
+  closes.
 kind: algorithm
 id: RK14
 rank: 14
-family: Cross-sectional momentum
-roles: [entry_gate, allocator, signal]
-inputs: [corporate_actions, multi_asset_closes, ohlcv_daily]
+family: Trend / momentum (cross-sectional)
+roles: [entry_gate, regime_filter, allocator, signal]
+inputs: [ohlcv_daily, stock_universe]
 timeframe: daily
-asset_classes: [individual_stocks, stock_universe]
-project_fit: candidate
+asset_classes: [individual_stocks, stock_universe, index_etfs, leveraged_etfs]
+project_fit: worth_testing
 implemented: "yes"
-strategy_ids: [rk14_high52]
+strategy_ids: [rk14_high52, catalog_exposure:high_52w]
 code: [research.strategies.signal_gates:FiftyTwoWeekHighGate, research.strategies.signal_gated_sizing:SignalGatedSizing, research.strategies.ultimate_sizing:UltimateSizing]
-related: [RK6, RK7]
+related: [RK6, RK7, RK1, RK17, RK23]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # 52-Week High Momentum
 
 **Ledger ID RK14** · rank 14 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Cross-sectional momentum (anchoring) |
-| Potential effectiveness rank | 14 (1 = strongest) |
-| AI implementability rank | 15 (1 = easiest) |
-| Retail advantage rank | 5 (1 = strongest) |
-| Fit with this project | ⏳ long-only stock basket (needs a stock universe) · ⛔ long/short · its nearness measure already gates the Ultimate strategy |
-| Implemented in volatility-ai | **Yes.** Tradeable as an entry gate on the `hf_signal_gated` strategy: `high52_gate=near_high` (`research/strategies/signal_gates.py`, `FiftyTwoWeekHighGate`). Off by default; unmeasured. Before this change: **No** as a ranking. The same quantity, distance from the trailing one-year high, is the Ultimate strategy's bear filter (`bear_dd`, `bear_window=250`). |
-| Related ledger entries | RK6, RK7; Ultimate lesson L12 |
+## At a glance
 
-## In one paragraph
-
-Rank stocks by how close the current price is to its own 52-week high
-and buy the closest (short the farthest in the academic form). George &
-Hwang found this nearness predicts returns better than past returns do,
-explains much of ordinary momentum, and, unlike ordinary momentum, does
-not reverse later. The usual explanation is anchoring: investors treat
-the high as a reference and under-react to news that pushes price near
-it. As a stock-picking rule it needs a stock universe; as a single-asset
-condition it is already in this repository.
+Rank stocks by how close the current price is to its own 52-week high and buy the closest
+(short the farthest in the academic form). George & Hwang (2004) found nearness predicts
+returns better than past returns, explains much of ordinary momentum, and does not reverse
+later; the usual explanation is anchoring. The stock ranking needs a universe the repository
+lacks. The single-asset form needs only daily highs and closes and is built three ways: the
+grid buy gate `rk14_high52` (`hf_signal_gated` `high52_gate=near_high`: no new lots while the
+close is below 80% of the 252-session high), the exposure book
+`catalog_exposure:high_52w`, and the Ultimate strategy's bear filter (calm re-entry only within
+50% of the 250-session high), which lifted Calmar from 1.30 to 1.63–1.75 (L12), mostly in 2022.
+Verdict: worth testing on its threshold; the caveat is that its one measured benefit comes from
+one episode.
 
 ## The rule
+
+### As published (George & Hwang 2004)
 
 ```
 nearness_i(t) = P_i(t) / max(P_i over the past 52 weeks)       # in (0, 1]
 monthly: long the top 30% by nearness, short the bottom 30% (academic form)
-hold 6 months in overlapping portfolios (the paper's construction)
+hold 6 months in overlapping portfolios
 ```
+
+### Single-asset forms here
+
+* **Grid gate** (`FiftyTwoWeekHighGate`): blocked while last close / highest high of the last
+  252 completed sessions < `threshold` (0.8). Selectable as `rk14_high52` on `hf_entry_gated`
+  or as `high52_gate=near_high` on `hf_signal_gated`; off by default.
+* **Exposure book** (`catalog_exposure`, `catalog_signal: high_52w`): fully held above
+  `threshold` 0.9 (binary), or graded linearly between `floor` 0.7 and the threshold.
+* **Ultimate bear filter** (`UltimateSizing`, `bear_dd`, `bear_window=250`): calm re-entry
+  only while price is within `bear_dd` of the 250-session high.
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Industry 52-week high | nearness of industry portfolios | George & Hwang 2004 |
+| International | the same ranking in 20 markets | follow-up work (summary) |
+| Drawdown governor | the same quantity as the book's own drawdown | RK23 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily highs and closes | `ohlcv_daily` | nearness (required) | from completed sessions; act next session | present | — |
+| The market's bars | `benchmark_closes` | nearness on QQQ for TQQQ (optional, L15) | as above | present | — |
+| Stock universe | `stock_universe` | the published ranking | members as of each date | missing | ask the user (roadmap §5) |
+
+## How it influences the outcome
+
+* **Channel:** as a gate (`entry_gate`), whether the grid may add lots; as a filter
+  (`regime_filter`), when the exposure book or Ultimate's calm sleeve may re-enter.
+* **Return:** misses buying in the early part of a recovery from a deep drawdown.
+* **Drawdown:** stops the grid accumulating inventory deep in a bear; a TQQQ bear (−82% in 2022)
+  is exactly when a grid's lots need the largest recoveries.
+* **With the grid and the no-loss guard:** the gate never sells, so it only shapes inventory; as
+  Ultimate's re-entry filter it delays calm re-entry after a regime exit.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Buy gate on the grid | `strategy_id: rk14_high52`, `signal_params: "threshold=0.8,window=252"` | allowed | built, unmeasured |
+| Re-entry filter (Ultimate) | `ultimate`, `bear_dd` | allowed | built, measured (L12) |
+| Long-or-cash exposure book | `catalog_exposure`, `catalog_signal: high_52w` | allowed (signal exits) | built, unmeasured |
+| Stock ranking | — | allowed; needs a universe | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `individual_stocks`, `stock_universe` | yes | published (George & Hwang 2004, US 1963–2001; 18 of 20 markets in follow-ups) | in scope; universe missing |
+| `index_etfs` | partly | mechanism (anchoring on index highs); measured as a filter on TQQQ (L12) | in scope |
+| `leveraged_etfs` | partly | measured (Ultimate bear filter on TQQQ) | in scope; compute on QQQ per L15 |
 
 ## Evidence
 
-* **George & Hwang (2004)**, US stocks 1963–2001: nearness to the 52-week
-  high dominates and improves on past returns (individual and industry)
-  as a forecaster, and its predictions do not reverse in the long run,
-  which separates short-term momentum from long-term reversal.
-  (Abstract.)
-* International follow-up work reports profits in 18 of 20 markets,
-  significant in 10. (Search-result summary.)
+### For
 
-## Against, and failure modes
+* **George & Hwang (2004)**, US stocks 1963–2001: nearness dominates and improves on past
+  returns as a forecaster, and its predictions do not reverse. (Abstract.)
+* International work reports profits in 18 of 20 markets, significant in 10. (Search-result
+  summary.)
 
-* **Crowding near highs** in late bull markets; like all momentum it is
-  exposed to sharp reversals after panics (Daniel & Moskowitz 2016).
-* **Sample sensitivity**, the CSV's own caveat; overlapping 6-month
-  holdings make the realised turnover and costs hard to read from the
-  headline numbers.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Crowding near highs** late in bull markets; momentum-style crashes after panics (Daniel &
+  Moskowitz 2016).
+* **Sample sensitivity** (the CSV's caveat); overlapping 6-month holdings blur turnover.
+* *For this project:* the measured filter's benefit is mostly 2022.
 
-* As a stock ranking: long-only fits, but needs a survivorship-free stock
-  universe the warehouse does not hold.
-* As a **single-asset condition** it is already researched here: the
-  Ultimate strategy allows calm re-entry only while price is within 50%
-  of its 250-session high (L12), which lifted Calmar from 1.30 to
-  1.63–1.75 in its experiment, mostly through 2022.
+### What this repository has measured
 
-## How to test it here
+* **Ultimate bear filter** (L12, exp5): calm re-entry within 50% of the 250-session high lifted
+  Calmar from 1.30 to 1.63–1.75 and turned 2022 from −10.8% to about flat; found by studying
+  2022 ([ultimate-algorithm.md](../research/ultimate-algorithm.md)).
+* The `rk14_high52` gate and `catalog_exposure:high_52w` are unmeasured.
 
-* The useful question for this book is not the cross-section but the
-  threshold: run the Ultimate bear filter at `bear_dd` 0.2 / 0.3 / 0.5 on
-  TQQQ (and on QQQ's price, per lesson L15) and check that the benefit is
-  not only 2022.
-* For the stock version, start research-only from published 52-week-high
-  portfolio returns before building a universe.
+## Evaluation
+
+Not evaluated yet; data present. Pre-register: `exposure` mode, decision = 1 while close / 252-
+session high ≥ threshold, thresholds 0.8 (the gate's default), 0.9 (the exposure book's) and
+0.5 (Ultimate's), on the core spread, TQQQ also from QQQ's nearness. The engine question is the
+threshold on the Ultimate bear filter outside 2022.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Fast recoveries:** after a deep fall the fund stays far below its high through the rebound,
+   so the gate keeps the grid out of the best buying.
+2. **One-episode evidence** for the filter on TQQQ.
+3. **Threshold choice** decides whether it is ever shut outside a bear.
+
+## Related and equivalent algorithms
+
+* [12-1 Momentum](12-1-momentum-skip-month.md) (RK6) and
+  [Cross-Sectional Momentum](cross-sectional-momentum.md) (RK7): the ranking family.
+* [Drawdown-Aware De-Risking Governor](drawdown-aware-de-risking-governor.md) (RK23): the same
+  quantity applied to the book rather than the price.
+* [10-Month Moving-Average Risk Filter](10-month-moving-average-risk-filter.md) (RK17): another
+  slow single-asset filter.
+
+## Open questions
+
+* Does `bear_dd` 0.2 / 0.3 / 0.5 on QQQ's price help outside 2022?
+* Does the grid gate at 0.8 cost more harvest in 2020's rebound than it saves in 2022?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* George, T. J., Hwang, C.-Y. (2004). "The 52-Week High and Momentum
-  Investing." *Journal of Finance* 59(5), 2145–2176.
-  <https://onlinelibrary.wiley.com/doi/full/10.1111/j.1540-6261.2004.00695.x>.
-  Abstract (the CSV's own reference).
-* Daniel, K., Moskowitz, T. (2016). "Momentum Crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* `docs/research/ultimate-algorithm.md`, lesson L12 and experiment 5 (this
-  repository).
+* George, T. J., Hwang, C.-Y. (2004). "The 52-Week High and Momentum Investing." *Journal of
+  Finance* 59(5), 2145–2176. Abstract (the CSV's reference).
+* Daniel, K., Moskowitz, T. (2016). "Momentum Crashes." *Journal of Financial Economics*
+  122(2), 221–247. Abstract.
+* This repository: `research/strategies/signal_gates.py`,
+  `research/strategies/catalog_exposure_sizing.py`,
+  [ultimate-algorithm.md](../research/ultimate-algorithm.md) (L12, exp5).

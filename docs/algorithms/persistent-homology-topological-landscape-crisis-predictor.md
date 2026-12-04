@@ -2,93 +2,126 @@
 name: persistent-homology-topological-landscape-crisis-predictor
 title: Persistent Homology Topological Landscape Crisis Predictor
 description: >-
-  Track persistence landscapes and Betti curves of sliding multi-asset point clouds;
-  growing landscape norms signal fragility before a crash. This is Gidea and Katz's
-  method.
+  Track persistence landscapes and Betti curves of sliding multi-asset point clouds, using the
+  landscape norm's variance as a fragility signal before a crisis (Gidea & Katz's method).
+  Reach for it only as a variant of RK254's landscape-level gate (`rk255_tda_variance`); the
+  evidence is the same two crashes, in sample, and topological features largely track
+  volatility and correlation. Needs daily closes of several indices.
 kind: algorithm
 id: RK255
 rank: 255
-family: Topological data analysis / Risk management / Crash prediction
-roles: [entry_gate, regime_filter, risk_overlay, forecaster]
-inputs: [multi_asset_closes, ohlcv_daily]
-timeframe: tick
-asset_classes: [index_etfs, bond_etfs, commodity_etfs]
-project_fit: candidate
+family: Topological data analysis
+roles: [regime_filter, entry_gate, forecaster]
+inputs: [multi_asset_closes]
+timeframe: daily
+asset_classes: [index_etfs, leveraged_etfs]
+project_fit: reference_only
 implemented: "yes"
 strategy_ids: [rk255_tda_variance]
 code: [research.strategies.library_sizing:LibrarySizing, research.strategies.signal_library:LandscapeGate, research.catalog.topology:persistence_landscape, research.catalog.topology:landscape_norm_series, research.catalog.topology:stress_alert]
-related: [RK254, RK262, RK268, RK269]
-evidence: published
+related: [RK254, RK268, RK269]
+evidence: thin
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Persistent Homology Topological Landscape Crisis Predictor
 
 **Ledger ID RK255** · rank 255 of 14,225 in the
 [ranked algorithm list](../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import) ·
-researched 2026-10-27
+researched 2026-10-27 · revised 2026-12-03
 
-| | |
-|---|---|
-| Family | Topological data analysis / Risk management / Crash prediction |
-| Potential effectiveness rank | 255 (1 = strongest) |
-| AI implementability rank | 296 (1 = easiest) |
-| Retail advantage rank | 7,424 (1 = strongest) |
-| Fit with this project | ⏳ as a regime input (crash early warning) |
-| Implemented in volatility-ai | **Yes.** Its own strategy id, `rk255_tda_variance`, selectable for backtests: `LibrarySizing` (`research/strategies/library_sizing.py`) with `signal=tda_variance`, component `LandscapeGate`. Tune it with `signal_params`. Unmeasured. Before this change: **Research code** in `research.catalog.topology`: `persistence_landscape`, `landscape_norm_series`, `stress_alert`; tested on synthetic data, not wired into the engine. |
-| Related ledger entries | RK254, RK262, RK268, RK269 |
+## At a glance
 
-## In one paragraph
+Track persistence landscapes and Betti curves of sliding multi-asset point clouds; growing landscape norms
+(and their variance) signal fragility before a crash. This is Gidea & Katz's (2018) method, and its evidence
+is theirs: landscape norms of four US indices rose before the dot-com and Lehman crashes, two events, in
+sample. It needs daily closes of several indices. It is built as the grid gate `rk255_tda_variance`
+(`LandscapeGate` reading the variance of the landscape norm), unmeasured. Verdict: reference only, a variant
+of RK254; test RK254's level form first. The CSV's reference (arXiv 1904.04044) is mathematics lecture notes.
 
-Track persistence landscapes and Betti curves of sliding multi-asset
-point clouds; growing landscape norms signal fragility before a crash.
-This is Gidea and Katz's method. The core evidence is Gidea and Katz
-(2018): landscape norms of four US indices' returns grew before the
-dot-com and Lehman crashes. That is two events, in sample. The CSV's
-reference (arXiv 1904.04044) is a set of pure-mathematics lecture notes
-on persistence ("Topological Persistence in Geometry and Analysis"), not
-a finance study.
+## The rule
+
+```text
+landscape norm series L_t as in RK254
+signal: rolling variance of L_t (or of its Betti curve) above a threshold -> fragility
+gate here: pause grid buys while the variance is above its trailing percentile
+```
+
+### Variants
+
+| Variant | What changes | Source |
+|---|---|---|
+| Landscape level | the norm itself | RK254 |
+| Multi-scale Rips score | several windows | RK268 |
+
+## Input structures
+
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes of several indices | `multi_asset_closes` | the point cloud (required) | trailing window | present (QQQ SPY IWM) | — |
+
+## How it influences the outcome
+
+* **Channel:** a stress `forecaster` driving buy permission or the regime.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Grid buy gate | `strategy_id: rk255_tda_variance` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs` | two crashes, in sample | published (Gidea & Katz 2018) | in scope |
+| `leveraged_etfs` | via the indices | mechanism | in scope |
 
 ## Evidence
 
-* **Gidea & Katz (2018), "Topological data analysis of financial time
-  series: Landscapes of crashes," *Physica A* 491, 820–834:**
-  sliding-window point clouds of daily log-returns of the S&P 500, DJIA,
-  Nasdaq and Russell 2000; the Lp-norms of persistence landscapes grow
-  before the primary peak of a crash, and their low-frequency spectral
-  density rises for about 250 trading days before the March 2000 dot-com
-  peak and the Lehman bankruptcy. Two crashes, in sample, no
-  out-of-sample test in the abstract. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Gidea & Katz (2018)**, *Physica A* 491: landscape norms grow before crash peaks (2000, 2008). (Abstract.)
 
-* Two crashes are not a test; window, embedding and threshold choices
-  are free parameters.
-* Topological features of returns move with volatility and correlation,
-  which simpler measures already track.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Two crashes; free parameters; overlaps volatility and correlation.
 
-As a crash early-warning input to the regime it would fit (it never
-trades by itself). The evidence is two crashes, in sample; the NATR
-regime already reacts to rising volatility within days.
+### What this repository has measured
 
-## How to test it here
+Nothing.
 
-Compute persistence-landscape Lp-norms on a trailing window of daily
-QQQ, SPY, IWM and DIA returns (giotto-tda or ripser), causally, and
-check whether their rise leads the NATR regime's turbulent flag in 2000,
-2008, 2020 and 2022, with the threshold fixed before looking.
+## Evaluation
+
+Not evaluated; screen only if RK254 shows anything.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Volatility in disguise.**
+
+## Related and equivalent algorithms
+
+* [TDA Crash Predictor](persistent-homology-topological-data-analysis-tda-crash-predictor.md) (RK254):
+  near-equivalent.
+* [Multi-Scale Rips](persistent-homology-multi-scale-vietoris-rips-filtration-risk-scoring.md) (RK268),
+  [Betti-0 Contagion](persistent-homology-betti-0-multiscale-filtration-contagion-clustering.md) (RK269).
+
+## Open questions
+
+* None beyond RK254's.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was
+checked. Not re-searched in the 2026-12-03 revision.
 
-* Gidea, M., Katz, Y. (2018). *Physica A* 491, 820–834.
-  <https://arxiv.org/abs/1703.04385>. Abstract.
-* The CSV's references: giotto-tda; arXiv 1904.04044 (persistence
-  lecture notes; not finance).
+* Gidea, M., Katz, Y. (2018). "Topological data analysis of financial time series: Landscapes of crashes."
+  *Physica A* 491, 820–834. <https://arxiv.org/abs/1703.04385>. Abstract.
+* The CSV's references: giotto-tda; arXiv 1904.04044 (not finance).

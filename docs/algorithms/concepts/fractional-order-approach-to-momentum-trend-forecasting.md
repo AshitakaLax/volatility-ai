@@ -2,125 +2,129 @@
 name: fractional-order-approach-to-momentum-trend-forecasting
 title: Fractional-order approach to momentum/trend forecasting
 description: >-
-  Model long memory with fractional differencing or Hurst exponents and forecast the
-  persistence of trends. Evidence for long memory in stock returns is weak once
-  short-range dependence is accounted for (Lo 1991); the Hurst estimator exists here as
-  a diagnostic (C-MR4, RK297).
+  Concept page for ranked-list rows that model long memory with fractional differencing or
+  Hurst exponents and forecast trend persistence. Built as a long-or-cash exposure book
+  (`catalog_exposure:arfima`: long while an ARFIMA(0,d,0) one-step forecast with d by GPH is
+  positive), unmeasured. Evidence for long memory in stock returns is weak once short-range
+  dependence is allowed for; the Hurst estimator is better used as a diagnostic. Needs daily
+  closes.
 kind: concept
 rank: 679
 family: Momentum / trend forecasting
-roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, multi_asset_closes, macro_releases, stock_universe]
+roles: [signal, forecaster]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
-project_fit: candidate
-implemented: research
-strategy_ids: []
-code: []
-related: [RK202, RK297, RK300, C-MR4]
-evidence: none
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, individual_stocks]
+project_fit: reference_only
+implemented: "yes"
+strategy_ids: [catalog_exposure:arfima]
+code: [research.catalog.concepts:arfima_forecast, research.strategies.mean_reversion:hurst_exponent]
+related: [RK103, RK297, RK300, C-MR4]
+evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Fractional-order approach to momentum/trend forecasting
 
 **Concept page** · shared by **78** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (2 of them in ranks 426–700; best-ranked member #679) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Fractional integration / long memory |
-| Fit with this project | 🧪 the Hurst diagnostic exists (C-MR4) · ⛔ as a forecast |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `arfima_forecast`; tested on synthetic data, not wired into the engine. Related code already here: `mean_reversion.hurst_exponent` (C-MR4) and fractional differentiation (`info_bars.frac_diff_ffd`, RK300) are research code. |
-| Evidence | Unable to find more details (no study of this method on this task) |
-| Related ledger entries | RK202, RK297, RK300, C-MR4 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: model long memory
+with fractional differencing or Hurst exponents and forecast the persistence of trends. Evidence for long
+memory in stock returns is weak once short-range dependence is accounted for (Lo 1991). It needs daily closes.
+It is built as `catalog_exposure:arfima` (ARFIMA(0,d,0) one-step forecast over 100 sessions, d by the GPH
+estimator, long while positive), unmeasured; the Hurst estimator (C-MR4) and fractional differentiation
+(RK300) are research code. Verdict: reference only; a d estimate on 100 sessions is noisy, and the useful
+role is diagnostic (RK103).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Fractional Scholarly Stock
-Momentum Predictor Ref-62") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: fractional-order trend models.
 
-## In one paragraph
+## The task and its methods
 
-Model long memory with fractional differencing or Hurst exponents and
-forecast the persistence of trends. Evidence for long memory in stock
-returns is weak once short-range dependence is accounted for (Lo 1991);
-the Hurst estimator exists here as a diagnostic (C-MR4, RK297).
+```text
+d by GPH log-periodogram regression on the trailing window; ARFIMA(0,d,0): (1 - L)^d r_t = e_t
+one-step forecast r^_(t+1) = -sum_(k>=1) pi_k(d) r_(t+1-k); long while r^ > 0
+```
 
-## The CSV's description
+## Input structures
 
-Proposed fractional-order approach to momentum/trend forecasting:
-Estimate directional or relative strength from historical prices,
-returns, or factor signals and translate the forecast into rankings or
-portfolio exposure; the forecast horizon and position rules are not
-specified. This is a concept-level interpretation of the title, not a
-complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | d and the forecast (required) | trailing window | present | — |
+
+## How it influences the outcome
+
+* **Channel:** exposure timing (`signal`) from a long-memory `forecaster`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-or-cash exposure book | `catalog_exposure`, `catalog_signal: arfima` | allowed | built, unmeasured |
+| Persistence diagnostic | `mean_reversion.hurst_exponent` (C-MR4) | n/a | research code |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| stock and index returns | weak long memory | published (Lo 1991) | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Lo (1991), *Econometrica* 59(5):** little evidence of long-term
-  memory in stock returns (see RK202). (Standard reference.)
+### For
 
-## Against, and failure modes
+* The general trend effect (RK1); ARFIMA is the standard long-memory model.
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Lo (1991)**, *Econometrica* 59(5): little long memory in stock returns once short-range dependence is
+  allowed for (RK202, ledger only). (Not re-checked.)
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not evaluated; expected negligible.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Noisy d** on short windows.
+
+## Related and equivalent algorithms
+
+* [Hurst Regime Gate](../hurst-exponent-trend-mean-reversion-regime-gate.md) (RK103),
+  [Hurst-Adaptive Bands](../fractional-hurst-driven-adaptive-bandwidth-mean-reversion.md) (RK297),
+  [Fractional Differentiation](../fractional-differentiation-feature-pipeline.md) (RK300).
+* C-MR4; RK202 (ledger only).
+
+## Open questions
+
+* None.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
+* Lo, A. W. (1991). "Long-Term Memory in Stock Market Prices." *Econometrica* 59(5). Not re-checked.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *JFE* 104(2). Standard
   reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
-  Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Lo, A. W. (1991). "Long-Term Memory in Stock Market Prices."
-  *Econometrica* 59(5). Not re-checked.
 
 ## Members
 

@@ -2,130 +2,135 @@
 name: markov-state-based-approach-to-momentum-trend-forecasting
 title: Markov-state-based approach to momentum/trend forecasting
 description: >-
-  Infer hidden market states (bull, bear, turbulent) with a hidden Markov or
-  Markov-switching model and forecast the trend from the current state. Regime-based
-  allocation with two-state Gaussian HMMs has been shown to add value over static
-  weights and to cut drawdowns, out of sample after costs in a thesis version.
+  Concept page for ranked-list rows that infer hidden market states (bull, bear, turbulent) with
+  a hidden Markov or Markov-switching model and forecast the trend from the current state.
+  Regime-based allocation with two-state HMMs has beaten static weights out of sample. Reach for
+  the HMM as a regime input against NATR (`rk102_hmm`); the catalog's HMM trend refits every
+  session and was left out of the exposure book. Needs daily closes.
 kind: concept
 rank: 433
 family: Momentum / trend forecasting
-roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+roles: [regime_filter, signal, forecaster]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, individual_stocks]
 project_fit: candidate
 implemented: research
-strategy_ids: []
-code: []
-related: [C-R3, V17, N5, RK1]
+strategy_ids: [rk102_hmm]
+code: [research.catalog.concepts:hmm_trend, research.strategies.regime_models:GaussianHMM]
+related: [RK102, RK106, C-R3, N5, RK1]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Markov-state-based approach to momentum/trend forecasting
 
 **Concept page** · shared by **74** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (30 of them in ranks 426–700; best-ranked member #433) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Hidden Markov / regime-switching states |
-| Fit with this project | 🧪 the regime models exist (C-R3) · ⏳ as a regime input |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `hmm_trend`; tested on synthetic data, not wired into the engine. Related code already here: Causal HMM and Gaussian-mixture regimes are research code (`regime_models.GaussianHMM`, `causal_turbulence`, ledger C-R3); not wired as a trend forecast. |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | C-R3, V17, N5, RK1 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: infer hidden
+market states with a hidden Markov or Markov-switching model and forecast the trend from the current state.
+Regime-based allocation with two-state Gaussian HMMs has been shown to add value over static weights and to
+cut drawdowns (Nystrup et al. 2016). It needs daily closes. The catalog's `concepts.hmm_trend` is research code
+(left out of `catalog_exposure` because it refits on every call, about 3 s a session); the causal HMM regime is
+selectable as the grid gate `rk102_hmm` (RK102). Verdict: candidate, as RK102's regime input against NATR; the
+caveat is that a two-state HMM largely rediscovers a volatility threshold.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Markovian Scholarly Stock
-Momentum Predictor Ref-422") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: trend forecasting with a Markov-state model.
 
-## In one paragraph
+## The task and its methods
 
-Infer hidden market states (bull, bear, turbulent) with a hidden Markov
-or Markov-switching model and forecast the trend from the current state.
-Regime-based allocation with two-state Gaussian HMMs has been shown to
-add value over static weights and to cut drawdowns, out of sample after
-costs in a thesis version. This repository already has causal HMM and
-Gaussian-mixture regimes as research code.
+```text
+fit a K-state Gaussian HMM on daily returns over a trailing window (labels sorted by variance)
+trend forecast = sum_k P(state_k | data through t) x mu_k; long while positive (hmm_trend)
+regime form (RK102): pause buying while P(high-volatility state) is high
+```
 
-## The CSV's description
+## Input structures
 
-Proposed Markov-state-based approach to momentum/trend forecasting:
-Estimate directional or relative strength from historical prices,
-returns, or factor signals and translate the forecast into rankings or
-portfolio exposure; the forecast horizon and position rules are not
-specified. This is a concept-level interpretation of the title, not a
-complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | the HMM (required) | fitted on past data only | present | — |
+
+## How it influences the outcome
+
+* **Channel:** a state `forecaster` driving exposure (`regime_filter`) or a trend `signal`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| HMM regime gate | `strategy_id: rk102_hmm` | allowed | built, unmeasured |
+| HMM trend forecast | `concepts.hmm_trend` | allowed | research code (slow refits) |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `index_etfs`, `bond_etfs`, `commodity_etfs` | yes for allocation | published (Nystrup et al. 2016; Kritzman et al. 2012) | in scope |
+| `leveraged_etfs` | mechanism | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Nystrup, Hansson, Madsen & Lindström (2016), "Regime-Based versus
-  Static Asset Allocation: Letting the Data Speak," *Journal of
-  Portfolio Management* 42(1), 103–109:** regime-switching allocation
-  can beat static weights even without forecasting skill; later work by
-  the same group reports reduced drawdowns. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Nystrup, Hansson, Madsen & Lindström (2016)**, *JPM* 42(1): regime-switching allocation can beat static
+  weights even without forecasting skill; later work reports reduced drawdowns. (Abstract.)
+* **Moskowitz, Ooi & Pedersen (2012)**; **Hurst et al. (2017)**: the trend effect (RK1).
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Daniel & Moskowitz (2016)**: momentum crashes in rebounds. (Abstract.)
+* HMM states lag turns and rediscover volatility thresholds (RK102).
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+Nothing on the HMM.
+
+## Evaluation
+
+See [RK102](../hidden-markov-model-regime-switching.md)'s pre-registered screen.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Label switching** between refits.
+2. **Lag** of filtered states.
+
+## Related and equivalent algorithms
+
+* [HMM Regime Switching](../hidden-markov-model-regime-switching.md) (RK102), [Hierarchical HMM](../hierarchical-hidden-markov-model-hhmm-regime-switcher.md)
+  (RK106): the built forms.
+* C-R3, N5.
+
+## Open questions
+
+* See RK102.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
-  reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
+* Nystrup, P., Hansson, B. W., Madsen, H., Lindström, E. (2016). "Regime-Based versus Static Asset
+  Allocation: Letting the Data Speak." *Journal of Portfolio Management* 42(1), 103–109. Abstract.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *Journal of Financial
+  Economics* 104(2). Standard reference.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of Financial Economics* 122(2), 221–247.
   Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Nystrup, P., Hansson, B. W., Madsen, H., Lindström, E. (2016).
-  *Journal of Portfolio Management* 42(1), 103–109. Abstract.
 
 ## Members
 

@@ -2,130 +2,144 @@
 name: adaptive-approach-to-momentum-trend-forecasting
 title: Adaptive approach to momentum/trend forecasting
 description: >-
-  Adapt the trend signal's speed to the market instead of fixing one lookback. The
-  evidence is direct: slow time-series momentum reacts late at turning points and fast
-  momentum gives false alarms, and blending the two by market cycle beat either out of
-  sample.
+  Concept page for ranked-list rows that adapt a trend signal's speed to the market instead of
+  fixing one lookback: Kaufman's adaptive average, or slow and fast momentum blended by market
+  cycle, which beat either alone out of sample (Goulding, Harvey & Mazzoleni). Reach for it as a
+  long-or-cash overlay: `catalog_exposure:kama` and `catalog_exposure:cycle_momentum` run both,
+  unmeasured. Direction regimes measured poorly on the TQQQ grid. Needs daily closes.
 kind: concept
 rank: 431
 family: Momentum / trend forecasting
 roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, macro_releases, multi_asset_closes]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, futures, individual_stocks]
 project_fit: candidate
-implemented: research
-strategy_ids: []
-code: []
-related: [RK1, RK2, RK7, X3]
+implemented: "yes"
+strategy_ids: [catalog_exposure:kama, catalog_exposure:cycle_momentum]
+code: [research.catalog.concepts:kama, research.catalog.concepts:cycle_blended_momentum]
+related: [RK1, RK112, RK78, RK2, X3]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Adaptive approach to momentum/trend forecasting
 
 **Concept page** · shared by **73** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (30 of them in ranks 426–700; best-ranked member #431) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Adaptive lookback / speed selection |
-| Fit with this project | ⏳ as a long-or-cash overlay (as RK1) · ⛔ for stock members |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `kama`, `cycle_blended_momentum`; tested on synthetic data, not wired into the engine. Related code already here: Time-series momentum weights exist as research code (`trend_following.tsmom_weights`, RK1); relative-strength rotation is built (X3). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK1, RK2, RK7, X3 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: adapt the trend
+signal's speed to the market instead of fixing one lookback. The evidence is direct: slow time-series momentum
+reacts late at turning points and fast momentum gives false alarms, and blending the two by market cycle beat
+either out of sample (Goulding, Harvey & Mazzoleni 2023). Kaufman's efficiency-ratio average is the
+practitioner version (RK112). It needs only daily closes. Both are built as long-or-cash exposure books:
+`catalog_exposure:kama` (close above KAMA) and `catalog_exposure:cycle_momentum` (21/252-session momentum
+blended by cycle state, the blend fitted on the window's first part), unmeasured. Verdict: candidate; the
+blended signal is the most promising trend form for a re-entry filter, and the caveat is L1: direction regimes
+cost the grid more than they saved.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Adaptive Scholarly Stock
-Momentum Predictor Ref-302") combine a method word, "Scholarly", a task
-and a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; there is no specific algorithm
+behind each name, so this page researches what the members share. The CSV's description: "Estimate
+directional or relative strength from historical prices, returns, or factor signals and translate the
+forecast into rankings or portfolio exposure."
 
-## In one paragraph
+## The task and its methods
 
-Adapt the trend signal's speed to the market instead of fixing one
-lookback. The evidence is direct: slow time-series momentum reacts late
-at turning points and fast momentum gives false alarms, and blending the
-two by market cycle beat either out of sample. Adaptive moving averages
-(Kaufman's efficiency ratio) are the practitioner version.
+```text
+cycle blend (Goulding et al.): states Bull (slow+, fast+), Bear (-, -), Correction (slow+, fast-), Rebound (slow-, fast+)
+  position = slow signal in agreement states; a fitted mix of slow and fast in disagreement states
+KAMA: efficiency-ratio smoothing constant; long while close > KAMA (RK112)
+```
 
-## The CSV's description
+## Input structures
 
-Proposed adaptive approach to momentum/trend forecasting: Estimate
-directional or relative strength from historical prices, returns, or
-factor signals and translate the forecast into rankings or portfolio
-exposure; the forecast horizon and position rules are not specified.
-This is a concept-level interpretation of the title, not a complete
-trading specification: the exact model inputs/target, calibration,
-entry/exit or rebalance rules, and position sizing are not fully defined
-here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | the signals (required) | sessions before D | present | — |
+
+## How it influences the outcome
+
+* **Channel:** exposure timing (`signal`, `regime_filter`).
+* **With the grid:** as a re-entry permission, the cycle blend would let the book back in on a rebound sooner
+  than a 12-month signal.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Exposure book | `catalog_exposure`, `catalog_signal: cycle_momentum` or `kama` | allowed | built, unmeasured |
+| Grid gate | `rk112_kama` | allowed | built, unmeasured |
+| Re-entry filter (Ultimate) | the cycle state as the bear filter | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `futures`, `index_etfs`, `bond_etfs`, `commodity_etfs` | yes | published (Goulding et al. 2023, across markets) | futures out of scope |
+| `leveraged_etfs` | mechanism; direction regimes weak (L1) | in scope |
+| `individual_stocks` | weak | mechanism | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes after market declines,
-  in high volatility, during rebounds; a dynamic strategy scaled by
-  forecasts of momentum's mean and variance roughly doubles the static
-  strategy's Sharpe ratio. (Abstract.)
-* **Goulding, Harvey & Mazzoleni (2023), "Momentum turning points,"
-  *Journal of Financial Economics* 149(3), 378–406:** slow and fast
-  time-series momentum disagree at turning points; slow signals react
-  late, fast ones give false alarms, and blending them by the market
-  cycle (bull, correction, bear, rebound) improves on either, out of
-  sample across markets. (Abstract and working paper.)
+### For
 
-## Against, and failure modes
+* **Goulding, Harvey & Mazzoleni (2023)**, *JFE* 149(3): slow and fast TSMOM disagree at turns; blending by
+  cycle improves on either, out of sample. (Abstract and working paper.)
+* **Moskowitz, Ooi & Pedersen (2012)**; **Hurst, Ooi & Pedersen (2017)**: the underlying effect (RK1).
 
-* Momentum crashes in rebounds after selloffs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Daniel & Moskowitz (2016)**: momentum crashes in rebounds. (Abstract.)
+* Few independent episodes on one fund; L1.
 
-For this book a trend forecast could only act as a long-or-cash overlay
-on TQQQ (RK1, RK2), since shorts are out, or as a rotation across ETFs
-(X3). The project's regime work points the other way: its strongest
-result is a volatility regime (V17, N5), and direction signals used as
-regimes have cost more than they saved. Many members are "stock momentum
-predictors", which need a stock universe this project does not have.
+### What this repository has measured
+
+Nothing on these signals.
+
+## Evaluation
+
+Not evaluated; data present. Pre-register `exposure` mode for `cycle_momentum` (21/252) and `kama` (10/2/30)
+on the core spread, against RK1's single-horizon TSMOM.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Overfit blend weights** in the disagreement states.
+2. **Momentum crashes.**
+
+## Related and equivalent algorithms
+
+* [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1), [KAMA](../kaufman-adaptive-moving-average-kama-trend.md)
+  (RK112), [Multi-Timeframe Agreement](../multi-timeframe-trend-agreement.md) (RK78).
+
+## Open questions
+
+* Does the cycle blend make a better Ultimate re-entry filter than the 50%-of-high rule?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
-  reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
-  Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Goulding, C. L., Harvey, C. R., Mazzoleni, M. G. (2023). "Momentum
-  turning points." *Journal of Financial Economics* 149(3), 378–406.
+* Goulding, C. L., Harvey, C. R., Mazzoleni, M. G. (2023). "Momentum turning points." *Journal of Financial
+  Economics* 149(3), 378–406. Abstract.
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *Journal of Financial
+  Economics* 104(2). Standard reference.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence on Trend-Following Investing."
+  *Journal of Portfolio Management*. Abstract.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of Financial Economics* 122(2), 221–247.
   Abstract.
 
 ## Members

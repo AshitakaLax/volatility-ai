@@ -2,108 +2,125 @@
 name: robust-approach-to-covariance-estimation-for-portfolio-risk
 title: Robust approach to covariance estimation for portfolio risk
 description: >-
-  Estimate the covariance with robust M- or S-estimators so outliers do not dominate.
-  Robust estimation makes minimum-variance portfolios more stable and less sensitive to
-  the return distribution (DeMiguel and Nogales).
+  Concept page for ranked-list rows that estimate covariance with robust M- or S-estimators (or
+  Tyler's shape estimator) so outliers do not dominate; robust estimation makes minimum-variance
+  weights more stable (DeMiguel & Nogales). An input to multi-asset allocators, not a strategy;
+  `robust_covariance` and `tyler_shape` are research code. It must beat nonlinear shrinkage out
+  of sample to matter. Needs daily closes of the universe.
 kind: concept
 rank: 443
-family: Covariance estimation for portfolio risk
-roles: [allocator, forecaster]
-inputs: [multi_asset_closes, ohlcv_daily, macro_releases]
+family: Covariance estimation
+roles: [forecaster]
+inputs: [multi_asset_closes]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs]
-project_fit: candidate
+asset_classes: [index_etfs, sector_etfs, bond_etfs, commodity_etfs, stock_universe]
+project_fit: reference_only
 implemented: research
 strategy_ids: []
-code: []
-related: [RK60, A5]
+code: [research.catalog.concepts:robust_covariance, research.catalog.concepts:tyler_shape]
+related: [RK60, RK61, RK56, A5]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Robust approach to covariance estimation for portfolio risk
 
 **Concept page** · shared by **68** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (4 of them in ranks 426–700; best-ranked member #443) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Covariance estimation for portfolio risk |
-| Method | Robust (M- and S-) estimators |
-| Fit with this project | ⏳ for a multi-ETF book |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `robust_covariance`, `tyler_shape`; tested on synthetic data, not wired into the engine. Related code already here: HRP's correlation clustering is built (A5) and the minimum-variance weights use the sample covariance (Q13). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK60, A5 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: estimate the
+covariance with robust M- or S-estimators so outliers do not dominate. Robust estimation makes minimum-variance
+portfolios more stable and less sensitive to the return distribution (DeMiguel & Nogales 2009). It needs
+daily closes. `concepts.robust_covariance` and `tyler_shape` are research code. Verdict: reference only; it is
+an input to the backtest-only multi-asset allocators and must beat nonlinear shrinkage (Ledoit & Wolf 2017)
+out of sample.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Robust Scholarly Manifold
-Covariance Estimator Sys-145") combine a method word, "Scholarly", a
-task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: robust covariance estimation.
 
-## In one paragraph
+## The task and its methods
 
-Estimate the covariance with robust M- or S-estimators so outliers do
-not dominate. Robust estimation makes minimum-variance portfolios more
-stable and less sensitive to the return distribution (DeMiguel and
-Nogales).
+```text
+Tyler's M-estimator of shape: Sigma = (p / n) sum_t x_t x_t' / (x_t' Sigma^-1 x_t), iterated to a fixed point
+M-/S-estimators: down-weight observations with large Mahalanobis distance
+```
 
-## The CSV's description
+## Input structures
 
-Proposed robust approach to covariance estimation for portfolio risk:
-Estimate a more stable asset-return covariance matrix using
-regularization or geometric constraints, then use it for portfolio
-construction, risk budgeting, or hedging. This is a concept-level
-interpretation of the title, not a complete trading specification: the
-exact model inputs/target, calibration, entry/exit or rebalance rules,
-and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `multi_asset_closes` | returns (required) | trailing window | present for core ETFs | — |
+
+## How it influences the outcome
+
+* **Channel:** a covariance `forecaster` for allocators.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Robust Σ in minimum variance | `concepts.robust_covariance` | n/a | research code |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| any multi-asset universe | more stable weights | published (DeMiguel & Nogales 2009) | in scope |
 
 ## Evidence
 
-* **Ledoit & Wolf (2004, *Journal of Multivariate Analysis*; 2017,
-  *Review of Financial Studies*):** linear and nonlinear shrinkage of
-  the sample covariance, the baselines any new estimator must beat.
-  (Standard references.)
-* **Engle (2002), "Dynamic conditional correlation," *Journal of
-  Business & Economic Statistics* 20(3):** DCC-GARCH for time-varying
-  correlations. (Standard reference.)
-* **DeMiguel & Nogales (2009), *Operations Research* 57(3), 560–577:**
-  robust M- and S-estimators give more stable minimum-variance weights.
-  (Abstract and review.)
+### For
 
-## Against, and failure modes
+* **DeMiguel & Nogales (2009)**, *Operations Research* 57(3): robust estimators give more stable
+  minimum-variance weights. (Abstract and review.)
 
-* A learned or exotic estimator must beat nonlinear shrinkage out of
-  sample; few studies show it.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Must beat shrinkage (Ledoit & Wolf) out of sample; few studies show exotic estimators do.
 
-A covariance matrix is an input to a multi-asset allocator; the engine
-trades one symbol, and HRP (A5) estimates its own correlation-distance
-clustering. Not a candidate until a multi-ETF book exists.
+### What this repository has measured
+
+Nothing.
+
+## Evaluation
+
+Not applicable as a timing screen; include in `covariance_horse_race`.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Down-weighting the crashes** a risk estimate most needs.
+
+## Related and equivalent algorithms
+
+* [Model for Covariance Estimation](model-for-covariance-estimation-for-portfolio-risk.md),
+  [Global Minimum Variance](../global-minimum-variance-portfolio.md) (RK60), [HRP](../hierarchical-risk-parity-hrp.md)
+  (RK56), [Risk Parity](../risk-parity-equal-risk-contribution.md) (RK61).
+
+## Open questions
+
+* None until a multi-ETF book trades.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Ledoit, O., Wolf, M. (2017). "Nonlinear Shrinkage of the Covariance
-  Matrix for Portfolio Selection." *Review of Financial Studies* 30(12).
-  Not re-checked.
-* Engle, R. (2002). *Journal of Business & Economic Statistics* 20(3).
-  Not re-checked.
-* DeMiguel, V., Nogales, F. J. (2009). *Operations Research* 57(3),
-  560–577. Abstract.
+* DeMiguel, V., Nogales, F. J. (2009). "Portfolio selection with robust estimation." *Operations Research*
+  57(3), 560–577. Abstract and review.
+* Ledoit, O., Wolf, M. (2017). Nonlinear shrinkage. *Review of Financial Studies*. Standard reference.
 
 ## Members
 

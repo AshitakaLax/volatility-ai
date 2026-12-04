@@ -1,146 +1,135 @@
 ---
 name: adaptive-approach-to-leveraged-etf-exposure-rebalancing
-title: Adaptive approach to leveraged-ETF exposure rebalancing
+title: Adaptive approach to leveraged ETF exposure rebalancing
 description: >-
-  Hold a target exposure through a leveraged ETF, rebalancing as the daily reset and the
-  path of returns pull the realised leverage away from target, net of costs.
+  Concept page for ranked-list rows that adapt a leveraged ETF's target exposure to recent data.
+  Adapting leverage to volatility is the evidence-backed version: decay grows with realised
+  variance, and volatility-managed equity exposure showed higher Sharpe ratios and milder left
+  tails. The project runs it as volatility-targeted grid lots (S4, measured on TQQQ) and as the
+  NATR regime. Re-fitted parameters chase the recent past unless tested out of sample. Needs
+  daily bars.
 kind: concept
 rank: 8500
-family: Leveraged-ETF exposure rebalancing
-roles: [sizer]
-inputs: [portfolio_state, ohlcv_daily, multi_asset_closes]
+family: Leveraged ETF exposure rebalancing
+roles: [sizer, regime_filter]
+inputs: [ohlcv_daily, benchmark_closes, realized_volatility]
 timeframe: daily
-asset_classes: [leveraged_etfs, index_etfs, individual_stocks, stock_universe]
-project_fit: worth_testing
-implemented: "no"
-strategy_ids: []
-code: []
-related: [V16, N7, V18, C-MS6, RK22]
-evidence: published
+asset_classes: [leveraged_etfs, index_etfs]
+project_fit: in_use
+implemented: "yes"
+strategy_ids: [hf_entry_gated, ultimate]
+code: [research.strategies.gated_local_reference_sizing:GatedLocalReferenceSizing, research.strategies.natr_regime:calm_by_date, tools/leverage_stepdown.py]
+related: [RK22, RK2, RK54, V18, N7, V16]
+evidence: strong
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
-# Adaptive approach to leveraged-ETF exposure rebalancing
+# Adaptive approach to leveraged ETF exposure rebalancing
 
 **Concept page** · shared by **5** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #8,500) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Leveraged-ETF exposure rebalancing |
-| Method | Adaptive (time-varying parameters or thresholds) |
-| Fit with this project | 🧪 worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Scale leverage with recent volatility, which the decay result and the volatility-targeting literature both support and N7 and V18 already implement; measure it on the grid. |
-| Implemented in volatility-ai | The project's exposure levers are built: volatility targeting (V18), the TQQQ/QQQ leverage step-down (N7) and the SMA leverage switch (V16). |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | V16, N7, V18, C-MS6, RK22 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: hold a target
+exposure through a leveraged ETF with parameters or thresholds that adapt to recent data. Adapting leverage to
+volatility is the evidence-backed version: decay grows with realised variance (Avellaneda & Zhang 2010), and
+volatility-managed equity exposure has shown higher Sharpe ratios (Moreira & Muir 2017) and milder left tails
+(Harvey et al. 2018). It needs daily bars. The project runs it: volatility-targeted grid lots (S4; on TQQQ the
+correction-optimal target 0.45 gave 25.81% CAGR at 44.38% max DD against the control's 25.02% / 44.88%,
+RK22) and the NATR regime with its adaptive threshold (Ultimate). Verdict: in use; re-fitted parameters chase
+the recent past unless the adaptation is tested out of sample.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Adaptive Scholarly
-Leveraged ETF Rebalancer Alpha-63") combine a method word, "Scholarly",
-a task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: adaptive leverage.
 
-## In one paragraph
+## The task and its methods
 
-Hold a target exposure through a leveraged ETF, rebalancing as the daily
-reset and the path of returns pull the realised leverage away from
-target, net of costs. The adaptive version lets its parameters or
-thresholds move with recent data. Adapting leverage to volatility is the
-evidence-backed version: decay grows with realised variance, and
-volatility-managed equity exposure has shown higher Sharpe ratios and
-milder left tails.
+See [Model for leveraged ETF exposure rebalancing](model-for-leveraged-etf-exposure-rebalancing.md) and
+[Volatility Targeting](../volatility-targeting-risk-scaling.md) (RK22).
 
-## The CSV's description
+## Input structures
 
-Proposed adaptive approach to leveraged-ETF exposure rebalancing: Adjust
-exposure to maintain a specified leveraged-ETF allocation or target
-exposure, while accounting for daily-reset effects, path dependency, and
-transaction costs. This is a concept-level interpretation of the title,
-not a complete trading specification: the exact model inputs/target,
-calibration, entry/exit or rebalance rules, and position sizing are not
-fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily bars | `ohlcv_daily` | σ̂ and NATR (required) | completed sessions | present | — |
+| The index's bars | `benchmark_closes` | QQQ-based signals (L15) | as above | present | — |
+| Realized volatility | `realized_volatility` | σ̂ | trailing | present | — |
+
+## How it influences the outcome
+
+* **Channel:** size (`sizer`) and exposure (`regime_filter`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Volatility-targeted lots | `hf_entry_gated` `vol_target` | allowed | in use, measured |
+| NATR regime | the Ultimate family | allowed | in use |
+| Step-down harness | `tools/leverage_stepdown.py` (N7) | allowed | built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `leveraged_etfs` | yes | published and measured | in scope |
+| `index_etfs` | signal source; V18 on RSP | measured | in scope |
 
 ## Evidence
 
-* **Avellaneda & Zhang (2010), "Path-Dependence of Leveraged ETF
-  Returns," *SIAM Journal on Financial Mathematics* 1, 586–603:** the
-  gap between a leveraged ETF and a static leveraged position is driven
-  mainly by the underlying's realised variance; fees and funding are
-  predictable. (Abstract and author slides.)
-* **Cheng & Madhavan (2009), "The Dynamics of Leveraged and Inverse
-  ETFs," *Journal of Investment Management*:** daily rebalancing makes
-  leveraged ETFs path-dependent and creates end-of-day rebalancing flows
-  in the direction of the day's move (see C-MS6). (Paper; cited in the
-  ledger.)
-* **Gayed & Bilello (2016), "Leverage for the Long Run":** hold leverage
-  above the index's 200-day average and T-bills below it; volatility,
-  which erodes daily-reset leverage, clusters below the average. The
-  repository's measurement of the same switch carries a same-session
-  lookahead (V16, R1). (Paper summary in
-  `docs/research/correction-strategies.md`.)
-* **Moreira & Muir (2017), "Volatility-Managed Portfolios," *Journal of
-  Finance* 72(4), 1611–1644:** taking less risk when volatility is high
-  gave the market portfolio a 4.9% annual alpha and higher Sharpe
-  ratios. (Abstract.)
-* **Harvey, Hoyle, Korgaonkar, Rattray, Sargaison & Van Hemert (2018),
-  "The Impact of Volatility Targeting," *Journal of Portfolio
-  Management* 45(1), 14–33:** over 60+ assets since 1926, volatility
-  scaling raised Sharpe ratios for equities and credit and made
-  left-tail events less severe for all assets. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Avellaneda & Zhang (2010)**: decay from realised variance. (Abstract.)
+* **Moreira & Muir (2017)**: 4.9% annual alpha on the market. (Abstract.)
+* **Harvey et al. (2018)**: higher Sharpe, milder tails. (Abstract.)
 
-* Volatility decay is a property of the path, not a forecastable edge:
-  rebalancing toward a target chooses how much leverage to hold, it does
-  not remove the decay.
-* A target-exposure rule and a lot-harvesting grid pull in different
-  directions; every sale still has to pass the no-loss guard.
-* Parameters re-fitted often chase the recent past unless the adaptation
-  itself is tested out of sample.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Cederburg et al. (2020)**: real-time volatility management often fails (RK22).
+* Decay is path-dependent.
 
-This is the project's home ground. The engine trades TQQQ and already
-varies its exposure three ways: volatility targeting (V18), the leverage
-step-down between TQQQ and QQQ (N7) and the SMA leverage switch (V16).
-An exposure rule here is a sizing lever on the grid, not a separate
-strategy.
+### What this repository has measured
 
-## How to test it here
+* S4 on TQQQ (RK22); V18 on RSP; Ultimate.
 
-Compare fixed TQQQ exposure with a volatility-scaled target (V18's rule
-applied to the TQQQ book, or N7's step-down) on causal signals; judge by
-Calmar and maximum drawdown, not by return alone.
+## Evaluation
+
+Engine-measured; see RK22.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Chasing** recent volatility.
+
+## Related and equivalent algorithms
+
+* [Volatility Targeting](../volatility-targeting-risk-scaling.md) (RK22), [Vol-Scaled Trend](../volatility-scaled-trend-following.md)
+  (RK2), [Volatility-Managed Factors](../volatility-managed-factor-portfolio.md) (RK54).
+* V16, N7, V18.
+
+## Open questions
+
+* See RK22.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Avellaneda, M., Zhang, S. (2010). "Path-Dependence of Leveraged ETF
-  Returns." *SIAM Journal on Financial Mathematics* 1, 586–603.
-  doi:10.1137/090760805. Abstract.
-* Cheng, M., Madhavan, A. (2009). "The Dynamics of Leveraged and Inverse
-  ETFs." *Journal of Investment Management*. Cited in the ledger
-  (C-MS6).
-* Gayed, M. A., Bilello, C. (2016). "Leverage for the Long Run."
-  Practitioner paper; see `docs/research/correction-strategies.md` R1.
-* Moreira, A., Muir, T. (2017). "Volatility-Managed Portfolios."
-  *Journal of Finance* 72(4), 1611–1644. doi:10.1111/jofi.12513.
+* Avellaneda, M., Zhang, S. (2010). *SIAM Journal on Financial Mathematics* 1, 586–603. Abstract.
+* Moreira, A., Muir, T. (2017). "Volatility-Managed Portfolios." *Journal of Finance* 72(4), 1611–1644.
   Abstract.
-* Harvey, C. R., et al. (2018). "The Impact of Volatility Targeting."
-  *Journal of Portfolio Management* 45(1), 14–33. Abstract.
+* Harvey, C. R., et al. (2018). "The Impact of Volatility Targeting." *JPM* 45(1), 14–33. Abstract.
 
 ## Members
 

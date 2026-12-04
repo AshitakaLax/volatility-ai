@@ -2,143 +2,141 @@
 name: multi-scale-approach-to-momentum-trend-forecasting
 title: Multi-scale approach to momentum/trend forecasting
 description: >-
-  Forecast direction or relative strength from past prices and turn the forecast into
-  exposure or rankings. The multi-scale version combines signals or estimates measured
-  over several horizons.
+  Concept page for ranked-list rows that combine trend signals over several horizons. Blending
+  horizons has direct evidence (slow and fast momentum blended by cycle beat either out of
+  sample; practitioner 13612W averages 1-, 3-, 6- and 12-month returns). Reach for it as a
+  smoother long-or-cash overlay: `catalog_exposure:multi_timeframe` (average or agree mode over
+  21/63/252 sessions) and `catalog_exposure:spectral_trend` run it, unmeasured. More horizons
+  mean more weights to overfit. Needs daily closes.
 kind: concept
 rank: 1188
 family: Momentum / trend forecasting
 roles: [signal, regime_filter, forecaster]
 inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [individual_stocks, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, futures, sector_etfs]
 project_fit: worth_testing
-implemented: partial
-strategy_ids: []
-code: []
-related: [RK1, RK2, RK3, V16, X1]
+implemented: "yes"
+strategy_ids: [catalog_exposure:multi_timeframe, catalog_exposure:spectral_trend, rk78_mtf_trend]
+code: [research.catalog.technical_ml:multi_timeframe_trend]
+related: [RK78, RK1, RK2, RK3, V16]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Multi-scale approach to momentum/trend forecasting
 
 **Concept page** · shared by **2** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #1,188) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Multi-scale (several horizons combined) |
-| Fit with this project | ⏳ worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Blending lookbacks (as Goulding et al. and Keller's 13612W momentum do) is the documented fix for single-lookback lag, and cheap to test. |
-| Implemented in volatility-ai | Time-series momentum weights are research code (`trend_following.tsmom_weights`, RK1); the SMA leverage switch (V16) and the intraday momentum gate (X1) are built. |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK1, RK2, RK3, V16, X1 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: combine trend
+signals or estimates measured over several horizons. Blending has direct evidence: slow and fast momentum
+blended by market cycle beat either alone out of sample (Goulding, Harvey & Mazzoleni 2023), and practitioner
+rotation rules average 1-, 3-, 6- and 12-month returns (Keller & Keuning's 13612W). It needs daily closes.
+It is built three ways, all unmeasured: `catalog_exposure:multi_timeframe` (signs over 21/63/252 sessions,
+`mode: average` for the share positive or `agree`), `rk78_mtf_trend` (the grid gate) and
+`catalog_exposure:spectral_trend` (low Fourier modes of the detrended window). Verdict: worth testing as the
+documented fix for single-lookback lag; the caveat is that blend weights can be overfitted, and direction
+regimes measured poorly on the TQQQ grid (L1).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Multi-Scale Scholarly
-Equities Momentum Predictor MK-18") combine a method word, "Scholarly",
-a task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: multi-horizon trend forecasting.
 
-## In one paragraph
+## The task and its methods
 
-Forecast direction or relative strength from past prices and turn the
-forecast into exposure or rankings. The multi-scale version combines
-signals or estimates measured over several horizons. Blending horizons
-has direct evidence: combining slow and fast momentum by market cycle
-beat either alone out of sample, and practitioner rotation rules average
-1-, 3-, 6- and 12-month returns.
+```text
+13612W momentum (Keller): 12 x r_1m + 4 x r_3m + 2 x r_6m + 1 x r_12m (weights the recent months most)
+average form: exposure = share of horizons (21, 63, 252 sessions) with a positive return
+spectral form: keep the lowest Fourier modes of the detrended window; long while the reconstruction rises
+```
 
-## The CSV's description
+## Input structures
 
-Proposed multi-scale approach to momentum/trend forecasting: Estimate
-directional or relative strength from historical prices, returns, or
-factor signals and translate the forecast into rankings or portfolio
-exposure; the forecast horizon and position rules are not specified.
-This is a concept-level interpretation of the title, not a complete
-trading specification: the exact model inputs/target, calibration,
-entry/exit or rebalance rules, and position sizing are not fully defined
-here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | each horizon (required) | sessions before D | present | — |
+
+## How it influences the outcome
+
+* **Channel:** exposure timing (`signal`, `regime_filter`); the average form grades exposure.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Graded long-or-cash book | `catalog_exposure`, `catalog_signal: multi_timeframe`, `catalog_params: "mode=average"` | allowed | built, unmeasured |
+| Grid gate | `rk78_mtf_trend` | allowed | built, unmeasured |
+| Spectral trend book | `catalog_exposure:spectral_trend` | allowed | built, unmeasured |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `futures`, `index_etfs`, `bond_etfs`, `commodity_etfs` | yes | published (Goulding et al. 2023; Hurst et al. 2017 blend) | futures out of scope |
+| `sector_etfs` | yes (rotation) | practitioner (Keller & Keuning) | in scope |
+| `leveraged_etfs` | mechanism; L1 caveat | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes in rebounds after
-  market declines and in high volatility. (Abstract.)
-* **Goulding, Harvey & Mazzoleni (2023), "Momentum turning points,"
-  *Journal of Financial Economics* 149(3), 378–406:** slow momentum
-  reacts late at turning points and fast momentum gives false alarms;
-  blending the two by market cycle beat either out of sample.
-  (Abstract.)
-* **Keller & Keuning, Protective Asset Allocation (2016, SSRN 2759734)
-  and Vigilant Asset Allocation (2017, SSRN 3002624):** ETF rotation
-  with crash protection; VAA's "13612W" momentum averages the 1-, 3-, 6-
-  and 12-month returns, weighting the recent ones most. Practitioner
-  research. (Summaries; the SSRN texts were not opened.)
+### For
 
-## Against, and failure modes
+* **Goulding, Harvey & Mazzoleni (2023)**, *JFE* 149(3): blending slow and fast momentum by cycle beat either
+  out of sample. (Abstract.)
+* **Keller & Keuning**, PAA (2016, SSRN 2759734) and VAA (2017, SSRN 3002624): ETF rotation with crash
+  protection; 13612W momentum. Practitioner research. (Summaries; SSRN texts not opened.)
+* **Hurst, Ooi & Pedersen (2017)**: blended 1/3/12-month TSMOM. (Abstract.)
 
-* Momentum crashes in rebounds after sell-offs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on; many members are stock predictors,
-  which need a universe the project does not hold.
-* More horizons mean more weights to choose, and the blend can be
-  overfitted.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* Blend weights can be overfitted.
+* **Daniel & Moskowitz (2016)**: momentum crashes. (Abstract.)
 
-For this book a trend forecast can act only as a long-or-cash overlay on
-TQQQ (RK1, V16) or as a rotation across ETFs (X3), since shorts are out.
-The project's regime work points the other way: its strongest result is
-a volatility regime (V17, N5), and direction signals used as regimes
-have cost more than they saved.
+### What this repository has measured
 
-## How to test it here
+Nothing on these forms.
 
-Replace the single lookback in the RK1 overlay with the 13612W average
-and compare whipsaw count, drawdown and Calmar against the single
-lookback.
+## Evaluation
+
+Not evaluated; data present. Pre-register `exposure` mode for `multi_timeframe` (average and agree) and
+13612W on the core spread, against RK1's single 252-session signal, reporting flip counts.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Overfit weights.**
+2. **Momentum crashes** in rebounds.
+
+## Related and equivalent algorithms
+
+* [Multi-Timeframe Trend Agreement](../multi-timeframe-trend-agreement.md) (RK78): the built rule.
+* [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1), [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3).
+
+## Open questions
+
+* Does a graded multi-horizon exposure flip less than RK1 for the same drawdown cut?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
-  reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
+* Goulding, C. L., Harvey, C. R., Mazzoleni, M. G. (2023). "Momentum turning points." *JFE* 149(3), 378–406.
   Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
-* Goulding, C. L., Harvey, C. R., Mazzoleni, M. G. (2023). "Momentum
-  turning points." *Journal of Financial Economics* 149(3), 378–406.
-  Abstract.
-* Keller, W. J., Keuning, J. W. (2016, 2017). "Protective Asset
-  Allocation" (SSRN 2759734); "Vigilant Asset Allocation" (SSRN
-  3002624). Summaries.
+* Keller, W. J., Keuning, J. W. (2016, 2017). PAA (SSRN 2759734), VAA (SSRN 3002624). Summaries.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). *JPM*. Abstract.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *JFE* 122(2), 221–247. Abstract.
 
 ## Members
 

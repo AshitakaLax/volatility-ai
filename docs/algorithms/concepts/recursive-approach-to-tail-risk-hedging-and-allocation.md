@@ -2,118 +2,128 @@
 name: recursive-approach-to-tail-risk-hedging-and-allocation
 title: Recursive approach to tail-risk hedging and allocation
 description: >-
-  Update a value-at-risk estimate recursively from its own past and recent returns, as
-  CAViaR does, and de-risk when it rises. Recursive quantile models are an established
-  way to forecast tail risk; as a trigger they compete with the volatility regime the
-  project already uses.
+  Concept page for ranked-list rows that update a value-at-risk estimate recursively from its
+  own past and recent returns (CAViaR) and de-risk when it rises. Recursive quantile models are
+  an established VaR forecaster; as a trigger they compete with the NATR volatility regime the
+  project already uses. Research code (`caviar`, `var_exposure`); candidate only as an
+  alternative exit trigger tested against NATR. Needs daily returns.
 kind: concept
 rank: 683
 family: Tail-risk hedging and allocation
-roles: [risk_overlay, allocator]
-inputs: [ohlcv_daily, stock_universe]
+roles: [risk_overlay, forecaster]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [index_etfs, individual_stocks, bond_etfs, commodity_etfs, stock_universe]
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, individual_stocks]
 project_fit: candidate
 implemented: research
 strategy_ids: []
-code: []
-related: [V17, N5, V11, X5, X8, RK23]
+code: [research.catalog.concepts:caviar, research.catalog.concepts:var_exposure]
+related: [RK130, RK195, V17, N5, V11]
 evidence: published
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Recursive approach to tail-risk hedging and allocation
 
 **Concept page** · shared by **139** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (3 of them in ranks 426–700; best-ranked member #683) ·
-researched 2026-10-29
+researched 2026-10-29 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Tail-risk hedging and allocation |
-| Method | Recursive quantile models (CAViaR) |
-| Fit with this project | ⏳ as an alternative exit trigger · test against N5 |
-| Implemented in volatility-ai | **Research code** in `research.catalog.concepts`: `caviar`, `var_exposure`; tested on synthetic data, not wired into the engine. Related code already here: The tail-risk response is the regime exit (V17, N5) and drawdown throttle (V11); no hedge allocation. |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | V17, N5, V11, X5, X8, RK23 |
+## At a glance
+
+The member rows carry no executable rule, so this page researches the task with the method: update a VaR
+estimate recursively from its own past and recent returns, as CAViaR does (Engle & Manganelli 2004), and
+de-risk when it rises. Recursive quantile models are an established way to forecast tail risk. It needs daily
+returns. `concepts.caviar` and `var_exposure` are research code, not wired into any strategy. Verdict:
+candidate only as an alternative exit trigger tested against the NATR regime; the caveats are the usual ones
+for de-risking triggers (whipsaw, and fast crashes outrunning a daily estimate).
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Recursive Scholarly
-Tail-Risk Hedge Allocator Ref-420") combine a method word, "Scholarly",
-a task and a serial number, and the rows' references are software
-libraries or papers the CSV's own review calls unrelated. There is no
-specific algorithm behind each name to research, so this page researches
-what the members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; this page researches what the
+members share: recursive tail-risk models.
 
-## In one paragraph
+## The task and its methods
 
-Update a value-at-risk estimate recursively from its own past and recent
-returns, as CAViaR does, and de-risk when it rises. Recursive quantile
-models are an established way to forecast tail risk; as a trigger they
-compete with the volatility regime the project already uses.
+```text
+CAViaR (symmetric absolute value): VaR_t = b0 + b1 VaR_(t-1) + b2 |r_(t-1)|, fitted by quantile regression
+exposure_t = min(1, var_budget / VaR_t)   (var_exposure)
+```
 
-## The CSV's description
+## Input structures
 
-Proposed recursive approach to tail-risk hedging and allocation:
-Estimate stress or extreme-loss risk and allocate defensive assets or
-hedges to reduce portfolio downside exposure. This is a concept-level
-interpretation of the title, not a complete trading specification: the
-exact model inputs/target, calibration, entry/exit or rebalance rules,
-and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily returns | `ohlcv_daily` | the recursion (required) | fitted on past data | present | — |
+
+## How it influences the outcome
+
+* **Channel:** book-level de-risking (`risk_overlay`) from a tail `forecaster`.
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| VaR-budget exposure | `concepts.var_exposure` | allowed | research code |
+| Regime-exit trigger | CAViaR beside NATR | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| liquid return series | VaR forecasting | published (Engle & Manganelli 2004) | in scope |
 
 ## Evidence
 
-* **Israelov (2019), "Pathetic Protection: The Elusive Benefits of
-  Protective Puts," *Journal of Alternative Investments*:**
-  put-protected portfolios had worse peak-to-trough drawdowns per unit
-  of expected return than portfolios that simply held less equity; puts
-  help only when drawdowns line up with expiries. (Summaries.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880, with low correlation to stocks and
-  bonds. (Abstract.)
-* **Engle & Manganelli (2004), "CAViaR: Conditional Autoregressive Value
-  at Risk by Regression Quantiles," *Journal of Business & Economic
-  Statistics* 22(4):** recursive quantile models of VaR. (Standard
-  reference; not re-checked here.)
+### For
 
-## Against, and failure modes
+* **Engle & Manganelli (2004)**, *JBES* 22(4): recursive quantile models of VaR. (Not re-checked.)
+* **Hurst et al. (2017)**: trend following in drawdowns. (Abstract.)
 
-* Hedges cost carry in calm markets; a de-risking trigger whipsaws.
-* Fast crashes outrun daily triggers (V17's one-day lookahead caveat).
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Israelov (2019)**: hedging with puts is worse than holding less equity. (Summaries.)
+* Whipsaw; fast crashes.
 
-This project's tail-risk answer is to step out rather than hedge: the
-regime exit (V17, causal N5) and the drawdown throttle (V11). Hedging
-assets were weighed and set aside: Treasuries as the hedge (X5, ❌) and a
-long-volatility sleeve (X8, excluded by the owner); options are outside
-the instrument rule. A tail-risk model would earn a place only as a
-better trigger for the existing exit.
+### What this repository has measured
+
+Nothing on CAViaR.
+
+## Evaluation
+
+Not evaluated; a screen would compare `var_exposure` with RK22's volatility target in `exposure` mode.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Lagging recursion** in a fast crash.
+
+## Related and equivalent algorithms
+
+* [EVT Tail-Risk](../extreme-value-theory-evt-dynamic-tail-risk-hedge.md) (RK130), [GARCH](../garch-volatility-forecasting-with-mean-reversion-channel.md)
+  (RK195).
+* V17, N5, V11.
+
+## Open questions
+
+* Does CAViaR lead NATR's turbulent flag?
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Israelov, R. (2019). "Pathetic Protection." *Journal of Alternative
-  Investments*.
-  <https://www.aqr.com/insights/research/white-papers/pathetic-protection-the-elusive-benefits-of-protective-puts>.
-  Summaries.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
-  <https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing>.
-  Abstract.
-* Engle, R. F., Manganelli, S. (2004). *Journal of Business & Economic
-  Statistics* 22(4). Not re-checked.
+* Engle, R. F., Manganelli, S. (2004). "CAViaR: Conditional Autoregressive Value at Risk by Regression
+  Quantiles." *Journal of Business & Economic Statistics* 22(4). Not re-checked.
+* Israelov, R. (2019). "Pathetic Protection." *Journal of Alternative Investments*. Summaries.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). *JPM*. Abstract.
 
 ## Members
 

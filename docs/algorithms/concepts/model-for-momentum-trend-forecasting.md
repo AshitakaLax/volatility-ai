@@ -2,124 +2,138 @@
 name: model-for-momentum-trend-forecasting
 title: Model for momentum/trend forecasting
 description: >-
-  Forecast direction or relative strength from past prices and turn the forecast into
-  exposure or rankings. The title names no method beyond "model", so this page judges
-  the task itself.
+  Concept page for ranked-list rows titled "model for momentum/trend forecasting", which name no
+  method; this page judges the task. Time-series momentum, a security's own past return
+  predicting its next, is one of the best-documented effects in finance; for this book it can
+  act only as a long-or-cash overlay or a rotation. The long-or-cash form runs as
+  `catalog_exposure:tsmom`; direction regimes measured poorly on the TQQQ grid. Needs daily
+  closes.
 kind: concept
 rank: 844
 family: Momentum / trend forecasting
 roles: [signal, regime_filter, forecaster]
-inputs: [ohlcv_daily, stock_universe]
+inputs: [ohlcv_daily]
 timeframe: daily
-asset_classes: [individual_stocks, stock_universe, index_etfs, bond_etfs, commodity_etfs]
-project_fit: worth_testing
+asset_classes: [index_etfs, leveraged_etfs, bond_etfs, commodity_etfs, futures, individual_stocks]
+project_fit: candidate
 implemented: partial
-strategy_ids: []
-code: []
-related: [RK1, RK2, RK3, V16, X1]
-evidence: published
+strategy_ids: [catalog_exposure:tsmom]
+code: [research.catalog.trend_following:tsmom_weights, research.strategies.trend_regimes:sma_risk_on]
+related: [RK1, RK2, RK3, RK17, V16, X1]
+evidence: strong
 influence_tier: unrated
 influence_score: null
 evaluated: null
-doc_status: migrated
-updated: "2026-12-02"
+doc_status: researched
+updated: "2026-12-03"
 ---
 # Model for momentum/trend forecasting
 
 **Concept page** · shared by **13** of the 14,225 rows of the
 [ranked algorithm list](../../algorithm_ledger.md#8c-the-ranked-algorithm-list-csv-import)
 (best-ranked member #844) ·
-researched 2026-10-30
+researched 2026-10-30 · revised 2026-12-03
 
-| | |
-|---|---|
-| Task | Momentum / trend forecasting |
-| Method | Unspecified model |
-| Fit with this project | ⏳ worth testing · a concrete test is below |
-| Useful for volatility-ai | **Worth testing.** Time-series momentum as a long-or-cash overlay on TQQQ (RK1) is the documented form; test it as a regime input against the NATR exit. |
-| Implemented in volatility-ai | Time-series momentum weights are research code (`trend_following.tsmom_weights`, RK1); the SMA leverage switch (V16) and the intraday momentum gate (X1) are built. |
-| Evidence | Evidence found (for the task; see the page for the method) |
-| Related ledger entries | RK1, RK2, RK3, V16, X1 |
+## At a glance
+
+The title names no method beyond "model", so this page judges the task itself: forecast direction or
+relative strength from past prices and turn the forecast into exposure or rankings. Time-series momentum, a
+security's own past return predicting its next, is one of the best-documented effects in finance and has paid
+in most large equity drawdowns (MOP 2012; Hurst et al. 2017). It needs daily closes. In this repository the
+task is covered by RK1 and its relatives: the long-or-cash TSMOM book `catalog_exposure:tsmom`, the SMA200
+regime (V16, `--regime sma`) and the intraday momentum gate (X1). Verdict: candidate, best as a re-entry
+permission (RK1's conclusion); the caveat is L1: direction regimes on the TQQQ grid measured CAGR/max DD
+0.06–0.63 against NATR's 1.30–1.40.
 
 ## What this page covers
 
-The CSV rates every member *Low confidence — reconstructed from the
-algorithm title; executable rules and source support are not
-established.* The member names (for example "Dynamic Scholarly Equities
-Momentum Predictor MK-3") combine a method word, "Scholarly", a task and
-a serial number, and the rows' references are software libraries or
-papers the CSV's own review calls unrelated. There is no specific
-algorithm behind each name to research, so this page researches what the
-members share: the task, done with the method.
+The CSV rates every member *low confidence, reconstructed from the title*; with no method named, this page
+researches the task.
 
-## In one paragraph
+## The task and its methods
 
-Forecast direction or relative strength from past prices and turn the
-forecast into exposure or rankings. The title names no method beyond
-"model", so this page judges the task itself. Time-series momentum, a
-security's own past return predicting its next, is one of the
-best-documented effects in finance and has paid in most large equity
-drawdowns.
+See [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1) for the rule, its variants and the
+repository's measurements; the concept pages for each method (Kalman/l1, adaptive, Bayesian, robust,
+fractional, multi-scale) cover the method-specific forms.
 
-## The CSV's description
+## Input structures
 
-Proposed model for momentum/trend forecasting: Estimate directional or
-relative strength from historical prices, returns, or factor signals and
-translate the forecast into rankings or portfolio exposure; the forecast
-horizon and position rules are not specified. This is a concept-level
-interpretation of the title, not a complete trading specification: the
-exact model inputs/target, calibration, entry/exit or rebalance rules,
-and position sizing are not fully defined here.
+| Input | Key | Needed for | Point-in-time rule | In this repository | How to obtain |
+|---|---|---|---|---|---|
+| Daily closes | `ohlcv_daily` | the forecast (required) | sessions before D | present | — |
+| Stock universe | `stock_universe` | stock-predictor members | members as of each date | missing | ask the user |
+
+## How it influences the outcome
+
+* **Channel:** exposure timing (`signal`, `regime_filter`).
+
+## Ways to use it
+
+| Use | How, here | Owner's rules | Status |
+|---|---|---|---|
+| Long-or-cash TSMOM book | `catalog_exposure:tsmom` | allowed | built, unmeasured |
+| SMA200 regime | `--regime sma` | allowed | built; measured with lookahead (V16) |
+| Re-entry permission | as Ultimate's bear filter | allowed | not built |
+
+## Asset compatibility
+
+| Asset class | Works? | Basis | Notes |
+|---|---|---|---|
+| `futures`, `index_etfs`, `bond_etfs`, `commodity_etfs` | yes | published (MOP 2012) | futures out of scope |
+| `leveraged_etfs` | poorly as a grid regime | measured (L1) | in scope |
+| `individual_stocks` | weak | mechanism | in scope |
 
 ## Evidence
 
-* **Moskowitz, Ooi & Pedersen (2012), "Time series momentum," *Journal
-  of Financial Economics* 104(2):** a security's own past 12-month
-  return predicts its next month across 58 futures and forwards (see
-  RK1). (Standard reference.)
-* **Hurst, Ooi & Pedersen (2017), "A Century of Evidence on
-  Trend-Following Investing," *Journal of Portfolio Management*:**
-  time-series momentum was positive in 8 of the 10 largest drawdowns of
-  a 60/40 portfolio since 1880. (Abstract.)
-* **Daniel & Moskowitz (2016), "Momentum crashes," *Journal of Financial
-  Economics* 122(2), 221–247:** momentum crashes in rebounds after
-  market declines and in high volatility. (Abstract.)
+### For
 
-## Against, and failure modes
+* **Moskowitz, Ooi & Pedersen (2012)**: 58 futures and forwards. (Standard reference.)
+* **Hurst, Ooi & Pedersen (2017)**: positive in 8 of the 10 largest 60/40 drawdowns. (Abstract.)
 
-* Momentum crashes in rebounds after sell-offs, exactly when a long-only
-  grid is buying (Daniel & Moskowitz).
-* A trend forecast on one leveraged ETF is a timing rule with few
-  independent episodes to test on; many members are stock predictors,
-  which need a universe the project does not hold.
+### Against, and what it means here
 
-## Fit with volatility-ai
+* **Daniel & Moskowitz (2016)**: momentum crashes in rebounds. (Abstract.)
+* Few independent episodes on one fund.
 
-For this book a trend forecast can act only as a long-or-cash overlay on
-TQQQ (RK1, V16) or as a rotation across ETFs (X3), since shorts are out.
-The project's regime work points the other way: its strongest result is
-a volatility regime (V17, N5), and direction signals used as regimes
-have cost more than they saved.
+### What this repository has measured
 
-## How to test it here
+See RK1: direction regimes on the TQQQ grid (L1); TSMOM filters on RSP/QQQ Calmar 0.23–0.47 (ultimate-rsp.md
+A1).
 
-Gate the grid's buys (or trigger the regime exit) on QQQ's 12-month
-return or its 200-day average, causally, and compare with N5 on the same
-windows.
+## Evaluation
+
+See RK1's pre-registered screen.
+
+## Influence ranking
+
+Unrated.
+
+## Failure modes
+
+1. **Late exit, late re-entry.**
+2. **Liquidation cost** at each flip on the grid.
+
+## Related and equivalent algorithms
+
+* [Time-Series Momentum](../time-series-momentum-tsmom.md) (RK1), [Vol-Scaled Trend](../volatility-scaled-trend-following.md)
+  (RK2), [Dual Momentum](../dual-momentum-absolute-relative.md) (RK3), [10-Month MA](../10-month-moving-average-risk-filter.md)
+  (RK17).
+* V16, X1.
+
+## Open questions
+
+* See RK1.
 
 ## References
 
-Full texts could not be opened from the research environment; each item
-says what was checked.
+Full texts could not be opened from the research environment; each item says what was checked. Not
+re-searched in the 2026-12-03 revision.
 
-* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series
-  momentum." *Journal of Financial Economics* 104(2). Standard
+* Moskowitz, T. J., Ooi, Y. H., Pedersen, L. H. (2012). "Time series momentum." *JFE* 104(2). Standard
   reference.
-* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence
-  on Trend-Following Investing." *Journal of Portfolio Management*.
+* Hurst, B., Ooi, Y. H., Pedersen, L. H. (2017). "A Century of Evidence on Trend-Following Investing." *JPM*.
   Abstract.
-* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *Journal of
-  Financial Economics* 122(2), 221–247. Abstract.
+* Daniel, K., Moskowitz, T. J. (2016). "Momentum crashes." *JFE* 122(2), 221–247. Abstract.
 
 ## Members
 
