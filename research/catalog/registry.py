@@ -3629,6 +3629,49 @@ ENTRIES: tuple[Entry, ...] = (
         "⛔",
         f"{_RC}.execution:AttentiveExecutionPolicy",
     ),
+    # ---- section 8D: discovery batches (algo-discovery)
+    _e(
+        "D1",
+        "Volatility-gap option portfolios (Goyal & Saretto)",
+        "⛔",
+        note="No code: found by algo-discovery; verdict in the ledger (⛔).",
+    ),
+    _e(
+        "D2",
+        "Realized semivariance and signed-jump regime",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-04-asymmetric-volatility-review/realized-semivariance-and-signed-jump-regime.md.",
+    ),
+    _e(
+        "D3",
+        "0DTE upside variance risk premium as a market-state input",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D4",
+        "Absorption ratio regime",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-04-volatility-exits-review/absorption-ratio-regime.md.",
+    ),
+    _e(
+        "D5",
+        "High-frequency tail risk premium",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-04-tail-risk-review/high-frequency-tail-risk-premium.md.",
+    ),
+    _e(
+        "D6",
+        "Left jump tail variation (tail risk premia)",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D7",
+        "Excess bond premium",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
 )
 
 REGISTRY: dict[str, Entry] = {e.ledger_id: e for e in ENTRIES}
