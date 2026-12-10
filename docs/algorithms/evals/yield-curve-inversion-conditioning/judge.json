@@ -1,0 +1,22 @@
+{
+  "slug": "yield-curve-inversion-conditioning",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "few independent decisions: 2.4-3.2 changes per year, but they are flickers around zero inside a few long inversion episodes. On SPY's 1993+ window the flag touches only six QQQ correction windows (2000-02, 2019, 2020, 2022, 2024, 2025), so each null percentile rests on a handful of long cash blocks",
+    "the 10y-2y variant changes 0.6 times per year on TQQQ (10 changes in 16.8 years)"
+  ],
+  "effect_summary": "Median null percentile 36.5 (skill -27), breadth 12.5% (AAPL 81), harm breadth 12.5% (TQQQ 6.5). The halves disagree: TQQQ 86 then 5, QQQ 77 then 4.5, AAPL 94.5 then 10.5. The 10y-2y variant sits at the null (-2). Uplift -0.008 Calmar. This is the first run with inversions visible: the loader used to drop every negative spread, and now keeps them.",
+  "objective_summary": "TQQQ: CAGR 26.3% vs 39.3% (-13.1pp), max drawdown -85.5% vs -81.7%, Calmar 0.31 vs 0.48 (null 0.38). It improved the 2019, 2020, 2024 and 2025 correction windows (5 of 15, mean excess +6.9%) but sat in cash through most of the 2022-24 inversion's advance. RSP: CAGR 8.9% vs 11.2%, drawdown -60.1% vs -59.9%. CAGR is below buy-and-hold on all eight assets; median dMaxDD 0; 32 of 141 corrections improved.",
+  "asset_compatibility_notes": "No equity edge. The only assets above the null are AAPL (81, window from 1982, first half only) and TLT (67). TQQQ is where it does the most damage.",
+  "reasons": [
+    "kept at harmful: skill -27 is just past the line and the evidence is a few long episodes, but TQQQ (6.5th percentile, -13pp CAGR) and a CAGR below buy-and-hold on every asset support the label, and the thin episode count is a validity concern that bars an upward move"
+  ],
+  "recommendations": [
+    "leave the candidate reference_only; do not condition the grid on an inverted curve",
+    "if it is revisited, count inversion episodes rather than changes and score on the longest histories (SPY from 1993, AAPL from 1982)"
+  ]
+}

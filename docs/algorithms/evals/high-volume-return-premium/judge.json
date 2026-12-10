@@ -1,0 +1,22 @@
+{
+ "slug": "high-volume-return-premium",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "the primary is a re-entry condition read as long-or-cash at 0.28-0.33 exposure (about 11 changes/yr); the screen judges its information, not a re-entry lever inside a regime",
+  "README.md's data table omits the `qqq` close extra; run.json fingerprints it"
+ ],
+ "effect_summary": "Primary (long only within 10 sessions of an up-close QQQ volume shock): skill -40.5 (median percentile 30), harm breadth 37.5% (TLT 1, IWM 16, AAPL 18), consistency 37.5%; equities 16-66. The 5-day cumulative variant is worse (-80.5: TQQQ 6, QQQ 2, AAPL 1). The 1.25-lot variant after a high-volume down day scores +44 (QQQ 100, AAPL 98, SPY 94), but mostly in the first half (second half SPY 3, TQQQ 17, IWM 20).",
+ "objective_summary": "Median vs buy-and-hold: CAGR -7.9pp, MaxDD +13.1pp; 105 of 135 corrections improved (+8.0%), which is the 0.3 exposure. TQQQ: CAGR 9.8% vs 36.9%, MaxDD -83.2% vs -81.7%, 39th percentile. RSP: 20th, CAGR 1.0% vs 10.8%.",
+ "asset_compatibility_notes": "No asset benefits from the up-shock reading.",
+ "reasons": [
+  "no move: past the harmful line on the primary and worse on the nearby 5-day variant; the down-day lot variant is an opposite reading whose score comes mostly from the first half"
+ ],
+ "recommendations": [
+  "do not restrict re-entry to the windows after an up-day volume shock",
+  "the 1.25-lot-after-a-high-volume-down-day reading is the only positive one; it needs its own pre-registration, and its second-half percentiles (3-70) do not yet support it"
+ ]
+}

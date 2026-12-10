@@ -1,0 +1,24 @@
+{
+  "slug": "news-conditioned-selloff-triage",
+  "tier": "negligible",
+  "suggested_tier": "negligible",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "the news-day input covers only the later part of every window: form p fires exactly 36 times (72 changes) on every asset, whether its window starts in 1999 or 2010, and touches no correction window before 2015-12. news_selloffs fills missing news days with 0, so for 5-17 years per asset the primary is pinned to buy-and-hold while the null spreads its cash days over the whole window, and form a counts every pre-coverage selloff as 'quiet'",
+    "the same gap inflates consistency (69%): in the first half of seven of eight assets the strategy is buy-and-hold",
+    "the primary is a one-session flag, and next_close holds it for the session after the one the engine form acts on",
+    "only 36 primary events, all in roughly 2016 onward; check whether the news calendar also ends before 2026-12, since a missing tail would read as 'no news' the same way"
+  ],
+  "effect_summary": "Median null percentile 41 (skill -18), breadth 12.5% (TLT 93.5), harm breadth 12.5% (QQQ 17). The second halves, where the news input exists, have a median near 47: no timing information. Every pre-registered form is negative. The quiet-selloff lot boost scores -14.5. Holding cash for 5 sessions after a news-day selloff scores -78, with 6 of 8 assets at or below the 20th percentile and TQQQ down 7.1pp of CAGR: those selloffs were followed by recoveries the rule sits out. Uplift -0.002 Calmar.",
+  "objective_summary": "TQQQ: CAGR 36.2% vs 38.4%, max drawdown -80.2% vs -81.7%, Calmar 0.45 vs 0.47 (null 0.47), 4 of 15 corrections improved (mean excess -0.9%). RSP: CAGR 10.6% vs 10.8%, drawdown unchanged at -59.9%. Median dCAGR -0.3pp, dMaxDD 0, corrections median mean excess -0.31% (35 of 135 improved).",
+  "asset_compatibility_notes": "No asset class shows information. TLT's 93.5 on the primary is not repeated by the variants (80.5 and 40.5). The 5-session form is harmful across equities and gold.",
+  "reasons": [
+    "kept at negligible: the coverage gap and the execution lag weaken the numbers but do not flatter the primary (its covered halves sit near the null), so they give no reason to move it; the harmful 5-session variant is recorded as a robustness warning rather than a move, because the primary decides the tier"
+  ],
+  "recommendations": [
+    "make the adapter return NaN outside the news calendar's coverage (or score only the covered years) and re-run on bars with opens (next_open); this run cannot be the final word",
+    "do not use a news-day selloff as a cash or pause trigger: the 5-session form shows the rebound it would miss"
+  ]
+}

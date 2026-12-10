@@ -1,0 +1,102 @@
+{
+ "params": {
+  "form": "p"
+ },
+ "n_core": 8,
+ "core_assets": [
+  "AAPL",
+  "GLD",
+  "IWM",
+  "QQQ",
+  "RSP",
+  "SPY",
+  "TLT",
+  "TQQQ"
+ ],
+ "timing": "present",
+ "skill_score": 59.0,
+ "median_null_pct_calmar": 79.5,
+ "breadth": 0.5,
+ "harm_breadth": 0.0,
+ "consistency": 0.938,
+ "uplift_vs_null": 0.04715972039029194,
+ "vs_buy_and_hold": {
+  "d_calmar": -0.011436817712125708,
+  "d_cagr": -0.010674729856410492,
+  "d_max_drawdown": 0.0020384978370120987
+ },
+ "corrections": {
+  "median_mean_excess": 0.021154184475749717,
+  "improved": 103,
+  "windows": 126
+ },
+ "deflated_sharpe": 0.9927277796264458,
+ "robust_min_skill": 40.0,
+ "param_sets": [
+  {
+   "params": {
+    "form": "p"
+   },
+   "skill_score": 59.0,
+   "breadth": 0.5,
+   "causality_ok": true
+  },
+  {
+   "params": {
+    "form": "a"
+   },
+   "skill_score": 89.5,
+   "breadth": 0.875,
+   "causality_ok": true
+  },
+  {
+   "params": {
+    "form": "b"
+   },
+   "skill_score": 40.0,
+   "breadth": 0.375,
+   "causality_ok": true
+  }
+ ],
+ "causality_ok": true,
+ "mode": "exposure",
+ "probes": {},
+ "suggested_tier": "strong",
+ "reasons": [
+  "skill +59 (median null percentile 80)",
+  "breadth 50%, harm breadth 0%",
+  "consistency across halves 94%",
+  "robust min skill across parameter sets +40",
+  "corrections: median excess vs buy-and-hold +2.12%"
+ ],
+ "thresholds": {
+  "breadth_pct": 80.0,
+  "harm_pct": 20.0,
+  "min_years": 5.0,
+  "min_core_assets": 3,
+  "decisive": {
+   "skill": 70,
+   "breadth": 0.7,
+   "consistency": 0.7,
+   "robust": 40
+  },
+  "strong": {
+   "skill": 50,
+   "breadth": 0.5,
+   "consistency": 0.6,
+   "robust": 20
+  },
+  "moderate": {
+   "skill": 25,
+   "breadth": 0.3
+  },
+  "marginal": {
+   "skill": 10,
+   "breadth": 0.2
+  },
+  "harmful": {
+   "skill": -25,
+   "harm_breadth": 0.5
+  }
+ }
+}

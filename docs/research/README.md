@@ -154,6 +154,10 @@ Each line is a measured result; follow the link for its evidence and caveats.
   session, and none reached +0.1% a session after 2022. ([Daily Ultimate](daily-ultimate.md))
 - **Idle cash is most of a regime book on volatile days.** A yield on it was the only slow-day
   lever that paid. ([Daily Harvest](daily-harvest.md))
+- **NATR on the fund's own daily range is the regime's measure to beat.** HARQ, bipower and total
+  5-minute variance cost the TQQQ Daily Ultimate book 17-30 points of CAGR (they miss the overnight
+  gap and flip more), and NATR from QQQ's bars instead of TQQQ's cost 14.6 points with 12 more
+  points of drawdown, so L15 does not carry to this book. ([Market-state signals](market-state-signals.md))
 
 **What has not helped, so far**
 
@@ -164,6 +168,11 @@ Each line is a measured result; follow the link for its evidence and caveats.
 - **Outside data helps only as a broad buying pause:** about two points of the reserve's drawdown,
   from one episode, and nothing on Daily Ultimate. As a veto or an override of the regime it costs
   return. ([Risk governor](risk-governor.md))
+- **Re-entry filters cost the grid its rebounds.** Of 24 outside signals tested alone, each of
+  the nine re-entry conditions that moved the TQQQ book by more than a point cost it 3.8-33 points of
+  CAGR; what helped was a pause on calm-grid
+  buying, in 2022 alone (an EPU pause: Calmar 1.61 to 1.90, beating 19 of 20 shifted nulls, with
+  about three such ranks expected by chance among 21). ([Market-state signals](market-state-signals.md))
 - **A nightly report cannot drive a lever yet.** No proxy-driven lever passes its gate, and a report
   would have to beat the proxy by a wide margin first. Design so that a wrong report cannot hurt:
   Forecast Harvest moves by under 0.002% a session at any accuracy short of perfect.
@@ -182,6 +191,10 @@ Each line is a measured result; follow the link for its evidence and caveats.
 - **The best of many runs is flattered.** Ultimate's Sharpe gain has a deflated Sharpe of 0.63–0.70
   over 556 trials and a PBO of 0.76; its robust gains are the drawdown and the downturns.
   ([Ultimate](ultimate-algorithm.md#recommended-configuration-deployable-one-strategy-on-tqqq))
+- **A calm-grid lever acts only on calm sessions.** Most stress flags fall on turbulent ones (a
+  flight-to-safety pause: 32 of 265 paused sessions calm; a stock-bond rule: none of 80), so they
+  barely touch the book. Count the calm sessions before reading a lever's result.
+  ([Market-state signals](market-state-signals.md))
 - **Screens are not results.** Before causal booking, 125 of 183 champion buys on a synthetic test
   were booked above their bar's high. ([Ledger §1](../algorithm_ledger.md#1-how-to-read-this-ledger))
 
@@ -221,3 +234,6 @@ October; check each against the studies since before starting on one.
 | [Risk overlay](risk-overlay.md) ([tables](risk-overlay-results.md)) | Nov 20–23 | How much should the nightly risk report change a session's buying? | No proxy-driven lever passes its gate; reports stay advisory | Measured |
 | [Forecast Harvest](forecast-harvest.md) | Nov 23 | A whole-share TQQQ book that takes mostly daily profits, its reward set by the report | 0.144% a session at 24.5% max drawdown, banking on 54% of invested sessions | Built: `config/forecast_harvest_tqqq.yaml` |
 | [Daily Harvest](daily-harvest.md) | Nov 30 – Dec 1 | Four books held to 40, 50, 60 and 70% drawdowns, read from the morning forecast | Forecast Harvest under a drawdown floor; the 60% book makes 0.142% a session | Built: `config/daily_harvest_{40,50,60,70}_dd_forecast_tqqq.yaml` |
+| [Market-state signals](market-state-signals.md) | Dec 5 | Do the 24 outside signals of a round-2 candidate list that run on data here improve Daily Ultimate on TQQQ or RSP? | None changes a configuration; two are worth a study: an EPU buy pause (TQQQ Calmar 1.61 to 1.90, null rank 0.95, from 2022) and a bond variance-premium signal (the only decisive screen; its wider-step lever barely acted). Intraday replacements for NATR and most re-entry filters cost heavily | Measured |
+| [Governor votes](governor-votes.md) | Dec 5 | Do EPU (D39) and the bond variance premium (D45) improve the risk governor's buy pause? | Not past the bar: the rule's picks failed from 2022 on; "governor or EPU" and a wide 4-of-11 vote led on the plain book and in most stress paths, chosen after the fact; nothing moves RSP | Measured |
+| [STQQQ pick replays](stqqq-pick-replays.md) | Dec 10 | How do the 904 TQQQ engine picks do on a simulated TQQQ back to 1999 (STQQQ)? | Median max drawdown 30% against 1.7% on TQQQ; 179 picks pass 90%; only regime-exit books (Ultimate, Daily Harvest DD) avoid wipe-outs; TQQQ and STQQQ CAGR ranks correlate about 0.25 | Measured |

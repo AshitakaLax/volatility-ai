@@ -1,0 +1,23 @@
+{
+ "slug": "variance-risk-premium-timing",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "primary activity is 2.3 changes/yr over about 9.8 years, roughly 11 cash spells, near the 2-per-year floor; at 0.99 exposure the null band is very narrow, so its percentiles rest on few decisions",
+  "causality audit at 6 cuts per asset",
+  "window 2017-2026 (SPY realized variance from minute bars from 2016)"
+ ],
+ "effect_summary": "Primary (long only while VRP = VIX^2/12 - HAR E[RV] > 0; exposure 0.99): skill -93.5, harm breadth 87.5%; first halves 55-65, second halves 0-8, so the harm sits in 2022-2026. Both variants, at 23-26 changes/yr, are also harmful: long only while VRP is above its median -71 (TQQQ 6, AAPL 5), and 1.25 lots while VRP is high -62 (TQQQ 7, AAPL 0). The sign holds across readings and activity levels.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -1.4pp, MaxDD unchanged; 0 of 104 corrections improved (the rule is never out during one). TQQQ: CAGR 26.2% vs 32.9%, MaxDD -81.1% vs -81.7%, 0th percentile; the 1.25-lot variant deepens TQQQ's drawdown to -85.4%. RSP: 2nd percentile.",
+ "asset_compatibility_notes": "No asset benefits; TLT and GLD at 12-29 on the primary.",
+ "reasons": [
+  "no move: the primary's low activity weakens its own percentile, but the two variants, with ten times the activity, are harmful too, so the verdict does not rest on the primary's few spells"
+ ],
+ "recommendations": [
+  "do not gate re-entry or size lots on this VRP construction for TQQQ or RSP",
+  "re-run with the default 120 audit cuts"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "closing-auction-deviation-reversion",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "too few decisions to judge: the primary fires 9 times in 10.9 years (18 changes, 1.7 per year), form b twice (0.4 per year) and form a 14 times; percentiles from 0.0 to 100.0 on form b are set by a couple of sessions",
+    "every form is a one-session flag, and next_close holds it for the session after the one the engine form trades (the 'next session' sale or lot), so the screen measures a different session from the one the rule names",
+    "exposure rounds to 1.00 on every asset: the strategy is buy-and-hold except on 9 sessions",
+    "one QQQ flag series drives all eight assets"
+  ],
+  "effect_summary": "Median null percentile 31.75 (skill -36.5), breadth 12.5% (TLT 97.5), harm breadth 25% (RSP 2.5, SPY 1.5). The halves contradict each other on most assets (RSP 2.5 then 96, SPY 1.0 then 94, QQQ 0.5 then 64.5). Variants: -58.5 (form a, 14 events) and -89.5 (form b, 2 events). Uplift -0.005 Calmar: the effect size is nil, and the percentiles show only what a handful of sessions happened to return.",
+  "objective_summary": "TQQQ: CAGR 34.0% vs 34.7%, max drawdown -81.0% vs -81.7%, Calmar 0.42 vs 0.42 (null 0.42), 4 of 13 corrections improved. RSP: CAGR 11.9% vs 12.1%, drawdown -41.0% vs -39.0%. Median dCAGR -0.3pp, dMaxDD +0.1pp, 26 of 104 corrections improved. No material effect on either fund.",
+  "asset_compatibility_notes": "No asset class shows information. The one high percentile (TLT 97.5) comes from the same nine sessions and the variants do not repeat it. Nothing to add to the compatibility table.",
+  "reasons": [
+    "kept at harmful: the label rests on nine one-session events measured a session late, so it is not evidence of reliable harm, but the tier cannot move up past those validity concerns and nothing in the artifacts shows information"
+  ],
+  "recommendations": [
+    "read this screen as uninformative, not as a finding of harm; record the candidate reference_only",
+    "if it is pursued, re-run on bars with opens (next_open) so the flag acts on the session it names; at about one event a year, no ten-year screen can rank it"
+  ]
+}

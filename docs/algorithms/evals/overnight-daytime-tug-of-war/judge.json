@@ -1,0 +1,23 @@
+{
+ "slug": "overnight-daytime-tug-of-war",
+ "tier": "moderate",
+ "suggested_tier": "moderate",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "window 2017-2026 only (QQQ open and close derived from warehouse minute bars from 2016): about 9.8 years per asset, covering 2020 and 2022 but not 2008",
+  "the primary is a 1.0/1.25 lot multiplier (mean exposure 1.05); the circular-shift null carries the same exposure, so skill is not credited for leverage, but strategy-null differences are small (uplift +0.012 Calmar; TQQQ null p10-p90 0.36-0.46)"
+ ],
+ "effect_summary": "Primary (exposure 1.25 while QQQ's 21-session ABNR > its trailing 75th percentile): skill +46.5 (median percentile 73), breadth 50% (TLT 94, GLD 92, TQQQ 82, QQQ 80), harm breadth 0, consistency 75%, robust min +46.5 (variant a +50, variant b +49.5). TQQQ and QQQ beat the null in both halves (60/84, 64/83). Half the breadth is TLT and GLD; on the six equity assets alone the median percentile is 64 (about +28) with RSP at 41, which still clears the moderate gate. Variant b, a long-or-cash reading (exposure 0.41), beats the null in both halves on every equity asset (SPY 93, RSP 90, AAPL 82, TQQQ 64).",
+ "objective_summary": "Median vs buy-and-hold: CAGR +0.7pp, MaxDD -0.1pp; the gain is the extra 5% of average exposure, not a drawdown cut. Corrections are worse: 16 of 104 improved, median -0.3%; a form that never goes below 1.0 cannot help in one. TQQQ: CAGR 36.0% vs 34.3%, MaxDD -81.7% both, 1 of 13 corrections improved. RSP: 41st percentile, CAGR 11.4% vs 11.6%.",
+ "asset_compatibility_notes": "Equity indices and AAPL at or above the null except RSP (41); TLT and GLD score high on the same exposure series, so the timing is not equity-specific and may partly be common-period.",
+ "reasons": [
+  "no move: robust across all three pre-registered forms (+46.5 to +50), 75% consistency, no harm breadth, and equities alone still clear the moderate gate; the non-equity breadth, the short window and the lot form's worse corrections are recorded, but none is a validity failure"
+ ],
+ "recommendations": [
+  "in the engine, judge the 1.25 lot form on return per unit of drawdown at matched exposure: its CAGR gain over buy-and-hold is leverage",
+  "variant b (re-enter only while ABNR(21) is above its median) is the reading that can help in corrections; study it on TQQQ and RSP",
+  "re-run when QQQ open/close before 2016 is available, to add 2008"
+ ]
+}

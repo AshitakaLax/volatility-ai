@@ -111,7 +111,8 @@ def _refresh(root, alpaca, fund=FUND, **kwargs):
 def test_every_fund_the_ui_knows_is_kept_current():
     from tools.export_ui_data import KNOWN_DATA
 
-    assert set(R.FUNDS) | set(R.DERIVED) == set(KNOWN_DATA)
+    assert set(R.FUNDS) | set(R.DERIVED) | set(R.STATIC) == set(KNOWN_DATA)
+    assert not set(R.STATIC) & (set(R.FUNDS) | set(R.DERIVED))
 
 
 def test_the_new_index_funds_are_kept_with_extended_hours():

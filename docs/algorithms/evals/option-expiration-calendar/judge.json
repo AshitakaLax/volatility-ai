@@ -1,0 +1,23 @@
+{
+ "slug": "option-expiration-calendar",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "low",
+ "self_judged": false,
+ "validity_concerns": [
+  "adapter timing: windows begin on each asset's third bar (TQQQ 2010-02-16 from 2010-02-11), so under next_close an exposure decided at D's close covers D+1's close to D+2's close. The adapter raises `opex` on the expiration day, so form p is in cash on the second session after expiration, not 'the session after' as README.md says; form a (`opex_next`) is in cash on the session after expiration, not 'on the expiration day'; form b likewise lands a session late. The calendar is known ex ante, so the adapter could have aligned the cash day exactly",
+  "causality audit at 12 cuts per asset (adequate for a calendar rule)",
+  "one-session cash spells, about 12 a year on 0.95 exposure: the null band is narrow"
+ ],
+ "effect_summary": "As measured, cash on the second session after monthly expiration has skill -48.5 (median percentile 26), harm breadth 37.5% (TLT 6, RSP 12, IWM 15), consistency 19%; only QQQ (76) is above the null. The run whose cash day actually falls on the session after expiration (form a's) scores -9.5; the quarterly-only form -12.5.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -2.6pp, MaxDD 2.5pp deeper; 60 of 141 corrections improved. TQQQ: CAGR 32.9% vs 39.3%, MaxDD -83.6% vs -81.7%, 29th percentile. RSP: 12th, MaxDD -62.6% vs -59.9%.",
+ "asset_compatibility_notes": "No asset class benefits; no evidence of an expiration effect on equities, bonds or gold.",
+ "reasons": [
+  "no move: the measured primary is harmful, and the adapter-timing concern, which means the measured rule is not the stated one, is a validity concern that cannot carry an upward move; the measurement nearest the stated rule (form a's cash day, the session after expiration) is negligible (-9.5), not positive"
+ ],
+ "recommendations": [
+  "re-run with the flags shifted one session so each cash interval is the named session (the ex-ante calendar allows it) before quoting a tier for the expiration-day or session-after effects",
+  "nothing here supports widening the buy step after expiration"
+ ]
+}

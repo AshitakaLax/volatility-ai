@@ -1,0 +1,23 @@
+{
+  "slug": "two-factor-range-volatility-regime",
+  "tier": "negligible",
+  "suggested_tier": "marginal",
+  "moved": -1,
+  "confidence": "medium",
+  "self_judged": false,
+  "validity_concerns": [
+    "the causality audit used 3 truncation points per asset and set, not 120 (pre-registered, because the model refits at every cut). It passed, and a read of two_factor_range_volatility finds it causal by construction: parameters are fitted on sessions before each refit, states are filtered rather than smoothed, and the refit grid is anchored at the first real observation. The audit itself is still thin",
+    "the derived QQQ high/low start 2016-01-04, so every asset is scored on 2017-05-25..2026-12-03 only (9.5 years). The fix that counts training sessions from the first real observation is in effect: all eight assets share that window and 22.0 changes per year",
+    "cash earns no yield while the primary is in cash 47% of the time; that penalises the comparison with buy-and-hold, not with the null"
+  ],
+  "effect_summary": "Median null percentile 63 (skill +26), breadth 12.5% (AAPL 90.5), harm breadth 12.5% (GLD 11), uplift +0.051 Calmar. Consistency is 44% and the halves point opposite ways. In the first half the equity funds beat nearly every null placement (TQQQ 100, QQQ 100, SPY 98.5, IWM 98.5, AAPL 99, RSP 91; median 98.5); in the second they trail it (28.5, 21.5, 8.5, 16, 49, 2.5; median 18.75). The full-window skill is the 2017-22 episode. The 252-session fit (+51.5) has the same split, and the transient-spike lot form sits near the null (+7.5).",
+  "objective_summary": "TQQQ: CAGR 24.1% vs 31.2%, max drawdown -72.3% vs -81.7%, Calmar 0.33 vs 0.38 (null 0.21), all 13 corrections improved (mean excess +29.8%). RSP: CAGR 4.4% vs 11.6%, drawdown -26.4% vs -39.0%, Calmar 0.17 vs 0.30. Median dCAGR -7.1pp, dMaxDD +8.2pp, 87 of 104 corrections improved (median +9.3%). The correction record is mostly what being out half the time, in the high-volatility half, does by itself.",
+  "asset_compatibility_notes": "Equities only, and only in 2017-22. GLD sits at the 11th percentile and TLT at the null (53.5).",
+  "reasons": [
+    "moved down one step: consistency is 44% and the halves point opposite ways on every equity fund (first-half median 98.5, second-half median 18.75), so the +26 is one episode, not a property"
+  ],
+  "recommendations": [
+    "if the candidate is reconsidered, run the causality audit with tens of cuts, accepting the run time",
+    "this screen gives no reason to replace the incumbent regime measure: its drawdown and correction gains on TQQQ and RSP cost 7pp of CAGR and lower Calmar than buy-and-hold"
+  ]
+}

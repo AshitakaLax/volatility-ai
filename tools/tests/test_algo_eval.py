@@ -550,3 +550,11 @@ def test_missing_bars_say_what_to_do(market_dir):
                 str(market_dir / "x"),
             ]
         )
+
+
+def test_an_extra_series_keeps_zero_and_negative_values(tmp_path):
+    path = tmp_path / "spread.csv"
+    path.write_text("date,close\n2024-01-02,0.5\n2024-01-03,0.0\n2024-01-04,-0.25\n")
+    series = ev.load_series_csv(path)
+    assert series.tolist() == [0.5, 0.0, -0.25]
+    assert len(ev.load_bars_csv(path)) == 1  # as bars, only the positive close is a price

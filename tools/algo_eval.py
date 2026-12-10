@@ -212,7 +212,9 @@ def to_daily(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.groupby(level=0).agg({c: agg[c] for c in frame.columns if c in agg})
 
 
-def load_bars_csv(path: Path) -> pd.DataFrame:
+def load_bars_csv(path: Path, prices: bool = True) -> pd.DataFrame:
+    """One CSV as daily rows. `prices` (bars) keeps only positive closes; an
+    extra input (a spread, an index around zero, a 0/1 flag) keeps its sign."""
     raw = pd.read_csv(path)
     lower = {c.lower().strip(): c for c in raw.columns}
     time_col = next(
@@ -229,12 +231,14 @@ def load_bars_csv(path: Path) -> pd.DataFrame:
             raise ValueError(f"{path}: no close column")
         frame["close"] = pd.to_numeric(raw[value_cols[0]], errors="coerce").to_numpy()
     frame = to_daily(frame.dropna(subset=["close"]))
-    return frame[frame["close"] > 0]
+    return frame[frame["close"] > 0] if prices else frame
 
 
 def load_series_csv(path: Path) -> pd.Series:
-    """An extra input: timestamp,value (or date,close) -> Series by session date."""
-    frame = load_bars_csv(path)
+    """An extra input: timestamp,value (or date,close) -> Series by session date.
+    Zero and negative values are kept: a yield spread, a stress index or a flag
+    is not a price (dropping them once hid every yield-curve inversion)."""
+    frame = load_bars_csv(path, prices=False)
     return frame["close"].rename(path.stem)
 
 

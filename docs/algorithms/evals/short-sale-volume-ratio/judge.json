@@ -1,0 +1,25 @@
+{
+  "slug": "short-sale-volume-ratio",
+  "tier": "moderate",
+  "suggested_tier": "moderate",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "session pairing of the FINRA ratio is not shown: the file is posted the evening of session D, after its close. Window starts in this harness come two sessions after the first valid decision (checked on the GPR and PPLT folders), which puts D44's first decision at 2017-01-04, one session later than a first ratio on 2016-01-04 would allow. So each session's ratio probably sits on the next session, and the measured flag pairs QQQ's up day at D+1 with D's short ratio rather than the same session's, as registered (unless the first FINRA file was missing). Causal either way, but possibly not the stated rule",
+    "a one-session flag traded at the next close: cash falls on the second session after the flag is computed, while the engine form tightens targets on the session after. The screen measures a later session than the lever acts on",
+    "the input changes construction on 2018-08-01 (the sum of TRF facility files before, the consolidated file after), and the trailing 252-session percentile straddles the break until mid-2019, inside the first half",
+    "every asset's window is 2017-2026 (about 9.9 years): 2018, 2020 and 2022, but no 2008",
+    "18.6 changes a year is about 9 one-session flags a year, roughly 90 in the window: enough to judge, but the rule is in cash on only 4% of sessions"
+  ],
+  "effect_summary": "Skill +49 (median 74.5th percentile), breadth 37.5% (AAPL 96, TQQQ 92, QQQ 86), harm breadth 0%, consistency 94% (15 of 16 asset-halves beat their half's null median), uplift +0.032 Calmar. The three assets at the 80th or above all track the Nasdaq-100, the index whose own short ratio is the signal, so they are not independent evidence. Robustness is uneven: the EMA form a holds (+38.5), but the 2-session pause b falls to +4 as RSP, IWM, TLT and GLD drop below the null, while TQQQ (88), QQQ (83) and AAPL (94) keep it. Pure timing: exposure 0.96.",
+  "objective_summary": "Median -0.2pp CAGR and no drawdown change against buy-and-hold: skipping about 10 sessions a year barely moves broad assets. TQQQ: +43.0% vs +35.5% CAGR, -79.7% vs -81.7% drawdown (92nd percentile; halves 83.5 and 85). RSP: +10.6% vs +11.6% CAGR, the same -39.0% drawdown (62nd; halves 42.5 and 76). Corrections: 38 of 104 improved, median mean excess +0.5% (TQQQ 6/13, +2.2%; RSP 4/13, +0.2%).",
+  "asset_compatibility_notes": "The information is QQQ-specific: strongest on Nasdaq-100 assets (TQQQ, QQQ, AAPL), weaker on broad equities (IWM 77.5, SPY 71.5, RSP 62), at the null on TLT (55.5) and GLD (65.5). No probes were run.",
+  "reasons": [
+    "kept at moderate: skill +49 with 94% consistency and no harm breadth fits the band, and narrow breadth plus robust min skill +4 hold it below strong; TQQQ's 92nd percentile in both halves would argue for a step up, but the unverified session pairing of the evening FINRA stamp and the session-late reading of a one-session flag are validity concerns, so no move up; not moved down, because those concerns are unproven and the effect holds in both halves across the 2018 data break"
+  ],
+  "recommendations": [
+    "confirm which session the evening-of-D FINRA stamp lands on; if it is D+1, re-run with the up-day condition read on the ratio's own session (both from D, acted on at D+1) before quoting this screen",
+    "weigh the engine study, which keys the flag to the next session, over this screen for the target-tightening lever on TQQQ, and do not expect an effect on RSP"
+  ]
+}

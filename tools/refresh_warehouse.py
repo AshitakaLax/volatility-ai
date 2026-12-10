@@ -142,6 +142,11 @@ FUNDS: dict[str, Fund] = {
 # Built from other data rather than downloaded; refreshed after FUNDS.
 DERIVED = ("URSP_SIM",)
 
+# On the backtest page but deliberately NOT refreshed: research series built
+# whole by their own tool (STQQQ: tools/build_stqqq.py --ingest, whose cost
+# calibration and anchor use the whole window). Rebuild them by hand.
+STATIC = ("STQQQ",)
+
 
 class RefreshError(RuntimeError):
     """A fund could not be refreshed; its stored bars are untouched."""

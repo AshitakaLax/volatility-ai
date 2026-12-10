@@ -1,0 +1,52 @@
+{
+ "command": "python tools/algo_eval.py run --signal docs/algorithms/evals/cross-sectional-return-dispersion-gate/signal.py:signal --assets TQQQ RSP QQQ SPY IWM TLT GLD AAPL --bars data/external --extra XLK=data/external/yahoo_XLK.csv --extra XLF=data/external/yahoo_XLF.csv --extra XLV=data/external/yahoo_XLV.csv --extra XLE=data/external/yahoo_XLE.csv --extra XLI=data/external/yahoo_XLI.csv --extra XLY=data/external/yahoo_XLY.csv --extra XLP=data/external/yahoo_XLP.csv --extra XLU=data/external/yahoo_XLU.csv --extra XLB=data/external/yahoo_XLB.csv --params form=p --params form=a --out docs/algorithms/evals/cross-sectional-return-dispersion-gate",
+ "signal": "docs/algorithms/evals/cross-sectional-return-dispersion-gate/signal.py:signal",
+ "mode": "exposure",
+ "assets": [
+  "TQQQ",
+  "RSP",
+  "QQQ",
+  "SPY",
+  "IWM",
+  "TLT",
+  "GLD",
+  "AAPL"
+ ],
+ "probes": [],
+ "param_sets": [
+  {
+   "form": "p"
+  },
+  {
+   "form": "a"
+  }
+ ],
+ "execution": "next_close",
+ "cost_bps": 5.0,
+ "cash_yield": 0.0,
+ "n_null": 200,
+ "seed": 7,
+ "windows_from": "QQQ",
+ "correction_depth": 0.1,
+ "data": {
+  "TQQQ": "data/external/yahoo_TQQQ.csv sha256:74bd91bf9da7ddad rows=4229 2010-02-11..2026-12-03 cols=close,volume",
+  "RSP": "data/external/yahoo_RSP.csv sha256:4770298d974c63e0 rows=5937 2003-05-01..2026-12-03 cols=close,volume",
+  "QQQ": "data/external/yahoo_QQQ.csv sha256:439d53299567b374 rows=6978 1999-03-10..2026-12-03 cols=close,volume",
+  "SPY": "data/external/yahoo_SPY.csv sha256:346be9aa5f781ba6 rows=8520 1993-01-29..2026-12-03 cols=close,volume",
+  "IWM": "data/external/yahoo_IWM.csv sha256:eb26f7ab6bb25ce4 rows=6670 2000-05-26..2026-12-03 cols=close,volume",
+  "TLT": "data/external/yahoo_TLT.csv sha256:4e0243a4b28aa249 rows=6127 2002-07-30..2026-12-03 cols=close,volume",
+  "GLD": "data/external/yahoo_GLD.csv sha256:946cc19baa08ecb3 rows=5545 2004-11-18..2026-12-03 cols=close,volume",
+  "AAPL": "data/external/yahoo_AAPL.csv sha256:b515817915e6ba2c rows=11587 1980-12-12..2026-12-03 cols=close,volume",
+  "extra:XLK": "data/external/yahoo_XLK.csv sha256:362349b167014d25 lag=0 sessions",
+  "extra:XLF": "data/external/yahoo_XLF.csv sha256:8707fcd341968571 lag=0 sessions",
+  "extra:XLV": "data/external/yahoo_XLV.csv sha256:333a3b2ad5769411 lag=0 sessions",
+  "extra:XLE": "data/external/yahoo_XLE.csv sha256:110d3ee1790aca28 lag=0 sessions",
+  "extra:XLI": "data/external/yahoo_XLI.csv sha256:aab4be1ae754ecd6 lag=0 sessions",
+  "extra:XLY": "data/external/yahoo_XLY.csv sha256:10c799cbfec91ed4 lag=0 sessions",
+  "extra:XLP": "data/external/yahoo_XLP.csv sha256:309bcd3d783ffcc9 lag=0 sessions",
+  "extra:XLU": "data/external/yahoo_XLU.csv sha256:3b6272a11ca10ed5 lag=0 sessions",
+  "extra:XLB": "data/external/yahoo_XLB.csv sha256:ab36b10c2f44004c lag=0 sessions"
+ },
+ "commit": "2d36be0",
+ "date": "2026-12-05"
+}

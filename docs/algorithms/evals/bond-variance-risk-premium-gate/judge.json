@@ -1,0 +1,26 @@
+{
+  "slug": "bond-variance-risk-premium-gate",
+  "tier": "decisive",
+  "suggested_tier": "decisive",
+  "moved": 0,
+  "confidence": "medium",
+  "self_judged": false,
+  "validity_concerns": [
+    "the cash episodes are short (exposure 0.83 at about 16 changes a year, so about 5 sessions each); next-close execution trades each one a session after the session the engine form would act on, so the screen reads the information one session staler than the engine would use it",
+    "MOVE comes from a single Yahoo file (^MOVE) read as same-day closes at lag 0; its session stamps were not cross-checked against a second source, which matters more for a result that will head the leaderboard",
+    "the signal is the README's proxy (fixed duration 17 times MOVE, squared, minus TLT's 21-session realized variance), not a published bond variance risk premium; the tier rates this proxy",
+    "no cash yield on about 17% of sessions in cash: neutral against the exposure-matched null, a small penalty against buy-and-hold"
+  ],
+  "effect_summary": "Skill +94 (median 97th percentile), breadth 75%, harm breadth 0%, consistency 81%, uplift +0.14 Calmar, robust min skill +76 (re-entry form +98, MOVE level +76). This is timing, not exposure: at the same 0.83 exposure the rule beats the circular-shift null at the 96th-99.5th percentile on RSP, QQQ, SPY, IWM and AAPL, and in both halves on each of them (78.5th-97.5th). The three cells below the half null median are TQQQ's first half (42nd) and GLD's two halves (45th, 14th). About 16 changes a year give plenty of independent decisions.",
+  "objective_summary": "Drawdown falls sharply for a small return cost: median dMaxDD +19pp, dCAGR -0.85pp, dCalmar +0.09; 83 of 120 corrections improved, median mean excess +4.1%. TQQQ: max drawdown -64.9% vs -81.7%, CAGR 34.7% vs 37.1%, 13 of 15 corrections improved (2022 -55.9% vs -80.2%, Q4 2018 -29.6% vs -58.1%). But its first half (2011-2018) is below the null and below buy-and-hold on all three forms (42nd, 31st and 0th percentile), so TQQQ's edge comes from 2019-2026. RSP: max drawdown -35.3% vs -59.9%, CAGR 10.0% vs 10.3%, halves at the 96th and 86.5th percentile, 10 of 15 corrections improved.",
+  "asset_compatibility_notes": "Information across every kind of US equity tested (broad, equal-weight, Nasdaq-100 and its 3x fund, small-cap, a single megacap); TLT borderline (78.5th, both halves above the null median); none on GLD (32nd). Stress in bond-market implied volatility times equities, not gold. No probes were run.",
+  "reasons": [
+    "held at decisive: every decisive gate is met with margin (skill +94 >= 70, breadth 75% >= 70%, consistency 81% >= 70%, robust min skill +76 >= 40, uplift > 0, corrections better than buy-and-hold), and no validity concern was found in causality (8 assets x 3 sets, 120 cuts each), the adapter, pre-registration, execution, activity or data",
+    "not moved down for TQQQ's first half: it is one cell of sixteen, TQQQ's full window is still at the 90.5th percentile with 13 of 15 corrections improved, and QQQ, the same index unlevered, is above the 95th percentile in both its halves; it is the reason confidence is medium rather than high"
+  ],
+  "recommendations": [
+    "run the engine study's forms on TQQQ and RSP and read TQQQ by half: the screen says the 2011-2018 bull would have paid for the gate",
+    "cross-check the ^MOVE file's session stamps against a second source before any configuration change",
+    "weigh the re-entry form (a) beside the primary form in the engine study: it is the strongest on TQQQ (99th percentile, CAGR +0.2pp, max drawdown -50.3% vs -81.7%)"
+  ]
+}

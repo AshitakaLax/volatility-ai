@@ -1,0 +1,23 @@
+{
+  "slug": "intraday-realized-skewness",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "next_close holds each decision from the second session after the flag; the primary's cash spells average about 2.8 sessions (287 changes, 16% of 2,488 sessions in cash), so about a third of every flag lands a session after the session the engine form would act on (form a: about 1.2 sessions per spell, so most of it)",
+    "one QQQ flag series drives all eight assets (exposure 0.84 and 29.1 changes per year on every one): breadth counts eight readings of one decision series, not eight independent tests",
+    "the derived intraday inputs start 2016-01-04, so every asset is scored on 2017-01-11..2026-12-03 only (9.9 years; it covers 2018, 2020 and 2022)"
+  ],
+  "effect_summary": "Median null percentile 37.5 (skill -25, exactly on the harmful line). RSP 97.5, IWM 98 and SPY 90.5 beat the null; TQQQ 44.5, QQQ 30.5, AAPL 25.5, TLT 25 and GLD 1 do not. The Nasdaq names' shortfall is all in the second half (TQQQ 84.5 then 24, QQQ 85 then 21.5, AAPL 72.5 then 12.5), while RSP and IWM beat the null in both halves. The sign is not robust: the 1-day variant scores +32 and the 90th-percentile variant -39 (harm breadth 50%). Uplift -0.016 Calmar.",
+  "objective_summary": "TQQQ: CAGR 27.2% vs 35.0% buy-and-hold, max drawdown -83.5% vs -81.7%, Calmar 0.33 vs 0.43 (null median 0.34), 7 of 13 corrections improved. The cost is 16% of sessions in cash with no timing skill. RSP: CAGR 12.1% vs 11.6%, drawdown -24.5% vs -39.0%, Calmar 0.49 vs 0.30. Median across assets: dCAGR -3.9pp, dMaxDD -0.5pp (worse), 42 of 104 corrections improved (median mean excess +2.3%).",
+  "asset_compatibility_notes": "Where it helped, it helped broad and small-cap equity (RSP, IWM, SPY at the 90th-98th percentile). It did nothing or harm on the Nasdaq-100 names whose skewness it reads (QQQ, TQQQ, AAPL) and on GLD (1st percentile in both halves). No information on bonds or gold. No probes.",
+  "reasons": [
+    "kept at harmful: skill -25 sits exactly on the line and harm breadth is only 12%, but the 90th-percentile variant is worse (-39, harm breadth 50%), TQQQ loses 7.8pp of CAGR with no drawdown cut, and the one-session execution lag on spells this short is a validity concern, which bars an upward move"
+  ],
+  "recommendations": [
+    "re-run on bars with opens (the warehouse) so next_open puts each flag on the session the engine form uses; with spells this short, that is the run that settles the tier",
+    "leave the candidate reference_only on this screen; the RSP and IWM effect does not justify adopting a QQQ-based flag without a pre-registered RSP test"
+  ]
+}

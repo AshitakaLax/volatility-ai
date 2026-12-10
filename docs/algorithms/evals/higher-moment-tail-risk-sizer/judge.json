@@ -1,0 +1,22 @@
+{
+ "slug": "higher-moment-tail-risk-sizer",
+ "tier": "marginal",
+ "suggested_tier": "marginal",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "the primary is a 0.75/1.0 lot multiplier (mean exposure 0.92), so strategy and null differ by little: uplift +0.003 Calmar against null p10-p90 bands of about 0.03 on the broad indices; the percentiles rest on small differences",
+  "TQQQ's window starts 2011 (SKEW threshold warm-up on TQQQ's sessions)"
+ ],
+ "effect_summary": "Primary (exposure 0.75 while Cboe SKEW > its trailing 75th percentile): skill +22 (median percentile 61), breadth 25% (RSP 84, IWM 82), SPY 74, QQQ 54, AAPL 42, TQQQ 25, GLD 20; harm breadth 0. Consistency 69%, robust min +22 (variants +24 and +29.5): the sign is stable across forms, the size is small. Equity halves weaken after the first: TQQQ 56/17, RSP 89/50, QQQ 68/31.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -0.7pp, MaxDD +2.2pp; 74 of 135 corrections improved (+0.5%). RSP: CAGR 9.9% vs 10.3%, MaxDD -56.5% vs -59.9%. TQQQ: CAGR 32.7% vs 35.5%, MaxDD -81.2% vs -81.7% (25th percentile, 17th in the second half).",
+ "asset_compatibility_notes": "Mild information on broad US equity indices (RSP, IWM, SPY); none on TQQQ or GLD; TLT 68 on a very narrow null band.",
+ "reasons": [
+  "no move: a small effect that is stable across all three forms (+22 to +30) is what marginal means; the weak TQQQ row and the faded second half rule out any upward case, and there is no validity concern that would move it down"
+ ],
+ "recommendations": [
+  "not a TQQQ sizing lever on this evidence",
+  "if studied in the engine, RSP is where the screen is strongest; judge it on drawdown at matched exposure, since the effect is a few points of exposure"
+ ]
+}

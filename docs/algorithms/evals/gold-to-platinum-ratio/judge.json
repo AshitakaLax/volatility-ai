@@ -1,0 +1,24 @@
+{
+  "slug": "gold-to-platinum-ratio",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "high",
+  "self_judged": false,
+  "validity_concerns": [
+    "PPLT starts in 2010, so forms p and a cover only 2011-2026 (2020 and 2022, no 2008); the futures form b covers 2001-2026 and agrees",
+    "form b's ratio uses Yahoo's front-month gold and platinum futures, whose different roll calendars put roll jumps into the ratio",
+    "the 1.25 lever is costless (no financing charge); this flatters the lever forms' total effect against buy-and-hold, not their skill against the equally levered null",
+    "GLD is both a test asset and the numerator of its own signal, so its row is momentum on gold, not information from platinum"
+  ],
+  "effect_summary": "Skill -56 (median 22nd percentile), harm breadth 50% (TQQQ 6.5, RSP 11.5, SPY 10, IWM 7.5), consistency 25%, uplift -0.020 Calmar; both halves are below the null on TQQQ (19.5/8), RSP, QQQ, SPY and IWM. Every form is harmful (p -56, long-only a -52, futures b -57.5 over 25 years). Above the null only on GLD (84, its own ratio), AAPL (91.5, first half) and TLT (75, first half).",
+  "objective_summary": "Median +1.0pp CAGR for -6.2pp max drawdown against buy-and-hold: the cost-free 1.15 average exposure buys return with risk. TQQQ: +32.4% vs +35.6% CAGR and -87.3% vs -81.7% drawdown (6.5th percentile), worse on both axes despite more exposure. RSP: +12.9% vs +11.9% CAGR, -46.6% vs -39.0% drawdown (11.5th). Corrections: 18 of 120 improved, median mean excess -2.2% (TQQQ 0/15, -5.7%).",
+  "asset_compatibility_notes": "Within US equities the sign is reliably wrong: a high gold-to-platinum z-score preceded weaker equity sessions in 2011-2026 and, on futures, 2001-2026. GLD's positive reading is the ratio's own gold leg; TLT's is first-half only. No probes were run.",
+  "reasons": [
+    "kept at harmful: causality passes on all assets and forms, 8.9-10.9 changes per year is ample activity, and the harm is consistent across halves, all three forms and both data sources; no validity concern argues for a move"
+  ],
+  "recommendations": [
+    "leave the candidate reference_only; do not lever the grid's lots on this flag",
+    "an inverted use (less exposure on a high ratio) is a new rule and needs its own pre-registered screen"
+  ]
+}

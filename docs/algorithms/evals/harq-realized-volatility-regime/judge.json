@@ -1,0 +1,23 @@
+{
+ "slug": "harq-realized-volatility-regime",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "causality audit at 6 cuts per asset (2017-06 to 2026-12) instead of the 120 used elsewhere: it passes, and har_forecast in market_state_signals.py fits only on targets complete by each refit, but the audit itself is thin",
+  "about 51 changes/yr: the screen's regime has no min_hold or bear filter, unlike the engine regime it stands in for",
+  "window 2017-06 to 2026 only"
+ ],
+ "effect_summary": "Primary (long while sqrt(HARQ forecast) < its 100-session median; exposure 0.51): skill -35.5 (median percentile 32), harm breadth 37.5% (IWM 3, RSP 5, GLD 10), consistency 31%; equity second halves 3-48. The plain HAR control scores +12, all of it in the first half (93-100 on equities, then 4-21, AAPL 47): the quarticity term makes it worse, and neither reading holds across halves.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -13.3pp, MaxDD +4.9pp; 81 of 104 corrections improved (+7.0%), which is the 0.51 exposure, not timing. TQQQ: CAGR 11.3% vs 31.0%, MaxDD -75.2% vs -81.7%, 50th percentile (72 then 27). RSP: 5th percentile, CAGR -1.6% vs 11.5%.",
+ "asset_compatibility_notes": "TLT (80) and AAPL (79) are the only assets above the null; the broad equity indices are harmed.",
+ "reasons": [
+  "no move: harmful on the primary, with RSP at the 5th percentile; the HAR control's first-half skill does not carry into the second half, so nothing supports an upward case"
+ ],
+ "recommendations": [
+  "keep NATR(14) rather than HARQ as the regime measure on this evidence",
+  "a re-run should use the default 120 audit cuts and a min_hold matching the engine's regime"
+ ]
+}

@@ -248,6 +248,34 @@ the engine; **Partial** is a component or a long-only adaptation.
 | RK372 | [PPO Reinforcement-Learning Trader](ppo-reinforcement-learning-trader.md) | 🧪 research code (A1) · ❌ for now as a trader (A1) | Yes |
 | RK373 | [Generative Moment Matching Network (GMMN) Portfolio Simulator](generative-moment-matching-network-gmmn-portfolio-simulator.md) | ⏳ as a stress-test sampler · not a strategy | Yes, as a backtest book |
 | RK395 | [Generative Score-Based Diffusion Macro Factor Synthesizer](generative-score-based-diffusion-macro-factor-synthesizer.md) | ⏳ as a stress-test generator (RK200) · not a strategy | Yes, as a backtest book |
+| D9 | [VVIX Volatility-of-Volatility Gate](vvix-volatility-of-volatility-gate.md) | ❌ measured: every form lowered TQQQ's Calmar; the screen's RSP edge did not reach the book | Research code |
+| D10 | [Higher-Moment Tail-Risk Sizer](higher-moment-tail-risk-sizer.md) | ⏳ reference only: no measurable effect (SKEW proxy) | Research code |
+| D11 | [Cross-Sectional Return Dispersion Gate](cross-sectional-return-dispersion-gate.md) | ⏳ candidate: TQQQ Calmar +0.26 (null 0.90) at 4 points of CAGR; fragile across windows; hurts RSP | Research code |
+| D12 | [Overnight-Daytime Tug of War](overnight-daytime-tug-of-war.md) | ⏳ reference only: the lot form does nothing; the re-entry form is not timing | Research code |
+| D15 | [Intraday Realized Skewness](intraday-realized-skewness.md) | ⏳ candidate: the pause variant (after the fact) helped TQQQ slightly; the screen reads against | Research code |
+| D16 | [HARQ Realized-Volatility Regime](harq-realized-volatility-regime.md) | ❌ measured: a HARQ regime cost TQQQ 30 points of CAGR against NATR | Research code |
+| D18 | [Variance Risk Premium Timing](variance-risk-premium-timing.md) | ❌ measured: the sign test never binds; the median form cost TQQQ 17 points | Research code |
+| D20 | [Bipower Continuous-Volatility Regime](bipower-continuous-volatility-regime.md) | ❌ measured: a bipower regime cost TQQQ 17 points; so did total 5-minute RV | Research code |
+| D22 | [Option-Expiration Calendar](option-expiration-calendar.md) | ⏳ reference only: no measurable effect on the book | Research code |
+| D23 | [Volume-Return Autocorrelation (c2)](volume-return-autocorrelation-c2.md) | ⏳ reference only: no effect on the book; the screen reads against it | Research code |
+| D24 | [High-Volume Return Premium](high-volume-return-premium.md) | ❌ measured: the volume-confirmed re-entry cost TQQQ 26 points | Research code |
+| D25 | [MAX Lottery-Return Gate](max-lottery-return-gate.md) | ⏳ candidate: the 3-session pause (chosen after the fact) lifted TQQQ's Calmar +0.35 | Research code |
+| D26 | [Closing-Auction Deviation Reversion](closing-auction-deviation-reversion.md) | ⏳ reference only: too rare to matter (9 events in ten years) | Research code |
+| D27 | [Dual Anchor: 52-Week and Historical High](dual-anchor-52-week-and-historical-high.md) | ⏳ candidate for RSP: the near-52-week-high re-entry filter (null rank 1.00); on TQQQ the bear filter already does it | Research code |
+| D28 | [News-Conditioned Selloff Triage](news-conditioned-selloff-triage.md) | ⏳ reference only: no measurable effect (proxy news calendar) | Research code |
+| D32 | [Realized Semibeta Reentry](realized-semibeta-reentry.md) | ❌ measured: the semibeta re-entry cost TQQQ 29 points | Research code |
+| D34 | [Flight-to-Safety Regime](flight-to-safety-regime.md) | ⏳ reference only: the pause is neutral; the regime-exit form costs (as the governor found for vetoes) | Research code |
+| D35 | [Two-Factor Range Volatility Regime](two-factor-range-volatility-regime.md) | ❌ measured: the persistent-factor regime cost TQQQ 13-23 points | Research code |
+| D39 | [Economic Policy Uncertainty Gate](economic-policy-uncertainty-gate.md) | ⏳ worth testing: the best single result here (TQQQ Calmar +0.29, null rank 0.95); 2022 alone | Research code |
+| D40 | [Funding-Liquidity Spread Gate](funding-liquidity-spread-gate.md) | ⏳ reference only: the OFR-proxy pause helped TQQQ (null 0.85) but the published CP spread did not reproduce it | Research code |
+| D41 | [Stock-Bond Correlation Regime](stock-bond-correlation-regime.md) | ⏳ reference only: the calm grid is rarely on when the rule holds | Research code |
+| D42 | [Yield-Curve Inversion Conditioning](yield-curve-inversion-conditioning.md) | ❌ measured: costs CAGR through the 2022-24 inversion with no drawdown gain | Research code |
+| D45 | [Bond Variance Risk Premium Gate](bond-variance-risk-premium-gate.md) | ⏳ worth testing: the screen's strongest information (decisive, skill +94); the engine's 1.25x step was too weak a lever to show it | Research code |
+| D46 | [NFCI Growth-at-Risk Gate](nfci-growth-at-risk-gate.md) | ⏳ reference only: the published condition held only in spring 2020 | Research code |
+| D29 | [Geopolitical Risk Gate](geopolitical-risk-gate.md) | ❌ measured: the threats pause cost TQQQ 2.9 points of CAGR (null rank 0.40) | Research code |
+| D30 | [Risk Aversion versus Uncertainty Triage](risk-aversion-versus-uncertainty-triage.md) | ⏳ candidate: the uncertainty pause lifted TQQQ's Calmar (+0.37 at the 90th pct); in-sample weights | Research code |
+| D36 | [Gold-to-Platinum Ratio](gold-to-platinum-ratio.md) | ❌ measured: lot boosts on a high gold/platinum ratio cost TQQQ; re-entry cost 10.6 points | Research code |
+| D44 | [Short-Sale Volume Ratio](short-sale-volume-ratio.md) | ⏳ candidate: a small profit-only tightening that beat all 20 nulls on TQQQ | Research code |
 
 ### Concepts
 

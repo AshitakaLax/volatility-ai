@@ -1,0 +1,25 @@
+{
+  "slug": "funding-liquidity-spread-gate",
+  "tier": "moderate",
+  "suggested_tier": "moderate",
+  "moved": 0,
+  "confidence": "medium",
+  "self_judged": false,
+  "validity_concerns": [
+    "the primary (and form b) reads OFR's funding-stress sub-index from today's download: a model-built index whose history the folder does not show point-in-time, so a re-estimation can carry later information into earlier values. Form c, the published 3-month AA financial CP minus 3-month bill spread from FRED (stamped next day), is the clean cross-check",
+    "form c was added after the first run, when its data arrived (README says so): a post-hoc set, though it does not decide the tier",
+    "form a covers only 2019-2026 and its skill is one episode: first-half equity percentiles of 94-99, second-half 7-8.5 on TQQQ, QQQ and SPY",
+    "form c switches 31-35 times a year, so many flags last a session or two and next-close execution trades them a session late"
+  ],
+  "effect_summary": "Skill +32 (median 66th percentile), breadth 37.5% (TQQQ 94, RSP 90, IWM 95.5), harm breadth 12.5% (AAPL 2.5), consistency 69%, robust min skill +32 across all four forms, uplift +0.015 Calmar. TQQQ (67.5/83.5) and RSP (89/92) beat the null in both halves. The published CP-bill spread (form c) is stronger still: skill +58, TQQQ 83/84, RSP 97.5/100. It is timing, not exposure: 13-14% cash, with the drawdown cut coming at roughly unchanged CAGR.",
+  "objective_summary": "Median -1.1pp CAGR for +4.6pp max drawdown against buy-and-hold. TQQQ: +35.4% vs +35.5% CAGR, -68.1% vs -81.7% drawdown (94th percentile), 13.6 points less drawdown at no return cost. RSP: +10.4% vs +10.3% CAGR, -51.4% vs -59.9% (90th). Corrections: 53 of 120 improved, median mean excess +3.0% (TQQQ 7/15, +8.0%; RSP 7/15, +2.8%).",
+  "asset_compatibility_notes": "Information on US equity indices, strongest on TQQQ, RSP and IWM (SPY 78.5, QQQ 53.5); none on GLD (22.5) or single-stock AAPL (2.5); TLT at the null (41, halves 2.5 and 94). No probes were run.",
+  "reasons": [
+    "kept at moderate: skill +32 with breadth 37.5% sits squarely in the band and is robust across forms and halves; the TQQQ and RSP rows would argue for strong, but the primary's OFR index is not shown point-in-time, and the tier may not move up past a validity concern"
+  ],
+  "recommendations": [
+    "run the engine study on the Daily Ultimate book with the primary and form c side by side, and quote form c if they differ, since its inputs are published market rates, not a model estimate",
+    "archive the OFR file daily from now on (or obtain its vintages) before relying on the primary form live",
+    "re-screen form c with a minimum hold to test whether its 31-35 changes a year survive realistic execution"
+  ]
+}

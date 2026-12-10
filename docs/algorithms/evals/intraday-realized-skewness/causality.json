@@ -1,0 +1,306 @@
+{
+ "TQQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "RSP": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "QQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "SPY": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "IWM": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "TLT": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "GLD": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "AAPL": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-10",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2017-01-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "slug": "risk-aversion-versus-uncertainty-triage",
+  "tier": "marginal",
+  "suggested_tier": "marginal",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "BEX risk aversion and uncertainty are model-built: fixed-weight functions of same-day market data using the paper's loadings (tools/fetch_research_inputs.py). Loadings estimated on a sample that overlaps the test window carry later information into earlier values, and the history read is the authors' current monthly posting, not shown point-in-time",
+    "form p's 1.25 panic lots are levered with no financing charge and cash earns nothing; small, but it flatters the lever leg and penalises the cash leg of the total effect",
+    "the README states no publication lag beyond the next-day stamp; the fetch script notes live use would need the loadings because the file is posted monthly"
+  ],
+  "effect_summary": "Skill +34 (median 67th percentile) with no asset at the 80th (breadth 0%) and none at the 20th; consistency 50%: the broad equity indices' skill sits in the first half (QQQ 69.5 then 23, IWM 75 then 29, RSP 72.5 then 45.5) and TQQQ falls from 67.5 to 10. Uplift +0.020 Calmar; much of the drawdown cut is the 25% cash. The 90th-percentile form a is better and steadier (skill +44; TQQQ 57.5/60, RSP 81/85.5, SPY 75/85); the re-entry form b is null (-5), so robust min skill is -5.",
+  "objective_summary": "Median -3.9pp CAGR for +11.3pp max drawdown against buy-and-hold, mostly the 0.75 exposure. TQQQ: +19.9% vs +35.5% CAGR for -77.5% vs -81.7% drawdown (29th percentile), a poor trade for the project's instrument. RSP: +6.2% vs +10.3% CAGR, -37.0% vs -59.9% drawdown (73rd). Corrections: 59 of 135 improved, median mean excess +3.5% (TQQQ 9/15, +9.7%; RSP 6/15, +2.8%).",
+  "asset_compatibility_notes": "What information there is sits in broad US equity indices (RSP, QQQ, SPY, IWM at the 67th-73rd percentile), not TQQQ in the primary form; none on GLD (24th) or TLT (40.5th); AAPL's 66.5 comes from its second half. No probes were run.",
+  "reasons": [
+    "kept at marginal: breadth 0% already holds the primary below moderate, and the BEX validity concern (paper loadings, today's file) rules out moving up on form a's stronger, steadier numbers; not moved down, because form a's skill survives into the second halves, which in-sample loadings alone would not explain"
+  ],
+  "recommendations": [
+    "if the engine study is weighed, prefer form a (pause above the 90th percentile) to the primary, and expect little on TQQQ",
+    "for a cleaner test and for live use, compute the indices from the published loadings on point-in-time inputs rather than reading the authors' posted file"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "slug": "flight-to-safety-regime",
+ "tier": "moderate",
+ "suggested_tier": "moderate",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "README.md's data table lists only `vix`; run.json also fingerprints the `qqq` and `tlt` extras the rule needs",
+  "TLT is both a signal input and a test asset"
+ ],
+ "effect_summary": "Primary (cash for 5 sessions after a flight-to-safety day; exposure 0.88, 9.6-10 changes/yr): skill +52.5 (median percentile 76), breadth 37.5% (QQQ 94, AAPL 90, IWM 86), consistency 62.5%, uplift +0.036; equities 66-94, TLT 4, GLD 7. Equity halves mostly agree (TQQQ 56/82, RSP 60/89, SPY 70/83, IWM 74/94), but QQQ (86/48) and AAPL (90/30) score mainly in the first half (2002-2014, including 2008). Robustness is mixed: the one-session form scores -44.5, the 10-session cluster form +87.5 at 2.2-2.7 changes/yr.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -1.4pp, MaxDD +8.2pp, Calmar +0.004; 66 of 120 corrections improved (+3.5%). QQQ: MaxDD -42.9% vs -53.4% for -1.2pp CAGR. RSP: 74th, MaxDD -51.3% vs -59.9% for -1.3pp CAGR. TQQQ: CAGR 37.3% vs 38.4%, MaxDD -82.7% vs -81.7%, 66th percentile, 11 of 15 corrections improved (+10.1%), so no drawdown benefit on the project's instrument.",
+ "asset_compatibility_notes": "An equity risk-off signal: every equity asset is above the null, while TLT and GLD are harmed, as expected when cash replaces the safe asset after flight-to-safety days.",
+ "reasons": [
+  "no move: moderate by skill and breadth, with equity halves mostly in agreement; the one-session form's collapse is a warning, but the longer holds agree in sign, and TQQQ shows no drawdown benefit, so nothing supports moving up"
+ ],
+ "recommendations": [
+  "engine study: the 5-session pause on TQQQ and RSP, judged on correction windows",
+  "the cluster form (+87.5) is the strongest reading but changes only about 2.5 times a year; confirm it in the engine before giving it weight"
+ ]
+}

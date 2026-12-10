@@ -1,0 +1,21 @@
+{
+ "slug": "bipower-continuous-volatility-regime",
+ "tier": "negligible",
+ "suggested_tier": "negligible",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "15 changes/yr with no min_hold or bear filter, unlike the engine regime",
+  "window 2016-06 to 2026 only"
+ ],
+ "effect_summary": "Primary (long while the 10-session mean of sqrt(bipower variation) < its 100-session median; exposure 0.52): skill -21.5 (median percentile 39), breadth 12.5% (AAPL 84), harm breadth 12.5% (GLD 4). The total-RV control scores -7.5: removing jumps adds nothing. Both are first-half effects (equities 60-96 in 2016-2021, then 4-58).",
+ "objective_summary": "Median vs buy-and-hold: CAGR -9.3pp, MaxDD +6.7pp; 82 of 104 corrections improved (+8.9%), which is the exposure. TQQQ: CAGR 22.0% vs 36.6%, MaxDD -75.1% vs -81.7%, 62nd percentile (90 then 58). RSP: 24th, CAGR 2.4% vs 11.8%.",
+ "asset_compatibility_notes": "Only AAPL beats the null; GLD is harmed.",
+ "reasons": [
+  "no move: near-null skill, a control that does no worse, and what effect there is sits in the first half"
+ ],
+ "recommendations": [
+  "no change to the regime measure on this evidence"
+ ]
+}

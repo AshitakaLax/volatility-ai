@@ -1,0 +1,23 @@
+{
+ "slug": "volume-return-autocorrelation-c2",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "causality audit at 6 cuts per asset; the rolling c2 regression in market_state_signals.py uses only returns and volume through D",
+  "one-session flags are measured a session late: under next_close an exposure decided at D's close covers D+1's close to D+2's close (warm-up-free forms' windows begin on each asset's third bar), while the engine form acts during D+1",
+  "README.md's data table omits the `qqq` close extra; run.json fingerprints it"
+ ],
+ "effect_summary": "Primary (cash after a high-volume (z > 1) QQQ down day while the 63-session c2 > 0; exposure 0.96, about 15 changes/yr): skill -85 (median percentile 7.5), harm breadth 62.5% (QQQ 0, AAPL 2, TQQQ 4, SPY 4, IWM 11); equities low in both halves except RSP (36/56). The 126-session variant -88 (RSP 0). The opposite reading, 1.25 lots after a high-volume down day with c2 < 0, is +5.5.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -2.5pp, MaxDD 1.1pp deeper; 52 of 132 corrections improved. TQQQ: CAGR 30.7% vs 40.3%, MaxDD -83.5% vs -81.7%, 4th percentile. RSP: 40th.",
+ "asset_compatibility_notes": "Harm concentrated in equities; TLT (84) and GLD (70) above the null. The flag misses equity rebounds after heavy-volume selling.",
+ "reasons": [
+  "no move: harmful on both cash forms and in both halves on equities; measuring a session late could change the size, but not a sign this consistent across two windows and five equity assets"
+ ],
+ "recommendations": [
+  "do not pause buys after high-volume down days on the c2 condition",
+  "re-run with the default 120 audit cuts"
+ ]
+}

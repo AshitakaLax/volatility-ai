@@ -1,0 +1,24 @@
+{
+ "slug": "dual-anchor-52-week-and-historical-high",
+ "tier": "moderate",
+ "suggested_tier": "strong",
+ "moved": -1,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "adapter fidelity: the harness aligns the `qqq` extra onto each asset's own sessions (form p's TQQQ window starts 2011-02-11, 252 TQQQ sessions after its first bar, while form b, which needs no 252-session warm-up, starts 2010-02-16), and psychological_anchors takes the historical high as a cumulative maximum. So the anchor is QQQ's high since that asset's first bar: it includes the 2000 peak on QQQ, SPY and AAPL but not on TQQQ (from 2010), RSP (2003), TLT (2002), GLD (2004) or IWM (May 2000). The signal is not the same QQQ state for every asset as README.md says: mean exposure is 0.92 on QQQ, SPY and AAPL but 0.60-0.69 on TQQQ, RSP, TLT and GLD, which read 2010-2015 QQQ as 'near the high' (cash) where the all-time anchor reads 'recovery' (1.25)",
+  "variant b has no warm-up mask, so on AAPL (from 1980) and SPY (from 1993) it is long by default for the years before QQQ's data begins"
+ ],
+ "effect_summary": "Primary (1.25 in recovery, near52 > 0.90 and nearhist < 0.95; 0 near the high, nearhist > 0.98; 1 otherwise): skill +59 (median percentile 79.5), breadth 50% exactly (GLD 92, SPY 85, IWM 84, TQQQ 82), harm breadth 0, consistency 94%, robust min +40 (variant b), uplift +0.047. Variant a (long while near52 > 0.85, 2.3-2.7 changes/yr) scores +89.5 with breadth 87.5%. The timing beats the null, but the strong-tier breadth gate is met exactly, and one of the four is GLD, where a QQQ anchor has no stated channel.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -1.1pp, MaxDD +0.2pp, so no drawdown cut on the median asset. 103 of 126 corrections improved (+2.1%), partly by construction: correction windows start at QQQ peaks, where the rule is in cash whenever QQQ is within 2% of its high, and it then re-enters at 1.25 when QQQ is 5-10% off the high, inside the decline. TQQQ: CAGR 29.4% vs 35.6%, MaxDD -81.8% vs -81.7%, Calmar 0.36 vs 0.43 (82nd percentile against the null; 15 of 15 corrections improved, +8.2%). SPY and IWM drawdowns deepen (-57.2% vs -55.2%, -61.1% vs -58.6%). RSP: 78th, MaxDD -59.0% vs -59.9%.",
+ "asset_compatibility_notes": "Equity indices and GLD above the null, TLT neutral (57); because the anchor differs per asset in this run, compatibility across classes cannot be read cleanly.",
+ "reasons": [
+  "moved down one step: the adapter does not compute the stated rule on half the rows; the historical high is the high since each asset's first bar, so TQQQ's row, the project's instrument, measures a different anchor from QQQ's",
+  "the strong-tier breadth gate (50%) is met exactly, with GLD one of the four, and on TQQQ the total effect is worse than buy-and-hold (Calmar 0.36 vs 0.43, same drawdown, -6.2pp CAGR) even though it beats the null"
+ ],
+ "recommendations": [
+  "re-run with the anchor computed on QQQ's full history (pass a full-history cumulative maximum, or nearhist itself, as the extra) so every row sees the same signal",
+  "in the engine, test the primary's two legs separately: cash near the high, and 1.25 lots in recovery; the recovery lots fire inside declines and are the likely reason drawdowns do not fall",
+  "variant a (a 52-week-high trend filter) is the strongest reading but changes only about 2.5 times a year; treat it as a regime input rather than a separate lever"
+ ]
+}

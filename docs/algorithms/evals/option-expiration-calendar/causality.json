@@ -1,0 +1,306 @@
+{
+ "TQQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2010-02-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2010-02-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2010-02-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "RSP": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2003-05-08",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2003-05-08",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2003-05-08",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "QQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1999-03-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1999-03-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1999-03-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "SPY": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1993-02-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1993-02-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1993-02-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "IWM": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2000-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2000-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2000-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "TLT": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2002-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2002-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2002-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "GLD": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2004-11-26",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2004-11-26",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "2004-11-26",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "AAPL": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1980-12-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1980-12-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 12,
+    "first_cut": "1980-12-19",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ }
+}

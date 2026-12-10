@@ -1,0 +1,54 @@
+{
+ "command": "python tools/algo_eval.py run --signal docs/algorithms/evals/funding-liquidity-spread-gate/signal.py:signal --assets TQQQ RSP QQQ SPY IWM TLT GLD AAPL --bars data/external --extra fsi_funding=data/external/ofr_FSI_FUNDING.csv --extra sofr=data/external/fred_SOFR.csv --extra dgs3mo=data/external/fred_DGS3MO.csv --extra dcpf3m=data/external/fred_DCPF3M.csv --extra dtb3=data/external/fred_DTB3.csv --params form=p --params form=a --params form=b --params form=c --out docs/algorithms/evals/funding-liquidity-spread-gate",
+ "signal": "docs/algorithms/evals/funding-liquidity-spread-gate/signal.py:signal",
+ "mode": "exposure",
+ "assets": [
+  "TQQQ",
+  "RSP",
+  "QQQ",
+  "SPY",
+  "IWM",
+  "TLT",
+  "GLD",
+  "AAPL"
+ ],
+ "probes": [],
+ "param_sets": [
+  {
+   "form": "p"
+  },
+  {
+   "form": "a"
+  },
+  {
+   "form": "b"
+  },
+  {
+   "form": "c"
+  }
+ ],
+ "execution": "next_close",
+ "cost_bps": 5.0,
+ "cash_yield": 0.0,
+ "n_null": 200,
+ "seed": 7,
+ "windows_from": "QQQ",
+ "correction_depth": 0.1,
+ "data": {
+  "TQQQ": "data/external/yahoo_TQQQ.csv sha256:74bd91bf9da7ddad rows=4229 2010-02-11..2026-12-03 cols=close,volume",
+  "RSP": "data/external/yahoo_RSP.csv sha256:4770298d974c63e0 rows=5937 2003-05-01..2026-12-03 cols=close,volume",
+  "QQQ": "data/external/yahoo_QQQ.csv sha256:439d53299567b374 rows=6978 1999-03-10..2026-12-03 cols=close,volume",
+  "SPY": "data/external/yahoo_SPY.csv sha256:346be9aa5f781ba6 rows=8520 1993-01-29..2026-12-03 cols=close,volume",
+  "IWM": "data/external/yahoo_IWM.csv sha256:eb26f7ab6bb25ce4 rows=6670 2000-05-26..2026-12-03 cols=close,volume",
+  "TLT": "data/external/yahoo_TLT.csv sha256:4e0243a4b28aa249 rows=6127 2002-07-30..2026-12-03 cols=close,volume",
+  "GLD": "data/external/yahoo_GLD.csv sha256:946cc19baa08ecb3 rows=5545 2004-11-18..2026-12-03 cols=close,volume",
+  "AAPL": "data/external/yahoo_AAPL.csv sha256:b515817915e6ba2c rows=11587 1980-12-12..2026-12-03 cols=close,volume",
+  "extra:fsi_funding": "data/external/ofr_FSI_FUNDING.csv sha256:adcf32a15e4b81b0 lag=0 sessions",
+  "extra:sofr": "data/external/fred_SOFR.csv sha256:c742b5de76f2f33a lag=0 sessions",
+  "extra:dgs3mo": "data/external/fred_DGS3MO.csv sha256:034fe2c164b166d3 lag=0 sessions",
+  "extra:dcpf3m": "data/external/fred_DCPF3M.csv sha256:4b9df6e67d490dbb lag=0 sessions",
+  "extra:dtb3": "data/external/fred_DTB3.csv sha256:8975ccc76a348b35 lag=0 sessions"
+ },
+ "commit": "2d36be0",
+ "date": "2026-12-05"
+}

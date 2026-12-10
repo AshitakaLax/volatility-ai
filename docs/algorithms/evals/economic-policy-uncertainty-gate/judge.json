@@ -1,0 +1,25 @@
+{
+  "slug": "economic-policy-uncertainty-gate",
+  "tier": "moderate",
+  "suggested_tier": "moderate",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "the cash episodes are short (exposure 0.93 at about 9 changes a year, so about 4 sessions each); next-close execution trades each one a session after the session the engine pause would act on, so the screen reads the information one session staler than the engine form would use it",
+    "daily EPU is a newspaper-count index read from the file's current vintage; the truncation audit cuts rows, not vintages, so any later revision of past daily values is untested",
+    "no cash yield: neutral against the exposure-matched null, a small penalty against buy-and-hold for about 7% of sessions in cash"
+  ],
+  "effect_summary": "Skill +32 (median 66th percentile), breadth 38%, harm breadth 25%, consistency 69%, uplift +0.012 Calmar. The information is in broad and small-cap equity: RSP at the 99.5th percentile (halves 99.5/98.5), IWM 96.5th (96/91), SPY 82.5th (74.5/97.5), the same three funds at the 88th-97th percentile on the 85th-percentile variant. QQQ (55.5th) and AAPL (45.5th) sit at the null; TLT (8th) and GLD (12.5th) below it. Robustness is weak: the variant scores +8.5 because TQQQ, the asset that carries the median, falls from the 76th to the 54th percentile. With exposure at 0.93 the total effect is small: median dCAGR -0.4pp, dMaxDD -1.2pp (deeper).",
+  "objective_summary": "RSP, the owner's second fund: CAGR 11.3% vs 10.3%, max drawdown -45.2% vs -59.9%, both halves near the top of the null. TQQQ: CAGR 38.2% vs 35.5% but max drawdown -83.9% vs -81.7% (the 2022 bear was not avoided: -82.7% vs -80.2%); 6 of 15 corrections improved with mean excess +7.8pp, most of it from the 2025 tariff selloff (+58pp), February-March 2020 (+21pp), October-November 2026 (+18pp) and 2015-16 (+16pp). On the 85th-percentile variant TQQQ loses 4.6pp of CAGR. Corrections overall: 39 of 135 improved, median mean excess +2.0%.",
+  "asset_compatibility_notes": "Information in broad and small-cap US equity (RSP, IWM, SPY), robust to the threshold; weak and threshold-dependent in Nasdaq-100 names (TQQQ, QQQ, AAPL); adverse on long Treasuries and gold. No probes were run.",
+  "reasons": [
+    "held at moderate: the primary form clears the moderate gates (skill +32 >= 25, breadth 38% >= 30%), and no validity concern was found in causality (8 assets x 2 sets, 120 cuts each), the adapter, pre-registration, execution or data",
+    "not moved down for the variant's collapse to +8.5: it is a warning, but the variant keeps the same three funds above the 88th percentile, so the information on broad equity is real and only the median is fragile"
+  ],
+  "recommendations": [
+    "read the engine study on RSP first: RSP is where the screen's information holds across both thresholds and both halves",
+    "do not treat TQQQ's 76th percentile as a TQQQ timing result: it does not survive the 85th-percentile variant, and the 2022 bear was not caught",
+    "re-screen when the window extends by a year; a second policy-shock episode on TQQQ would show whether 2025 was the exception"
+  ]
+}

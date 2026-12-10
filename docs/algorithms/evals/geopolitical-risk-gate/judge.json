@@ -1,0 +1,23 @@
+{
+  "slug": "geopolitical-risk-gate",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "high",
+  "self_judged": false,
+  "validity_concerns": [
+    "GPR is stamped seven calendar days after the day it measures (the authors refresh the file about weekly), so the 3-session pause acts on week-old readings; this is the pre-registered, honest form, not a leak, but the screen tests stale news",
+    "nothing in the folder or the fetch script says whether the daily GPR history is revised between refreshes; today's file was read",
+    "weekend GPR readings are probably never acted on: aligned to sessions as of each date, a Saturday or Sunday value stamped a week later is overtaken by the Monday stamp"
+  ],
+  "effect_summary": "Below the exposure-matched null on every equity asset (TQQQ 6th, RSP 12th, QQQ 0th, SPY 6th, IWM 9th percentile), in both halves (TQQQ 11/10.5, RSP 22.5/10, SPY 12/4); skill -80, harm breadth 62%, consistency 19%, uplift -0.041 Calmar. Every form is negative (p -80, total index a -39, 90th percentile b -59). The only asset above the null is TLT (92nd), carried by its first half (95.5 then 31).",
+  "objective_summary": "Median -4.9pp CAGR for +0.8pp max drawdown against buy-and-hold: the 14% cash costs return and buys almost no drawdown. TQQQ: +18.5% vs +35.5% CAGR with the same -81.7% max drawdown (6th percentile). RSP: +5.5% vs +10.3% CAGR, -55.8% vs -59.9% (12th). Corrections: 54 of 135 improved, median mean excess +0.4% (TQQQ 8/15).",
+  "asset_compatibility_notes": "No usable information on US equities, where a pause after a week-old geopolitical spike is consistently costly; TLT's 92nd percentile is first-half only; GLD (40th) and AAPL (37th) sit at the null. No probes were run.",
+  "reasons": [
+    "kept at harmful: causality passes on all 8 assets and 3 forms with cuts from 1986-2011 to 2026, 15-17 changes per year is ample activity, and the harm holds in both halves and on every form, so nothing in sections 1-3 argues for a move"
+  ],
+  "recommendations": [
+    "leave the candidate reference_only; an engine study is not expected to change a configuration",
+    "do not invert the flag (add after spikes) on this evidence: that is a new rule and would need its own pre-registered screen"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "slug": "realized-semibeta-reentry",
+ "tier": "harmful",
+ "suggested_tier": "harmful",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "window 2017-2026 only (semibeta sums from minute bars from 2016)"
+ ],
+ "effect_summary": "Primary (long only while QQQ's 21-session beta^N on SPY is above its trailing median; exposure 0.50, 15 changes/yr): skill -84 (median percentile 8), harm breadth 75% (TQQQ 0, QQQ 0, AAPL 1, SPY 4, IWM 12, TLT 14), consistency 19%. Second halves 2-35, first halves 20-88. The 1.25-lot form scores -61 (TQQQ 13); the 5-session beta +2.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -11.0pp, MaxDD +0.2pp. TQQQ: CAGR -7.5% vs 34.4%, MaxDD -86.8% vs -81.7%, worse on both. QQQ: MaxDD -44.5% vs -35.1%. RSP: 28th, CAGR 2.6% vs 11.7%, MaxDD -26.3% vs -39.0%.",
+ "asset_compatibility_notes": "Harm across equities; GLD neutral (52).",
+ "reasons": [
+  "no move: broadly harmful on the primary and the lot form, and worst on TQQQ"
+ ],
+ "recommendations": [
+  "do not condition re-entry or lot size on high beta^N",
+  "a 0th-percentile long-or-cash result at 0.50 exposure implies its complement scored high; the low-beta^N reading is a hypothesis for a new pre-registered screen, not a conclusion of this one"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "slug": "vvix-volatility-of-volatility-gate",
+ "tier": "marginal",
+ "suggested_tier": "marginal",
+ "moved": 0,
+ "confidence": "low",
+ "self_judged": false,
+ "validity_concerns": [
+  "TQQQ's window starts 2011-02-14: the VVIX threshold warms up on TQQQ's own sessions, so the project's instrument has no 2008 in its row while the other seven start 2007",
+  "one VVIX exposure series is applied to all eight assets, so the rows are not independent tests"
+ ],
+ "effect_summary": "Primary (cash while VVIX > its trailing 80th percentile; exposure 0.78, 22-25 changes/yr): skill +34 (median null percentile 67), breadth 25% (RSP 95, IWM 87), SPY 76, QQQ 68, AAPL 66, harm breadth 38% (TQQQ 16, TLT 16, GLD 4). Consistency 44%: equity first halves (2007-2016) at 70-92, second halves QQQ 10, TQQQ 20, SPY 50. Variant a (VVIX/VIX ratio) -13; variant b (long only while VVIX < its trailing median, exposure 0.49) +73.5, breadth 62.5%, both halves at or above the 69th percentile on RSP, QQQ, SPY, IWM and AAPL.",
+ "objective_summary": "Median vs buy-and-hold: CAGR -4.2pp, MaxDD +8.0pp; 80 of 120 corrections improved (+5.3%). RSP: MaxDD -40.0% vs -59.9% for -1.2pp CAGR (95th percentile). TQQQ: CAGR 19.9% vs 35.5%, MaxDD -86.4% vs -81.7% (16th percentile, below the null in both halves): the primary makes the project's instrument worse.",
+ "asset_compatibility_notes": "Information sits in broad equity indices (RSP, IWM, SPY, QQQ); none on TLT or GLD; the TQQQ row (2011 onward) shows none for the primary.",
+ "reasons": [
+  "no move: skill +34 is just short of the moderate breadth gate; the harmed TQQQ row and the first-half concentration argue down, while variant b, which reads the same VVIX level, has consistent equity skill in both halves, so the information is not absent. They balance."
+ ],
+ "recommendations": [
+  "do not run the 80th-percentile pause on TQQQ as specified",
+  "if VVIX goes to the engine, pre-register the below-median reading (variant b) as the primary and test it on TQQQ and RSP with the engine's min_hold debouncing; the screen's 29 changes/yr are undebounced"
+ ]
+}

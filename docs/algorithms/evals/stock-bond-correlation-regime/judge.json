@@ -1,0 +1,25 @@
+{
+  "slug": "stock-bond-correlation-regime",
+  "tier": "harmful",
+  "suggested_tier": "harmful",
+  "moved": 0,
+  "confidence": "low",
+  "self_judged": false,
+  "validity_concerns": [
+    "low activity: 1.9-2.7 changes a year on the primary form (about one cash episode a year, roughly 22 over the window, with 1-2% of sessions out); at 0.98-0.99 exposure the null's Calmar range is narrow, so a few missed rebound sessions push the percentile to an extreme",
+    "the screen reads the engine form (a 1.25x wider buy step) as full cash, so it measures the information at a much stronger action than the engine would take; the harm here bounds the engine form's effect from above",
+    "no cash yield: immaterial at 1-2% of sessions in cash"
+  ],
+  "effect_summary": "Skill -60 (median 20th percentile), breadth 0%, harm breadth 50% (TQQQ 9th, QQQ 11.5th, SPY 10.5th, GLD 8th), uplift -0.007 Calmar, consistency 31%. The harm lives in the second half: first-half percentiles are 71-85 on the five equity funds, second-half 2.5-23.5. It does not survive the variants: the 21-session correlation scores -1 and the re-entry form -5.5, both near the null. At 0.98-0.99 exposure the total effect is a return cost with no drawdown change: median dCAGR -0.7pp, dMaxDD 0.",
+  "objective_summary": "TQQQ: CAGR 33.6% vs 38.5% (-4.9pp) for a max drawdown of -80.6% vs -81.7%; 2 of 15 corrections improved, and the 2022 bear was untouched (-80.2% both), so the cash sessions fell on rebounds rather than declines. RSP: 29th percentile, CAGR 10.2% vs 10.8%, max drawdown unchanged at -59.9%. Corrections overall: 12 of 120 improved, median mean excess -0.12%.",
+  "asset_compatibility_notes": "No asset class shows information on the primary form: the equity funds, TLT (38th) and GLD (8th) sit at or below the null, with AAPL (55.5th) and IWM (50th) at it. Only the variants lift TQQQ (82nd on the 21-session correlation, 89.5th on the re-entry form, each with a max drawdown near -70% vs -82%), and no other fund. No probes were run.",
+  "reasons": [
+    "held at harmful: both harmful gates are met (skill -60 <= -25, harm breadth 50%)",
+    "not moved up although the harm sits in one half and one form: the activity concern (about 2 changes a year) is a validity concern, and the tier may not move up past one"
+  ],
+  "recommendations": [
+    "do not use the primary form as a pause or step widener on TQQQ or RSP",
+    "if the candidate stays in the engine study, the re-entry form (b) is the only one whose TQQQ row is worth reading, and the screen does not rate it: its skill across the spread is -5.5",
+    "treat the verdict as resting on about 22 episodes; re-screen when the window adds another sustained positive stock-bond correlation regime"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "slug": "cross-sectional-return-dispersion-gate",
+ "tier": "marginal",
+ "suggested_tier": "marginal",
+ "moved": 0,
+ "confidence": "medium",
+ "self_judged": false,
+ "validity_concerns": [
+  "modest activity: 7.5-8.3 changes/yr on the primary and 4.2-4.6 on the 63-session variant",
+  "TQQQ's window starts 2011-03"
+ ],
+ "effect_summary": "Primary (cash while the 21-session CSRD of nine sector ETFs > its trailing 80th percentile; exposure 0.75): skill +13.5 (median percentile 57), breadth 12.5% (RSP 90), IWM 74, GLD 68, AAPL 62, TQQQ 52, QQQ 44, SPY 38, TLT 12. Consistency 75%, uplift +0.012. The 63-session variant is stronger: +40, breadth 37.5% (RSP 98, GLD 91, IWM 89).",
+ "objective_summary": "Median vs buy-and-hold: CAGR -2.6pp, MaxDD +3.1pp; 80 of 124 corrections improved (+6.5%). RSP: MaxDD -38.5% vs -59.9% for -2.2pp CAGR (90th percentile). TQQQ: CAGR 26.9% vs 37.1%, MaxDD -82.1% vs -81.7% (52nd percentile): no drawdown benefit on the project's instrument.",
+ "asset_compatibility_notes": "Where present the information is in RSP and IWM (equal-weight and small caps), which suits a sector-dispersion signal; QQQ and SPY are below the null median; TLT is harmed (12).",
+ "reasons": [
+  "no move: skill just above the marginal line, robust across both sets (min +13.5), no validity concern beyond modest activity"
+ ],
+ "recommendations": [
+  "pre-register the 63-session reading as the primary before any engine study",
+  "RSP is the asset where it could matter; it is not a TQQQ lever on this evidence"
+ ]
+}

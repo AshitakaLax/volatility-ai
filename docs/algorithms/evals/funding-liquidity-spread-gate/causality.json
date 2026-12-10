@@ -1,0 +1,394 @@
+{
+ "TQQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2011-02-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2011-02-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2011-02-17",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "RSP": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2004-05-07",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2004-05-07",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2004-05-07",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "QQQ": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2000-03-15",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "SPY": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "1998-01-09",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "IWM": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-06-05",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "TLT": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2003-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2003-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2003-08-06",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "GLD": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2005-11-25",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2005-11-25",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2005-11-25",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ },
+ "AAPL": {
+  "ok": true,
+  "sets": [
+   {
+    "params": {
+     "form": "p"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "a"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2019-04-11",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "b"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "2001-01-16",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   },
+   {
+    "params": {
+     "form": "c"
+    },
+    "ok": true,
+    "cuts": 120,
+    "first_cut": "1998-01-09",
+    "last_cut": "2026-12-02",
+    "mismatches": [],
+    "reason": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "nfci-growth-at-risk-gate",
+  "tier": "marginal",
+  "suggested_tier": "moderate",
+  "moved": -1,
+  "confidence": "medium",
+  "self_judged": false,
+  "validity_concerns": [
+    "forms p, a and b read today's revised NFCI and ANFCI file: a factor-model index re-estimated every week, so the zero crossings and percentiles they test are not the ones a trader saw. The point-in-time versions disagree: form c (the primary on ALFRED vintages) scores -98.5, and form d (form a on vintages) +24.5 against form a's +71.5, though on a shorter window (2015-2026)",
+    "ALFRED vintages start 2014-12-31, so the first-half episodes that carry the primary's skill have no point-in-time check",
+    "activity: the primary changes 0.1 (TQQQ) to 0.9 times a year, one cash episode on TQQQ in 16.7 years and about seven on RSP in 23, far too few decisions for a null percentile to mean much; form c changes 0.2 a year",
+    "forms c and d were added after the first run, when the vintages were fetched (post hoc, though they do not decide the tier)"
+  ],
+  "effect_summary": "Primary skill +29.5 (median 65th percentile), breadth 37.5% (RSP 98, IWM 97, SPY 93.5) matched by harm breadth 37.5% (TQQQ 0.5, TLT 0, GLD 3.5); consistency 31%: the gains are in first halves (RSP 99 then 5.5, IWM 99 then 8, SPY 96 then 27) and TQQQ is 58 then 0.5; robust min skill -98.5. Form a (52-week 80th percentile, revised file) is the strong reading (skill +71.5; TQQQ 96.5/99.5, RSP 96/98) but keeps little of it on point-in-time data (form d +24.5, RSP 6.5).",
+  "objective_summary": "Median -0.5pp CAGR and no drawdown change against buy-and-hold; 0 of 140 corrections improved (median excess 0.0%). TQQQ: +32.9% vs +37.7% CAGR at the same -81.7% drawdown (0.5th percentile); its single cash episode, in the second half, cost return and missed the drawdown. RSP: +12.4% vs +10.8% CAGR, -38.9% vs -59.9% drawdown (98th), from first-half episodes in the revised history. Point-in-time form d: TQQQ -63.0% vs -81.7% drawdown for -3.1pp CAGR (90.5th), but RSP 6.5th.",
+  "asset_compatibility_notes": "What skill there is sits in broad US equity indices in the first half of their windows (revised history); none on TLT (0) or GLD (3.5); TQQQ harmed by the primary. No probes were run.",
+  "reasons": [
+    "moved down one step: the primary reads a revised series from today's file, switches less than once a year (0.1 on TQQQ), and its skill lives in one half; the point-in-time version of the same rule (form c) scores -98.5"
+  ],
+  "recommendations": [
+    "do not use today's FRED NFCI or ANFCI file in an engine study or a live rule; use the ALFRED vintages",
+    "if any form is carried forward, carry form d (point-in-time 52-week percentile), and fetch vintages back to the earliest available so the years before 2015 can be tested point-in-time"
+  ]
+}

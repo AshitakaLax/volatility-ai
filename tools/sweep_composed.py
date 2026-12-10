@@ -24,6 +24,17 @@ INTRABAR fills, the whole history, the cost model of tools/sweep_brute_force.py.
 The grid is small (2 steps x 2 targets, scaled by the fund's leverage), to cover
 every pair; widen it on the winners. Re-running skips names already in Run
 History or the queue.
+
+MONTE CARLO (--monte-carlo N): the backtest page's "Random / Monte Carlo" sweep
+on the grid step and the profit target, instead of the fixed 2 x 2: N steps
+drawn uniformly from --step-range and N targets from --target-range (percent,
+as the page takes them), with the page's own seeded generator (mulberry32,
+web/src/lib/sweepStrategies.ts), so the same seed typed on the page gives the
+same points. Every pairing gets the same points, so the matrix compares like
+with like. The STQQQ campaign (the simulated TQQQ from 1999):
+
+    python tools/sweep_composed.py --fund STQQQ --monte-carlo 3 --seed 20261237 \\
+        --step-range 1 4.5 --target-range 2 12 --campaign "STQQQ monte carlo 2026-12"
 """
 
 from __future__ import annotations
@@ -77,6 +88,31 @@ SKIP_BUYS = frozenset(
 TARGET_PARAM = {"bayesian_dual_scale": "target_return"}
 
 
+def mulberry32(seed: int):
+    """The page's seeded generator (web/src/lib/sweepStrategies.ts), bit for bit."""
+    state = seed & 0xFFFFFFFF
+
+    def imul(a: int, b: int) -> int:
+        return (a * b) & 0xFFFFFFFF
+
+    def draw() -> float:
+        nonlocal state
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        t = imul(state ^ (state >> 15), 1 | state)
+        t = ((t + imul(t ^ (t >> 7), 61 | t)) & 0xFFFFFFFF) ^ t
+        return ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296
+
+    return draw
+
+
+def random_sweep(lo_pct: float, hi_pct: float, count: int, seed: int) -> list[float]:
+    """The page's random sweep of a percent field, as the fractions it sends:
+    `count` draws in [lo, hi), rounded, de-duplicated, sorted, then /100."""
+    draw = mulberry32(seed)
+    points = sorted({round(lo_pct + draw() * (hi_pct - lo_pct), 10) for _ in range(count)})
+    return [round(p / 100, 10) for p in points]
+
+
 def policies(loss_only: bool) -> tuple[list[str], list[str]]:
     """(buy ids, sell ids), from the catalog the web serves."""
     from research.composition import catalog
@@ -96,11 +132,18 @@ def _grid(fund: str) -> tuple[list[float], list[float]]:
 
 
 def plan(
-    funds: list[str], buys: list[str], sells: list[str], local_only: bool = False
+    funds: list[str],
+    buys: list[str],
+    sells: list[str],
+    local_only: bool = False,
+    grid: tuple[list[float], list[float]] | None = None,
+    campaign: str = CAMPAIGN,
 ) -> list[dict]:
+    """One run per fund, buy and sell. `grid` (steps, targets) replaces the
+    fund-scaled fixed grid (the Monte Carlo points)."""
     out = []
     for fund in funds:
-        steps, targets_all = _grid(fund)
+        steps, targets_all = grid or _grid(fund)
         for buy in buys:
             for sell in sells:
                 for targets in [[t] for t in targets_all] if buy in TARGET_PARAM else [targets_all]:
@@ -117,7 +160,7 @@ def plan(
                         tag = f" pt={targets[0]:g}"
                     out.append(
                         {
-                            "name": f"{fund} {CAMPAIGN} -- {buy} x {sell}{tag}",
+                            "name": f"{fund} {campaign} -- {buy} x {sell}{tag}",
                             "tickers": [fund],
                             "grid_steps": steps,
                             "targets": targets,
@@ -143,6 +186,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--local-only", action="store_true")
     parser.add_argument("--resubmit", action="store_true")
+    parser.add_argument(
+        "--monte-carlo",
+        type=int,
+        metavar="N",
+        help="the page's random sweep: N grid steps and N targets per pairing",
+    )
+    parser.add_argument("--seed", type=int, default=20261237, help="the random sweep's seed")
+    parser.add_argument(
+        "--step-range", type=float, nargs=2, default=(1.0, 4.5), metavar=("MIN", "MAX")
+    )
+    parser.add_argument(
+        "--target-range", type=float, nargs=2, default=(2.0, 12.0), metavar=("MIN", "MAX")
+    )
+    parser.add_argument("--campaign", default=CAMPAIGN, help="the runs' name prefix")
+    parser.add_argument(
+        "--seconds-per-config", type=float, default=SECONDS_PER_CONFIG, help="for the estimate"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -153,7 +213,15 @@ def main(argv: list[str] | None = None) -> int:
     buys, sells = policies(args.loss_only)
     buys = [b for b in buys if (not args.buy or b in args.buy) and b not in SKIP_BUYS]
     sells = [s for s in sells if not args.sell or s in args.sell]
-    bodies = plan(funds, buys, sells, local_only=args.local_only)
+    grid = None
+    if args.monte_carlo:
+        # One seed per field, as two fields on the page would each take their own.
+        grid = (
+            random_sweep(*args.step_range, args.monte_carlo, args.seed),
+            random_sweep(*args.target_range, args.monte_carlo, args.seed + 1),
+        )
+        print(f"Monte Carlo grid (seed {args.seed}): steps {grid[0]}, targets {grid[1]}")
+    bodies = plan(funds, buys, sells, local_only=args.local_only, grid=grid, campaign=args.campaign)
 
     def check(body: dict) -> list:
         return _post(args.api, "/api/backtest/validate", body).get("errors") or []
@@ -163,7 +231,7 @@ def main(argv: list[str] | None = None) -> int:
     valid = [b for b, e in zip(bodies, verdicts, strict=True) if not e]
     refused = [(b, e) for b, e in zip(bodies, verdicts, strict=True) if e]
     n = sum(len(b["grid_steps"]) * len(b["targets"]) for b in valid)
-    hours = n * SECONDS_PER_CONFIG / WORKERS / 3600
+    hours = n * args.seconds_per_config / WORKERS / 3600
     print(f"{len(funds)} funds x {len(buys)} buys x {len(sells)} sells ({', '.join(sells)})")
     print(f"left out, needing data the warehouse lacks: {', '.join(sorted(SKIP_BUYS))}")
     print(f"{len(valid)} valid runs, {len(refused)} refused; {n:,} configurations,")

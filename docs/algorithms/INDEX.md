@@ -14,27 +14,56 @@ python tools/algorithm_index.py inputs ohlcv_daily --symbols TQQQ   # is the dat
 
 A *migrated* page's roles, inputs, timeframe and asset classes are keyword guesses from the CSV import: verify them before relying on them. The [algo-research skill](../../.claude/skills/algo-research/SKILL.md) researches one algorithm at a time (*researched*) and screens its influence (*evaluated*, with a tier on the leaderboard below). A screen is not a study: the measurement that counts is [docs/research](../research/README.md#measuring)'s.
 
-**179 pages**: 150 algorithms, 29 concepts · 0 migrated, 179 researched, 0 evaluated.
+**207 pages**: 178 algorithms, 29 concepts · 0 migrated, 179 researched, 28 evaluated.
 
 ## Leaderboard
 
 Screened algorithms by influence tier, then skill score (-100 to 100: how far the algorithm's timing beats an exposure-matched random null on the project objective). Tiers and scores: `.claude/skills/algo-research/references/influence-ranking.md`.
 
-No algorithm has been screened yet.
+| Tier | Score | Page | Roles | Evaluated | Artifacts |
+|---|---:|---|---|---|---|
+| decisive | 93.5 | [Bond Variance Risk Premium Gate](bond-variance-risk-premium-gate.md) | entry_level, regime_filter | 2026-12-05 | [evals/bond-variance-risk-premium-gate/](evals/bond-variance-risk-premium-gate/) |
+| moderate | 59 | [Dual Anchor: 52-Week and Historical High](dual-anchor-52-week-and-historical-high.md) | sizer, exit_rule, regime_filter | 2026-12-05 | [evals/dual-anchor-52-week-and-historical-high/](evals/dual-anchor-52-week-and-historical-high/) |
+| moderate | 52.5 | [Flight-to-Safety Regime](flight-to-safety-regime.md) | entry_gate, regime_filter | 2026-12-05 | [evals/flight-to-safety-regime/](evals/flight-to-safety-regime/) |
+| moderate | 49 | [Short-Sale Volume Ratio](short-sale-volume-ratio.md) | exit_rule, entry_gate | 2026-12-05 | [evals/short-sale-volume-ratio/](evals/short-sale-volume-ratio/) |
+| moderate | 46.5 | [Overnight-Daytime Tug of War](overnight-daytime-tug-of-war.md) | sizer, regime_filter | 2026-12-05 | [evals/overnight-daytime-tug-of-war/](evals/overnight-daytime-tug-of-war/) |
+| moderate | 32 | [Funding-Liquidity Spread Gate](funding-liquidity-spread-gate.md) | entry_gate, regime_filter | 2026-12-05 | [evals/funding-liquidity-spread-gate/](evals/funding-liquidity-spread-gate/) |
+| moderate | 31.5 | [Economic Policy Uncertainty Gate](economic-policy-uncertainty-gate.md) | entry_gate, exit_rule | 2026-12-05 | [evals/economic-policy-uncertainty-gate/](evals/economic-policy-uncertainty-gate/) |
+| marginal | 33.5 | [Risk Aversion versus Uncertainty Triage](risk-aversion-versus-uncertainty-triage.md) | entry_gate, sizer, regime_filter | 2026-12-05 | [evals/risk-aversion-versus-uncertainty-triage/](evals/risk-aversion-versus-uncertainty-triage/) |
+| marginal | 33.5 | [VVIX Volatility-of-Volatility Gate](vvix-volatility-of-volatility-gate.md) | entry_gate, regime_filter | 2026-12-05 | [evals/vvix-volatility-of-volatility-gate/](evals/vvix-volatility-of-volatility-gate/) |
+| marginal | 29.5 | [NFCI Growth-at-Risk Gate](nfci-growth-at-risk-gate.md) | entry_level, regime_filter | 2026-12-05 | [evals/nfci-growth-at-risk-gate/](evals/nfci-growth-at-risk-gate/) |
+| marginal | 22 | [Higher-Moment Tail-Risk Sizer](higher-moment-tail-risk-sizer.md) | sizer, exit_rule | 2026-12-05 | [evals/higher-moment-tail-risk-sizer/](evals/higher-moment-tail-risk-sizer/) |
+| marginal | 13.5 | [Cross-Sectional Return Dispersion Gate](cross-sectional-return-dispersion-gate.md) | entry_gate, regime_filter | 2026-12-05 | [evals/cross-sectional-return-dispersion-gate/](evals/cross-sectional-return-dispersion-gate/) |
+| negligible | 26 | [Two-Factor Range Volatility Regime](two-factor-range-volatility-regime.md) | regime_filter, sizer | 2026-12-05 | [evals/two-factor-range-volatility-regime/](evals/two-factor-range-volatility-regime/) |
+| negligible | 0.5 | [MAX Lottery-Return Gate](max-lottery-return-gate.md) | exit_rule, entry_gate | 2026-12-05 | [evals/max-lottery-return-gate/](evals/max-lottery-return-gate/) |
+| negligible | -18 | [News-Conditioned Selloff Triage](news-conditioned-selloff-triage.md) | entry_level, sizer | 2026-12-05 | [evals/news-conditioned-selloff-triage/](evals/news-conditioned-selloff-triage/) |
+| negligible | -21.5 | [Bipower Continuous-Volatility Regime](bipower-continuous-volatility-regime.md) | regime_filter | 2026-12-05 | [evals/bipower-continuous-volatility-regime/](evals/bipower-continuous-volatility-regime/) |
+| harmful | -25 | [Intraday Realized Skewness](intraday-realized-skewness.md) | exit_rule, entry_gate | 2026-12-05 | [evals/intraday-realized-skewness/](evals/intraday-realized-skewness/) |
+| harmful | -27 | [Yield-Curve Inversion Conditioning](yield-curve-inversion-conditioning.md) | entry_level, regime_filter | 2026-12-05 | [evals/yield-curve-inversion-conditioning/](evals/yield-curve-inversion-conditioning/) |
+| harmful | -35.5 | [HARQ Realized-Volatility Regime](harq-realized-volatility-regime.md) | regime_filter, forecaster | 2026-12-05 | [evals/harq-realized-volatility-regime/](evals/harq-realized-volatility-regime/) |
+| harmful | -36.5 | [Closing-Auction Deviation Reversion](closing-auction-deviation-reversion.md) | exit_rule, sizer | 2026-12-05 | [evals/closing-auction-deviation-reversion/](evals/closing-auction-deviation-reversion/) |
+| harmful | -40.5 | [High-Volume Return Premium](high-volume-return-premium.md) | regime_filter, sizer | 2026-12-05 | [evals/high-volume-return-premium/](evals/high-volume-return-premium/) |
+| harmful | -48.5 | [Option-Expiration Calendar](option-expiration-calendar.md) | entry_level, exit_rule | 2026-12-05 | [evals/option-expiration-calendar/](evals/option-expiration-calendar/) |
+| harmful | -56 | [Gold-to-Platinum Ratio](gold-to-platinum-ratio.md) | sizer, regime_filter | 2026-12-05 | [evals/gold-to-platinum-ratio/](evals/gold-to-platinum-ratio/) |
+| harmful | -59.5 | [Stock-Bond Correlation Regime](stock-bond-correlation-regime.md) | entry_level, regime_filter | 2026-12-05 | [evals/stock-bond-correlation-regime/](evals/stock-bond-correlation-regime/) |
+| harmful | -79.5 | [Geopolitical Risk Gate](geopolitical-risk-gate.md) | entry_gate | 2026-12-05 | [evals/geopolitical-risk-gate/](evals/geopolitical-risk-gate/) |
+| harmful | -84 | [Realized Semibeta Reentry](realized-semibeta-reentry.md) | regime_filter, sizer | 2026-12-05 | [evals/realized-semibeta-reentry/](evals/realized-semibeta-reentry/) |
+| harmful | -85 | [Volume-Return Autocorrelation (c2)](volume-return-autocorrelation-c2.md) | entry_gate, sizer | 2026-12-05 | [evals/volume-return-autocorrelation-c2/](evals/volume-return-autocorrelation-c2/) |
+| harmful | -93.5 | [Variance Risk Premium Timing](variance-risk-premium-timing.md) | regime_filter, sizer, forecaster | 2026-12-05 | [evals/variance-risk-premium-timing/](evals/variance-risk-premium-timing/) |
 
 ## Counts
 
 | Role | Algorithms | Concepts |
 |---|---:|---:|
 | signal | 51 | 11 |
-| regime_filter | 29 | 16 |
-| entry_gate | 51 | 1 |
-| sizer | 30 | 6 |
-| entry_level | 8 | 0 |
-| exit_rule | 4 | 0 |
+| regime_filter | 47 | 16 |
+| entry_gate | 62 | 1 |
+| sizer | 42 | 6 |
+| entry_level | 14 | 0 |
+| exit_rule | 12 | 0 |
 | allocator | 65 | 9 |
 | risk_overlay | 9 | 4 |
-| forecaster | 48 | 19 |
+| forecaster | 50 | 19 |
 | execution | 7 | 0 |
 | relative_value | 8 | 0 |
 | market_making | 3 | 0 |
@@ -42,14 +71,14 @@ No algorithm has been screened yet.
 
 | Asset class (scope) | Algorithms | Concepts |
 |---|---:|---:|
-| index_etfs (in) | 124 | 29 |
-| leveraged_etfs (in) | 96 | 22 |
-| sector_etfs (in) | 44 | 7 |
-| bond_etfs (in) | 38 | 24 |
+| index_etfs (in) | 152 | 29 |
+| leveraged_etfs (in) | 124 | 22 |
+| sector_etfs (in) | 45 | 7 |
+| bond_etfs (in) | 40 | 24 |
 | commodity_etfs (in) | 41 | 24 |
 | currency_etfs (in) | 1 | 0 |
-| individual_stocks (in) | 102 | 12 |
-| stock_universe (in) | 61 | 5 |
+| individual_stocks (in) | 108 | 12 |
+| stock_universe (in) | 62 | 5 |
 | futures (out) | 52 | 6 |
 | options (out) | 1 | 1 |
 | fx (out) | 41 | 0 |
@@ -59,31 +88,31 @@ No algorithm has been screened yet.
 
 | Input (repo support) | Algorithms | Concepts |
 |---|---:|---:|
-| ohlcv_daily (available) | 59 | 21 |
-| ohlcv_intraday (available) | 26 | 2 |
-| multi_asset_closes (fetchable) | 66 | 8 |
+| ohlcv_daily (available) | 70 | 21 |
+| ohlcv_intraday (available) | 33 | 2 |
+| multi_asset_closes (fetchable) | 71 | 8 |
 | stock_universe (missing) | 23 | 0 |
 | quotes_l1 (missing) | 8 | 0 |
 | order_book_l2 (missing) | 4 | 0 |
 | trades_tick (missing) | 3 | 0 |
 | benchmark_closes (available) | 6 | 4 |
-| realized_volatility (available) | 21 | 4 |
-| vix_family (fetchable) | 2 | 0 |
+| realized_volatility (available) | 24 | 4 |
+| vix_family (fetchable) | 8 | 0 |
 | vix_term_structure (fetchable) | 1 | 0 |
 | implied_vol_single (available) | 1 | 0 |
-| options_chain (missing) | 0 | 0 |
+| options_chain (missing) | 1 | 0 |
 | futures_curve (missing) | 1 | 0 |
 | funding_rates (missing) | 0 | 0 |
 | risk_free_rate (fetchable) | 5 | 2 |
-| rates_curve (fetchable) | 3 | 0 |
+| rates_curve (fetchable) | 5 | 0 |
 | credit_spreads (fetchable) | 0 | 0 |
-| macro_releases (fetchable) | 4 | 2 |
-| financial_stress (fetchable) | 0 | 0 |
+| macro_releases (fetchable) | 6 | 2 |
+| financial_stress (fetchable) | 2 | 0 |
 | fx_rates (fetchable) | 0 | 0 |
-| commodity_prices (fetchable) | 0 | 0 |
+| commodity_prices (fetchable) | 1 | 0 |
 | liquidity (fetchable) | 0 | 0 |
 | positioning (fetchable) | 0 | 0 |
-| event_calendar (available) | 7 | 0 |
+| event_calendar (available) | 9 | 0 |
 | corporate_actions (available) | 1 | 0 |
 | earnings_surprises (file_only) | 4 | 0 |
 | fundamentals (file_only) | 15 | 0 |
@@ -93,26 +122,26 @@ No algorithm has been screened yet.
 | fund_nav (file_only) | 1 | 0 |
 | dividends (file_only) | 2 | 0 |
 | breadth (file_only) | 1 | 0 |
-| sentiment_text (file_only) | 2 | 0 |
-| shorting_data (missing) | 0 | 0 |
+| sentiment_text (file_only) | 3 | 0 |
+| shorting_data (missing) | 1 | 0 |
 | portfolio_state (available) | 12 | 1 |
 | trained_model (available) | 24 | 2 |
 
 | Project fit | Algorithms | Concepts |
 |---|---:|---:|
 | in_use | 12 | 6 |
-| worth_testing | 20 | 8 |
-| candidate | 46 | 8 |
-| reference_only | 60 | 7 |
+| worth_testing | 22 | 8 |
+| candidate | 52 | 8 |
+| reference_only | 70 | 7 |
 | not_useful | 4 | 0 |
 | out_of_scope | 3 | 0 |
-| rejected | 5 | 0 |
+| rejected | 15 | 0 |
 
 | Implemented | Algorithms | Concepts |
 |---|---:|---:|
 | yes | 119 | 14 |
 | partial | 10 | 6 |
-| research | 18 | 8 |
+| research | 46 | 8 |
 | no | 3 | 1 |
 
 ## Algorithms
@@ -269,6 +298,34 @@ No algorithm has been screened yet.
 | RK372 | [PPO Reinforcement-Learning Trader](ppo-reinforcement-learning-trader.md) | sizer, signal | ohlcv_daily, trained_model | index_etfs, leveraged_etfs, individual_stocks, stock_universe, crypto | rejected | yes | unrated | researched | Train a proximal policy optimisation agent (clipped on-policy updates with generalised advantage estimation) to choose positions or lot … |
 | RK373 | [Generative Moment Matching Network (GMMN) Portfolio Simulator](generative-moment-matching-network-gmmn-portfolio-simulator.md) | forecaster, allocator | multi_asset_closes, trained_model | index_etfs, bond_etfs, commodity_etfs, leveraged_etfs | reference_only | yes | unrated | researched | A generator that maps noise to samples by minimising maximum mean discrepancy to the data (a simpler objective than a GAN's); fed … |
 | RK395 | [Generative Score-Based Diffusion Macro Factor Synthesizer](generative-score-based-diffusion-macro-factor-synthesizer.md) | forecaster, allocator | multi_asset_closes, macro_releases, trained_model | index_etfs, bond_etfs, commodity_etfs, stock_universe | reference_only | yes | unrated | researched | Generate joint scenarios of factors with a score-based diffusion model whose score network has an explicit low-dimensional factor … |
+| D20 | [Bipower Continuous-Volatility Regime](bipower-continuous-volatility-regime.md) | regime_filter | ohlcv_intraday, realized_volatility | index_etfs, leveraged_etfs | rejected | research | negligible | evaluated | Replaces NATR(14) in the regime with the 10-session mean of the square root of bipower variation, the continuous (jump-free) part of … |
+| D45 | [Bond Variance Risk Premium Gate](bond-variance-risk-premium-gate.md) | entry_level, regime_filter | vix_family, multi_asset_closes | index_etfs, leveraged_etfs | worth_testing | research | decisive | evaluated | Widens the buy step by 1.25x while a bond variance-risk-premium proxy (MOVE turned into a long-bond price volatility, squared, minus TLT's … |
+| D26 | [Closing-Auction Deviation Reversion](closing-auction-deviation-reversion.md) | exit_rule, sizer | ohlcv_intraday | index_etfs, leveraged_etfs | reference_only | research | harmful | evaluated | After QQQ's last five minutes move more than 0.3% on twice their usual volume, sells calm lots up at least 0.2% the next session (an up … |
+| D11 | [Cross-Sectional Return Dispersion Gate](cross-sectional-return-dispersion-gate.md) | entry_gate, regime_filter | multi_asset_closes | index_etfs, leveraged_etfs, sector_etfs | candidate | research | marginal | evaluated | Pauses the grid's buying while the cross-sectional dispersion of nine sector ETFs' daily returns, averaged over 21 sessions, is high … |
+| D27 | [Dual Anchor: 52-Week and Historical High](dual-anchor-52-week-and-historical-high.md) | sizer, exit_rule, regime_filter | ohlcv_daily | index_etfs, leveraged_etfs | candidate | research | moderate | evaluated | Boosts calm lots while QQQ recovers toward its 52-week high but stays below its all-time high, and tightens profit targets when it is … |
+| D39 | [Economic Policy Uncertainty Gate](economic-policy-uncertainty-gate.md) | entry_gate, exit_rule | macro_releases | index_etfs, leveraged_etfs | worth_testing | research | moderate | evaluated | Pauses the grid's buying while the 5-session EMA of the daily US Economic Policy Uncertainty index is above the 90th percentile of its last … |
+| D34 | [Flight-to-Safety Regime](flight-to-safety-regime.md) | entry_gate, regime_filter | ohlcv_daily, multi_asset_closes, vix_family | index_etfs, leveraged_etfs, bond_etfs | reference_only | research | moderate | evaluated | Pauses the grid's buying for 5 sessions after a flight-to-safety day: QQQ down more than 1.5 standard deviations, TLT up more than 1, and … |
+| D40 | [Funding-Liquidity Spread Gate](funding-liquidity-spread-gate.md) | entry_gate, regime_filter | financial_stress, rates_curve | index_etfs, leveraged_etfs | reference_only | research | moderate | evaluated | Pauses the grid's buying while the OFR funding-stress index is above its 85th percentile of the last year and rising, the money-market … |
+| D29 | [Geopolitical Risk Gate](geopolitical-risk-gate.md) | entry_gate | macro_releases | index_etfs, leveraged_etfs | rejected | research | harmful | evaluated | Pauses the grid's buying for three sessions after Caldara and Iacoviello's daily geopolitical-threats index rises above its 95th percentile … |
+| D36 | [Gold-to-Platinum Ratio](gold-to-platinum-ratio.md) | sizer, regime_filter | commodity_prices, multi_asset_closes | index_etfs, leveraged_etfs | rejected | research | harmful | evaluated | Boosts calm-grid lots while the gold-to-platinum price ratio (GLD over PPLT) is more than half a standard deviation above its last year's … |
+| D16 | [HARQ Realized-Volatility Regime](harq-realized-volatility-regime.md) | regime_filter, forecaster | ohlcv_intraday, realized_volatility | index_etfs, leveraged_etfs | rejected | research | harmful | evaluated | Replaces NATR(14) in the book's regime with the square root of a HARQ forecast of next-day realized variance, from the fund's own 5-minute … |
+| D24 | [High-Volume Return Premium](high-volume-return-premium.md) | regime_filter, sizer | ohlcv_daily | index_etfs, leveraged_etfs, individual_stocks | rejected | research | harmful | evaluated | Allows a calm re-entry after a regime exit only within 10 sessions of an up-close QQQ volume shock (volume above the 90th percentile of the … |
+| D10 | [Higher-Moment Tail-Risk Sizer](higher-moment-tail-risk-sizer.md) | sizer, exit_rule | vix_family, options_chain | index_etfs, leveraged_etfs | reference_only | research | marginal | evaluated | Cuts the calm grid's lot size, or tightens its profit targets, while the Cboe SKEW index (a free proxy for risk-neutral tail risk) is high. … |
+| D15 | [Intraday Realized Skewness](intraday-realized-skewness.md) | exit_rule, entry_gate | ohlcv_intraday | index_etfs, leveraged_etfs, individual_stocks | candidate | research | harmful | evaluated | Tightens the calm grid's profit targets while QQQ's realized skewness from 5-minute returns, pooled over five sessions, is high against its … |
+| D25 | [MAX Lottery-Return Gate](max-lottery-return-gate.md) | exit_rule, entry_gate | ohlcv_daily | index_etfs, leveraged_etfs, individual_stocks | candidate | research | negligible | evaluated | Tightens the calm grid's profit targets by 25% while QQQ's largest daily return of the last 21 sessions (MAX) is high against its last … |
+| D28 | [News-Conditioned Selloff Triage](news-conditioned-selloff-triage.md) | entry_level, sizer | ohlcv_daily, event_calendar | index_etfs, leveraged_etfs | reference_only | research | negligible | evaluated | After a QQQ selloff larger than 1.5 standard deviations, widens the buy step if the day carried public news (an FOMC decision or a mega-cap … |
+| D46 | [NFCI Growth-at-Risk Gate](nfci-growth-at-risk-gate.md) | entry_level, regime_filter | financial_stress | index_etfs, leveraged_etfs | reference_only | research | marginal | evaluated | Widens the buy step by 1.25x while the Chicago Fed NFCI is tighter than average (above zero) and tightening over four weeks, Adrian et … |
+| D22 | [Option-Expiration Calendar](option-expiration-calendar.md) | entry_level, exit_rule | event_calendar | index_etfs, leveraged_etfs, individual_stocks | reference_only | research | harmful | evaluated | Widens the calm grid's buy step by 1.25x on the session after monthly option expiration, or tightens profit targets on expiration day, on … |
+| D12 | [Overnight-Daytime Tug of War](overnight-daytime-tug-of-war.md) | sizer, regime_filter | ohlcv_daily, ohlcv_intraday | index_etfs, leveraged_etfs, individual_stocks | reference_only | research | moderate | evaluated | Raises the calm grid's lot size while QQQ has often opened up and then fallen during the day (the 'tug of war' share of the last 21 … |
+| D32 | [Realized Semibeta Reentry](realized-semibeta-reentry.md) | regime_filter, sizer | ohlcv_intraday | index_etfs, leveraged_etfs, stock_universe | rejected | research | harmful | evaluated | Allows a calm re-entry only while QQQ's realized downside semibeta on SPY (co-falling, from 5-minute returns over 21 sessions) is above its … |
+| D30 | [Risk Aversion versus Uncertainty Triage](risk-aversion-versus-uncertainty-triage.md) | entry_gate, sizer, regime_filter | sentiment_text, vix_family | index_etfs, leveraged_etfs | candidate | research | marginal | evaluated | Pauses the grid's buying while Bekaert, Engstrom and Xu's daily economic-uncertainty index is above its 80th percentile, and boosts calm … |
+| D44 | [Short-Sale Volume Ratio](short-sale-volume-ratio.md) | exit_rule, entry_gate | shorting_data, ohlcv_daily | index_etfs, leveraged_etfs | candidate | research | moderate | evaluated | Tightens calm lots' profit targets by 25% the session after a QQQ up day on which the FINRA short-sale volume ratio was above its 85th … |
+| D41 | [Stock-Bond Correlation Regime](stock-bond-correlation-regime.md) | entry_level, regime_filter | ohlcv_daily, multi_asset_closes | index_etfs, leveraged_etfs, bond_etfs | reference_only | research | harmful | evaluated | Widens the buy step by 1.25x while QQQ and TLT returns are positively correlated (above 0.25 over 63 sessions) and QQQ is 5% below its … |
+| D35 | [Two-Factor Range Volatility Regime](two-factor-range-volatility-regime.md) | regime_filter, sizer | ohlcv_daily, realized_volatility | index_etfs, leveraged_etfs | rejected | research | negligible | evaluated | Replaces NATR(14) in the regime with the persistent factor of a two-factor stochastic-volatility model fitted to the daily log range, so a … |
+| D18 | [Variance Risk Premium Timing](variance-risk-premium-timing.md) | regime_filter, sizer, forecaster | vix_family, ohlcv_intraday | index_etfs, leveraged_etfs | rejected | research | harmful | evaluated | Allows a calm re-entry after a regime exit only while the 30-day variance risk premium (VIX squared over 12 minus a HAR forecast of the … |
+| D23 | [Volume-Return Autocorrelation (c2)](volume-return-autocorrelation-c2.md) | entry_gate, sizer | ohlcv_daily | index_etfs, leveraged_etfs, individual_stocks | reference_only | research | harmful | evaluated | Pauses buying after a high-volume QQQ down day when the rolling Llorente c2 coefficient says high-volume moves have lately continued (c2 > … |
+| D9 | [VVIX Volatility-of-Volatility Gate](vvix-volatility-of-volatility-gate.md) | entry_gate, regime_filter | vix_family, ohlcv_daily | index_etfs, leveraged_etfs | rejected | research | marginal | evaluated | Pauses the grid's buying, or blocks a calm re-entry, while the Cboe VVIX (the 30-day implied volatility of the VIX) is high against its own … |
+| D42 | [Yield-Curve Inversion Conditioning](yield-curve-inversion-conditioning.md) | entry_level, regime_filter | rates_curve | index_etfs, leveraged_etfs | rejected | research | harmful | evaluated | Widens the buy step by 1.25x while the 10-year minus 3-month Treasury spread is inverted, conditioning the grid on recession risk without … |
 
 ## Concepts
 

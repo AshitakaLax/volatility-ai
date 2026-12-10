@@ -73,6 +73,12 @@ KNOWN_DATA = {
     # the real fund after. tools/simulate_ursp.py builds it; ingest with
     # `tools/build_warehouse.py --ingest URSP_SIM --csv <this file>`.
     "URSP_SIM": "data/simulated/URSP_simulated_1Min.csv",
+    # STQQQ, the simulated TQQQ: 3x QQQ reset daily, less the fund's fees and
+    # financing, from QQQ's 1999 launch; anchored so its 2016-01-04 open is
+    # TQQQ's. Before 2016 its minutes are synthetic (Yahoo's daily bars filled
+    # by a seeded bridge). tools/build_stqqq.py builds it and, with --ingest,
+    # writes it to the warehouse; it is not refreshed daily.
+    "STQQQ": "data/STQQQ_1min.csv",
     # SPDR S&P Biotech -- fetched to fill the volatility gap every other
     # fund here leaves open. The seven funds above cluster at either
     # ~20% annualized vol (RSP/SPYD/COWZ/QQQ, 3-10 deep-drawdown
