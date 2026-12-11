@@ -51,6 +51,12 @@ TQQQ: beta = 3, so the drag on log return is 3 * V, V = sum of QQQ's squared dai
 Report's exit (candidate 3): for a lot bought at t0,
   target_{t+1} = max(m_min, T0 * exp(-c * 3 * V_{t0..t}))
   T0 = 0.12, c = 1, m_min = 0.003; decided at close t, acting from the open of t+1.
+
+Corrected form (the drag multiplies the price multiple L_t/L_0, not the return):
+  target_{t+1} = max(m_min, (1 + T0) * exp(-c * 3 * V_{t0..t}) - 1)
+  In logs: ln(1 + target) = ln(1 + T0) - 3V, so the target reaches the floor once
+  V is about ln(1.12)/3 = 0.038 (QQQ at 2% daily volatility: about 95 sessions;
+  at 1.3%: about 220).
 ```
 
 - **Data tested on:** the formula, on 56 leveraged ETFs (44 double, 12 triple), daily prices
@@ -61,11 +67,16 @@ Report's exit (candidate 3): for a lot bought at t0,
 - **Headline result:** "excellent agreement between the formula and the empirical data"
   (abstract) over quarterly horizons.
 
+The report's own formula scales the return T0 by exp(-3V), which does not follow from the
+identity above: with V = 0.04 it still asks for a 10.7% TQQQ gain, while a constant
+underlying-move target would ask for about -0.7%, so the floor binds. The corrected form
+is the one to test.
+
 ### Variants
 
 | Variant | What changes | Source |
 |---|---|---|
-| Underlying-move target | sell when QQQ's log return since entry reaches T0/3, i.e. the target on the index instead of the fund (the same rule up to the drag term, without estimating V) | follows from the formula |
+| Underlying-move target | sell when QQQ's log return since entry reaches ln(1 + T0)/3 (about 3.8% for T0 = 12%), i.e. the target on the index instead of the fund (the same rule up to the drag term, without estimating V) | follows from the formula |
 | Auto-variation term | the drag grows with negative serial correlation (chop) and shrinks with positive (trend) | Lu, Wang & Zhang 2012 |
 | The report's step widening | widen the buy step by (1 + 3 σ²₂₀ × 21) when variance rises | Gemini report, candidate 3; this is C-G3's volatility-scaled step, already in the catalog |
 
@@ -134,7 +145,7 @@ QQQ's closes are the formula's input.
 
 - **Form:** engine-only: a sell policy composed with Daily Ultimate's buys and regime exit.
 - **Parameters:** T0 12%, c 1, floor 0.3%. Alternatives: c 0.5; the underlying-move target
-  (QQQ up T0/3 from entry); `age_decay` tuned to the same median hold as the null.
+  (QQQ's log return since entry at ln(1 + T0)/3); `age_decay` tuned to the same median hold as the null.
 - **Assets:** TQQQ, SOXL, UPRO (the drag scales with β(β−1)/2, so 2x funds such as QLD are a
   weaker check).
 - **What would count:** beats both fixed +12% and the matched `age_decay` on Calmar for
