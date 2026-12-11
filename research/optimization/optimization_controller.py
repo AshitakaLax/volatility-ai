@@ -19,6 +19,7 @@ import dataclasses
 import logging
 import time
 from collections.abc import Callable
+from concurrent.futures.process import BrokenProcessPool
 
 import pandas as pd
 
@@ -498,6 +499,45 @@ def _run_one_combination(
             "intrabar_fill": intrabar_fill,
             "error": str(e),
         }, None
+
+
+def _lost_combination_row(suggestion: dict, task_args: tuple, exc: BaseException) -> dict:
+    """The error row of a configuration whose worker died twice (see
+    OptimizationController._run_on_shared_pool): the same shape as
+    _run_one_combination's own failure row."""
+    (
+        strategy_class,
+        symbol,
+        initial_cash,
+        _cost_model,
+        _risk_manager,
+        on_flat_reentry,
+        fill_model,
+        intrabar_priority,
+        enforce_no_loss,
+        allow_signal_exit,
+        settlement_days,
+        cash_yield_pct,
+        intrabar_fill,
+        _warm_up_daily,
+    ) = task_args
+    return {
+        "Grid Step": suggestion["grid_step"],
+        "Profit Target": suggestion["profit_target"],
+        "Strategy": _strategy_name(strategy_class),
+        **suggestion["strategy_params"],
+        "symbol": symbol,
+        "initial_cash": initial_cash,
+        "fill_model": fill_model,
+        "intrabar_priority": intrabar_priority,
+        "on_flat_reentry": on_flat_reentry,
+        "enforce_no_loss": enforce_no_loss,
+        "allow_signal_exit": allow_signal_exit,
+        "settlement_days": settlement_days,
+        "cash_yield_pct": cash_yield_pct,
+        "intrabar_fill": intrabar_fill,
+        "error": f"its worker process died twice ({exc!r}); out of memory is the likely cause",
+    }
 
 
 class OptimizationController:
@@ -1597,6 +1637,84 @@ class OptimizationController:
             params=params,
         )
 
+    def _run_on_shared_pool(self, pool, n_jobs, search, task_args, finished) -> None:
+        """run_sweep's parallel loop on a worker_pool.SharedPool.
+
+        The same rolling window as the private-pool branch -- at most
+        `n_jobs` of this sweep's configurations queued at once, a finished
+        one's slot refilled at once -- with three differences:
+
+        - the task carries a dataset handle, not this controller: the bars
+          are written once (worker_pool.DatasetStore) and each worker keeps
+          its copy;
+        - a stop (the search suggesting None while it reports `stopped`)
+          cancels this sweep's configurations still waiting in the shared
+          queue, since other sweeps' work sits ahead of them and they were
+          never checkpointed; the ones already running land as before;
+        - a worker that dies breaks the pool for every sweep. Each lost
+          configuration is resubmitted once on the restarted pool; lost a
+          second time, it becomes an error row, as an exception would.
+        """
+        handle = pool.store.publish(self)
+        in_flight: dict = {}
+        retried: set[int] = set()
+
+        def submit(s: dict) -> None:
+            future = pool.submit(
+                handle,
+                _run_one_combination,
+                s["grid_step"],
+                s["profit_target"],
+                *task_args[:1],
+                s["strategy_params"],
+                *task_args[1:],
+            )
+            in_flight[future] = (s, time.perf_counter())
+
+        def submit_next() -> bool:
+            s = search.suggest()
+            if s is None:
+                return False
+            submit(s)
+            return True
+
+        try:
+            exhausted = False
+            while not exhausted and len(in_flight) < n_jobs:
+                exhausted = not submit_next()
+            while in_flight:
+                if exhausted and getattr(search, "stopped", False):
+                    for future in [f for f in in_flight if f.cancel()]:
+                        del in_flight[future]
+                    if not in_flight:
+                        break
+                done, _ = concurrent.futures.wait(
+                    in_flight, return_when=concurrent.futures.FIRST_COMPLETED
+                )
+                for future in done:
+                    suggestion, submitted_at = in_flight.pop(future)
+                    if future.cancelled():
+                        continue
+                    try:
+                        row, sim_result = future.result()
+                    except BrokenProcessPool as exc:
+                        if id(suggestion) not in retried:
+                            retried.add(id(suggestion))
+                            # The executor THIS future ran on: another sweep
+                            # may already have replaced it.
+                            pool.restart(getattr(future, "executor", None))
+                            submit(suggestion)
+                            continue
+                        row, sim_result = _lost_combination_row(suggestion, task_args, exc), None
+                    elapsed_ms = int((time.perf_counter() - submitted_at) * 1000)
+                    finished(suggestion, row, sim_result, elapsed_ms)
+                while not exhausted and len(in_flight) < n_jobs:
+                    exhausted = not submit_next()
+        finally:
+            for future in in_flight:
+                future.cancel()
+            pool.store.release(handle)
+
     def run_sweep(
         self,
         grid_steps: list,
@@ -1626,6 +1744,7 @@ class OptimizationController:
         result_sink=None,
         warm_up_daily: pd.DataFrame | None = None,
         risk_overlay=None,
+        executor=None,
     ) -> pd.DataFrame:
         """
         Creates a parametric multi-dimensional sweep.
@@ -1676,6 +1795,13 @@ class OptimizationController:
             architecture_overview.md Section 5.5-adjacent). self.data,
             strategy_class, and every params dict must all be picklable
             for n_jobs > 1 to work.
+        :param executor: None (default) gives an n_jobs > 1 sweep a process
+            pool of its own, as before. A research.optimization.worker_pool
+            .SharedPool instead sends its configurations to that pool, which
+            other sweeps in this process share: up to n_jobs of this sweep's
+            are queued there at once, and the bars travel once per worker as
+            a dataset file instead of once per configuration. The rows are
+            the same either way.
         :param return_full_results: False (default) returns a single summary
             DataFrame, exactly today's behavior -- return type unchanged.
             True additionally returns the list of per-combination
@@ -1865,6 +1991,40 @@ class OptimizationController:
                 # does not retain it, so dropping it here is safe.
                 if return_full_results:
                     full_results.append(sim_result)
+        elif executor is not None:
+
+            def _finished(suggestion: dict, row: dict, sim_result, elapsed_ms: int) -> None:
+                nonlocal completed
+                resolved_search_strategy.report(suggestion, sim_result)
+                results.append(row)
+                completed += 1
+                _report_progress()
+                _record_to_sink(row, sim_result, elapsed_ms)
+                if return_full_results:  # see the sequential branch
+                    full_results.append(sim_result)
+
+            self._run_on_shared_pool(
+                executor,
+                n_jobs,
+                resolved_search_strategy,
+                (
+                    strategy_class,
+                    symbol,
+                    initial_cash,
+                    cost_model,
+                    risk_manager,
+                    on_flat_reentry,
+                    fill_model,
+                    intrabar_priority,
+                    enforce_no_loss,
+                    allow_signal_exit,
+                    settlement_days,
+                    cash_yield_pct,
+                    intrabar_fill,
+                    warm_up_daily,
+                ),
+                _finished,
+            )
         else:
             # A ROLLING WINDOW of n_jobs combinations, not batches of n_jobs.
             # Batches waited on their slowest member before the next started,

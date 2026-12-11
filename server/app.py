@@ -83,6 +83,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # history query parse every one of them.
         threading.Thread(target=history.warm, name="history-warm", daemon=True).start()
     yield
+    # The shared sweep pool's workers (research/optimization/worker_pool.py),
+    # if a sweep started it. Never started at import, so nothing to stop then.
+    backtest.worker_pool.shutdown()
 
 
 app = FastAPI(

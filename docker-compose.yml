@@ -100,6 +100,14 @@ services:
       # each run's worker processes shrink to its share of the cores. A sweep
       # of small runs otherwise leaves most cores idle.
       VAI_LOCAL_WORKERS: ${VAI_LOCAL_WORKERS:-8}
+      # One process pool for every lane's sweep (research/optimization/
+      # worker_pool.py): a run's idle tail is filled by the other runs'
+      # configurations, and each worker keeps one copy of a fund's bars.
+      # 56 is the 8 lanes x 7 workers the lanes had between them; 0 gives
+      # each run its own pool again. A worker waits to start a configuration
+      # while the container has less than VAI_SWEEP_MIN_FREE_GB free.
+      VAI_SWEEP_POOL_WORKERS: ${VAI_SWEEP_POOL_WORKERS:-56}
+      VAI_SWEEP_MIN_FREE_GB: ${VAI_SWEEP_MIN_FREE_GB:-6}
     ports:
       - "${VAI_WEB_BIND:-127.0.0.1}:8000:8000"
     volumes:

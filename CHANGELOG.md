@@ -1,5 +1,34 @@
 # Changelog
 
+## One process pool for every sweep the web server runs
+
+**Asked whether configurations over the same dataset could share the CPU better and use less
+memory.** On 2026-12-11 the web server ran 8 lanes, each run with its own pool of 7 workers. Load
+was 14 on 64 cores: a run of 9 configurations runs 7, then 2, while 5 workers wait for the
+slowest. On STQQQ that wait is hours. The 20 idle workers of 42 held 47 GB (PSS), more than the
+22 busy ones (39 GB).
+
+- **`research/optimization/worker_pool.py`: one pool, fed by every lane.** A run queues up to the
+  pool's size of its configurations (`server/backtest.choose_jobs`), so another run's work fills
+  its tail. A Bayesian run keeps its lane's share in flight, since it learns from what finishes.
+  `VAI_SWEEP_POOL_WORKERS` (compose: 56, the lanes' old total; 0 restores a pool per run).
+- **The bars go once per worker, not once per configuration.** A sweep writes its controller once
+  to a file named by the hash of its bytes; a task carries the name, and each worker keeps one
+  dataset with the per-bar caches it builds (`VAI_SWEEP_WORKER_DATASETS`, default 1). Measured on
+  STQQQ: 181 MB pickled and 2.2 s of cache building saved per configuration. Small beside a
+  configuration's minutes, but queueing 56 configurations no longer means 56 pickled copies.
+- **Memory.** Workers start from a forkserver, so a long-lived one does not pin the server's heap
+  as it was when forked. Each returns freed heap after every configuration (`malloc_trim`).
+  A worker waits to start a configuration while the container has less than
+  `VAI_SWEEP_MIN_FREE_GB` (6) free, unless nothing else is running.
+- **What a stop and a lost worker do.** A pause cancels the run's configurations still waiting in
+  the shared queue; they were never checkpointed and run on resume. A worker that dies breaks the
+  pool for every run: the pool is replaced once, each lost configuration resubmitted once, and
+  lost again it becomes an error row rather than a crash loop.
+- **Unchanged:** the simulation, the rows, and the full result each configuration returns. The
+  owner wants every simulation's execution reproducible, so returning only a summary from the
+  workers was left out.
+
 ## Docs: research organised around studies; the algorithm catalog cut to what can be built here
 
 **Asked to review `docs/`, find a cleaner way to manage the research so that new algorithms,

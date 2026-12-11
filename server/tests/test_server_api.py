@@ -1585,6 +1585,47 @@ class TestWorkerSelection:
         # A one-configuration run on a tiny fixture must report serial.
         assert report["jobs"] == 1
 
+    def test_on_the_shared_pool_a_run_may_queue_the_whole_pool(self):
+        """research/optimization/worker_pool.py: the pool, not the run, has
+        to stay busy, so a run's window is the pool's size, not its lane's
+        share -- still never more than its grid, and still serial when small."""
+        from server.backtest import DEFAULT_JOBS, choose_jobs
+
+        assert choose_jobs(1_000_000, 200, None, pool_workers=56) == 56
+        assert choose_jobs(1_000_000, 9, None, pool_workers=56) == 9
+        assert choose_jobs(1_000_000, 200, None) == DEFAULT_JOBS
+        assert choose_jobs(13_260, 12, None, pool_workers=56) == 1
+
+    def test_a_sweep_is_handed_the_shared_pool_when_one_is_configured(self, monkeypatch):
+        from server import backtest as module
+        from server.backtest import run_backtest
+
+        frame = pd.read_csv(FIXTURE, parse_dates=["timestamp"]).set_index("timestamp")
+        monkeypatch.setattr(module, "available_tickers", lambda: {"TESTQ"})
+        monkeypatch.setattr(module, "load_frame", lambda ticker: frame.copy())
+        pool = type("FakePool", (), {"workers": 8})()
+        monkeypatch.setattr(module.worker_pool, "shared", lambda: pool)
+        seen: dict = {}
+
+        def run_sweep(self, **kwargs):
+            seen.update(kwargs)
+            raise RuntimeError("stop here")
+
+        monkeypatch.setattr(module.OptimizationController, "run_sweep", run_sweep)
+        with pytest.raises(RuntimeError, match="stop here"):
+            run_backtest(
+                {
+                    "tickers": ["TESTQ"],
+                    "grid_steps": [0.01, 0.02],
+                    "targets": [0.005, 0.01],
+                    "model": "fixed",
+                    "params": {"allocation_pct": 0.05},
+                    "jobs": 4,
+                },
+                lambda fraction, note: None,
+            )
+        assert seen["n_jobs"] == 4 and seen["executor"] is pool
+
 
 class TestBacktestExecution:
     """The worker actually runs the engine and produces the contract."""

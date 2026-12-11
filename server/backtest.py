@@ -57,6 +57,7 @@ from engine.core.exceptions import ConfigurationError
 from engine.warehouse.bars import available_tickers, load_frame
 from research.composition.catalog import catalog as composition_catalog
 from research.composition.catalog import with_defaults as composition_with_defaults
+from research.optimization import worker_pool
 from research.optimization.optimization_controller import OptimizationController
 from research.optimization.search_strategies import BayesianSearch, GridSearch, SearchStrategy
 from research.strategies.natr_regime import daily_bars
@@ -159,18 +160,27 @@ else:
 PARALLEL_THRESHOLD_BAR_CONFIGS = 500_000
 
 
-def choose_jobs(bars: int, combinations: int, requested: int | None) -> int:
-    """How many workers this run should use.
+def choose_jobs(
+    bars: int, combinations: int, requested: int | None, pool_workers: int | None = None
+) -> int:
+    """How many workers this run should use -- or, on the shared pool
+    (`pool_workers`, research/optimization/worker_pool.py), how many of its
+    configurations it may queue there at once.
 
     An explicit request is honoured (capped), because someone who has
     measured their own machine knows more than this heuristic does.
+
+    On the shared pool a run may queue as many as the pool has workers, not
+    its 1/lanes share: the pool, not the run, is what has to stay busy, and
+    a run's idle tail is filled by the other runs' configurations.
     """
-    ceiling = max(1, min(MAX_JOBS, combinations))
+    limit = min(MAX_JOBS, pool_workers) if pool_workers else MAX_JOBS
+    ceiling = max(1, min(limit, combinations))
     if requested is not None:
         return max(1, min(requested, ceiling))
     if bars * combinations < PARALLEL_THRESHOLD_BAR_CONFIGS:
         return 1
-    return max(1, min(DEFAULT_JOBS, ceiling))
+    return max(1, min(pool_workers or DEFAULT_JOBS, ceiling))
 
 
 # HOW MANY (grid step x profit target x strategy-params) COMBINATIONS ONE
@@ -1256,8 +1266,19 @@ def run_backtest(
                 prior = kept
 
         remaining = max(0, expected - len(prior))
-        jobs = choose_jobs(len(frame), max(1, remaining), parsed.jobs)
+        # A Bayesian search learns from what has finished, so it keeps its
+        # lane's share in flight even on the shared pool: queueing the whole
+        # pool's worth before the first result would make it a random search.
+        pool = worker_pool.shared()
+        jobs = choose_jobs(
+            len(frame),
+            max(1, remaining),
+            parsed.jobs,
+            pool_workers=pool.workers if pool and not isinstance(inner, BayesianSearch) else None,
+        )
         kwargs["n_jobs"] = jobs
+        if pool is not None and jobs > 1:
+            kwargs["executor"] = pool
         controller = OptimizationController(historical_data=frame)
         search = _ResumableSearch(inner, skip, should_stop)
         # This machine's warehouse only: a remote shard (`bars` given) has
