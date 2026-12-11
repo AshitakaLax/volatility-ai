@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "earningswhispers": {
+      "commit": "5156f818420dc9098ac1071e26d34bb7294efe12",
+      "computedHash": "73d4b67c0ac0751155aa04a60c56dd2e5934208118eb66163b77e5656e1b9244",
+      "skillPath": "skills/earningswhispers/SKILL.md",
+      "source": "gauss314/skills",
+      "sourceType": "github"
+    },
+    "fred-macro": {
+      "commit": "5156f818420dc9098ac1071e26d34bb7294efe12",
+      "computedHash": "65880c5d10f2b952052b85138f6f1ed2c08524752456bfd33b77a42e0013ff78",
+      "skillPath": "skills/fred-macro/SKILL.md",
+      "source": "gauss314/skills",
+      "sourceType": "github"
+    },
+    "historyofmarket": {
+      "commit": "5156f818420dc9098ac1071e26d34bb7294efe12",
+      "computedHash": "a305fea8167543851a0e59835b090f87491ac2ba924c14ba5c91d8014a36da7a",
+      "skillPath": "skills/historyofmarket/SKILL.md",
+      "source": "gauss314/skills",
+      "sourceType": "github"
+    },
+    "nasdaq-data": {
+      "commit": "5156f818420dc9098ac1071e26d34bb7294efe12",
+      "computedHash": "388379f61bd785319c8a41f19497acd2310a51b58b697e6c1bf64f56b7ee9a1f",
+      "skillPath": "skills/nasdaq-data/SKILL.md",
+      "source": "gauss314/skills",
+      "sourceType": "github"
+    },
+    "sec-data": {
+      "commit": "5156f818420dc9098ac1071e26d34bb7294efe12",
+      "computedHash": "104950898d35e41feb8c684094d7439c977d2d8caf513a2d5798cfbb1236c3f9",
+      "skillPath": "skills/sec-data/SKILL.md",
+      "source": "gauss314/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
