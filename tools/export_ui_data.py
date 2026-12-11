@@ -79,6 +79,10 @@ KNOWN_DATA = {
     # by a seeded bridge). tools/build_stqqq.py builds it and, with --ingest,
     # writes it to the warehouse; it is not refreshed daily.
     "STQQQ": "data/STQQQ_1min.csv",
+    # TQQQ WITH pre- and after-market bars (Alpaca SIP, adjusted), fetched by the
+    # owner 2026-12-10. Its own ticker so TQQQ's regular-session history, and
+    # every result measured on it, stays as it was. Not refreshed daily.
+    "TQQQ_EXT": "data/alpaca_ext/TQQQ_1min_ext.csv",
     # SPDR S&P Biotech -- fetched to fill the volatility gap every other
     # fund here leaves open. The seven funds above cluster at either
     # ~20% annualized vol (RSP/SPYD/COWZ/QQQ, 3-10 deep-drawdown

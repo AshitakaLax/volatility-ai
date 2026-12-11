@@ -283,12 +283,15 @@ class RunRequest(BaseModel):
     # Defaults to the full range this project's own "Bars" selector
     # calls "everything" (ParameterForm.tsx) -- a request that omits
     # `limit` gets the whole available history, not a silent truncation
-    # to a fraction of it. Still capped at 2,000,000 (le, below): a
+    # to a fraction of it. Still capped at 10,000,000 (le, below): a
     # sweep over many configurations pays for this once per
-    # configuration, and this remains the backstop for that cost.
+    # configuration, and this remains the backstop for that cost. It was
+    # 2,000,000 until 2026-12-10, when funds kept with extended hours
+    # (SPY, SQQQ, TQQQ_EXT) and STQQQ (3.8M bars back to 1999) passed it and
+    # "everything" silently dropped the start of their history.
     start: str | None = Field(default=None, description="ISO date, inclusive.")
     end: str | None = Field(default=None, description="ISO date, inclusive of the whole day.")
-    limit: int | None = Field(default=2_000_000, ge=500, le=2_000_000)
+    limit: int | None = Field(default=10_000_000, ge=500, le=10_000_000)
     # None means "decide for me" -- DEFAULT_JOBS. Explicit 1 forces the
     # sequential path, which is worth keeping reachable: a single
     # configuration gains nothing from a process pool and pays the cost

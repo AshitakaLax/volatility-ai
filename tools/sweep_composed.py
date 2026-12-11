@@ -55,7 +55,8 @@ from sweep_brute_force import FILL, RANK_BY, WORKERS, _get, _post, already_handl
 CAMPAIGN = "composed 2026-11"
 STEPS = [0.005, 0.01]
 TARGETS = [0.01, 0.02]
-SECONDS_PER_CONFIG = 35.0  # measured for a plain strategy on this machine
+SECONDS_PER_CONFIG = 35.0
+EVERYTHING = 10_000_000  # the backtest page's "everything" bars option
 
 # How far a fund moves relative to RSP; the grid is RSP's times this.
 SCALE = {
@@ -138,6 +139,8 @@ def plan(
     local_only: bool = False,
     grid: tuple[list[float], list[float]] | None = None,
     campaign: str = CAMPAIGN,
+    start: str | None = None,
+    end: str | None = None,
 ) -> list[dict]:
     """One run per fund, buy and sell. `grid` (steps, targets) replaces the
     fund-scaled fixed grid (the Monte Carlo points)."""
@@ -169,6 +172,11 @@ def plan(
                             "fill": FILL,
                             "rank_by": RANK_BY,
                             "local_only": local_only,
+                            # the page's "everything": the whole history, not
+                            # the tail a smaller cap would keep
+                            "limit": EVERYTHING,
+                            **({"start": start} if start else {}),
+                            **({"end": end} if end else {}),
                         }
                     )
     return out
@@ -200,6 +208,8 @@ def main(argv: list[str] | None = None) -> int:
         "--target-range", type=float, nargs=2, default=(2.0, 12.0), metavar=("MIN", "MAX")
     )
     parser.add_argument("--campaign", default=CAMPAIGN, help="the runs' name prefix")
+    parser.add_argument("--start", help="window start, ISO date (default: the whole history)")
+    parser.add_argument("--end", help="window end, ISO date, inclusive")
     parser.add_argument(
         "--seconds-per-config", type=float, default=SECONDS_PER_CONFIG, help="for the estimate"
     )

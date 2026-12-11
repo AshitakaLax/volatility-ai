@@ -149,7 +149,7 @@ export function ParameterForm({ onSubmit, run, batch, submitting, error, range, 
   // below), and a truncated default row count silently hid most of a
   // fund's history from a first-time run.
   const [fillModel, setFillModel] = useState<"close" | "intrabar">("intrabar");
-  const [limit, setLimit] = useState(2_000_000);
+  const [limit, setLimit] = useState(10_000_000);
   // Annual yield on cash not tied up in an open lot -- a real brokerage
   // sweep (Fidelity's default is SPAXX) earns this on it automatically.
   // Blank (the default) omits cash_yield_pct from the request entirely,
@@ -739,7 +739,7 @@ export function ParameterForm({ onSubmit, run, batch, submitting, error, range, 
             <option value="20000">20k (fast)</option>
             <option value="50000">50k</option>
             <option value="200000">200k</option>
-            <option value="2000000">everything (slow)</option>
+            <option value="10000000">everything (slow)</option>
           </Select>
         </Field>
 

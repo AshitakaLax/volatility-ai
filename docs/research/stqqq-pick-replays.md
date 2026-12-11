@@ -24,7 +24,7 @@ through 2000-2002 and 2008?
 
 | Span | QQQ bars it is built from |
 |---|---|
-| 2016-01-04 on | real 1-minute bars (the warehouse's QQQ; pre- and post-market when `data/alpaca_ext/QQQ_1min_ext.csv` is present) |
+| 2016-01-04 on | real 1-minute bars: since 2026-12-10 Alpaca SIP with pre- and post-market (`data/alpaca_ext/QQQ_1min_ext.csv`, adjusted), else the warehouse's regular-session QQQ |
 | 1999-03-10 to 2015-12-31 | **synthetic**: Yahoo's adjusted daily OHLC, each session filled with 390 minutes by a seeded Brownian bridge (seed 19990310), with no extended hours and no early closes |
 
 It is in the warehouse as `STQQQ`: an asset row flagged simulated, and the
@@ -99,8 +99,13 @@ By model, ranked by median return over drawdown:
   largest +26.6% on 2000-04-04). That is plausible for a 3x fund on QQQ's most
   violent days, but the bridge overstates intraday swings there. Intraday-trigger
   books are the most exposed to this.
-- **No extended hours before 2016**, and after 2016 only when the Alpaca file is
-  present.
+- **The pick replays ran on the regular-session build.** STQQQ was rebuilt on
+  2026-12-10 with pre- and post-market bars from 2016 on (3,778,831 bars; the fit
+  to TQQQ's regular closes unchanged: correlation 0.99953, spread 1.48% a year).
+  A backtest trades every bar it is given, so runs from then on act in the
+  extended session after 2016 and only in the regular session before it. TQQQ's
+  warehouse bars are regular-session only, so the extended bars cannot be
+  checked against the real fund's.
 - **The picks are each run's top configuration**, so the TQQQ column is in-sample
   by construction.
 
@@ -112,8 +117,62 @@ By model, ranked by median return over drawdown:
 .venv/bin/python tools/replay_picks_on_stqqq.py --rerun-missing --jobs 4   # if the warehouse was busy
 ```
 
+## Regime models trained on STQQQ (2026-12-10)
+
+`tools/train_qlib_regime.py` (the crash head: a fall of 25% within 20 sessions; and
+the forward-volatility head), on regular-session daily bars. Each cell is 10 seeds;
+each pair is scored on the same held-out sessions, those after the cut-off. After
+2016, STQQQ's daily path is TQQQ's (correlation 0.9995).
+
+| Cut-off | Outside volatility inputs | Crash episodes, train / test (STQQQ; TQQQ) | STQQQ-trained AUC | TQQQ-trained AUC |
+|---|---|---|---:|---:|
+| 2016 | off / on | 81 / 31; none | 0.653 / 0.656 | - |
+| 2020 | off | 89 / 23; 8 / 23 | **0.672** | 0.620 |
+| 2020 | on | | **0.701** | 0.656 |
+| 2022 | off | 94 / 19; 13 / 19 | **0.679** | 0.640 |
+| 2022 | on | | **0.655** | 0.636 |
+| 2024 | off | 105 / 7; 24 / 7 | **0.619** | 0.604 |
+| 2024 | on | | 0.627 | **0.636** |
+
+- **More history wins.** At the 2020 and 2022 cut-offs the STQQQ-trained model
+  ranks the held-out crash risk 0.02-0.05 AUC better, across 10 seeds
+  (seed SD about 0.015).
+- **The test sets are small.** There are only 7 to 31 test episodes, so the
+  sampling error is larger than the seed noise.
+- **Before 2024 the two are close**, and with the outside inputs the TQQQ-trained
+  model edges ahead.
+- **The pre-2016 model holds up.** Trained only on 1999-2015 (synthetic minutes,
+  real days), it reaches 0.653 on the real 2016-2026.
+- **AUC is not P&L.** `docs/ml_plan.md`'s bar is a sweep: an STQQQ-trained
+  `ml_regime` buy on TQQQ after the cut-off, against `ml_regime_tqqq`. That needs
+  the model registered as a strategy, which has not been done.
+
+The models are in the session scratchpad, not `data/ml/models/`.
+
 ## Next
 
-The buy x sell matrix on STQQQ, with the backtest page's Monte Carlo grid
-(`tools/sweep_composed.py --fund STQQQ --monte-carlo 3`), queued as web runs. Its
-results will be added here.
+Four buy x sell campaigns, each with the backtest page's Monte Carlo grid (seed
+20261237: steps 1.06%, 2.50%, 4.19%; targets 2.78%, 5.24%, 11.86%), queued
+2026-12-10 on the web server as ordinary runs. Run History names are
+`<FUND> <campaign> -- <buy> x <sell>`.
+
+| Campaign | Fund and window | Runs | What it answers |
+|---|---|---:|---|
+| `mc full 2026-12` | STQQQ, 1999-2026 | 994 | each pairing through 2000-02, 2008, 2020, 2022 |
+| `mc 2026-12` | TQQQ_EXT, 2016-2026 | 994 | the real fund with extended hours |
+| `mc 2026-12` | TQQQ (regular session) | 1,011 | against TQQQ_EXT: what extended-hours trading does per pairing |
+| `mc 1999-2015 2026-12` | STQQQ to 2015-12-31 | 994 | walk-forward: pick pairings on 1999-2015, check them on TQQQ_EXT |
+
+```bash
+.venv/bin/python tools/sweep_composed.py --fund STQQQ --monte-carlo 3 --campaign "mc full 2026-12"
+.venv/bin/python tools/sweep_composed.py --fund TQQQ_EXT --monte-carlo 3 --campaign "mc 2026-12"
+.venv/bin/python tools/sweep_composed.py --fund TQQQ --monte-carlo 3 --campaign "mc 2026-12"
+.venv/bin/python tools/sweep_composed.py --fund STQQQ --monte-carlo 3 --end 2015-12-31 \
+    --campaign "mc 1999-2015 2026-12"
+```
+
+69 buys x 17 sells; the server refuses the pairings whose machine-learning policy
+was trained on another fund, and 7 buys are left out (data the warehouse lacks).
+An earlier matrix (`STQQQ monte carlo 2026-12`, 62 runs) ran before the bar cap
+was raised from 2M to 10M and so covers only mid-2016 on; it is superseded.
+Results will be added here.

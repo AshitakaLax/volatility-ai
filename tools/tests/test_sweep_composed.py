@@ -44,3 +44,9 @@ def test_plan_uses_the_monte_carlo_grid_for_every_pairing():
     ]
     assert all(b["grid_steps"] == [0.01, 0.02] and b["targets"] == [0.03] for b in bodies)
     assert all(b["tickers"] == ["STQQQ"] and b["model"] == "composed" for b in bodies)
+
+
+def test_plan_asks_for_the_whole_history_and_the_window():
+    (body,) = tool.plan(["STQQQ"], ["fixed"], ["trailing"], start="1999-03-10", end="2015-12-31")
+    assert body["limit"] == tool.EVERYTHING
+    assert (body["start"], body["end"]) == ("1999-03-10", "2015-12-31")
