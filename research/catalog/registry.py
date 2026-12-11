@@ -3960,6 +3960,36 @@ ENTRIES: tuple[Entry, ...] = (
         "❌",
         note="No code: found by algo-discovery; verdict in the ledger (❌).",
     ),
+    _e(
+        "D56",
+        "Regime-switching optimal selling rule",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-gemini-daily-profit-review/regime-switching-optimal-selling-rule.md.",
+    ),
+    _e(
+        "D57",
+        "Variance-drag-adjusted profit target",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-gemini-daily-profit-review/variance-drag-adjusted-profit-target.md.",
+    ),
+    _e(
+        "D58",
+        "Optimal portfolio liquidation with limit orders (Guéant-Lehalle-Fernandez-Tapia)",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D59",
+        "Opening-price inflation buy pause (Berkman et al.; Lachance)",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D60",
+        "Value averaging (Edleson)",
+        "❌",
+        note="No code: found by algo-discovery; verdict in the ledger (❌).",
+    ),
 )
 
 REGISTRY: dict[str, Entry] = {e.ledger_id: e for e in ENTRIES}
