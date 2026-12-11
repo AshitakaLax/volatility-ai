@@ -3906,6 +3906,60 @@ ENTRIES: tuple[Entry, ...] = (
         "⏳",
         note="Research code: research/strategies/market_state_signals.py (screen: market_state_screens.py; engine levers: daily_ultimate_forms.py); page docs/algorithms/nfci-growth-at-risk-gate.md; measured in docs/research/market-state-signals.md.",
     ),
+    _e(
+        "D47",
+        "Drift Burst Flash-Crash Buy Pause",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-refined-intraday-algorithms-review/drift-burst-flash-crash-buy-pause.md.",
+    ),
+    _e(
+        "D48",
+        "Multiplicative Component GARCH Grid Step",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-refined-intraday-algorithms-review/multiplicative-component-garch-grid-step.md.",
+    ),
+    _e(
+        "D49",
+        "CUSUM Volatility-Break Regime Trigger",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-refined-intraday-algorithms-review/cusum-volatility-break-regime-trigger.md.",
+    ),
+    _e(
+        "D50",
+        "Path-Dependent Volatility Regime",
+        "⏳",
+        note="No code: found by algo-discovery; brief docs/algorithms/discovery/2026-12-11-refined-intraday-algorithms-review/path-dependent-volatility-regime.md.",
+    ),
+    _e(
+        "D51",
+        "Lee-Mykland intraday jump pause",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D52",
+        "Pre-averaged realized variance and bipower variation",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D53",
+        "Filtered historical simulation expected-shortfall sizer",
+        "⏳",
+        note="No code: found by algo-discovery; verdict in the ledger (⏳).",
+    ),
+    _e(
+        "D54",
+        "Partial-adjustment trading toward an aim (Gârleanu & Pedersen)",
+        "❌",
+        note="No code: found by algo-discovery; verdict in the ledger (❌).",
+    ),
+    _e(
+        "D55",
+        "NR7 range-compression target multiplier",
+        "❌",
+        note="No code: found by algo-discovery; verdict in the ledger (❌).",
+    ),
 )
 
 REGISTRY: dict[str, Entry] = {e.ledger_id: e for e in ENTRIES}
