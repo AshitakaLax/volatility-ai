@@ -96,10 +96,12 @@ services:
       <<: *env
       VAI_WAREHOUSE_DIR: /app/warehouse
       VAI_BACKUP_DIR: /app/backups
-      # Runs the queue takes at once on this machine (server/jobs.py lanes);
-      # each run's worker processes shrink to its share of the cores. A sweep
-      # of small runs otherwise leaves most cores idle.
-      VAI_LOCAL_WORKERS: ${VAI_LOCAL_WORKERS:-8}
+      # Runs the queue takes at once on this machine (server/jobs.py lanes).
+      # With the shared pool below, the lanes only feed it: 16 runs of ~9
+      # configurations keep its 56 workers busy where 8 left half idle at
+      # their tails (2026-12-11: 27 of 56 busy). A lane costs the server a
+      # run's bars and report, ~0.3 GB.
+      VAI_LOCAL_WORKERS: ${VAI_LOCAL_WORKERS:-16}
       # One process pool for every lane's sweep (research/optimization/
       # worker_pool.py): a run's idle tail is filled by the other runs'
       # configurations, and each worker keeps one copy of a fund's bars.
