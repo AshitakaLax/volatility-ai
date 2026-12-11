@@ -95,8 +95,9 @@ the only form the owner's rules allow.
   that module's shape:
 
 ```python
-def tsmom_risk_on(daily: pd.DataFrame, lookback: int = 252,
-                  hurdle: pd.Series | None = None) -> pd.Series:
+def tsmom_risk_on(
+    daily: pd.DataFrame, lookback: int = 252, hurdle: pd.Series | None = None
+) -> pd.Series:
     """Risk-on while the trailing `lookback`-session return beats `hurdle`
     (the T-bill return over the same window; zero if None). Same-session
     flag; risk_on_by_date applies it to the NEXT session."""
