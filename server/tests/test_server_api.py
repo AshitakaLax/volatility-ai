@@ -531,6 +531,30 @@ class TestStrategyParameters:
         )
         assert config.strategy.strategy_params["target_return"] == pytest.approx(0.01)
 
+    def test_intrabar_fill_reaches_the_engine_and_is_otherwise_the_engines(self):
+        """A request may ask for the research protocol's causal booking;
+        one that does not keeps the engine's default, so a recorded run
+        resubmitted reproduces."""
+        from server.backtest import RunRequest, build_config
+
+        base = dict(tickers=["TQQQ"], grid_steps=[0.01], targets=[0.02])
+        assert build_config(RunRequest(**base)).execution.intrabar_fill == "level"
+        causal = build_config(RunRequest(**base, intrabar_fill="causal"))
+        assert causal.execution.intrabar_fill == "causal"
+        assert causal.to_run_sweep_kwargs(object)["intrabar_fill"] == "causal"
+
+    def test_it_refuses_an_unknown_intrabar_fill(self, client):
+        response = client.post(
+            "/api/backtest/runs",
+            json={
+                "tickers": ["TQQQ"],
+                "grid_steps": [0.01],
+                "targets": [0.02],
+                "intrabar_fill": "x",
+            },
+        )
+        assert response.status_code == 422
+
     def test_it_refuses_to_sweep_several_targets_against_one_posterior(self, client):
         response = client.post(
             "/api/backtest/runs",

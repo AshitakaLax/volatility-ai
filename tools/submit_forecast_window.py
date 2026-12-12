@@ -17,8 +17,16 @@ Two sets, each run one configuration:
             record) or are its stress tests, each with its own window_from.
 
 The runs are moved to the front of the queue (op "next"), local to this
-machine, and named "<fund> forecast window 2026-12 -- <book>"; a rerun skips
-names already in Run History or the queue.
+machine, and named "<fund> forecast window 2026-12 causal -- <book>"; a rerun
+skips names already in Run History or the queue.
+
+FILLS. Causal by default (--intrabar-fill), the research protocol's booking:
+a price the bar traded, no buy level from the bar it fills on. Under the
+server's default "level" booking the forecast book's turbulent grid sizes a
+buy at a stale level far above the market, reads the index from that price,
+caps itself shut and stops for weeks -- a booking artefact, not the strategy
+(docs/research/forecast-window-2027.md, "Browser runs"). The first 56 runs,
+named without "causal", were level; --intrabar-fill level reproduces them.
 """
 
 from __future__ import annotations
@@ -101,16 +109,20 @@ def books(window_from: str, window_until: str) -> dict[str, tuple[str, dict, flo
     return out
 
 
-def body(fund: str, label: str, book: tuple, start: str, end: str) -> dict:
+def body(
+    fund: str, label: str, book: tuple, start: str, end: str, intrabar_fill: str = "causal"
+) -> dict:
     model, params, step, target = book
+    tag = "" if intrabar_fill == "level" else f" {intrabar_fill}"
     return {
-        "name": f"{fund} {CAMPAIGN} -- {label}",
+        "name": f"{fund} {CAMPAIGN}{tag} -- {label}",
         "tickers": [fund],
         "grid_steps": [step],
         "targets": [target],
         "model": model,
         "params": params,
         "fill": "intrabar",
+        **({} if intrabar_fill == "level" else {"intrabar_fill": intrabar_fill}),
         "cash_yield_pct": CASH_YIELD,
         "rank_by": "Total Return %",
         "start": start,
@@ -127,15 +139,16 @@ def plan(
         "ultimate",
         "daily_harvest_dd 60",
     ),
+    intrabar_fill: str = "causal",
 ) -> list[dict]:
     out = []
     for fund in BRANCH_FUNDS:
         for label, book in books(*WINDOW).items():
-            out.append(body(fund, label, book, *WINDOW))
+            out.append(body(fund, label, book, *WINDOW, intrabar_fill))
     for name, fund, start, end in HISTORY:
         catalog = books(start, end)
         for label in history_books:
-            out.append(body(fund, f"{name}: {label}", catalog[label], start, end))
+            out.append(body(fund, f"{name}: {label}", catalog[label], start, end, intrabar_fill))
     return out
 
 
@@ -144,8 +157,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--api", default="http://127.0.0.1:8000")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--branches-only", action="store_true")
+    parser.add_argument(
+        "--intrabar-fill", choices=("causal", "open_or_level", "level"), default="causal"
+    )
     args = parser.parse_args(argv)
-    bodies = plan()
+    bodies = plan(intrabar_fill=args.intrabar_fill)
     if args.branches_only:
         bodies = [b for b in bodies if b["tickers"][0] in BRANCH_FUNDS]
     errors = []

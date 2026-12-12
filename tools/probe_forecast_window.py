@@ -311,7 +311,10 @@ ANALOGS: tuple[tuple[str, str, str, str], ...] = (
 def _fund(fund: str):
     from engine.warehouse.bars import load_frame
 
-    return load_frame(fund)[["open", "high", "low", "close", "volume"]].astype(float)
+    frame = load_frame(fund)
+    if frame.empty:  # a lock held past load_frame's wait reads as "no data"
+        raise RuntimeError(f"{fund}: the warehouse returned no bars (locked or absent); retry")
+    return frame[["open", "high", "low", "close", "volume"]].astype(float)
 
 
 def analog_frame(fund: str, start: str, end: str):

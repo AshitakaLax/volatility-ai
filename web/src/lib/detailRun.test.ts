@@ -61,6 +61,16 @@ describe("buildDetailRequest", () => {
     expect(request).not.toHaveProperty("limit");
   });
 
+  it("re-runs a causal run causal, and a level one with the field left off", () => {
+    const causal = { ...REPORT, intrabar_fill: "causal" as const };
+    expect(buildDetailRequest(causal, "TQQQ", FUND, cell(), undefined)!.intrabar_fill).toBe(
+      "causal",
+    );
+    expect(buildDetailRequest(REPORT, "TQQQ", FUND, cell(), undefined)).not.toHaveProperty(
+      "intrabar_fill",
+    );
+  });
+
   it("carries the original's cash yield, including an explicit 0 (accrual off)", () => {
     expect(buildDetailRequest(REPORT, "TQQQ", FUND, cell(), 0.033)!.cash_yield_pct).toBe(0.033);
     expect(buildDetailRequest(REPORT, "TQQQ", FUND, cell(), 0)!.cash_yield_pct).toBe(0);

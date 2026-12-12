@@ -273,10 +273,7 @@ def _library() -> dict:
     global _LIBRARY
     if _LIBRARY is not None:
         return _LIBRARY
-    from engine.warehouse.bars import load_frame
-
-    q = load_frame("QQQ")[["open", "high", "low", "close", "volume"]].astype(float)
-    q = q[q.index < pd.Timestamp(LAST_REAL + pd.Timedelta(days=1), tz=NY)]
+    q = _real("QQQ")
     ny = q.index.tz_convert(NY)
     day = ny.tz_localize(None).normalize()
     closes = q["close"].groupby(day).last()
@@ -360,7 +357,13 @@ def _costs() -> tuple[float, float]:
 def _real(fund: str) -> pd.DataFrame:
     from engine.warehouse.bars import load_frame
 
-    f = load_frame(fund)[["open", "high", "low", "close", "volume"]].astype(float)
+    f = load_frame(fund)
+    if f.empty:
+        # load_frame answers "no data" when another process holds the
+        # warehouse's lock for over 10 s (a busy web queue). Cached, that
+        # would hand every later run an empty warm-up: no regime, no trades.
+        raise RuntimeError(f"{fund}: the warehouse returned no bars (locked or absent); retry")
+    f = f[["open", "high", "low", "close", "volume"]].astype(float)
     return f[f.index < pd.Timestamp(LAST_REAL + pd.Timedelta(days=1), tz=NY)]
 
 

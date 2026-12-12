@@ -274,6 +274,14 @@ class RunRequest(BaseModel):
     # tests/fixtures/regression_baseline.py (that path calls run_sweep
     # directly, with its own independent "close" default parameter).
     fill: str = "intrabar"
+    # Where an intrabar fill is booked: ExecutionConfig.intrabar_fill.
+    # Omitted is the engine's "level", so every recorded run reproduces.
+    # "causal" is the research protocol's (docs/research/README.md,
+    # "Measuring"): a price the bar traded, and no buy level computed
+    # from the bar it fills on. A strategy whose buy level can sit far
+    # above the market (a stale grid reference) is only measured
+    # honestly under it -- docs/research/forecast-window-2027.md.
+    intrabar_fill: Literal["level", "open_or_level", "causal"] | None = None
     no_loss: bool = True
     # Annual yield (a fraction: 0.033 is 3.3%, not 33%) on cash not tied
     # up in an open lot -- a real brokerage sweeps it into a money-market
@@ -638,6 +646,8 @@ def build_config(request: RunRequest) -> BacktestConfig:
                 "enforce_no_loss": request.no_loss,
                 "cash_yield_pct": request.cash_yield_pct,
                 "allow_signal_exit": may_realize_loss(request.model, resolve_params(request)),
+                # Omitted (not None) so the engine's own default stays the one.
+                **({"intrabar_fill": request.intrabar_fill} if request.intrabar_fill else {}),
             },
             "search": {
                 "strategy": "bayesian" if request.bayes else "grid",
@@ -1452,6 +1462,12 @@ def run_backtest(
         "name": (parsed.name or "").strip() or None,
         "model": config.strategy.strategy_id,
         "fill": config.execution.fill_model,
+        # Only when it is not the default, so every older report reads the same.
+        **(
+            {"intrabar_fill": config.execution.intrabar_fill}
+            if config.execution.intrabar_fill != "level"
+            else {}
+        ),
         "no_loss": config.execution.enforce_no_loss,
         # The RESOLVED strategy parameters -- what the engine was actually
         # constructed with, after defaults were filled in and target_return

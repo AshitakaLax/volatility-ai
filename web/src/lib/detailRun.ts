@@ -31,9 +31,11 @@ import type { Cell, Fund, RunMeta, RunReq } from "@/types/backtest";
  * does not carry it, and omitting it means the smart historical rate --
  * right for most runs, wrong for one submitted with a fixed rate or 0,
  * where cash, buying power and percent-of-equity sizing would all differ.
+ *
+ * `intrabar_fill` is the report's own, so a causal run re-runs causal.
  */
 export function buildDetailRequest(
-  report: Pick<RunMeta, "model" | "fill" | "no_loss">,
+  report: Pick<RunMeta, "model" | "fill" | "intrabar_fill" | "no_loss">,
   ticker: string,
   fund: Pick<Fund, "bars">,
   config: Cell,
@@ -48,6 +50,7 @@ export function buildDetailRequest(
     ...(report.model ? { model: report.model } : {}),
     params: config.params,
     fill: report.fill === "intrabar" ? "intrabar" : "close",
+    ...(report.intrabar_fill ? { intrabar_fill: report.intrabar_fill } : {}),
     no_loss: report.no_loss,
     ...(typeof cashYieldPct === "number" ? { cash_yield_pct: cashYieldPct } : {}),
     start: fund.bars.start,

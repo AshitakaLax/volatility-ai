@@ -149,6 +149,9 @@ export interface RunMeta {
   /** "close" needs the bar's CLOSE to reach a level; "intrabar" fills a
    * level TOUCHED during the bar -- roughly 1.85x more fills. */
   fill: string | null;
+  /** Where an intrabar fill was booked, when not the engine's "level"
+   * (absent on every run before the field existed). */
+  intrabar_fill?: "open_or_level" | "causal";
   no_loss: boolean;
   /** RESOLVED arguments (defaults filled, target_return aligned); a list
    * where the argument was swept, showing every value it took. */
@@ -197,6 +200,10 @@ export interface RunReq {
    * argument, cross-producted with grid_steps x targets. */
   params?: SweptParams;
   fill?: "close" | "intrabar";
+  /** Where an intrabar fill is booked (ExecutionConfig.intrabar_fill).
+   * Omitted is the engine's "level"; "causal" is the research protocol's:
+   * a price the bar traded, and no buy level from the bar it fills on. */
+  intrabar_fill?: "level" | "open_or_level" | "causal";
   no_loss?: boolean;
   /** Annual yield (a fraction: 0.033 is 3.3%) on cash not tied up in an
    * open lot -- what a brokerage's cash sweep (e.g. Fidelity's SPAXX)
