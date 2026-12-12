@@ -145,7 +145,15 @@ DERIVED = ("URSP_SIM",)
 # On the backtest page but deliberately NOT refreshed: research series built
 # whole by their own tool (STQQQ: tools/build_stqqq.py --ingest, whose cost
 # calibration and anchor use the whole window). Rebuild them by hand.
-STATIC = ("STQQQ", "TQQQ_EXT")
+STATIC = (
+    "STQQQ",
+    "TQQQ_EXT",
+    # the forecast's branches (tools/build_forecast_paths.py): a fixed window
+    "FTQQQ_BULL_2027",
+    "FTQQQ_RANGE_2027",
+    "FTQQQ_BEAR_2027",
+    "FTQQQ_CRASH_2027",
+)
 
 
 class RefreshError(RuntimeError):

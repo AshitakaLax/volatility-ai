@@ -538,6 +538,9 @@ _GRID_TRIGGER["forecast_harvest"] = dict(_GRID_TRIGGER["ultimate"])
 # local-reference level, and its calm core buys at the market (a level at or
 # above the bar), which the form describes no differently.
 _GRID_TRIGGER["daily_harvest_dd"] = dict(_GRID_TRIGGER["ultimate"])
+# Forecast Window buys as Daily Harvest does; its cap only shrinks or skips a
+# buy, and its turbulent grid is Daily Harvest's, inside the window only.
+_GRID_TRIGGER["forecast_window"] = dict(_GRID_TRIGGER["ultimate"])
 
 # ml_meta_label inherits hf_local_reference's level unchanged (the model
 # sizes a buy, it never moves the trigger).

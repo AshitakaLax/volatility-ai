@@ -145,6 +145,11 @@ Each line is a measured result; follow the link for its evidence and caveats.
 - **The grid design is for leveraged funds.** On an unleveraged fund, gating halves return and
   drawdown together; RSP needed a design of its own. ([Ultimate L16](ultimate-algorithm.md#lessons-learned-with-evidence);
   [Ultimate-RSP](ultimate-rsp.md))
+- **Cap what a book has committed, not what it holds.** A cap on market value refills as lots
+  fall: the forecast book averaged a 3x fund down to −80% in 2000 and 2008 that way, and −35 to
+  −46% capped on cost. In a range that stays volatile, the regime exit's sales at a loss are what
+  every committed TQQQ book lost (−13 to −18% over one 95-session range).
+  ([Forecast Window](forecast-window-2027.md))
 - **Entry gates and lot throttles are refinements.** Gates move CAGR about half a point on most
   funds; shrinking lots in a drawdown scales return and drawdown together.
   ([Ultimate L3, L4](ultimate-algorithm.md#lessons-learned-with-evidence))
@@ -236,4 +241,5 @@ October; check each against the studies since before starting on one.
 | [Daily Harvest](daily-harvest.md) | Nov 30 – Dec 1 | Four books held to 40, 50, 60 and 70% drawdowns, read from the morning forecast | Forecast Harvest under a drawdown floor; the 60% book makes 0.142% a session | Built: `config/daily_harvest_{40,50,60,70}_dd_forecast_tqqq.yaml` |
 | [Market-state signals](market-state-signals.md) | Dec 5 | Do the 24 outside signals of a round-2 candidate list that run on data here improve Daily Ultimate on TQQQ or RSP? | None changes a configuration; two are worth a study: an EPU buy pause (TQQQ Calmar 1.61 to 1.90, null rank 0.95, from 2022) and a bond variance-premium signal (the only decisive screen; its wider-step lever barely acted). Intraday replacements for NATR and most re-entry filters cost heavily | Measured |
 | [Governor votes](governor-votes.md) | Dec 5 | Do EPU (D39) and the bond variance premium (D45) improve the risk governor's buy pause? | Not past the bar: the rule's picks failed from 2022 on; "governor or EPU" and a wide 4-of-11 vote led on the plain book and in most stress paths, chosen after the fact; nothing moves RSP | Measured |
+| [Forecast Window](forecast-window-2027.md) | Dec 12 | The most profit from the Dec 12, 2026 forecast (Dec 14 2026 – Apr 30 2027), from the existing strategies | `forecast_window`: Daily Harvest capped by the forecast's branch and level (committed cost, trimmed in profit): +11.1% expected over the window on fresh draws of its four branches against −2 to +1% for every committed book; trails Ultimate on real corrections (+17 vs +22%) and loses 39–46% in busts past the forecast's floor | Measured |
 | [STQQQ pick replays](stqqq-pick-replays.md) | Dec 10 | How do the 904 TQQQ engine picks do on a simulated TQQQ back to 1999 (STQQQ)? | Median max drawdown 30% against 1.7% on TQQQ; 179 picks pass 90%; only regime-exit books (Ultimate, Daily Harvest DD) avoid wipe-outs; TQQQ and STQQQ CAGR ranks correlate about 0.25 | Measured |

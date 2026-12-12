@@ -1,5 +1,27 @@
 # Changelog
 
+## Forecast Window: a book for the Dec 12, 2026 forecast, and the forecast's branches as funds
+
+**Asked for a custom forecast algorithm making the most profit from the Dec 12 reports, built from
+the existing strategies, the ledger reviewed for what fits, and backtests in the browser.**
+`docs/research/forecast-window-2027.md`.
+
+- **`forecast_window`** (`research/strategies/forecast_window_sizing.py`): Daily Harvest with a cap
+  on the capital the grid may commit, by which of the forecast's branches the index's crossings
+  leave live (range, recovery, shallow bear, deep bear) and by its level, read from TQQQ's own price
+  net of its daily-reset decay. Winners are trimmed back to the cap; inside the window nothing is
+  sold below cost (`window_regime_exit: profitable`), and the turbulent grid buys there only. With
+  no window it is `daily_harvest_dd` exactly (pinned).
+- **The cap counts what the lots cost, not what they are worth.** Capped on market value, the cap
+  refilled as lots fell and the book averaged a bust down to −80% (2000, 2008).
+- **`FTQQQ_{BULL,RANGE,BEAR,CRASH}_2027`** (`tools/build_forecast_paths.py`): TQQQ to 2026-12-11,
+  then one draw of each branch, conditioned on the report's stated ranges, on the backtest page
+  (`KNOWN_DATA`) and kept out of the daily refresh (`STATIC`). They are draws, not forecasts.
+- **Result.** +11.1% expected over the window (fresh draws) against −2.3 to +0.8% for the
+  committed books and −5.3% buy-and-hold; it rests on the forecast's levels (+2.3% with them 3%
+  off) and trails Ultimate on real corrections, losing 39–46% in busts past the forecast's floor.
+  A balanced profile gives up 2.8 points for 13 fewer points of worst drawdown.
+
 ## Year by year on the Results page, beside buy and hold
 
 **Asked for a table and graph of each year's return and the fund's balance at each year end, then

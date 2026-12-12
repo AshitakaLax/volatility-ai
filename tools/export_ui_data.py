@@ -83,6 +83,16 @@ KNOWN_DATA = {
     # owner 2026-12-10. Its own ticker so TQQQ's regular-session history, and
     # every result measured on it, stays as it was. Not refreshed daily.
     "TQQQ_EXT": "data/alpaca_ext/TQQQ_1min_ext.csv",
+    # The Dec 12, 2026 forecast's four branches as funds: TQQQ's real history
+    # to 2026-12-11, then ONE seeded synthetic draw of each branch through
+    # 2027-04-30 (recovery, range, shallow bear, deep bear). Not price
+    # forecasts -- tools/build_forecast_paths.py builds and, with --ingest,
+    # writes them; docs/research/forecast-window-2027.md runs many draws.
+    # Backtest them from 2026-12-14. Not refreshed daily.
+    "FTQQQ_BULL_2027": "data/FTQQQ_BULL_2027_1min.csv",
+    "FTQQQ_RANGE_2027": "data/FTQQQ_RANGE_2027_1min.csv",
+    "FTQQQ_BEAR_2027": "data/FTQQQ_BEAR_2027_1min.csv",
+    "FTQQQ_CRASH_2027": "data/FTQQQ_CRASH_2027_1min.csv",
     # SPDR S&P Biotech -- fetched to fill the volatility gap every other
     # fund here leaves open. The seven funds above cluster at either
     # ~20% annualized vol (RSP/SPYD/COWZ/QQQ, 3-10 deep-drawdown

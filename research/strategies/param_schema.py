@@ -460,6 +460,32 @@ STRATEGY_DEFAULTS["daily_harvest_dd"] = {
     "dd_multiplier": 1.64,
 }
 
+# forecast_window: Daily Harvest's 60% book steered through the Dec 12, 2026
+# forecast's window (Dec 14 2026 - Apr 30 2027) by its branches -- the
+# max-profit ("aggressive") profile of docs/research/forecast-window-2027.md:
+# +11.1% probability-weighted over the window on fresh draws of the four
+# branches, against -0.2 to -1.8% for the committed books. Its caps are in the
+# Nasdaq-100's move since Dec 11 (read from the fund); the doc lists the
+# balanced and conservative profiles' caps and why one might prefer them.
+STRATEGY_DEFAULTS["forecast_window"] = {
+    **STRATEGY_DEFAULTS["daily_harvest_dd"],
+    "window_from": "2026-12-14",
+    "window_until": "2027-04-30",
+    "window_regime_exit": "profitable",
+    "turbulent_grid_scale": 1.0,
+    "turbulent_grid_states": "RANGE,BEAR,CRASH",
+    "range_top": 0.102,
+    "bear_line": -0.0507,
+    "crash_line": -0.12,
+    "recover_line": 0.04,
+    "cap_range": "-0.05:0.6,0.0:0.4,0.06:0.05",
+    "cap_bull": "0.0:0.8",
+    "cap_bear": "-0.12:0.5,-0.05:0.25",
+    "cap_crash": "-0.24:0.8,-0.18:0.4,-0.12:0.1",
+    "band_trim_minutes": "30,375",
+    "band_trim_slack": 0.02,
+}
+
 # ultimate_rsp: the recommended configuration of docs/research/ultimate-rsp.md
 # (config/ultimate_rsp.yaml), which is also the constructor's defaults --
 # listed so the form shows them as the strategy's primary fields.
@@ -575,6 +601,7 @@ _PARAM_ENUMS: dict[str, list[str]] = {
     "turbulent_mode": ["reversal", "cash"],
     # research/strategies/daily_harvest_dd_sizing.REGIME_EXITS (pinned there).
     "regime_exit": ["all", "profitable", "none"],
+    "window_regime_exit": ["all", "profitable", "none"],
     # research/strategies/signal_gates.py, hf_signal_gated only; each list
     # is pinned to its gate's `modes` by research/tests/test_signal_gates.py.
     "high52_gate": ["off", "near_high"],

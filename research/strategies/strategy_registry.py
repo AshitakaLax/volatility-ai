@@ -27,6 +27,7 @@ from research.strategies.catalog_exposure_sizing import CatalogExposureSizing
 from research.strategies.daily_harvest_dd_sizing import DailyHarvestDrawdownSizing
 from research.strategies.daily_ultimate_sizing import DailyUltimateSizing
 from research.strategies.forecast_harvest_sizing import ForecastHarvestSizing
+from research.strategies.forecast_window_sizing import ForecastWindowSizing
 from research.strategies.gated_local_reference_sizing import GatedLocalReferenceSizing
 from research.strategies.high_frequency_sizing import HighFrequencyLocalReferenceSizing
 from research.strategies.library_sizing import LibrarySizing, library_strategy_ids
@@ -99,6 +100,13 @@ STRATEGIES: dict[str, type[SizingStrategy]] = {
     # "all" is Ultimate's (a core goes with the calm lots), so
     # allow_signal_exit.
     "daily_harvest_dd": DailyHarvestDrawdownSizing,
+    # Forecast Window (docs/research/forecast-window-2027.md): Daily Harvest
+    # steered through a dated forecast window by the forecast's branches --
+    # the index level read from the fund, which of the forecast's branches
+    # (recovery, range, shallow bear, deep bear) its crossings leave live,
+    # and a cap on the share of equity held by branch and level, trimmed in
+    # profit. Inherits Daily Harvest's regime exit, so allow_signal_exit.
+    "forecast_window": ForecastWindowSizing,
     # Ultimate-RSP (docs/research/ultimate-rsp.md): not a grid. A daily
     # exposure target for RSP from two uncorrelated vote families --
     # PLUS_DM (upside volatility) and Chaikin ADOSC (money flow), each
@@ -214,6 +222,7 @@ SIGNAL_EXIT_STRATEGIES: frozenset[str] = frozenset(
         "daily_ultimate",
         "forecast_harvest",
         "daily_harvest_dd",
+        "forecast_window",
         "ultimate_rsp",
         "ultimate_ursp",
         "catalog_exposure",
