@@ -23,7 +23,8 @@ src/
 │   ├── backtest/          # ParameterForm (+ CompositionEditor for the composed model: buy x sell, several of
 │   │                      #   each = the matrix; lib/composition.ts)/ActiveRuns/ShardPanel/RunHistory live on "backtest";
 │   │                      #   CompositionMatrix is a composed run's buy x sell heatmap; BacktestResult
-│   │                      #   (chart, trade log, sweep matrix, fund comparison) is the "result" tab
+│   │                      #   (AnnualPerformance -- each year's return and closing balance beside buy and hold (Fund.hold)
+│   │                      #   from the equity curve, lib/annual.ts -- chart, trade log, sweep matrix, fund comparison) is the "result" tab
 │   ├── live/               # LiveTab: what needs attention first (lib/attention.ts, also the browser tab's title and the
 │   │                      #   deployment shown by default), DeploymentStrip (Alpaca and Fidelity sections), OverviewCard (fund,
 │   │                      #   book, today's trades, what the trader will do next), FidelityPanel (the

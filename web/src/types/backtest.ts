@@ -132,6 +132,10 @@ export interface Fund {
   /** Daily, parallel arrays. The overlay chart rebases to 100 itself
    * (FundComparison), so that form is not sent. */
   equity: { dates: string[]; equity: number[] };
+  /** Buy and hold by calendar year: the fund's close at the first bar and
+   * at each year's last (server: tools/export_ui_data.py year_end_closes).
+   * Absent on a report archived before it was sent. */
+  hold?: { dates: string[]; close: number[] };
   /** The span of bars the run actually saw. */
   bars: { start: string; end: string; count: number };
 }

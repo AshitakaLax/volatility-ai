@@ -1,5 +1,24 @@
 # Changelog
 
+## Year by year on the Results page, beside buy and hold
+
+**Asked for a table and graph of each year's return and the fund's balance at each year end, then
+for buy and hold beside it.** The Results page now has a "Year by year" section
+(`web/src/components/backtest/AnnualPerformance.tsx`): a grouped bar chart of each calendar year's
+return, strategy beside buy and hold; a chart of the balance at each year end, logarithmic once
+the balances span more than 20x; and a table with both balances, both returns, the difference
+in points and the deepest fall within each year.
+
+- **Derived, not sent, where it can be.** The strategy's years come from the daily equity curve
+  the report already carries (`web/src/lib/annual.ts`), by the engine's own `annual_returns`
+  arithmetic: on an STQQQ run the worst and best rows equal `worst_year_pct` / `best_year_pct`.
+- **Buy and hold needs the fund's price, which the report did not carry.** Each fund now has
+  `hold`: its close at the first bar and at each year's last (`tools/export_ui_data.py`
+  `year_end_closes`, about thirty numbers for 27 years). Years split on the bars' own index, as
+  the equity curve's do. A report archived before it shows the strategy alone.
+- **Two charts, not two axes.** A percent and a dollar balance on one chart's two scales invite
+  comparing heights that mean nothing to each other.
+
 ## One process pool for every sweep the web server runs
 
 **Asked whether configurations over the same dataset could share the CPU better and use less

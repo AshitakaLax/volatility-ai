@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { AnnualPerformance } from "@/components/backtest/AnnualPerformance";
 import { BacktestChart } from "@/components/backtest/BacktestChart";
 import { CompositionMatrix } from "@/components/backtest/CompositionMatrix";
 import { ConfigurationList } from "@/components/backtest/ConfigurationList";
@@ -287,6 +288,8 @@ export function BacktestResult({
 
       {activeFund ? (
         <>
+          <AnnualPerformance ticker={selected} fund={activeFund} />
+
           <BacktestChart
             ticker={selected}
             source={fillsSource}

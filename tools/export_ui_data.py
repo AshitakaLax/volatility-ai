@@ -224,6 +224,32 @@ def equity_series(curve: pd.Series) -> dict:
     }
 
 
+def year_end_closes(close: pd.Series) -> dict:
+    """The fund's close at its first bar and at each calendar year's last,
+    as two parallel arrays: buy-and-hold year by year, for the Results
+    page's annual table beside the strategy's own equity.
+
+    Years split on the series' own index, as `equity_series` and the
+    engine's `annual_returns` split theirs, so a hold year and a strategy
+    year cover the same bars. About thirty numbers for a 27-year run,
+    where sending the daily closes would double the equity curve's size.
+    """
+    close = close.dropna() if close is not None else close
+    if close is None or len(close) == 0:
+        return {"dates": [], "close": []}
+    try:
+        by_year = close.groupby(close.index.year)
+        ends = by_year.tail(1)  # each year's last bar, its timestamp kept
+    except (TypeError, ValueError, AttributeError):
+        return {"dates": [], "close": []}
+    dates = [pd.Timestamp(close.index[0]), *(pd.Timestamp(ts) for ts in ends.index)]
+    values = [float(close.iloc[0]), *(float(v) for v in ends.to_numpy())]
+    return {
+        "dates": [ts.strftime("%Y-%m-%d") for ts in dates],
+        "close": [round(v, 6) for v in values],
+    }
+
+
 def _native(value):
     """A pandas/numpy scalar as a plain Python one -- duplicated from
     server/backtest.py's own `_native` rather than imported: this module

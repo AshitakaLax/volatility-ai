@@ -99,7 +99,13 @@ from server.jobs import (
     UnknownRun,
     local_workers,
 )
-from tools.export_ui_data import KNOWN_DATA, equity_series, executions, fund_metrics
+from tools.export_ui_data import (
+    KNOWN_DATA,
+    equity_series,
+    executions,
+    fund_metrics,
+    year_end_closes,
+)
 
 router = APIRouter(prefix="/api/backtest", tags=["backtest"])
 logger = logging.getLogger(__name__)
@@ -1421,6 +1427,9 @@ def run_backtest(
             ],
             "fills": executions(result.trade_blotter),
             "equity": equity_series(result.equity_curve),
+            # Buy-and-hold by calendar year: the fund's close at the first
+            # bar and at each year's last (the Results page's annual table).
+            "hold": year_end_closes(frame["close"]),
             "bars": {
                 "start": pd.Timestamp(frame.index[0]).isoformat(),
                 "end": pd.Timestamp(frame.index[-1]).isoformat(),
