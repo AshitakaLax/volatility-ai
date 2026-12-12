@@ -21,6 +21,14 @@ the existing strategies, the ledger reviewed for what fits, and backtests in the
   committed books and −5.3% buy-and-hold; it rests on the forecast's levels (+2.3% with them 3%
   off) and trails Ultimate on real corrections, losing 39–46% in busts past the forecast's floor.
   A balanced profile gives up 2.8 points for 13 fewer points of worst drawdown.
+- **A run may ask for causal fills** (`RunRequest.intrabar_fill`, mirrored in
+  `web/src/types/backtest.ts`). The first browser runs, on the server's default `level` booking,
+  came back at +4.6% expected against the study's +11%. The book's turbulent grid sized a buy at a
+  stale level 16% above the market, read the index from that price, capped itself shut and sat out
+  weeks. The committed books barely move between the two bookings. Omitted, the field stays
+  `level`, so every recorded run reproduces. A report names it when it is not `level`, and the
+  detail re-run carries it. The 56 causal runs expect +12.1% (aggressive) against +2.2% for the
+  best committed book.
 
 ## Year by year on the Results page, beside buy and hold
 

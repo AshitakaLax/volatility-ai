@@ -1,6 +1,6 @@
 # Forecast Window: the most profit from the Dec 12, 2026 forecast, Dec 14 2026 – Apr 30 2027
 
-2026-12-12 · Measured (browser runs queued) · `forecast_window`
+2026-12-12 · Measured, browser runs complete · `forecast_window`
 (`research/strategies/forecast_window_sizing.py`), `tools/build_forecast_paths.py`,
 `tools/probe_forecast_window.py`, `tools/submit_forecast_window.py`
 
@@ -214,6 +214,8 @@ Departures from [Measuring](README.md#measuring):
 | **mean, fresh corrections** | +32.0 (81) | +22.3 (20) | +14.9 (16) | +18.3 (23) | +17.0 (23) | +16.0 (22) | +9.2 (14) |
 | **mean, stress** | −61.9 (90) | −10.2 (45) | −2.5 (19) | −12.1 (33) | −32.4 (48) | −24.8 (35) | −13.5 (20) |
 
+The 2016-01 window opens on TQQQ's first day in the warehouse. With no earlier sessions to warm up on, no book has a regime and none trades; it sits in the fresh-correction means at +1.0 for every book.
+
 The design steps that mattered, each measured on the draws and on history:
 
 | Step | Expected (draws) | History: fresh / stress |
@@ -225,6 +227,56 @@ The design steps that mattered, each measured on the draws and on history:
 | no turbulent grid (`hB`) | +2.8% | +13.0 / −7.3 |
 
 The turbulent grid is what earns in the forecast, where volatility stays high and swings come back. It is also what costs in a bust that runs past the forecast's floor.
+
+## Browser runs
+
+Every book above ran again on the web server, so each one opens on the Results page (year by year, beside buy and hold) and in Run History. There are 112 runs, all one configuration each, on the four branch funds from 2026-12-14 and on six of the real windows:
+
+- 56 named `<fund> forecast window 2026-12 causal -- <book>`, with `intrabar_fill: causal`. These are the ones to read.
+- 56 named without `causal`, on the server's default `level` booking. They are kept because they show the booking artefact below.
+
+Each run opens at `http://127.0.0.1:8000/?run=<id>`. The settings differ from the probe in two ways: the server's $100,000 account, and zero costs. Zero costs is why each number sits a point or two above the probe's.
+
+**The branch funds, causal** (return %, max drawdown %; expected is the report's weights, 20 / 35 / 30 / 15):
+
+| Book | Expected | BULL | RANGE | BEAR | CRASH |
+|---|---:|---:|---:|---:|---:|
+| **forecast_window aggressive** | **+12.1%** | +23.2 (18) | +24.7 (11) | +3.7 (16) | −15.4 (33) |
+| forecast_window balanced | +9.7% | +21.1 (18) | +18.3 (9) | +1.8 (15) | −10.2 (25) |
+| forecast_window conservative | +5.6% | +12.5 (11) | +9.9 (5) | +1.4 (7) | −5.2 (14) |
+| Daily Ultimate Reserve | +2.2% | +20.4 (8) | −8.2 (13) | +1.0 (0) | +4.7 (1) |
+| ultimate | +1.2% | +21.3 (26) | −16.5 (37) | +5.8 (1) | +6.2 (24) |
+| daily_ultimate | −1.4% | +11.2 (31) | −15.2 (39) | +5.0 (12) | +1.1 (31) |
+| daily_harvest_dd 60 | −4.5% | +8.9 (29) | −15.2 (33) | +2.1 (5) | −10.5 (29) |
+| forecast_harvest | −5.2% | +10.2 (30) | −17.8 (35) | +2.1 (5) | −10.8 (29) |
+| Buy and hold TQQQ | −6.4% | +63.3 (25) | −11.9 (38) | −23.5 (53) | −52.0 (71) |
+
+These are draw 0, the canonical path of each branch, so they are one path a branch rather than the 8 fresh draws the Answer averages. They agree with the probe's draw 0 within the cost difference: aggressive +23.2 / +24.7 / +3.7 / −15.4 here against +21.1 / +20.2 / +2.9 / −17.8 there.
+
+Run ids, aggressive: `6f379ea34982` (BULL), `6a119115407c` (RANGE), `572e548767d8` (BEAR), `aa25b249d958` (CRASH). Balanced: `eb42a698c818`, `ab976f6661a7`, `1b5b8c986372`, `64a93fe23a2f`. Ultimate: `04f26e856fc9`, `9fe67d576e60`, `b528dfe2ac1c`, `a84507a669e0`.
+
+**The real windows, causal** (return %, max DD %):
+
+| Window | Buy & hold | Ultimate | DH 60 | FW aggr. | FW bal. |
+|---|---:|---:|---:|---:|---:|
+| 2018-10 hike selloff | +23.3 (48) | +39.1 (11) | +35.4 (10) | +13.1 (18) | +10.9 (14) |
+| 2020-02 covid | +61.9 (64) | +81.8 (18) | +54.2 (19) | +53.0 (24) | +50.7 (20) |
+| 2022-01 hiking bear | −39.1 (62) | −7.9 (22) | −4.9 (15) | −4.9 (25) | −4.1 (20) |
+| 2025-03 tariff crash | +50.3 (48) | +33.8 (10) | +31.9 (10) | +31.1 (22) | +29.7 (18) |
+| stress 2008-09 credit (STQQQ) | −83.0 (89) | −15.6 (35) | −7.5 (11) | −45.9 (49) | −34.6 (37) |
+| stress 2026-10 decline | −45.9 (53) | −10.3 (23) | −29.5 (33) | −23.8 (28) | −18.4 (22) |
+
+The browser shows the same story as the probe: the forecast book wins only where the forecast's structure holds, and loses most where a bust runs past its floor.
+
+**Level booking hides the edge.** On the server's default `level` booking the forecast books expect +4.6% (aggressive), +4.6% (balanced) and +3.0% (conservative). The committed books barely move between the two bookings: Ultimate on RANGE is −16.9% under level and −16.5% under causal. The forecast book falls because of this sequence:
+
+1. In a turbulent spell, its turbulent grid measures each pullback from the last buy's price. After a run-up that reference can sit far above the market: $54.73 on 2027-01-06 in FTQQQ_RANGE_2027, with the fund near $47.
+2. The buy level ($54.62) is above every bar, so every bar "triggers".
+3. Level booking sizes and books the buy at that level, a price the bar never traded.
+4. The book reads the Nasdaq-100's level from that price, finds the market at the range's top, and caps itself at 5%. It refused 3,200 buys on that path.
+5. Since no buy fills, the stale reference never resets, and the book sits out weeks with no trade at all: 19 of the 20 sessions from 2026-12-29 to 2027-01-27, 2027-03-12 to 03-19, and 2027-04-09 to 04-28.
+
+Causal booking fills the same marketable buy at the bar's open, a price that traded, so the reference resets and the grid keeps working. Under level booking the forecast book either refuses the buy (as here) or books it 16% above the market. Both are artefacts, so level-booked runs of this book are not a measurement. This is why `RunRequest` gained `intrabar_fill` (omitted, it stays `level`, so recorded runs reproduce).
 
 ## Robustness
 
@@ -252,7 +304,7 @@ In the last case the range branch turns negative (−3.6% and −5.3%): the trim
 - **No price stops.** A bust past the deep bear's −25% is held, not sold. The report gives a further 20% fall 10% odds and says nothing below its deep branch.
 - **A screen-grade simulation.**
   - Synthetic minutes, no extended hours, and a fixed 4% cash yield.
-  - Browser runs use the server's own account defaults, so their dollars differ from the probe's $300,000.
+  - Browser runs use the server's $100,000 account and zero costs, so they sit a point or two above the probe's $300,000 with slippage.
 - **About 20 designs were tried.** The profiles' fresh-draw results equal their design-draw results, but the levels themselves were never varied except in the shift test.
 
 ## Open
@@ -269,7 +321,8 @@ OUT=/tmp/fw  # any scratch folder
 .venv/bin/python tools/probe_forecast_window.py --seeds 12 --jobs 16 --out $OUT   # every book, 12 draws a branch
 .venv/bin/python tools/probe_forecast_window.py --analogs --jobs 16 --out $OUT    # real history
 .venv/bin/python tools/probe_forecast_window.py --report --out $OUT
-.venv/bin/python tools/submit_forecast_window.py              # the browser runs, at the front of the queue
+.venv/bin/python tools/submit_forecast_window.py              # the causal browser runs, at the front of the queue
+.venv/bin/python tools/submit_forecast_window.py --intrabar-fill level   # the level-booked set, for the artefact
 ```
 
 The profiles other than the committed default are passed with `--variant NAME=JSON`, using the caps in the Answer's table. `tools/submit_forecast_window.py` `PROFILES` holds them too.

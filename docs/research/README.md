@@ -202,6 +202,10 @@ Each line is a measured result; follow the link for its evidence and caveats.
   ([Market-state signals](market-state-signals.md))
 - **Screens are not results.** Before causal booking, 125 of 183 champion buys on a synthetic test
   were booked above their bar's high. ([Ledger §1](../algorithm_ledger.md#1-how-to-read-this-ledger))
+  Level booking can also hide a strategy's edge. Forecast Window's turbulent grid sized buys at a stale
+  level 16% above the market, capped itself shut and sat out weeks: +4.6% expected under level, +12.1%
+  under causal. Submit browser runs with `intrabar_fill: causal`.
+  ([Forecast Window](forecast-window-2027.md#browser-runs))
 
 ## Where something different could come from
 
