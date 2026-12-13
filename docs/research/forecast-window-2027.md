@@ -3,6 +3,7 @@
 2026-12-12 · Measured, browser runs complete · `forecast_window`
 (`research/strategies/forecast_window_sizing.py`), `tools/build_forecast_paths.py`,
 `tools/probe_forecast_window.py`, `tools/submit_forecast_window.py`
+2026-12-13 · Live profile `forecast-window-aggressive-tqqq`, session-by-session statistics
 
 ## The ask
 
@@ -278,6 +279,68 @@ The browser shows the same story as the probe: the forecast book wins only where
 
 Causal booking fills the same marketable buy at the bar's open, a price that traded, so the reference resets and the grid keeps working. Under level booking the forecast book either refuses the buy (as here) or books it 16% above the market. Both are artefacts, so level-booked runs of this book are not a measurement. This is why `RunRequest` gained `intrabar_fill` (omitted, it stays `level`, so recorded runs reproduce).
 
+## Session by session, and the live profile
+
+The aggressive book is the Live page's profile `forecast-window-aggressive-tqqq`
+(`config/live_profiles/`), at the committed defaults with step 0.2% and target 20%. These are its
+sessions, from each run's daily closes (`tools/probe_forecast_window.py --daily`). A session moving
+less than 0.02% either way is flat: idle cash at 4% earns 0.016% a session.
+
+**On the forecast's branches** (draws 4–11, each branch's sessions weighted 20 / 35 / 30 / 15):
+
+| Book | Window | A session | Median | Session sd | Up / flat / down | Avg up / down | 1 in 20 worst / best | Worst / best session | Max DD (worst) | Fills a session |
+|---|---:|---:|---:|---:|---|---|---|---|---|---:|
+| **forecast_window aggressive** | **+11.1%** | **+0.102%** | +0.084% | 2.19% | 53 / 2 / 46% | +1.46 / −1.41% | −3.15 / +3.58% | −24.4 / +17.0% | 15.2% (32.4%) | 40 |
+| forecast_window balanced | +8.3% | +0.076% | +0.064% | 1.87% | 52 / 2 / 46% | +1.23 / −1.20% | −2.66 / +2.98% | −24.4 / +12.8% | 13.2% (26.4%) | 34 |
+| Daily Ultimate Reserve | −1.0% | −0.029% | +0.011% | 1.58% | 16 / 70 / 14% | +1.78 / −2.11% | −2.07 / +1.94% | −13.5 / +15.4% | 14.2% (34.3%) | 7 |
+| Ultimate | −0.2% | −0.025% | +0.011% | 2.21% | 29 / 45 / 26% | +1.83 / −2.05% | −3.44 / +3.26% | −18.6 / +15.7% | 20.3% (35.4%) | 38 |
+| Buy and hold TQQQ | −5.3% | −0.122% | −0.068% | 5.76% | 50 / 0 / 50% | +4.21 / −4.07% | −8.86 / +9.24% | −31.9 / +38.3% | 40.7% (69.7%) | 0 |
+
+"A session" is each run's compound rate over its 95 sessions, averaged. The aggressive book by
+branch: BULL +0.237%, RANGE +0.174%, BEAR +0.047%, CRASH −0.139% a session.
+
+What sets it apart is the shape, not only the total:
+
+- **It trades every session.** The committed books sit in cash for a third to two thirds of the
+  window: they are flat on 45–70% of its sessions, and Ultimate's regime exit sells into each
+  flip. The forecast book is flat on 2%. It wins slightly more sessions than it loses, by slightly
+  more.
+- **Its tail is the cap's.** The worst session, −24.4%, is one BULL draw's synthetic −29.5% TQQQ
+  day with the book near its 80% recovery cap. In the range branch, where the cap is lowest near
+  the top, its worst session is −6.5%.
+
+**On real history** (each window 95 sessions; 2016-01 is left out, as nothing trades without a
+warm-up):
+
+| Book | Fresh corrections (10): window | a session | worst session | max DD (worst) | Stress (6): window | a session | worst session | max DD (worst) |
+|---|---:|---:|---:|---|---:|---:|---:|---|
+| **forecast_window aggressive** | +18.6% | +0.163% | −15.4% | 15.5% (23.4%) | −32.4% | −0.471% | −11.1% | 38.3% (48.9%) |
+| forecast_window balanced | +17.5% | +0.153% | −12.2% | 13.9% (22.3%) | −24.8% | −0.341% | −7.9% | 29.1% (37.0%) |
+| Daily Ultimate Reserve | +16.2% | +0.146% | −7.6% | 6.5% (15.6%) | −2.5% | −0.059% | −13.4% | 3.9% (19.1%) |
+| Ultimate | +24.4% | +0.204% | −13.6% | 12.3% (20.3%) | −10.2% | −0.147% | −13.2% | 24.8% (45.1%) |
+| daily_harvest_dd 60 | +20.0% | +0.167% | −14.5% | 11.9% (23.5%) | −12.1% | −0.204% | −15.4% | 15.9% (33.4%) |
+
+In a stress window the book is down on 56% of sessions and its drawdown is the deepest of the
+active books. That is the bust past the forecast's floor that the Caveats describe, at a session's
+grain.
+
+**Going live.** Three things a live trader needs that a backtest does not:
+
+- **The window from a cold start.** A trader starts every session cold. It replays enough sessions
+  (`live_history_sessions`, 120) to rebuild the Dec 11 anchor, the drag, the level and the branch.
+  A test holds the replayed state equal to a strategy that watched every bar.
+- **The cap after a restart.** The committed cost was built from lot walks alone. A session with
+  no day part open walks nothing on its first bar, so a restarted trader would have read nothing
+  committed and bought past the cap. `resume(open_lots)` now books each open lot's cost
+  (seeds aside, as in a backtest). Backtests never call it, so no number here moves.
+- **A trader with the strategy.** On 2026-12-13 paper-ultimate ran `367268c`, from before
+  `forecast_window`. It has to be rebuilt from a commit that has it before the profile can be
+  switched in.
+
+paper-ultimate keeps its own drawdown throttle (exposure from 100% at a 5% drawdown to 10% at
+20%) when a profile is switched in. With a mean drawdown of 15% in the window, the throttle will
+hold back buys the study made, so on that deployment it trades a more cautious book than measured.
+
 ## Robustness
 
 **The forecast's levels, shifted.** Every level and cap knot was moved 3% on the same 12 draws, as if the market's real structure sat 3% away from the forecast's.
@@ -309,7 +372,7 @@ In the last case the range branch turns negative (−3.6% and −5.3%): the trim
 
 ## Open
 
-- **A live profile.** Paper-trade it from 2026-12-14 with `window_until` 2027-04-30. Re-read the branch levels from the forecast actually in force each week, not the Dec 12 numbers.
+- **The paper trial.** The profile exists (`forecast-window-aggressive-tqqq`). Paper-trade it from 2026-12-14 to 2027-04-30, once paper-ultimate runs a commit that has it. Re-read the branch levels from the forecast actually in force each week, not the Dec 12 numbers.
 - **The leaderboard's outside-data gates** (EPU, the bond variance premium) on top of this book, on the real windows. Synthetic paths cannot carry them.
 
 ## Reproducing it
@@ -321,6 +384,7 @@ OUT=/tmp/fw  # any scratch folder
 .venv/bin/python tools/probe_forecast_window.py --seeds 12 --jobs 16 --out $OUT   # every book, 12 draws a branch
 .venv/bin/python tools/probe_forecast_window.py --analogs --jobs 16 --out $OUT    # real history
 .venv/bin/python tools/probe_forecast_window.py --report --out $OUT
+.venv/bin/python tools/probe_forecast_window.py --daily --out $OUT --books forecast_window reserve ultimate daily_harvest_60 buy_and_hold   # sessions
 .venv/bin/python tools/submit_forecast_window.py              # the causal browser runs, at the front of the queue
 .venv/bin/python tools/submit_forecast_window.py --intrabar-fill level   # the level-booked set, for the artefact
 ```

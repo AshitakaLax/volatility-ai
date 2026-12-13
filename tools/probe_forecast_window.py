@@ -9,6 +9,8 @@ docs/research/forecast-window-2027.md reads the results.
     python tools/probe_forecast_window.py --seeds 12 --jobs 8      # every book, 12 draws a branch
     python tools/probe_forecast_window.py --books forecast_window daily_harvest_60 --seeds 40
     python tools/probe_forecast_window.py --report                  # the tables from results.jsonl
+    python tools/probe_forecast_window.py --daily --books forecast_window ultimate buy_and_hold
+                                                                    # session by session
 
 A draw is a seed whose path fits its branch's ranges (build_forecast_paths.fits);
 draw 0 of each branch is the canonical path the warehouse's FTQQQ_<BRANCH>_2027
@@ -358,6 +360,7 @@ def run_analog(book_name: str, book: dict, analog: tuple) -> dict:
             "return_pct": round((eq[-1] / CASH - 1) * 100, 3),
             "max_dd_pct": round(float(((peak - eq) / peak).max()) * 100, 3),
         }
+        out["equity"] = [round(float(v), 2) for v in eq]
         return out
     book = {**book, "params": dict(book["params"])}
     if book["strategy_id"] == "forecast_window":
@@ -390,6 +393,7 @@ def run_analog(book_name: str, book: dict, analog: tuple) -> dict:
                 "trades": row.get("Trade Count"),
                 "signal_exits": row.get("Signal Exit Count"),
             }
+            out["equity"] = [round(float(v), 2) for v in eq]
 
         def close_sweep(self):
             pass
@@ -517,6 +521,190 @@ def report(out: Path) -> str:
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------- sessions
+
+# A session that moved less than this either way is flat: idle cash at 4% a
+# year earns 0.016% a session, which is not a trading day won.
+FLAT = 0.0002
+
+
+def session_returns(equity: list[float], cash: float = CASH):
+    """Each session's return: its close against the previous close, the
+    first against the starting cash."""
+    import numpy as np
+
+    eq = np.asarray(equity, float)
+    return eq / np.concatenate([[cash], eq[:-1]]) - 1.0
+
+
+def _losing_streak(r) -> int:
+    longest = run = 0
+    for x in r:
+        run = run + 1 if x < -FLAT else 0
+        longest = max(longest, run)
+    return longest
+
+
+def _weighted_quantile(x, w, q: float) -> float:
+    import numpy as np
+
+    order = np.argsort(x)
+    cum = np.cumsum(w[order])
+    return float(x[order][np.searchsorted(cum, q * cum[-1])])
+
+
+def session_stats(runs: list[tuple[list[float], float, int]]) -> dict[str, float]:
+    """The sessions of several runs as one distribution: (equity, weight,
+    fills) per run, each run's sessions carrying its weight shared equally
+    among them. Percentages, except sessions and the counts."""
+    import numpy as np
+
+    rs, ws, per_session, totals, dds, streaks, fills, n = [], [], [], [], [], [], [], 0
+    wsum = sum(w for _, w, _ in runs)
+    for equity, weight, trades in runs:
+        r = session_returns(equity)
+        rs.append(r)
+        ws.append(np.full(len(r), weight / wsum / len(r)))
+        eq = np.concatenate([[CASH], np.asarray(equity, float)])
+        peak = np.maximum.accumulate(eq)
+        totals.append((weight / wsum, eq[-1] / CASH - 1.0))
+        per_session.append((weight / wsum, (eq[-1] / CASH) ** (1.0 / len(r)) - 1.0))
+        dds.append(float(((peak - eq) / peak).max()))
+        streaks.append(_losing_streak(r))
+        fills.append((weight / wsum, (trades or 0) / len(r)))
+        n += len(r)
+    r, w = np.concatenate(rs), np.concatenate(ws)
+    mean = float(np.sum(w * r))
+    sd = float(np.sqrt(np.sum(w * (r - mean) ** 2)))
+    up, down = r > FLAT, r < -FLAT
+    return {
+        "runs": len(runs),
+        "sessions": n,
+        "total": 100 * sum(a * b for a, b in totals),
+        "per_session": 100 * sum(a * b for a, b in per_session),
+        "mean": 100 * mean,
+        "median": 100 * _weighted_quantile(r, w, 0.5),
+        "sd": 100 * sd,
+        "sharpe": mean / sd * math.sqrt(252) if sd > 0 else 0.0,
+        "up": 100 * float(w[up].sum()),
+        "flat": 100 * float(w[~up & ~down].sum()),
+        "down": 100 * float(w[down].sum()),
+        "avg_up": 100 * float(np.sum(w[up] * r[up]) / w[up].sum()) if up.any() else 0.0,
+        "avg_down": 100 * float(np.sum(w[down] * r[down]) / w[down].sum()) if down.any() else 0.0,
+        "p05": 100 * _weighted_quantile(r, w, 0.05),
+        "p95": 100 * _weighted_quantile(r, w, 0.95),
+        "best": 100 * float(r.max()),
+        "worst": 100 * float(r.min()),
+        "max_dd_mean": 100 * float(np.average(dds, weights=[w for _, w, _ in runs])),
+        "max_dd_worst": 100 * float(np.max(dds)),
+        "losing_streak": float(np.max(streaks)),
+        "fills": sum(a * b for a, b in fills),
+    }
+
+
+_DAILY_COLUMNS = (
+    ("total", "window", "{:+.2f}%"),
+    ("per_session", "a session", "{:+.3f}%"),
+    ("median", "median session", "{:+.3f}%"),
+    ("sd", "session sd", "{:.2f}%"),
+    ("sharpe", "Sharpe", "{:.2f}"),
+    ("up", "up", "{:.0f}%"),
+    ("flat", "flat", "{:.0f}%"),
+    ("down", "down", "{:.0f}%"),
+    ("avg_up", "avg up", "{:+.2f}%"),
+    ("avg_down", "avg down", "{:+.2f}%"),
+    ("p05", "5% worst", "{:+.2f}%"),
+    ("p95", "5% best", "{:+.2f}%"),
+    ("worst", "worst", "{:+.2f}%"),
+    ("best", "best", "{:+.2f}%"),
+    ("max_dd_mean", "max DD", "{:.1f}%"),
+    ("max_dd_worst", "worst DD", "{:.1f}%"),
+    ("losing_streak", "losing run", "{:.0f}"),
+    ("fills", "fills", "{:.0f}"),
+)
+
+
+def _daily_table(lines_in: list[tuple[str, dict]]) -> list[str]:
+    head = "| | " + " | ".join(label for _, label, _ in _DAILY_COLUMNS) + " |"
+    out = [head, "|---|" + "---:|" * len(_DAILY_COLUMNS)]
+    for name, st in lines_in:
+        cells = [fmt.format(st[key]) for key, _, fmt in _DAILY_COLUMNS]
+        out.append(f"| {name} | " + " | ".join(cells) + " |")
+    return out
+
+
+def daily_report(rows: list[dict], books_: list[str], draws: tuple[int, int] = (4, 12)) -> str:
+    """Each book's sessions inside the window: on the draws (each branch's
+    sessions weighted by the report's odds, draws `draws[0]` to `draws[1] - 1`),
+    branch by branch for the first book, and on the real windows."""
+    have = [r for r in rows if r.get("equity") and r["book"] in books_]
+    lines = [
+        f"Sessions on the draws ({draws[0]}-{draws[1] - 1}), weighted "
+        + " / ".join(f"{b} {w:.0%}" for b, w in WEIGHTS.items()),
+        "",
+    ]
+    table = []
+    for book in books_:
+        runs = [
+            (
+                r["equity"],
+                WEIGHTS[r["branch"]] / max(1, _count(have, book, r["branch"], draws)),
+                (r.get("metrics") or {}).get("trades"),
+            )
+            for r in have
+            if r["book"] == book and r["branch"] in WEIGHTS and draws[0] <= r["draw"] < draws[1]
+        ]
+        if runs:
+            table.append((book, session_stats(runs)))
+    lines += _daily_table(table)
+    first = books_[0]
+    lines += ["", f"{first}, branch by branch", ""]
+    table = []
+    for branch in WEIGHTS:
+        runs = [
+            (r["equity"], 1.0, (r.get("metrics") or {}).get("trades"))
+            for r in have
+            if r["book"] == first and r["branch"] == branch and draws[0] <= r["draw"] < draws[1]
+        ]
+        if runs:
+            table.append((branch, session_stats(runs)))
+    lines += _daily_table(table)
+    # A window no book traded in has no warm-up (2016-01, TQQQ's first
+    # sessions): it says nothing about sessions. A book sitting one out in
+    # cash while others trade is a record, and stays.
+    analogs = [r for r in have if str(r["branch"]).startswith("ANALOG:")]
+    traded = {
+        r["branch"]
+        for r in analogs
+        if r["book"] != "buy_and_hold" and (r.get("metrics") or {}).get("trades")
+    }
+    for label, keep in (
+        ("the real fresh corrections", lambda n: not n.startswith("stress")),
+        ("the real stress windows", lambda n: n.startswith("stress")),
+    ):
+        table = []
+        for book in books_:
+            runs = [
+                (r["equity"], 1.0, (r.get("metrics") or {}).get("trades"))
+                for r in analogs
+                if r["book"] == book and r["branch"] in traded and keep(r["branch"][7:])
+            ]
+            if runs:
+                table.append((book, session_stats(runs)))
+        if table:
+            lines += ["", f"Sessions on {label}, each window equally", ""]
+            lines += _daily_table(table)
+    return "\n".join(lines)
+
+
+def _count(rows: list[dict], book: str, branch: str, draws: tuple[int, int]) -> int:
+    return sum(
+        1
+        for r in rows
+        if r["book"] == book and r["branch"] == branch and draws[0] <= r["draw"] < draws[1]
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--books", nargs="+", help="default: every book and buy-and-hold")
@@ -525,6 +713,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--report", action="store_true")
+    parser.add_argument(
+        "--daily",
+        action="store_true",
+        help="each book's sessions (the first of --books branch by branch), from results.jsonl",
+    )
     parser.add_argument("--analogs", action="store_true", help="real history instead of draws")
     parser.add_argument("--rerun", action="store_true", help="replace these books' rows")
     parser.add_argument(
@@ -540,6 +733,9 @@ def main(argv: list[str] | None = None) -> int:
     global PATHS
     PATHS = out / "paths"
     __import__("os").environ["VAI_FORECAST_WINDOW_OUT"] = str(out)
+    if args.daily:
+        print(daily_report(load(out), args.books or ["forecast_window", "buy_and_hold"]))
+        return 0
     if args.report:
         print(report(out))
         print()

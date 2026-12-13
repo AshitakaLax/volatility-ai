@@ -1,0 +1,157 @@
+# Forecast Window (aggressive) on TQQQ: research/strategies/forecast_window_sizing.py
+# at its committed defaults (research/strategies/param_schema.py
+# STRATEGY_DEFAULTS["forecast_window"]), the most-profit book of
+# docs/research/forecast-window-2027.md, for paper-ultimate to switch to
+# from the Live page. research/tests/test_forecast_window.py holds it to
+# those defaults.
+#
+# It is dated. It trades the Dec 12, 2026 forecast's window, 2026-12-14 to
+# 2027-04-30: the Nasdaq-100's move since the Dec 11 close (read from TQQQ's
+# own price), which of the forecast's branches that leaves live, and a cap on
+# what the open lots may cost by branch and level. After window_until it is
+# Daily Harvest 60% with no cap and no turbulent grid: switch it out then,
+# or before, if the forecast in force no longer draws these lines.
+#
+# Switched in after the window opens, a cold-started trader replays its
+# sessions from the Dec 11 close (live_history_sessions covers the window)
+# and counts the open lots' cost toward the cap at once (resume). It reads
+# no report: the study measured it on the fund's own volatility. Needs
+# execution.allow_signal_exit and a regular-hours deployment, and a trader
+# built from a commit that has forecast_window (paper-ultimate ran 367268c,
+# from before it, on 2026-12-13).
+#
+# paper-ultimate's own risk section (a drawdown throttle from 5% to 20%)
+# stays when a profile is switched in. The book's mean drawdown in the
+# window is 15% and its worst 32%, so the throttle will hold buys back that
+# the study made: on paper-ultimate it trades a more cautious book than
+# measured.
+#
+# Not promoted: real money needs evidence.promotion naming a passing paper
+# trial.
+id: forecast-window-aggressive-tqqq
+label: Forecast Window, TQQQ (Dec 14 2026 - Apr 30 2027, the Dec 12 forecast's branches; most profit)
+symbols:
+- TQQQ
+strategy_id: forecast_window
+strategy_params:
+  bars_per_day: 387
+  per_lot_pct: 0.008
+  lookback_days: 0.02
+  event_day_boost_multiplier: 2.5
+  earnings_day_boost_multiplier: 1.5
+  vol_scale_exponent: -1.5
+  vol_fast_days: 0.25
+  vol_slow_days: 10.0
+  vol_scale_min: 0.25
+  vol_scale_max: 3.0
+  vol_measure: stdev
+  volume_scale_exponent: -1.0
+  natr_period: 14
+  natr_lookback: 100
+  regime_min_hold: 5
+  bear_dd: 0.5
+  bear_window: 250
+  turbulent_mode: reversal
+  reversal_threshold: -0.08
+  reversal_target: 0.08
+  reversal_lot_pct: 0.1
+  reversal_max_lots: 2
+  liquidate_minute: 60
+  compound_lots: false
+  daily_goal: 0.001
+  goal_pause_buys: false
+  goal_lock: false
+  harvest_min_gain: 0.001
+  whole_shares: true
+  day_fraction: 0.75
+  day_quantile: p75
+  day_k: 0.25
+  day_target_min: 0.001
+  day_target_max: 0.04
+  day_close_minute: 375
+  swing_target: 0.2
+  dd_budget: 0.6
+  dd_multiplier: 1.64
+  window_from: '2026-12-14'
+  window_until: '2027-04-30'
+  window_regime_exit: profitable
+  turbulent_grid_scale: 1.0
+  turbulent_grid_states: RANGE,BEAR,CRASH
+  range_top: 0.102
+  bear_line: -0.0507
+  crash_line: -0.12
+  recover_line: 0.04
+  cap_range: -0.05:0.6,0.0:0.4,0.06:0.05
+  cap_bull: 0.0:0.8
+  cap_bear: -0.12:0.5,-0.05:0.25
+  cap_crash: -0.24:0.8,-0.18:0.4,-0.12:0.1
+  band_trim_minutes: 30,375
+  band_trim_slack: 0.02
+step: 0.002
+profit_target: 0.2
+evidence:
+  note: >-
+    Daily Harvest 60% steered by the Dec 12, 2026 forecast's branches (range 35%, shallow bear
+    30%, V-recovery 20%, deep bear 15%) through 2026-12-14 to 2027-04-30: the cost of open lots
+    is capped by branch and by the Nasdaq-100's level since Dec 11, winners are trimmed back to
+    the cap, nothing is sold below cost inside the window, and the turbulent grid buys only
+    there. If the forecast holds: +11.1% over the window (about +0.10% a session, up on 53% of
+    sessions, a typical session +1.5% / -1.4%, 1 in 20 worse than -3.2%), against -2.3 to +0.8%
+    for the committed books and -5.3% buy-and-hold. It rests on the forecast's levels (+2.3% with
+    them 3% off) and loses most in a bust past the forecast's floor (2008-type: -46%). Dated:
+    switch it out at or before 2027-04-30. Needs allow_signal_exit and regular hours.
+  backtest:
+    source: >-
+      tools/probe_forecast_window.py --seeds 12 (book fw_aggressive), --daily for the session
+      statistics; docs/research/forecast-window-2027.md
+    window: 2026-12-14 to 2027-04-30 (95 sessions), warm-up on TQQQ to 2026-12-11
+    paths: >-
+      8 fresh synthetic draws of each branch (draws 4-11; tools/build_forecast_paths.py),
+      weighted 20 / 35 / 30 / 15 as the report weighs its branches
+    fills: intrabar causal, dynamic slippage, idle cash at 4%
+    shares: whole
+    initial_cash: 300000.0
+    window_return_pct: 11.1
+    per_session_pct: 0.102
+    median_session_pct: 0.084
+    session_sd_pct: 2.19
+    sessions_up_pct: 53
+    sessions_down_pct: 46
+    average_up_session_pct: 1.46
+    average_down_session_pct: -1.41
+    worst_5pct_session_pct: -3.15
+    best_5pct_session_pct: 3.58
+    worst_session_pct: -24.4
+    best_session_pct: 17.0
+    max_drawdown_mean_pct: 15.2
+    max_drawdown_worst_pct: 32.4
+    longest_losing_run_sessions: 8
+    fills_per_session: 40
+    per_session_by_branch_pct: {BULL: 0.237, RANGE: 0.174, BEAR: 0.047, CRASH: -0.139}
+    worst_session_note: >-
+      -24.4% is one BULL draw's synthetic -29.5% TQQQ session with the book near its 80%
+      recovery cap; the worst real session in the windows below is -15.4%
+    real_history:
+      source: tools/probe_forecast_window.py --analogs, --daily (each window 95 sessions)
+      fresh_corrections:
+        windows: 10 since 2000 (QQQ 12-20% off its record; 2016-01 left out, no warm-up)
+        window_return_pct: 18.6
+        per_session_pct: 0.163
+        sessions_up_pct: 55
+        worst_session_pct: -15.4
+        max_drawdown_mean_pct: 15.5
+        max_drawdown_worst_pct: 23.4
+        ultimate_per_session_pct: 0.204
+      stress_windows:
+        windows: 2000-03, 2000-09, 2008-09, 2022-04, 2022-08, 2026-10
+        window_return_pct: -32.4
+        per_session_pct: -0.471
+        sessions_down_pct: 56
+        worst_session_pct: -11.1
+        max_drawdown_mean_pct: 38.3
+        max_drawdown_worst_pct: 48.9
+        ultimate_per_session_pct: -0.147
+    browser_runs: >-
+      "<fund> forecast window 2026-12 causal -- forecast_window aggressive" on
+      FTQQQ_{BULL,RANGE,BEAR,CRASH}_2027 (6f379ea34982, 6a119115407c, 572e548767d8,
+      aa25b249d958): +12.1% expected at zero cost on a $100,000 account

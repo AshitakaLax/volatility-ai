@@ -278,3 +278,70 @@ def test_the_window_closes_after_window_until():
     assert not s._window_open and s.cap_at(100.0) is None
     # ... and the turbulent grid is the window's: off once it has closed
     assert s._window_done
+
+
+# ------------------------------------------------------------ live
+
+
+class _Lot:
+    def __init__(self, oid, shares, price, target=0.2, tag=None):
+        self.order_id, self.shares, self.buy_price = oid, shares, price
+        self.profit_target, self.entry_tag = target, tag
+
+
+def test_a_restarted_trader_counts_its_open_lots_toward_the_cap():
+    """A live trader starts every session cold. Its open lots' cost must be
+    committed from resume, not from the first walk: a session with no day
+    part open walks nothing on its first bar, and the cap would read zero."""
+    s = ForecastWindowSizing(
+        **{**STRATEGY_DEFAULTS["forecast_window"], "window_from": "2027-01-04"}
+    )
+    _drive(s, [100.0, 100.0])
+    s.resume([_Lot("A", 100, 120.0), _Lot("B", 50, 110.0), _Lot("S", 10, 90.0, tag="seed")])
+    # The seed is the owner's bet and is not capped, as in a backtest.
+    assert s.committed() == pytest.approx(100 * 120.0 + 50 * 110.0)
+    ctx = _ctx(pd.Timestamp("2027-01-06 11:00", tz="America/New_York"), 100.0)
+    assert s._budget_room(ctx) == pytest.approx(s.cap_at(100.0) * 100_000.0 - 17_500.0)
+    # A second resume replaces the count; it never adds to it.
+    s.resume([_Lot("A", 100, 120.0)])
+    assert s.committed() == pytest.approx(12_000.0)
+
+
+def test_a_cold_start_replays_the_window_into_the_same_level_and_branch():
+    """The live loop replays history through record_tick with a neutral
+    portfolio (no cash, no equity) before the first tick: the anchor, the
+    level and the branch come out as a strategy that watched every bar."""
+    closes = [100.0, 95.0, 88.0, 82.0, 80.0, 85.0, 92.0, 100.0, 108.0, 115.0]
+    params = {**STRATEGY_DEFAULTS["forecast_window"], "window_from": "2027-01-05"}
+    watched = ForecastWindowSizing(**params)
+    _drive(watched, closes)
+    cold = ForecastWindowSizing(**params)
+    assert cold.live_history_sessions() >= 95  # the window's whole length
+    days = pd.bdate_range("2027-01-04", periods=len(closes))
+    for d, c in zip(days, closes, strict=True):
+        ts = pd.Timestamp(f"{d.date()} 10:00", tz="America/New_York")
+        cold.record_tick(_ctx(ts, c, cash=0.0, equity=0.0, peak_equity=0.0))
+    for name in ("_index_anchor", "index_level", "index_low", "branch", "branch_changes"):
+        assert getattr(cold, name) == pytest.approx(getattr(watched, name)), name
+    assert watched.branch_changes > 0  # the path did cross a line
+
+
+def test_the_live_profile_is_the_committed_default():
+    """config/live_profiles/forecast-window-aggressive-tqqq.yaml trades what the
+    study measured: the committed defaults, step 0.2% and target 20%, with no
+    report database (the window's sessions read the fund's own volatility)."""
+    from pathlib import Path
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[2]
+    profile = yaml.safe_load(
+        (root / "config/live_profiles/forecast-window-aggressive-tqqq.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert profile["strategy_id"] == "forecast_window"
+    assert profile["strategy_params"] == STRATEGY_DEFAULTS["forecast_window"]
+    assert profile["step"] == 0.002 and profile["profit_target"] == 0.2
+    assert profile["symbols"] == ["TQQQ"]
+    assert "forecast_from_db" not in profile["strategy_params"]

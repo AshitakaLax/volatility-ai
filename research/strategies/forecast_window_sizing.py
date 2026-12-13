@@ -505,6 +505,22 @@ class ForecastWindowSizing(DailyHarvestDrawdownSizing):
         for oid in [k for k in self._lot_cost if k not in keep]:
             self._lot_cost.pop(oid, None)
 
+    def resume(self, open_lots) -> None:
+        """A restarted trader's open lots count toward the cap at once.
+
+        The committed total is otherwise built from lot walks, and a live
+        trader starts every session cold: until the first walk the cap would
+        read nothing committed and let the session's first buys past it.
+        What a lot cost is what _count_cost would book on its next walk."""
+        lots = list(open_lots)
+        super().resume(lots)
+        self._lot_cost.clear()
+        self._cost_inflight = 0.0
+        self._cost_inflight_bars = 0
+        for lot in lots:
+            self._count_cost(lot)
+        self._fw_lots_prev = len(lots)
+
     def live_history_sessions(self) -> int:
         """Enough sessions to rebuild the window's level and branch too."""
         base = int(super().live_history_sessions() or 0)

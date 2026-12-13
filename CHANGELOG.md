@@ -29,6 +29,13 @@ the existing strategies, the ledger reviewed for what fits, and backtests in the
   `level`, so every recorded run reproduces. A report names it when it is not `level`, and the
   detail re-run carries it. The 56 causal runs expect +12.1% (aggressive) against +2.2% for the
   best committed book.
+- **A live profile, `forecast-window-aggressive-tqqq`** (`config/live_profiles/`), at the committed
+  defaults, with its session-by-session statistics as evidence (`tools/probe_forecast_window.py
+  --daily`). If the forecast holds: +0.102% a session, up on 53% of sessions and flat on 2%, where
+  the committed books are flat on 45–70%. On real stress windows: −0.471% a session.
+- **A restarted trader counts its open lots toward the cap** (`ForecastWindowSizing.resume`). The
+  committed cost was built from lot walks, and a cold start whose first bar walked nothing would
+  have bought past the cap. Backtests never resume, so no measured number moves.
 
 ## Year by year on the Results page, beside buy and hold
 
