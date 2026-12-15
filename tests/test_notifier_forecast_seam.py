@@ -17,6 +17,9 @@ import pytest
 
 from fidelity_gateway.bridge.forecast_feed import FeedError, ForecastFeed
 
+# Written against the earnings list as it ended on 2026-11-03 (conftest.py).
+pytestmark = pytest.mark.usefixtures("earnings_list_through_2026_11_03")
+
 SESSION = date(2026, 12, 10)  # a CPI day
 EVENING_BEFORE = datetime(2026, 12, 10, 3, 0, tzinfo=UTC)  # 22:00 ET on Dec 9
 

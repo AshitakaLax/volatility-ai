@@ -53,6 +53,8 @@ import os
 import tempfile
 from datetime import date, timedelta
 
+import pytest
+
 _ROOT = tempfile.mkdtemp(prefix="vai-tests-")
 # Assigned, not setdefault: an operator shell that exports the real
 # directories must not quietly turn the test run back into a live one.
@@ -76,3 +78,31 @@ def _write_flat_external_series(directory: str) -> None:
 
 
 _write_flat_external_series(os.environ["VAI_EXTERNAL_DIR"])
+
+
+# --------------------------------------------------------------------------------------
+# The engine's earnings list, as the forecast tests were written against it
+
+#: The list's last session when the forecast generator's tests were written: they
+#: take December 2026 sessions as after its end, where the EDGAR file decides.
+EARNINGS_LIST_OF_2026_11_03 = date(2026, 11, 3)
+
+
+@pytest.fixture
+def earnings_list_through_2026_11_03(monkeypatch):
+    """engine/data/earnings_calendar.py's list cut back to 2026-11-03, for tests
+    that ask about sessions after the list's end by date. The list grows as EDGAR's
+    sessions are added to it (its docstring, LIVE), and each addition would
+    otherwise move those sessions inside it."""
+    from engine.data import earnings_calendar
+    from research.forecast_generator import events
+
+    frozen = frozenset(
+        d for d in earnings_calendar.EARNINGS_REACTION_DATES if d <= EARNINGS_LIST_OF_2026_11_03
+    )
+    monkeypatch.setattr(earnings_calendar, "EARNINGS_REACTION_DATES", frozen)
+    monkeypatch.setattr(events, "EARNINGS_REACTION_DATES", frozen)
+    monkeypatch.setattr(events, "LIST_ENDS", max(frozen))
+    earnings_calendar.later_reaction_dates.cache_clear()
+    yield
+    earnings_calendar.later_reaction_dates.cache_clear()

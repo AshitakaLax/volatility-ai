@@ -14,11 +14,18 @@
 # so a second paper loop's ledger is backed up without editing this. The
 # forecast database (every nightly risk report checked, and its score) sits
 # in the warehouse and is named.
+#
+# Then tools/mirror_files.py copies what the archive does not hold -- the run
+# history, the queue's checkpoints and the warehouse's Parquet -- into
+# backups/mirror, new and changed files only, deleting nothing, and stopping
+# before the disk has less than VAI_MIRROR_MIN_FREE_GB (50) free.
+# VAI_MIRROR=off turns it off.
 set -u
 
 AT="${VAI_BACKUP_AT:-03:30}"
 KEEP="${VAI_BACKUP_KEEP:-14}"
 REMOTE="${VAI_BACKUP_REMOTE:-}"
+MIRROR="${VAI_MIRROR:-on}"
 
 stopping=""
 child=""
@@ -56,7 +63,20 @@ backup() {
     run python tools/backup_databases.py "$@" --out-dir /app/backups --keep "$KEEP"
 }
 
-echo "[backup] daily at ${AT} (${TZ:-UTC}), keeping ${KEEP}, remote: ${REMOTE:-none}"
+mirror() {
+    [ "$MIRROR" = "off" ] && return 0
+    set --
+    for name in output warehouse; do
+        [ -d "/app/$name" ] && set -- "$@" --source "$name=/app/$name"
+    done
+    if [ "$#" -eq 0 ]; then
+        echo "[mirror] nothing mounted to mirror"
+        return 0
+    fi
+    run python tools/mirror_files.py "$@" --dest /app/backups/mirror
+}
+
+echo "[backup] daily at ${AT} (${TZ:-UTC}), keeping ${KEEP}, remote: ${REMOTE:-none}, mirror: ${MIRROR}"
 while [ -z "$stopping" ]; do
     now=$(date +%s)
     next=$(date -d "${AT}" +%s)
@@ -65,5 +85,7 @@ while [ -z "$stopping" ]; do
     run sleep $((next - now))
     [ -n "$stopping" ] && break
     backup || echo "[backup] FAILED with $? -- see above; trying again tomorrow"
+    [ -n "$stopping" ] && break
+    mirror || echo "[mirror] FAILED with $? (3: the disk's free-space floor) -- see above"
 done
 echo "[backup] stopped"

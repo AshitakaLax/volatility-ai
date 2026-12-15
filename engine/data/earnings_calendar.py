@@ -50,8 +50,8 @@ same day as GOOGL and would only duplicate dates.
 2672 in this repo's TQQQ dataset) because mega-caps cluster their
 reporting into the same few weeks each quarter. 14 of those
 sessions are also FOMC decision days. (As generated, through
-2026-07-31. Seven sessions were added on 2026-11-12, making 303; none
-is an FOMC decision day.)
+2026-07-31. Seven sessions were added on 2026-11-12, making 303, and two
+on 2026-12-15, making 305; none is an FOMC decision day.)
 
 --------------------------------------------------------------------
 MEASURED EFFECT
@@ -79,7 +79,7 @@ The announcement-to-reaction mapping was verified independently
 against Alpaca SIP daily bars (the gap table above), so the dates here
 do not rest on Yahoo's timestamps alone.
 
-The seven sessions from 2026-08-27 to 2026-11-03 are from SEC EDGAR
+The nine sessions from 2026-08-27 to 2026-12-10 are from SEC EDGAR
 instead: each company's 8-K under Item 2.02, stamped the second the
 filing was accepted, mapped to its reaction session the same way
 (tools/refresh_external.py). Over the list as generated, EDGAR's
@@ -449,7 +449,7 @@ EARNINGS_REACTION_DATES: frozenset[date] = frozenset(
         (2026, 7, 23),
         (2026, 7, 30),
         (2026, 7, 31),
-        # 2026, from SEC EDGAR (module docstring, PROVENANCE): 7 sessions
+        # 2026, from SEC EDGAR (module docstring, PROVENANCE): 9 sessions
         (2026, 8, 27),  # NVDA
         (2026, 9, 3),  # AVGO
         (2026, 10, 21),  # NFLX
@@ -457,6 +457,8 @@ EARNINGS_REACTION_DATES: frozenset[date] = frozenset(
         (2026, 10, 29),  # GOOGL, MSFT
         (2026, 10, 30),  # AMZN
         (2026, 11, 3),  # AAPL
+        (2026, 11, 18),  # NVDA (8-K accepted 2026-11-17 16:20:51 ET)
+        (2026, 12, 10),  # AVGO (8-K accepted 2026-12-09 16:17:56 ET)
     ]
 )
 

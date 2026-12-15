@@ -12,7 +12,7 @@ rather than left implied by a count.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -64,11 +64,11 @@ def test_announcement_dates_and_ordinary_days_are_not_flagged(d):
 def test_the_calendar_is_the_documented_size():
     """The module docstring quotes 296 sessions from 385 announcements as
     generated (through 2026-07-31), which its measured-effect numbers were
-    taken on, and seven added from EDGAR since. If either changes, that
+    taken on, and nine added from EDGAR since. If either changes, that
     docstring must change with it."""
     generated = [d for d in EARNINGS_REACTION_DATES if d <= date(2026, 7, 31)]
     assert len(generated) == 296
-    assert len(EARNINGS_REACTION_DATES) == 296 + 7
+    assert len(EARNINGS_REACTION_DATES) == 296 + 9
 
 
 def test_every_date_is_a_weekday():
@@ -83,7 +83,7 @@ def test_every_date_falls_inside_the_dataset_window():
     """The calendar is only meaningful over the range it was generated
     for; a date outside it would silently never match a bar."""
     assert min(EARNINGS_REACTION_DATES) >= date(2016, 1, 1)
-    assert max(EARNINGS_REACTION_DATES) <= date(2026, 11, 3)
+    assert max(EARNINGS_REACTION_DATES) <= date(2026, 12, 10)
 
 
 def test_every_year_in_range_has_reaction_sessions():
@@ -144,6 +144,22 @@ def test_symbols_are_deduplicated_and_exclude_the_goog_share_class():
 LAST = max(EARNINGS_REACTION_DATES)
 
 
+def _after_last(weekdays: int = 1, weekday: int | None = None) -> date:
+    """The `weekdays`-th weekday after the list's end, or (with `weekday`)
+    the first day after it that falls on that weekday (5 = Saturday):
+    relative, so adding sessions to the list does not move these tests."""
+    day = LAST
+    while True:
+        day += timedelta(days=1)
+        if weekday is not None:
+            if day.weekday() == weekday:
+                return day
+        elif day.weekday() < 5:
+            weekdays -= 1
+            if weekdays == 0:
+                return day
+
+
 def _file(tmp_path, *rows) -> object:
     path = tmp_path / REACTION_FILE
     path.write_text("date,symbols\n" + "".join(f"{day},{symbols}\n" for day, symbols in rows))
@@ -151,18 +167,19 @@ def _file(tmp_path, *rows) -> object:
 
 
 def test_the_file_adds_only_sessions_after_the_list_and_only_for_its_companies(tmp_path):
+    first, second = _after_last(1), _after_last(6)
     path = _file(
         tmp_path,
         ("2016-01-21", "NFLX"),  # before the list's end: the list already decides it
         (str(LAST), "AAPL"),
-        ("2026-11-20", "NVDA"),
-        ("2026-11-21", "NVDA"),  # a Saturday: not a session
-        ("2026-12-11", "AVGO COST"),
-        ("2026-12-17", "MU"),  # not one of the nine
+        (str(first), "NVDA"),
+        (str(_after_last(weekday=5)), "NVDA"),  # a Saturday: not a session
+        (str(second), "AVGO COST"),
+        (str(_after_last(9)), "MU"),  # not one of the nine
         ("not a date", "NVDA"),
-        ("2027-01-28", ""),
+        (str(_after_last(12)), ""),
     )
-    assert read_later_reaction_dates(path) == {date(2026, 11, 20), date(2026, 12, 11)}
+    assert read_later_reaction_dates(path) == {first, second}
 
 
 def test_no_file_leaves_the_list_as_it_is(tmp_path):
@@ -171,13 +188,14 @@ def test_no_file_leaves_the_list_as_it_is(tmp_path):
 
 
 def test_a_live_loop_sees_a_later_session_and_a_backtest_does_not(tmp_path):
-    later = read_later_reaction_dates(_file(tmp_path, ("2026-11-20", "NVDA")))
-    morning = datetime(2026, 11, 20, 15, 0, tzinfo=UTC)  # 10:00 Eastern
+    day = _after_last()
+    later = read_later_reaction_dates(_file(tmp_path, (str(day), "NVDA")))
+    morning = datetime(day.year, day.month, day.day, 15, 0, tzinfo=UTC)  # 10:00 Eastern
     assert is_live_earnings_reaction_day_at(morning, later) is True
     assert is_earnings_reaction_day_at(morning) is False
-    assert date(2026, 11, 20) not in EARNINGS_REACTION_DATES
+    assert day not in EARNINGS_REACTION_DATES
     # A session in the list is flagged with or without the file.
-    listed = datetime(2026, 11, 3, 15, 0, tzinfo=UTC)
+    listed = datetime(LAST.year, LAST.month, LAST.day, 15, 0, tzinfo=UTC)
     assert is_live_earnings_reaction_day_at(listed, frozenset()) is True
     assert is_live_earnings_reaction_day_at(morning, frozenset()) is False
 

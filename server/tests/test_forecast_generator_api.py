@@ -15,6 +15,9 @@ from research.forecast_generator import generator
 from server import forecast_generator as routes
 from server.app import app
 
+# Written against the earnings list as it ended on 2026-11-03 (conftest.py).
+pytestmark = pytest.mark.usefixtures("earnings_list_through_2026_11_03")
+
 PRE_MARKET = datetime(2026, 11, 24, 9, 20, tzinfo=UTC)  # 04:20 ET, a session day
 REGULAR_HOURS = datetime(2026, 11, 24, 15, 0, tzinfo=UTC)  # 10:00 ET
 

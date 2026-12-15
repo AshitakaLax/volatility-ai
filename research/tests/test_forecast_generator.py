@@ -28,6 +28,9 @@ from research.forecast_generator.market_inputs import overnight_futures_change
 from research.forecast_generator.scenarios import QUANTILE_LEVELS
 from research.risk_overlay.mapping import MIN_CONFIDENCE
 
+# Written against the earnings list as it ended on 2026-11-03 (conftest.py).
+pytestmark = pytest.mark.usefixtures("earnings_list_through_2026_11_03")
+
 # Tuesday 2026-11-24 04:20 ET: a pre-market run for that session.
 PRE_MARKET = datetime(2026, 11, 24, 9, 20, tzinfo=UTC)
 SESSION = date(2026, 11, 24)

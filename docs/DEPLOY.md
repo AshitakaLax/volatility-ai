@@ -7,7 +7,7 @@ One host runs everything that has to stay up, from one file,
 |---|---|---|
 | `web` | the UI, its API and the backtest engine | `http://127.0.0.1:8000` |
 | `paper-ultimate` | the Ultimate algorithm in paper, its own account and ledger | Alpaca paper |
-| `backup` | every ledger and the warehouse catalogs, daily | `/workspace/backups` |
+| `backup` | every ledger and the warehouse catalogs, daily; the run history and the warehouse's files mirrored | `/workspace/backups` |
 | `market-data` | every tracked fund's bars into the warehouse, daily | Alpaca market data |
 | `market-inputs` | every outside series (volatility, rates, credit, stress, positioning) into `data/external/` and the warehouse, twice daily | public endpoints, no keys |
 | `forecast` | each trading morning's TQQQ risk report (Chronos-2), kept and applied to the paper deployments that take it, at 07:45 ET | Yahoo and Cboe, public; its own image |
@@ -291,6 +291,19 @@ and no archive can be written:
 ```bash
 sudo mkdir -p /workspace/backups && sudo chown "$USER:$USER" /workspace/backups
 ```
+
+**The run history and the warehouse's files are mirrored too.** After the
+archive, `tools/mirror_files.py` copies `output/` (every run as it finished,
+the queue's checkpoints, the candidates, the tracking record) and
+`warehouse/` (each simulation's trades, the bars) into `VAI_BACKUP_DIR/mirror/`.
+It copies new and changed files only and deletes nothing, so a run removed
+on purpose stays in the mirror. Databases are left to the archive, which
+copies them consistently, and `output/runs/derived/` is rebuilt from the runs
+when missing. It stops before the disk would have less than
+`VAI_MIRROR_MIN_FREE_GB` (50) free, since this disk also holds Docker's data
+and the ledgers' volumes, and says so in its log and in `mirror/MIRROR.json`;
+`VAI_MIRROR=off` turns it off. The first run copies everything (about 100 GB
+in December 2026), then each night only what the day added.
 
 `cli.py backup` writes to the same place by default. `web` mounts the
 directory read-only, so the Warehouse tab can flag the newest archive once

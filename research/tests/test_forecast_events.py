@@ -12,9 +12,9 @@ import pytest
 
 from engine.core.trading_calendar import previous_session
 from engine.data.earnings_calendar import EARNINGS_REACTION_DATES
+from research.forecast_generator import events
 from research.forecast_generator.events import (
     FOMC_ENDS,
-    LIST_ENDS,
     MIN_SESSIONS,
     EarningsKnown,
     calendar_notes,
@@ -25,6 +25,9 @@ from research.forecast_generator.events import (
     shrunk,
 )
 from research.forecast_generator.scenarios import QUANTILE_LEVELS
+
+# Written against the earnings list as it ended on 2026-11-03 (conftest.py).
+pytestmark = pytest.mark.usefixtures("earnings_list_through_2026_11_03")
 
 NOTHING = EarningsKnown()
 
@@ -134,7 +137,7 @@ def test_what_no_calendar_can_rule_out():
 
 
 def test_inside_the_committed_list_earnings_are_always_known():
-    assert NOTHING.known_for(LIST_ENDS)
+    assert NOTHING.known_for(events.LIST_ENDS)  # the module's, as the fixture pins it
     assert NOTHING.is_reaction(date(2026, 11, 3))
 
 

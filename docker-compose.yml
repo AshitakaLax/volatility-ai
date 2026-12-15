@@ -344,7 +344,9 @@ services:
 
   # Daily at VAI_BACKUP_AT: every ledger and the warehouse catalogs into
   # VAI_BACKUP_DIR (default /workspace/backups, this host's separate backup
-  # disk), VAI_BACKUP_KEEP archives kept. It must exist and belong to the
+  # disk), VAI_BACKUP_KEEP archives kept; then the run history and the
+  # warehouse's files mirrored into its mirror/ (tools/mirror_files.py), until
+  # VAI_MIRROR_MIN_FREE_GB would be all that is left. It must exist and belong to the
   # user the container runs as (uid 1000), or Docker creates it root-owned
   # and no archive can be written. VAI_BACKUP_REMOTE=user@host also copies
   # each off the machine (needs an ssh key: docs/DEPLOY.md).
@@ -359,12 +361,16 @@ services:
       VAI_BACKUP_AT: "${VAI_BACKUP_AT:-03:30}"
       VAI_BACKUP_KEEP: "${VAI_BACKUP_KEEP:-14}"
       VAI_BACKUP_REMOTE: "${VAI_BACKUP_REMOTE:-}"
+      VAI_MIRROR: "${VAI_MIRROR:-on}"
+      # The backup disk also holds Docker's data (the ledgers' volumes).
+      VAI_MIRROR_MIN_FREE_GB: "${VAI_MIRROR_MIN_FREE_GB:-50}"
     volumes:
       - state:/app/state:ro
       - state_ultimate:/app/state-ultimate:ro
       - state_production:/app/state-production:ro
       - state_fidelity:/app/state-fidelity:ro
       - ./warehouse:/app/warehouse:ro
+      - ./output:/app/output:ro
       - ${VAI_BACKUP_DIR:-/workspace/backups}:/app/backups
     restart: unless-stopped
 

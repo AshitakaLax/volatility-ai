@@ -27,6 +27,9 @@ from research.risk_overlay.mapping import (
     tier_of,
 )
 
+# Written against the earnings list as it ended on 2026-11-03 (conftest.py).
+pytestmark = pytest.mark.usefixtures("earnings_list_through_2026_11_03")
+
 FIXTURE = Path(__file__).resolve().parents[2] / "tests/fixtures/risk_reports/tqqq_2026-11-20.json"
 FRIDAY = date(2026, 11, 20)
 RECEIVED = datetime(2026, 11, 20, 2, 40, tzinfo=UTC)

@@ -279,14 +279,33 @@ def test_the_backup_loop_only_passes_flags_the_backup_tool_accepts():
     from tools.backup_databases import build_parser
 
     help_text = build_parser().format_help()
-    used = {
-        word.strip('"')
-        for word in BACKUP_LOOP.read_text(encoding="utf-8").split()
-        if word.startswith(("--", '"--'))
-    }
+    loop = BACKUP_LOOP.read_text(encoding="utf-8")
+    backup, mirror = loop.split("mirror() {", 1)
+    used = {word.strip('"') for word in backup.split() if word.startswith(("--", '"--'))}
     assert {"--db", "--out-dir", "--keep", "--local-only", "--remote-host"} <= used
     for flag in sorted(used):
         assert flag in help_text, f"{flag} is passed by docker_backup_loop.sh but not accepted"
+    # The mirror's call, against tools/mirror_files.py's own parser.
+    from tools.mirror_files import main
+
+    mirrored = {
+        word.strip('"')
+        for word in mirror.split()
+        if word.startswith(("--", '"--')) and len(word.strip('"')) > 2  # not a dash in prose
+    }
+    assert mirrored == {"--source", "--dest"}
+    with pytest.raises(SystemExit) as shown:
+        main(["--help"])
+    assert shown.value.code == 0
+
+
+def test_the_backup_service_mirrors_the_run_history_read_only(compose):
+    """The archive holds the databases; the run history and the warehouse's
+    Parquet are mirrored beside it, read through read-only mounts."""
+    service = compose["services"]["backup"]
+    assert "./output:/app/output:ro" in service["volumes"]
+    assert "./warehouse:/app/warehouse:ro" in service["volumes"]
+    assert "tools/mirror_files.py" in BACKUP_LOOP.read_text(encoding="utf-8")
 
 
 def test_the_market_data_service_writes_only_the_warehouse_with_the_flags_it_accepts(compose):

@@ -1,5 +1,19 @@
 # Changelog
 
+## The run history backed up, and the earnings list brought up to date
+
+- **`output/` and `warehouse/` live on a 4 TB drive now** (`/mnt/hgst`, linked from the checkout).
+  `/home` had 4 GB left. `.gitignore` matches the links, which a trailing-slash pattern does not.
+- **The backup service mirrors them** (`tools/mirror_files.py`, after the nightly archive): every
+  run, the queue's checkpoints, the candidates and each simulation's trades into
+  `/workspace/backups/mirror/`. They had no copy anywhere; the archive holds the databases only.
+  New and changed files only, nothing deleted, databases left to the archive. It stops at a 50 GB
+  free-space floor, as that disk also holds Docker's data and the ledgers' volumes.
+- **The earnings list gains 2026-11-18 (NVDA) and 2026-12-10 (AVGO)** from EDGAR. The traders
+  already flagged both from market-inputs' file; backtests of those sessions, the tracking
+  service's shadows included, did not. The tests of the live file are now relative to the list's
+  end, so adding sessions no longer breaks them.
+
 ## Forecast Window: a book for the Dec 12, 2026 forecast, and the forecast's branches as funds
 
 **Asked for a custom forecast algorithm making the most profit from the Dec 12 reports, built from
