@@ -459,11 +459,59 @@ data class TraderStatus(
 }
 
 /**
+ * What the deployment trades now: the Live page's switch or its config's
+ * algorithm, from the trader notifier (relayed from volatility-ai's web
+ * server, between sessions too). Null from a listener that relays none.
+ */
+data class Algorithm(
+    /** A short name: "Forecast Window, TQQQ", or the strategy in words ("HF Entry Gated"). */
+    val name: String,
+    /** The promoted profile's whole label, when one matches. */
+    val label: String?,
+    val strategyId: String?,
+    /** What it does, in a line: the Live page's own words. */
+    val summary: String?,
+    val profile: String?,
+    /** "config" (the deployment's file), "web" (the Live page) or "extension"; null when unknown. */
+    val source: String?,
+    /** Why it was switched, as the switch said ("Paper trial of ..."). */
+    val reason: String?,
+    /** When it was switched (ISO-8601); null for the config's own. */
+    val changedAt: String?,
+    /** The trader itself reports trading it (a session running). */
+    val reported: Boolean,
+    /** Why the web server could not be read lately; what was read before stays. */
+    val error: String?,
+) {
+    /** Switched to from the Live page (or the extension), not the config's own. */
+    val switched: Boolean get() = source == "web" || source == "extension"
+
+    companion object {
+        fun parse(obj: JsonObject?): Algorithm? {
+            obj ?: return null
+            val name = obj.string("name") ?: obj.string("strategyId") ?: return null
+            return Algorithm(
+                name = name,
+                label = obj.string("label"),
+                strategyId = obj.string("strategyId"),
+                summary = obj.string("summary"),
+                profile = obj.string("profile"),
+                source = obj.string("source"),
+                reason = obj.string("reason"),
+                changedAt = obj.string("changedAt"),
+                reported = obj.bool("reported") == true,
+                error = obj.string("error"),
+            )
+        }
+    }
+}
+
+/**
  * What the bridge shows apps: the extension's side, a trading session's
  * engine (null between sessions), the bridge host's readiness (null
  * without a host), the trading book (null without a trader to read), the
- * trader's own report and the fund's forecast (both only from the trader
- * notifier).
+ * trader's own report, the fund's forecast and the algorithm in force (all
+ * three only from the trader notifier).
  */
 data class BridgeStatus(
     val extension: ExtensionStatus?,
@@ -472,6 +520,7 @@ data class BridgeStatus(
     val book: Book? = null,
     val trader: TraderStatus? = null,
     val forecast: Forecast? = null,
+    val algorithm: Algorithm? = null,
 ) {
     /** The fund this account trades, from whichever part says. */
     val symbol: String? get() = forecast?.symbol ?: bridge?.symbol ?: book?.symbol ?: engine?.symbol
@@ -486,6 +535,7 @@ data class BridgeStatus(
             book = Book.parse(obj?.get("book") as? JsonObject),
             trader = TraderStatus.parse(obj?.get("trader") as? JsonObject),
             forecast = Forecast.parse(obj?.get("forecast") as? JsonObject),
+            algorithm = Algorithm.parse(obj?.get("algorithm") as? JsonObject),
         )
     }
 }

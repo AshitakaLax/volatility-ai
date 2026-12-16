@@ -48,7 +48,7 @@ python -m fidelity_gateway.recon --cdp-url http://localhost:9222 --account <numb
 | `recon.py` | Reconnaissance, not reconciliation: with `--cdp-url`, records your browser's traffic while you use it. Its launched-browser modes are kept for the record; Fidelity refuses them. |
 | `quotes.py` | `FidelityQuotes`: Fidelity's real-time quote (`getquote`, read-only) as the engine's second data source (`engine/core/quotes.QuoteSource`, `live.secondary_feed`). Its time fields (the bid and ask's, and the last trade's, separately: before the open Fidelity's last is yesterday's close) are not captured yet, so no quote is used until they are. |
 | `place_test_order.py` | Places one small order through the gated adapter — the manual end-to-end check. `--check-only` is the recovery report; `--bridge` goes through the extension instead of a debugging port. |
-| `bridge/` | The browser-extension route. `BridgeServer` (WebSocket, client allow/block lists, HMAC handshake), `BridgePage` (stands in for a Playwright page, so `FidelitySession` is unchanged), `OrderReports` (the extension's order confirmations), the API key in `.env`, and `python -m fidelity_gateway.bridge keygen \| serve \| host \| check`. `host.py` is the deployment's bridge host (below), `attach.py` a trader's end of it, `local.py` the line between them, `readiness.py` the ready-or-why checklist, `signin.py` when the sign-in began, when Fidelity ends it and what to say. The notifications apps hear: `Notifications` (`notifications.py`), served by `NotificationServer` (`notify_server.py`, `notify_protocol.py`), which the host runs. `book.py` reads the trading book apps are shown (open lots, last sales, today's profit, each journal day's totals as `days`, and the ledger's cash, settling, available and value as `funds`) from the trader's ledger and fill journal, read-only. `trader_notifier.py` tells the same app about Alpaca deployments, which no bridge sees, from their traders' journals (below), and `forecast_feed.py` relays each fund's forecast and the day's calendar to it from the web server. |
+| `bridge/` | The browser-extension route. `BridgeServer` (WebSocket, client allow/block lists, HMAC handshake), `BridgePage` (stands in for a Playwright page, so `FidelitySession` is unchanged), `OrderReports` (the extension's order confirmations), the API key in `.env`, and `python -m fidelity_gateway.bridge keygen \| serve \| host \| check`. `host.py` is the deployment's bridge host (below), `attach.py` a trader's end of it, `local.py` the line between them, `readiness.py` the ready-or-why checklist, `signin.py` when the sign-in began, when Fidelity ends it and what to say. The notifications apps hear: `Notifications` (`notifications.py`), served by `NotificationServer` (`notify_server.py`, `notify_protocol.py`), which the host runs. `book.py` reads the trading book apps are shown (open lots, last sales, today's profit, each journal day's totals as `days`, and the ledger's cash, settling, available and value as `funds`) from the trader's ledger and fill journal, read-only. `trader_notifier.py` tells the same app about Alpaca deployments, which no bridge sees, from their traders' journals (below), and `forecast_feed.py` relays each fund's forecast and the day's calendar to it from the web server, `algorithm_feed.py` what each deployment trades now. |
 | `tests/` | This section's own suite. `test_broker_selection.py`/`test_broker_contract.py` (the engine↔fidelity_gateway seam) live in the ROOT `tests/` instead — see `tests/CLAUDE.md`. |
 
 ## The browser-extension bridge
@@ -353,6 +353,15 @@ the compose `trader-notifier` service (`notifier` profile).
   part's shape: `test_forecast_feed.py` makes exactly it, and the root
   `tests/test_notifier_forecast_seam.py` runs the feed against the real
   routes.
+- **The algorithm** (`algorithm_feed.py`): each status also carries
+  `algorithm` -- what the deployment trades now (the Live page's switch or
+  the config's own: a short name, the summary, since when and why), from the
+  web server's `GET /api/live/deployments/{id}`, between sessions too, on a
+  thread of its own every 60 s; the trader's own report stands in before the
+  first read. Who switched it is not relayed. `--no-algorithm` relays none.
+  `algorithm-part-v1.json` is the part's shape (`test_algorithm_feed.py`),
+  and the root `tests/test_notifier_algorithm_seam.py` runs the feed against
+  the real route.
 - **Read-only:** it writes nothing, holds no broker key and imports no
   broker. `ControlInbox`'s readers never create a directory, so a `:ro`
   mount is enough.

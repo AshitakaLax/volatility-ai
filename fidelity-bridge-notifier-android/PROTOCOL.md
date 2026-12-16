@@ -241,6 +241,33 @@ network.
     was read before stays. Nothing in it changes with the clock alone.
     `core/src/test/resources/vectors/forecast-part-v1.json` is one in full:
     the notifier's tests make exactly it, and the app's read it.
+  - `algorithm` is what the deployment trades now, from the trader notifier
+    only (`algorithm_feed.py`, which relays volatility-ai's web server's
+    deployment view, GETs only): the Live page's switch, or the config's own
+    algorithm, between sessions too. The account's `label` says what the
+    deployment was set up for; this says what it trades.
+    ```json
+    "algorithm": {"name": "Forecast Window, TQQQ",
+      "label": "Forecast Window, TQQQ (Dec 14 2026 - Apr 30 2027, …; most profit)",
+      "strategyId": "forecast_window",
+      "summary": "buys each 0.2% dip, sells each lot at +20%",
+      "profile": null, "source": "web",
+      "reason": "Paper trial of forecast-window-tqqq-61f9cf-0",
+      "changedAt": "2026-12-15T06:43:05.273519+00:00", "reported": false,
+      "error": null, "errorSince": null}
+    ```
+    `name` is the one to show: a profile label up to its first parenthesis,
+    else the strategy's id in words. `label` is the profile's whole label,
+    `null` when none matches. `source` is `config` (the deployment's own
+    file), `web` (switched from the Live page) or `extension` (from the
+    Fidelity popup); `reason` and `changedAt` say why and when it was
+    switched, `null` for the config's own. `reported` is `true` while the
+    trader itself reports trading it (a session running). Before the web
+    server has been read the trader's own report stands in, with no `label`,
+    and only during a session. `error` and `errorSince` as the forecast's:
+    what was read before stays. Who switched it is never sent. Absent from a
+    listener that relays none, and `null` until it knows.
+    `core/src/test/resources/vectors/algorithm-part-v1.json` is one in full.
 - **goodbye**, `{"type": "goodbye", "reason": "…"}`: the bridge is
   stopping on purpose. The host runs all the time, so this is a restart (a
   deploy, a config change) and it is back within seconds. The connection

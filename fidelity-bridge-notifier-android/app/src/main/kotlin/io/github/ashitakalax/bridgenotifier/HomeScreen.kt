@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import io.github.ashitakalax.bridgenotifier.core.Account
+import io.github.ashitakalax.bridgenotifier.core.Algorithm
 import io.github.ashitakalax.bridgenotifier.core.Book
 import io.github.ashitakalax.bridgenotifier.core.BridgeClient
 import io.github.ashitakalax.bridgenotifier.core.DayFigures
@@ -108,6 +109,7 @@ class HomeScreen(
         freshness.visibility = if (snapshot.account == null) View.GONE else View.VISIBLE
         content.removeAllViews()
         content.addView(hero(snapshot))
+        status.algorithm?.let { content.addView(algorithm(it)) }
 
         val connected = snapshot.link is BridgeClient.Link.Connected
         if (host != null && host.items.isNotEmpty()) {
@@ -254,6 +256,32 @@ class HomeScreen(
                 null -> Unit
             }
         }
+    }
+
+    /**
+     * What the account trades now, by name -- the account's own label says
+     * what the deployment was set up for ("Ultimate (paper)"), which a switch
+     * from the Live page leaves behind -- with what it does, and when and why
+     * it was switched. From the trader notifier only.
+     */
+    private fun algorithm(algorithm: Algorithm): View = ui.card(padding = 16, gap = 4).apply {
+        addView(ui.label(ui.string(R.string.algorithm_header)))
+        addView(ui.text(algorithm.name, size = 17f, bold = true))
+        algorithm.summary?.let { addView(ui.text(it, size = 12f, color = R.color.muted)) }
+        val switched = Format.clockTime(algorithm.changedAt)
+        val reason = algorithm.reason
+        val origin = when {
+            !algorithm.switched -> ui.string(R.string.algorithm_config)
+            switched != null && reason != null -> ui.string(R.string.algorithm_switched_why, switched, reason)
+            switched != null -> ui.string(R.string.algorithm_switched, switched)
+            else -> reason
+        }
+        origin?.let { addView(ui.text(it, size = 12f, color = R.color.muted)) }
+        if (algorithm.error != null) {
+            addView(ui.text(ui.string(R.string.algorithm_unread), size = 12f, color = R.color.status_warn))
+        }
+        contentDescription = listOfNotNull(ui.string(R.string.algorithm_header), algorithm.name, algorithm.summary, origin)
+            .joinToString(". ")
     }
 
     private fun profit(snapshot: MonitorState.Snapshot): View {

@@ -14,7 +14,12 @@ import pandas as pd
 import pytest
 
 from engine.core.config import BacktestConfig
-from engine.core.exceptions import BrokerUnavailableError, ConfigurationError, DataValidationError
+from engine.core.exceptions import (
+    BrokerUnavailableError,
+    ConfigurationError,
+    DataValidationError,
+    OrderRefusedError,
+)
 from engine.core.persistence import LedgerStore
 from engine.core.retry_policy import AmbiguousSubmissionError
 from engine.data.alpaca_market_data import LiveBar
@@ -697,6 +702,60 @@ def test_an_unavailable_broker_skips_the_tick_and_the_loop_carries_on(store):
     assert loop.run_forever(max_ticks=3) == 3, "the refused tick did not stop the loop"
     assert len(broker.buys) == 1, "the buy after the switch came back on went through"
     assert loop.broker_unavailable is None, "cleared once a tick succeeded"
+
+
+def test_a_refused_buy_is_skipped_and_the_loop_carries_on(store):
+    """12-15: Alpaca refused a dip buy as a potential wash trade (one of our
+    sells rested under the ask) and the loop exited, four times in ten
+    minutes. The refusal skips that buy: nothing is tracked, the status names
+    it, the loop runs on and the next bar's buy goes through."""
+
+    class WashTrade(FakeBroker):
+        refusals = 1
+
+        def submit_buy(self, *args, **kwargs):
+            if self.refusals:
+                self.refusals -= 1
+                raise OrderRefusedError("potential wash trade detected")
+            return super().submit_buy(*args, **kwargs)
+
+    broker = WashTrade()
+    market = FakeMarketData()
+    market.push(100.0)
+    loop = make_loop(store, broker, market)
+    loop.run_once()  # reference price 100
+
+    market.push(98.0, ts=BASE_TS + timedelta(minutes=1))
+    outcome = loop.run_once()
+    assert outcome.buys_submitted == 0 and broker.buys == []
+    assert loop.state.open_orders == {}
+    assert "wash trade" in loop.decision["blocked"]
+    assert loop.broker_unavailable is None, "a refusal is not an unreachable broker"
+
+    market.push(97.5, ts=BASE_TS + timedelta(minutes=2))
+    assert loop.run_once().buys_submitted == 1, "the next bar decides afresh"
+    assert len(broker.buys) == 1
+
+
+def test_a_refused_sell_leaves_its_lot_to_be_offered_again(store):
+    class RefusesOnce(FakeBroker):
+        refusals = 1
+
+        def submit_sell(self, *args, **kwargs):
+            if self.refusals:
+                self.refusals -= 1
+                raise OrderRefusedError("potential wash trade detected")
+            return super().submit_sell(*args, **kwargs)
+
+    broker = RefusesOnce()
+    market = FakeMarketData()
+    loop = _loop_with_an_open_lot(store, broker, market)
+    target = loop.ledger.open_lots[0].target_sell_price
+    market.push(target + 1.0, ts=BASE_TS + timedelta(minutes=10))
+    assert loop.run_once().sells_submitted == 0
+    assert loop.state.sells_in_flight == set()
+    market.push(target + 1.0, ts=BASE_TS + timedelta(minutes=11))
+    assert loop.run_once().sells_submitted == 1
 
 
 def test_a_tick_cut_short_still_persists_what_it_applied(store):

@@ -74,12 +74,13 @@ bites.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from typing import Any
 
-from engine.core.exceptions import ConfigurationError, ExecutionError
+from engine.core.exceptions import ConfigurationError, ExecutionError, OrderRefusedError
 from engine.core.retry_policy import RetryConfig, retry_call
 from engine.core.secrets import LiveCredentials
 from engine.execution.fill_accounting import extract_alpaca_fill
@@ -189,6 +190,40 @@ def _require_alpaca():
         LimitOrderRequest,
         MarketOrderRequest,
     )
+
+
+#: Alpaca's code for a refused (403) order. Several refusals share it --
+#: insufficient buying power or quantity among them -- so a wash trade is
+#: told apart by its message, not by the code alone.
+_FORBIDDEN_CODE = 40310000
+
+
+def wash_trade_refusal(error: BaseException) -> str | None:
+    """What Alpaca said when it refused an order as a potential wash trade,
+    or None for any other error.
+
+    Alpaca refuses an order that could fill against one of the account's
+    own resting orders on the other side: a buy while a sell rests at or
+    below the ask. No order exists afterwards, so it is OrderRefusedError
+    (the loop skips that order), never a reason to stop trading. Read from
+    the body alpaca-py's APIError carries as its message, so it needs no
+    SDK import.
+    """
+    try:
+        body = json.loads(str(error))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(body, dict):
+        return None
+    try:
+        code = int(body.get("code"))
+    except (TypeError, ValueError):
+        return None
+    message = str(body.get("message", ""))
+    if code != _FORBIDDEN_CODE or "wash trade" not in message.lower():
+        return None
+    detail = body.get("reject_reason")
+    return f"{message}: {detail}" if detail else message
 
 
 class AlpacaBroker:
@@ -539,11 +574,17 @@ class AlpacaBroker:
         ambiguous outcome raise AmbiguousSubmissionError instead of
         being retried into a possible duplicate position.
         """
-        return retry_call(
-            lambda: self._client.submit_order(order_data=request),
-            self._retry_config,
-            after_submission=True,
-        )
+        try:
+            return retry_call(
+                lambda: self._client.submit_order(order_data=request),
+                self._retry_config,
+                after_submission=True,
+            )
+        except Exception as error:
+            refusal = wash_trade_refusal(error)
+            if refusal is None:
+                raise
+            raise OrderRefusedError(refusal) from error
 
     # --- queries (read-only; safe to retry normally) ---
 

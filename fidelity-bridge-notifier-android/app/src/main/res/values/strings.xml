@@ -239,6 +239,11 @@
     </plurals>
     <string name="tile_buys">Buys today</string>
     <string name="tile_sells">Sells today</string>
+    <string name="algorithm_header">Algorithm</string>
+    <string name="algorithm_config">From the deployment\'s own config</string>
+    <string name="algorithm_switched">Switched %1$s</string>
+    <string name="algorithm_switched_why">Switched %1$s · %2$s</string>
+    <string name="algorithm_unread">May be out of date: the web server has not answered lately</string>
     <string name="session_header">Trading session</string>
     <string name="session_none">No trading session running</string>
     <string name="session_closed">Market closed · next open %1$s</string>

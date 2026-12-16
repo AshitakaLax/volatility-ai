@@ -307,6 +307,7 @@ class BridgeHost:
         make_notifier: Callable[[NotifySettings, Notifications], NotificationServer] | None = None,
         sessions: Callable[[], tuple] | None = None,
         book: Callable[[float], dict | None] | None = None,
+        algorithm: Callable[[], dict | None] | None = None,
         collect: Callable[[Any], str] | None = None,
         collect_after: Callable[[], int | None] | None = None,
     ) -> None:
@@ -321,6 +322,10 @@ class BridgeHost:
         # trader's ledger and journal, or None for a bridge with no trader.
         self._book_source = book
         self._book: dict | None = None
+        # What the deployment trades now, as apps are shown it
+        # (algorithm_feed.AlgorithmFeed.part, relayed from the web server), or
+        # None: apps are sent no `algorithm` part.
+        self._algorithm_source = algorithm
         self._next_book = 0.0
         self._settings_source = settings
         # The windows the deployment trades (live.sessions): when its trading
@@ -1031,6 +1036,7 @@ class BridgeHost:
         self._send_connection(report, now)
         self._publish_app_status(verdict, window, now)
         self._publish_book(now)
+        self._publish_algorithm()
         return self._write_status(report, verdict, window, now)
 
     def _watch_signin(self, report: dict, now: float) -> None:
@@ -1284,6 +1290,18 @@ class BridgeHost:
             return
         self._app_status = (meaning, bridge, now)
         self.notifications.update_status(bridge=bridge)
+
+    def _publish_algorithm(self) -> None:
+        """The algorithm in force (algorithm_feed.py), as last fetched: the hub
+        sends it to apps only when it changed."""
+        if self._algorithm_source is None:
+            return
+        try:
+            part = self._algorithm_source()
+        except Exception as exc:
+            self._log(f"[bridge-host] reading the algorithm failed: {type(exc).__name__}: {exc}")
+            return
+        self.notifications.update_status(algorithm=part)
 
     def _publish_book(self, now: float) -> None:
         """The book (book.py), re-read every BOOK_SECONDS and sent to apps

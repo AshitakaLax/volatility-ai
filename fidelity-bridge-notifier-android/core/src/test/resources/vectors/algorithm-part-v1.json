@@ -1,0 +1,16 @@
+{
+  "about": "The status's `algorithm` part as the trader notifier sends it (fidelity_gateway/bridge/algorithm_feed.py; PROTOCOL.md): what the deployment trades now. fidelity_gateway/tests/test_algorithm_feed.py checks the feed makes exactly this from the web server's deployment view; core/src/test/.../AlgorithmTest.kt reads it.",
+  "algorithm": {
+    "name": "Forecast Window, TQQQ",
+    "label": "Forecast Window, TQQQ (Dec 14 2026 - Apr 30 2027, the Dec 12 forecast's branches; most profit)",
+    "strategyId": "forecast_window",
+    "summary": "buys each 0.2% dip, sells each lot at +20%",
+    "profile": null,
+    "source": "web",
+    "reason": "Paper trial of forecast-window-tqqq-61f9cf-0",
+    "changedAt": "2026-12-15T06:43:05.273519+00:00",
+    "reported": false,
+    "error": null,
+    "errorSince": null
+  }
+}

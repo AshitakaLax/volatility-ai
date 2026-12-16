@@ -255,6 +255,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help=f"Where {API_KEY_ENV_VAR} is read from when it is not in the environment.",
     )
+    host.add_argument(
+        "--web-url",
+        default=None,
+        help=f"The web server whose deployment view says what the deployment trades, for "
+        f"the app. Default: ${WEB_URL_ENV}, else {DEFAULT_WEB_URL}.",
+    )
+    host.add_argument(
+        "--no-algorithm",
+        action="store_true",
+        help="Relay no algorithm to the app.",
+    )
 
     notifier = commands.add_parser(
         "notifier",
@@ -318,6 +329,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--no-forecast",
         action="store_true",
         help="Relay no forecast: the app's News and Forecast pages stay empty.",
+    )
+    notifier.add_argument(
+        "--no-algorithm",
+        action="store_true",
+        help="Relay no algorithm from the web server: the app names what trades only "
+        "from the trader's own report, during a session.",
     )
 
     build = commands.add_parser(
@@ -445,6 +462,7 @@ def run_host(args: argparse.Namespace, stop: threading.Event | None = None) -> i
     """Until SIGTERM or Ctrl-C (or `stop`): the deployment's bridge host."""
     from engine.core.build_info import identity
     from engine.trading.control_inbox import ControlInbox
+    from fidelity_gateway.bridge.algorithm_feed import AlgorithmFeed
     from fidelity_gateway.bridge.book import read_book
     from fidelity_gateway.bridge.host import CONFIG_POLL_SECONDS, BridgeHost, account_checker
 
@@ -522,6 +540,16 @@ def run_host(args: argparse.Namespace, stop: threading.Event | None = None) -> i
         chosen = options()
         return chosen.after_close_minutes if chosen.symbols else None
 
+    deployment_id = args.deployment or "fidelity"
+    algorithms = (
+        None
+        if getattr(args, "no_algorithm", False)
+        else AlgorithmFeed(
+            getattr(args, "web_url", None) or os.environ.get(WEB_URL_ENV),
+            [deployment_id],
+            log=_stderr,
+        )
+    )
     host = BridgeHost(
         make_server=make_server,
         settings=settings,
@@ -536,6 +564,7 @@ def run_host(args: argparse.Namespace, stop: threading.Event | None = None) -> i
         make_notifier=make_notifier,
         sessions=lambda: _load_sessions(config_path),
         book=book if (state_db or trader_inbox) else None,
+        algorithm=(None if algorithms is None else (lambda: algorithms.part(deployment_id))),
     )
     stamp = {"value": _config_stamp(config_path)}
 
@@ -545,7 +574,13 @@ def run_host(args: argparse.Namespace, stop: threading.Event | None = None) -> i
         return changed
 
     _stderr(f"[bridge-host] trading loops attach at {args.socket}")
-    host.run(stop, config_changed=config_changed)
+    if algorithms is not None:
+        algorithms.start()
+    try:
+        host.run(stop, config_changed=config_changed)
+    finally:
+        if algorithms is not None:
+            algorithms.stop()
     return 0
 
 
@@ -556,6 +591,7 @@ def _addresses(entries: list[str] | None) -> list[str]:
 
 def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) -> int:
     """Until SIGTERM or Ctrl-C (or `stop`): the trader notifier."""
+    from fidelity_gateway.bridge.algorithm_feed import AlgorithmFeed
     from fidelity_gateway.bridge.forecast_feed import ForecastFeed
     from fidelity_gateway.bridge.trader_notifier import (
         TraderNotifier,
@@ -583,6 +619,15 @@ def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) 
             log=_stderr,
         )
     )
+    algorithms = (
+        None
+        if getattr(args, "no_algorithm", False)
+        else AlgorithmFeed(
+            args.web_url or os.environ.get(WEB_URL_ENV),
+            [deployment.id for deployment in deployments],
+            log=_stderr,
+        )
+    )
     notifier = TraderNotifier(
         deployments,
         load_notifier_key(env_file=args.env_file),
@@ -592,6 +637,7 @@ def run_notifier(args: argparse.Namespace, stop: threading.Event | None = None) 
         events=args.events,
         log=_stderr,
         forecasts=forecasts,
+        algorithms=algorithms,
     )
     _stderr(f"[notifier] allowed clients: {', '.join(allowed)}")
     notifier.run(stop)

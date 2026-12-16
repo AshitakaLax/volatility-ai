@@ -1,5 +1,23 @@
 # Changelog
 
+## A refused order no longer stops the trader, and the phone names what trades
+
+- **Alpaca's wash-trade refusal skips that order, not the session.** The Forecast Window's paper
+  trial leaves many short-target sells resting just above the price and buys small dips; on its
+  first morning (2026-12-15) a buy came due while one of those sells rested under the ask, Alpaca
+  refused it as a "potential wash trade", and the loop exited: five times in 26 minutes, until the
+  supervisor gave up for 30 minutes. `AlpacaBroker` now raises `OrderRefusedError` for that refusal
+  alone (its code 40310000 is shared with insufficient buying power, which still stops: it may mean
+  local state is wrong). The loop skips the order, says why on the Live page, and decides again on
+  a later bar; a refused sell leaves its lot to be offered again.
+- **The app shows the algorithm in force** on its home screen: its name, what it does, and when and
+  why it was switched. An account's label says what the deployment was set up for ("Ultimate
+  (paper)"); paper-ultimate has traded a Live-page switch since 12-15. The trader notifier relays it
+  from the web server's deployment view (`fidelity_gateway/bridge/algorithm_feed.py`, the status's
+  `algorithm` part, `algorithm-part-v1.json`), so it holds between sessions, when the trader reports
+  nothing. The Fidelity bridge host relays the same part for the Fidelity account (`host
+  --web-url`, `--no-algorithm`).
+
 ## The run history backed up, and the earnings list brought up to date
 
 - **`output/` and `warehouse/` live on a 4 TB drive now** (`/mnt/hgst`, linked from the checkout).

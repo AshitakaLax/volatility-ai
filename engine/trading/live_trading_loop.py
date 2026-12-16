@@ -94,7 +94,11 @@ decision (10-26: the extension did not answer the rebalance's preview, and
 nothing was bought until the next day). If the failure came after the bar
 reached record_tick, a strategy that declares decision_not_sent() is told,
 and decides again on the next bar. Never called in a backtest, which has
-no broker to fail.
+no broker to fail. An order the broker REFUSES outright (OrderRefusedError:
+Alpaca's wash-trade check, a buy while one of our sells rests at or below
+the ask) skips that order alone, not the tick: no order exists, the rest of
+the tick runs, and a later bar decides again. Until 2026-12-15 it exited the
+loop, four times in the Forecast Window trial's first ten minutes.
 --------------------------------------------------------------------
 ON THE VENUE'S OWN WINDOWS (live.sessions, a `calendar` here). The loop is
 up before the first window it trades and through the gaps between them, and
@@ -155,7 +159,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from engine.core.config import BacktestConfig
-from engine.core.exceptions import BrokerUnavailableError, ConfigurationError, PersistenceError
+from engine.core.exceptions import (
+    BrokerUnavailableError,
+    ConfigurationError,
+    OrderRefusedError,
+    PersistenceError,
+)
 from engine.core.exit_policy import floor_shares
 from engine.core.idempotency import compute_decision_id
 from engine.core.ledger import EXIT_AT_COST_TARGET, SHARE_EPSILON
@@ -2238,19 +2247,23 @@ class LiveTradingLoop:
         for order in harvest[: max(0, self.config.live.max_sells_per_tick - submitted)]:
             lot, qty = order.lot, order.quantity
             decision_id = self._decision_id("SELL", context.timestamp, lot.order_id)
-            outcome = self._submit_once(
-                decision_id,
-                lambda cid, lot=lot, qty=qty: str(
-                    self.broker.submit_sell(
-                        self.symbol,
-                        qty,
-                        lot.target_sell_price,
-                        client_order_id=cid,
-                        **self._order_kwargs(),
-                    ).id
-                ),
-                event_kind="sell_submission",
-            )
+            try:
+                outcome = self._submit_once(
+                    decision_id,
+                    lambda cid, lot=lot, qty=qty: str(
+                        self.broker.submit_sell(
+                            self.symbol,
+                            qty,
+                            lot.target_sell_price,
+                            client_order_id=cid,
+                            **self._order_kwargs(),
+                        ).id
+                    ),
+                    event_kind="sell_submission",
+                )
+            except OrderRefusedError as exc:
+                self._order_refused("sell", exc)
+                continue
             if not outcome.submitted_now:
                 continue
             self.state.open_orders[decision_id] = _TrackedOrder(
@@ -2310,15 +2323,18 @@ class LiveTradingLoop:
                 buffer=self.config.live.exit_limit_buffer,
             ).price
         decision_id = self._decision_id("SELL", context.timestamp, "exit")
-        outcome = self._submit_once(
-            decision_id,
-            lambda cid: str(
-                self.broker.submit_sell(
-                    self.symbol, qty, price, client_order_id=cid, **self._order_kwargs()
-                ).id
-            ),
-            event_kind="sell_submission",
-        )
+        try:
+            outcome = self._submit_once(
+                decision_id,
+                lambda cid: str(
+                    self.broker.submit_sell(
+                        self.symbol, qty, price, client_order_id=cid, **self._order_kwargs()
+                    ).id
+                ),
+                event_kind="sell_submission",
+            )
+        except OrderRefusedError as exc:
+            return self._order_refused("signal exit", exc)
         if not outcome.submitted_now:
             return 0
         logger.warning(
@@ -2453,7 +2469,10 @@ class LiveTradingLoop:
             return str(placed["order"].id)
 
         decision_id = self._decision_id("BUY", context.timestamp)
-        outcome = self._submit_once(decision_id, submit, event_kind="buy_submission")
+        try:
+            outcome = self._submit_once(decision_id, submit, event_kind="buy_submission")
+        except OrderRefusedError as exc:
+            return self._order_refused("buy", exc)
         if not outcome.submitted_now:
             return 0
 
@@ -2559,6 +2578,21 @@ class LiveTradingLoop:
         if not outcome.submitted_now and not attempted_before:
             self._met_again(outcome)
         return outcome
+
+    def _order_refused(self, what: str, exc: OrderRefusedError) -> int:
+        """The broker refused one order outright (OrderRefusedError): no order
+        exists, so nothing is tracked and the tick carries on. Its decision
+        stays claimed, so this bar never sends it again, and this process
+        attempted it (_attempted), so meeting it again is no incident; a later
+        bar decides afresh, and a strategy that decides once is told
+        (decision_not_sent). A refused buy is named as what blocked it.
+        Returns 0, the orders it placed."""
+        why = f"the broker refused the {what}: {exc}"
+        logger.warning(f"No {what} this bar: {why}")
+        if what == "buy":
+            self._buy_note = why
+        self._decision_not_sent()
+        return 0
 
     def _met_again(self, outcome) -> None:
         """A decision the duplicate guard refused to submit twice, met for the

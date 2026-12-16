@@ -333,3 +333,58 @@ def test_without_a_notifications_section_no_listener_runs(place):
         assert host.notifier is None and notifiers.made == []
     finally:
         host.close()
+
+
+def test_the_host_tells_apps_what_the_deployment_trades(place):
+    """The `algorithm` part (algorithm_feed.py), as for an Alpaca account:
+    sent when it changes, not every tick."""
+    clock = Clock(SUNDAY)
+    notifications = Notifications(clock=clock)
+    said = {"part": {"name": "hf_entry_gated on RSP", "strategyId": "hf_entry_gated"}}
+    host = BridgeHost(
+        make_server=_make_server,
+        settings=lambda: (_fidelity(), "RSP"),
+        socket_path=place / "bridge.sock",
+        clock=clock,
+        log=lambda _message: None,
+        notifications=notifications,
+        algorithm=lambda: said["part"],
+    )
+    host.open_socket()
+    try:
+        assert host.bind()
+        host.tick()
+        assert notifications.status["algorithm"]["name"] == "hf_entry_gated on RSP"
+        sent: list[dict] = []
+        notifications.subscribe(
+            lambda kind, payload: sent.append(payload) if kind == "status" else None
+        )
+        clock.now += 1
+        host.tick()
+        assert not [s for s in sent if s.get("algorithm") != said["part"]]
+        said["part"] = {**said["part"], "name": "Ultimate RSP"}
+        clock.now += 1
+        host.tick()
+        assert sent[-1]["algorithm"]["name"] == "Ultimate RSP"
+    finally:
+        host.close()
+
+
+def test_a_host_without_an_algorithm_feed_sends_no_algorithm(place):
+    clock = Clock(SUNDAY)
+    notifications = Notifications(clock=clock)
+    host = BridgeHost(
+        make_server=_make_server,
+        settings=lambda: (_fidelity(), "RSP"),
+        socket_path=place / "bridge.sock",
+        clock=clock,
+        log=lambda _message: None,
+        notifications=notifications,
+    )
+    host.open_socket()
+    try:
+        assert host.bind()
+        host.tick()
+        assert "algorithm" not in notifications.status
+    finally:
+        host.close()

@@ -22,8 +22,9 @@ from engine.brokers.alpaca_broker import (
     _ceil_to_tick,
     _floor_to_cent,
     alpaca_broker_factory,
+    wash_trade_refusal,
 )
-from engine.core.exceptions import ConfigurationError, ExecutionError
+from engine.core.exceptions import ConfigurationError, ExecutionError, OrderRefusedError
 from engine.core.retry_policy import AmbiguousSubmissionError, RetryConfig
 from engine.core.secrets import LiveCredentials
 from engine.execution.order_lifecycle import OrderState
@@ -275,6 +276,50 @@ def test_a_rate_limit_is_retried_because_the_broker_answered():
     with pytest.raises(ExecutionError):
         broker(client).submit_buy("TQQQ", 100.0)
     assert len(client.submitted) > 1, "a 429 means the broker answered; retrying is safe"
+
+
+def _forbidden(body: str):
+    """A 403 the way alpaca-py raises it: the JSON body as the message."""
+    import requests
+    from alpaca.common.exceptions import APIError
+
+    response = requests.Response()
+    response.status_code = 403
+    return APIError(body, requests.HTTPError(response=response))
+
+
+# The body paper-ultimate's buys met on 2026-12-15, a day-target sell resting
+# at $45.09 under a $45.13 ask.
+WASH_TRADE = (
+    '{"ask":"45.13","code":40310000,"existing_order_id":"6653c5a4",'
+    '"message":"potential wash trade detected. use complex orders",'
+    '"reject_reason":"sell order exists, quote ask should be less than existing '
+    'sell limit price","sell_limit_price":"45.09"}'
+)
+
+
+def test_a_wash_trade_refusal_is_an_order_refused_not_a_failure():
+    """No order exists after it, so the loop may skip that order and carry
+    on (OrderRefusedError) -- before 12-15 it exited the loop. Sent once:
+    a refusal is not retried."""
+    client = FakeClient(submit_raises=_forbidden(WASH_TRADE))
+    with pytest.raises(OrderRefusedError, match="wash trade") as refused:
+        broker(client).submit_buy("TQQQ", 100.0)
+    assert "sell order exists" in str(refused.value)
+    assert len(client.submitted) == 1
+
+
+def test_other_forbidden_refusals_still_surface_as_they_were():
+    """Alpaca's 40310000 also means insufficient buying power or quantity,
+    which say local state may be wrong: those are not skipped."""
+    body = '{"code":40310000,"message":"insufficient buying power"}'
+    client = FakeClient(submit_raises=_forbidden(body))
+    with pytest.raises(Exception) as raised:
+        broker(client).submit_buy("TQQQ", 100.0)
+    assert not isinstance(raised.value, OrderRefusedError)
+    assert wash_trade_refusal(raised.value) is None
+    assert wash_trade_refusal(ValueError("not json")) is None
+    assert wash_trade_refusal(ValueError('["a list"]')) is None
 
 
 # --- reconciliation snapshot ---

@@ -28,6 +28,11 @@ own:
   forecast the coming session's calendar and the risk report in force for
            the deployment's fund, relayed from the web server's own read
            routes (forecast_feed.py): the app's News and Forecast pages
+  algorithm what the deployment trades now -- the Live page's switch or the
+           config's, its name, summary and since when -- relayed from the
+           web server's deployment view (algorithm_feed.py), between
+           sessions too; the trader's own report while the web server
+           cannot be read
 
 TraderNotifier serves every watched deployment through ONE NotificationServer,
 each at /notifications/<id> and the first also at /notifications, each hello
@@ -61,6 +66,7 @@ import yaml
 
 from engine.core.exceptions import ConfigurationError
 from engine.trading.control_inbox import ControlInbox
+from fidelity_gateway.bridge.algorithm_feed import AlgorithmFeed, reported_part
 from fidelity_gateway.bridge.book import BOOK_SECONDS, read_book
 from fidelity_gateway.bridge.forecast_feed import ForecastFeed
 from fidelity_gateway.bridge.ip_policy import AddressPolicy
@@ -389,6 +395,7 @@ class TraderWatch:
         log: Callable[[str], None] | None = None,
         book: Callable[..., dict | None] = read_book,
         forecast: Callable[[], dict | None] | None = None,
+        algorithm: Callable[[], dict | None] | None = None,
     ) -> None:
         self.deployment = deployment
         self.notifications = notifications
@@ -397,6 +404,9 @@ class TraderWatch:
         # The deployment's fund's forecast as last fetched (ForecastFeed.part);
         # None: this notifier relays none, and the status has no `forecast`.
         self._forecast = forecast
+        # The algorithm in force as last fetched (AlgorithmFeed.part); None:
+        # this notifier relays none, and the status has no `algorithm`.
+        self._algorithm = algorithm
         self._inbox = ControlInbox(deployment.control_dir)
         self._fills = JournalTail(deployment.control_dir / "fills")
         self._orders = JournalTail(deployment.control_dir / "orders")
@@ -436,6 +446,10 @@ class TraderWatch:
         parts: dict[str, Any] = {"engine": engine, "trader": report}
         if self._forecast is not None:
             parts["forecast"] = self._forecast()
+        if self._algorithm is not None:
+            # The web server's account, which knows the profile's name and
+            # holds between sessions; before its first read, the trader's own.
+            parts["algorithm"] = self._algorithm() or reported_part(status)
         self.notifications.update_status(**parts)
         if now >= self._next_book:
             self._next_book = now + BOOK_SECONDS
@@ -630,12 +644,14 @@ class TraderNotifier:
         clock: Callable[[], float] = time.time,
         book: Callable[..., dict | None] = read_book,
         forecasts: ForecastFeed | None = None,
+        algorithms: AlgorithmFeed | None = None,
     ) -> None:
         if not deployments:
             raise ConfigurationError("The trader notifier needs at least one deployment.")
         self._log = log or (lambda _message: None)
         self._clock = clock
         self.forecasts = forecasts
+        self.algorithms = algorithms
         events = tuple(events)
         self.watches = [
             TraderWatch(
@@ -647,6 +663,11 @@ class TraderNotifier:
                     None
                     if forecasts is None
                     else (lambda symbol=deployment.symbol: forecasts.part(symbol))
+                ),
+                algorithm=(
+                    None
+                    if algorithms is None
+                    else (lambda deployment_id=deployment.id: algorithms.part(deployment_id))
                 ),
             )
             for deployment in deployments
@@ -682,6 +703,8 @@ class TraderNotifier:
         fetched on its own thread and joins the status within seconds."""
         if self.forecasts is not None:
             self.forecasts.start()
+        if self.algorithms is not None:
+            self.algorithms.start()
         self.poll()
         self.server.start()
         for watch in self.watches:
@@ -705,6 +728,8 @@ class TraderNotifier:
         finally:
             if self.forecasts is not None:
                 self.forecasts.stop()
+            if self.algorithms is not None:
+                self.algorithms.stop()
             self.server.stop("the trader notifier is restarting")
 
 

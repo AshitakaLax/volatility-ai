@@ -43,6 +43,22 @@ class ExecutionError(TradingSystemError):
     broker-reported failure)."""
 
 
+class OrderRefusedError(ExecutionError):
+    """The broker refused this one order outright, and no order exists.
+
+    Not a fault in this system's state: the order would have met one of the
+    deployment's own resting orders. Alpaca refuses a buy as a "potential
+    wash trade" while one of the account's sells rests at or below the ask
+    (2026-12-15: a dip buy came due under a resting day-target sell, and the
+    loop exited four times in ten minutes). The live loop skips that order
+    and decides again on a later bar; it never resends the same request.
+
+    Distinct from BrokerUnavailableError (nothing could be sent at all, so
+    the whole tick is skipped) and AmbiguousSubmissionError (an order may
+    exist, so trading halts).
+    """
+
+
 class ReconciliationError(TradingSystemError):
     """Local state disagrees with the broker's reported state."""
 
