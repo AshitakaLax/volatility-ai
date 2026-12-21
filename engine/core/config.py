@@ -1133,6 +1133,13 @@ class LiveConfig:
     # placed only inside the windows.
     sessions: tuple = ()
     engine_lead_minutes: float = 30.0
+    # A difference between the ledger's lots and the broker's position worth
+    # less than this many dollars (at the broker's price) is reconciled to
+    # the broker's count instead of halting: the newest open lots take or give
+    # the difference, at their own cost (engine/execution/reconciliation.py).
+    # The owner's rule from 2026-12-17, after a 0.000000003-share rounding
+    # difference held paper-ultimate out of two sessions. 0 halts on any.
+    auto_reconcile_usd: float = 5.0
     orders: LiveOrdersConfig = field(default_factory=LiveOrdersConfig)
     secondary_feed: SecondaryFeedConfig = field(default_factory=SecondaryFeedConfig)
 
@@ -1293,6 +1300,7 @@ class BacktestConfig:
             control=_parse_control(live_data.get("control") or {}),
             sessions=_as_string_tuple(live_data.get("sessions") or (), "live.sessions"),
             engine_lead_minutes=live_data.get("engine_lead_minutes", 30.0),
+            auto_reconcile_usd=live_data.get("auto_reconcile_usd", 5.0),
             orders=_parse_section(live_data.get("orders") or {}, "live.orders", LiveOrdersConfig),
             secondary_feed=_parse_section(
                 live_data.get("secondary_feed") or {}, "live.secondary_feed", SecondaryFeedConfig
@@ -1494,6 +1502,7 @@ class BacktestConfig:
                 raise ConfigurationError(f"{name} must be in {bounds}, got {value!r}")
 
         number(live.engine_lead_minutes, "live.engine_lead_minutes", 0, 240)
+        number(live.auto_reconcile_usd, "live.auto_reconcile_usd", 0, 1000)
         orders = live.orders
         number(orders.ttl_seconds, "live.orders.ttl_seconds", 0, 6 * 3600, low_open=True)
         number(
@@ -1761,6 +1770,11 @@ class BacktestConfig:
                 **(
                     {"engine_lead_minutes": self.live.engine_lead_minutes}
                     if self.live.engine_lead_minutes != LiveConfig.engine_lead_minutes
+                    else {}
+                ),
+                **(
+                    {"auto_reconcile_usd": self.live.auto_reconcile_usd}
+                    if self.live.auto_reconcile_usd != LiveConfig.auto_reconcile_usd
                     else {}
                 ),
                 **(

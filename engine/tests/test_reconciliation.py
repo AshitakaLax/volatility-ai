@@ -472,3 +472,145 @@ def test_a_noted_order_does_not_halt_the_circuit_breaker(store):
     )
     assert report.ready
     assert breaker.state is CircuitBreakerState.ACTIVE
+
+
+# --- a difference too small to halt for (live.auto_reconcile_usd) ----------
+
+
+def _seed_lots(store, *shares_list, symbol="TQQQ", price=40.0):
+    ledger = AssetLotLedger()
+    for n, shares in enumerate(shares_list, start=1):
+        store.record_open_lot(ledger.register_buy(f"lot-{n}", symbol, price + n, shares, 0.2))
+    return ledger
+
+
+def _open_shares(store, symbol="TQQQ"):
+    return {lot.order_id: lot.shares for lot in store.load_ledger().open_lots}
+
+
+def test_a_rounding_residue_is_reconciled_to_the_brokers_count(store, caplog):
+    """2026-12-15/17: the lots held 3e-9 shares fewer than Alpaca's position,
+    and every start halted on it -- a human reset could not clear it."""
+    _seed_lots(store, 2339.0, 0.672295322)
+    breaker = CircuitBreaker(store=store)
+    broker_shares = 2339.672295325
+    with caplog.at_level("WARNING", logger="Optimizer"):
+        report = Reconciler(store, breaker, auto_reconcile_usd=5.0).reconcile(
+            BrokerSnapshot(positions={"TQQQ": broker_shares}, prices={"TQQQ": 43.29})
+        )
+    assert report.outcome is ReconciliationOutcome.READY and not report.discrepancies
+    assert "Auto-reconciled TQQQ" in report.repairs_applied[0]
+    assert "worth $0.00 at $43.29" in report.repairs_applied[0]
+    assert breaker.state is CircuitBreakerState.ACTIVE
+    # The newest lot took it, and the store loads it as it stands (its opening
+    # size grew with it: a lot never holds more than it opened with).
+    reopened = LedgerStore(store.db_path)
+    lots = {lot.order_id: lot for lot in reopened.load_ledger().open_lots}
+    reopened.close()
+    assert lots["lot-1"].shares == 2339.0
+    assert sum(lot.shares for lot in lots.values()) == pytest.approx(broker_shares, abs=1e-12)
+    assert lots["lot-2"].original_shares == pytest.approx(lots["lot-2"].shares, abs=1e-12)
+    assert (
+        Reconciler(store, auto_reconcile_usd=5.0)
+        .reconcile(BrokerSnapshot(positions={"TQQQ": broker_shares}))
+        .ready
+    ), "the next start finds nothing to reconcile"
+    assert any("AUTO-RECONCILED TQQQ" in r.getMessage() for r in caplog.records)
+
+
+def test_shares_the_broker_does_not_hold_come_off_the_newest_lots(store):
+    _seed_lots(store, 10.0, 0.03, 0.04)
+    report = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 10.0}, prices={"TQQQ": 43.0})
+    )
+    assert report.ready and "lot-3, lot-2" in report.repairs_applied[0]
+    assert _open_shares(store) == {"lot-1": 10.0}, "the emptied lots close; the oldest is untouched"
+    ledger = store.load_ledger()
+    assert sorted(lot.order_id for lot in ledger.closed_lots) == ["lot-2", "lot-3"]
+    assert all(lot.buy_price > 0 and lot.profit_target == 0.2 for lot in ledger.open_lots)
+
+
+def test_a_difference_worth_the_limit_or_more_still_halts(store):
+    _seed_lots(store, 10.0)
+    breaker = CircuitBreaker(store=store)
+    report = Reconciler(store, breaker, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 10.2}, prices={"TQQQ": 43.29})
+    )
+    assert report.outcome is ReconciliationOutcome.RECONCILIATION_REQUIRED
+    assert "worth $8.66" in report.discrepancies[0].detail
+    assert breaker.state is CircuitBreakerState.HALTED_NEW_BUYS
+    assert _open_shares(store) == {"lot-1": 10.0}, "nothing changed"
+
+
+def test_with_no_limit_any_difference_halts(store):
+    _seed_lots(store, 10.0)
+    report = Reconciler(store).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 10.000000003}, prices={"TQQQ": 43.29})
+    )
+    assert not report.ready and report.discrepancies[0].kind == "POSITION_MISMATCH"
+
+
+def test_without_the_brokers_price_the_dearest_lot_values_it(store):
+    _seed_lots(store, 10.0, 1.0, price=100.0)  # bought at 101 and 102
+    under = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 11.04})
+    )
+    assert under.ready and "at $102.00" in under.repairs_applied[0]
+    over = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 11.1})
+    )
+    assert not over.ready, "0.06 shares at $102 is $6.12"
+
+
+def test_a_small_position_with_no_lot_is_noted_and_no_lot_is_invented(store):
+    report = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 0.01}, prices={"TQQQ": 43.0})
+    )
+    assert report.ready and report.observations[0].kind == "POSITION_ONLY_AT_BROKER"
+    assert store.load_ledger().open_lots == []
+    priceless = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 0.01})
+    )
+    assert not priceless.ready, "unvalued, it halts"
+
+
+def test_small_lots_the_broker_holds_none_of_are_closed(store):
+    _seed_lots(store, 0.05)
+    report = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={}, prices={})
+    )
+    assert report.ready and store.load_ledger().open_lots == []
+
+
+def test_an_order_discrepancy_halts_whatever_the_position_difference(store):
+    _seed_lots(store, 10.0)
+    report = Reconciler(store, auto_reconcile_usd=5.0).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 10.000000003}, prices={"TQQQ": 43.0}),
+        local_orders={"cid-1": _local_order(state=OrderState.ACCEPTED)},
+    )
+    assert not report.ready
+    assert [d.kind for d in report.discrepancies] == ["ORDER_ABSENT_AT_BROKER"]
+
+
+def test_the_hook_a_readied_engine_gives_is_what_changes(store):
+    _seed_lots(store, 10.0)
+    calls = []
+    report = Reconciler(
+        store,
+        auto_reconcile_usd=5.0,
+        adjust_lots=lambda symbol, delta, reason: calls.append((symbol, delta)) or [],
+    ).reconcile(BrokerSnapshot(positions={"TQQQ": 10.01}, prices={"TQQQ": 43.0}))
+    assert report.ready and calls == [("TQQQ", pytest.approx(0.01))]
+    assert _open_shares(store) == {"lot-1": 10.0}, "the store is the hook's to change"
+
+
+def test_a_failed_adjustment_halts_as_before(store):
+    _seed_lots(store, 10.0)
+
+    def refuse(symbol, delta, reason):
+        raise ValueError("no")
+
+    report = Reconciler(store, auto_reconcile_usd=5.0, adjust_lots=refuse).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 10.01}, prices={"TQQQ": 43.0})
+    )
+    assert not report.ready and report.discrepancies[0].kind == "POSITION_MISMATCH"

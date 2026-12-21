@@ -16,11 +16,22 @@ the delta. Everything else halts. The contract's own tiebreaker is
 adopted literally -- "when in doubt, treat it as ambiguous; an
 unnecessary halt is recoverable, an incorrect auto-repair is not."
 
-Step 5 is enforced structurally: this module has no code path that
-creates a lot, a fill, or a cash movement from anything other than a
-broker-confirmed fill matched to a known local order. It cannot
-manufacture a transaction to make totals agree, because no such
-function exists here.
+One exception, the owner's rule since 2026-12-17: a POSITION difference
+worth less than `auto_reconcile_usd` (live.auto_reconcile_usd, $5 by
+default) at the broker's price is reconciled to the broker's count. A
+0.000000003-share float residue between the lots and Alpaca's position had
+halted paper-ultimate at every start for two sessions, and a human reset
+could not clear it, since the next start found the same residue. The
+newest open lots take or give the difference at their own cost
+(AssetLotLedger.adjust_open_shares); it is named in repairs_applied and
+logged. Anything worth more still halts, and so does every order
+discrepancy, whatever its size.
+
+Step 5 still holds: this module has no code path that creates a lot, a
+fill, or a cash movement from anything other than a broker-confirmed
+fill matched to a known local order. A small difference only resizes lots
+that exist; a position the broker holds with no local lot is never
+imported (one too small to halt for is noted instead).
 """
 
 from __future__ import annotations
@@ -114,6 +125,9 @@ class BrokerSnapshot:
     positions: dict = field(default_factory=dict)
     orders: dict = field(default_factory=dict)
     cash: float | None = None
+    # {symbol: price} the broker marks each position at, when it says: what
+    # values a small position difference (Reconciler.auto_reconcile_usd).
+    prices: dict = field(default_factory=dict)
 
 
 class Reconciler:
@@ -128,17 +142,33 @@ class Reconciler:
     QTY_EPSILON = 1e-9
     CASH_EPSILON = 0.01  # one cent
 
-    def __init__(self, store, circuit_breaker=None, alert_sink=None):
+    def __init__(
+        self,
+        store,
+        circuit_breaker=None,
+        alert_sink=None,
+        auto_reconcile_usd: float = 0.0,
+        adjust_lots=None,
+    ):
         """Bind the reconciler to its collaborators.
 
         Both circuit_breaker and alert_sink are optional so the
         comparison can be run read-only for inspection; supply the
         breaker for live use, where an ambiguous result must actually
         halt new buys.
+
+        auto_reconcile_usd: a position difference worth less than this
+        is reconciled to the broker's count rather than halting (module
+        docstring); 0, the default here, halts on any. adjust_lots(symbol,
+        delta, reason) applies it: the store's own ledger by default, or the
+        ledger a process already holds (an engine readied before its broker
+        connects), which must change with it.
         """
         self.store = store
         self.circuit_breaker = circuit_breaker
         self._alert_sink = alert_sink
+        self.auto_reconcile_usd = float(auto_reconcile_usd or 0.0)
+        self._adjust_lots = adjust_lots
 
     def _alert(self, report: ReconciliationReport) -> None:
         """Surface an unresolved reconciliation to the alert sink, or to
@@ -174,7 +204,7 @@ class Reconciler:
         self._reconcile_orders(
             snapshot, local_orders, discrepancies, repairs, observations, in_flight
         )
-        self._reconcile_positions(snapshot, discrepancies, in_flight)
+        self._reconcile_positions(snapshot, discrepancies, in_flight, repairs, observations)
         self._reconcile_cash(snapshot, expected_cash, discrepancies)
 
         if discrepancies:
@@ -377,14 +407,18 @@ class Reconciler:
                 )
             )
 
-    def _reconcile_positions(self, snapshot, discrepancies, in_flight=None) -> None:
+    def _reconcile_positions(
+        self, snapshot, discrepancies, in_flight=None, repairs=None, observations=None
+    ) -> None:
         """ "Position quantity mismatch -> RECONCILIATION_REQUIRED; never
         invent a fill." Reuses the store's own comparison so there is
         one definition of a position mismatch, not two.
 
         The local lots are compared with the broker's position LESS the
         adopted fills not yet booked (in_flight): exactly what the lots
-        must hold until the trader books them. Any other gap still halts.
+        must hold until the trader books them. A gap worth less than
+        auto_reconcile_usd is reconciled to the broker's count (module
+        docstring); any other gap still halts.
         """
         positions = dict(snapshot.positions)
         for symbol, shares in (in_flight or {}).items():
@@ -395,36 +429,105 @@ class Reconciler:
         if report.agrees:
             return
         for symbol, sides in report.quantity_mismatches.items():
+            delta = sides["broker"] - sides["local"]
+            if self._reconciled(snapshot, symbol, sides["local"], delta, repairs):
+                continue
             discrepancies.append(
                 Discrepancy(
                     kind="POSITION_MISMATCH",
                     detail=(
                         f"{symbol}: local open lots total {sides['local']} shares, broker reports "
-                        f"{sides['broker']} (delta {sides['broker'] - sides['local']:+}). "
+                        f"{sides['broker']} (delta {delta:+}{self._worth(snapshot, symbol, delta)}). "
                         "Not inventing a fill to close the gap."
                     ),
                 )
             )
         for symbol, qty in report.missing_locally.items():
+            value = self._value(snapshot, symbol, qty)
+            if value is not None and value < self.auto_reconcile_usd and observations is not None:
+                # No lot to give the shares to, and none is invented: noted.
+                observations.append(
+                    Discrepancy(
+                        kind="POSITION_ONLY_AT_BROKER",
+                        detail=(
+                            f"{symbol}: broker holds {qty} shares this system has no local lot "
+                            f"for, worth ${value:,.2f} -- under the ${self.auto_reconcile_usd:,.2f} "
+                            "a difference halts for, so not halting; not importing them either."
+                        ),
+                    )
+                )
+                continue
             discrepancies.append(
                 Discrepancy(
                     kind="POSITION_ONLY_AT_BROKER",
                     detail=(
-                        f"{symbol}: broker holds {qty} shares this system has no local lot for. "
+                        f"{symbol}: broker holds {qty} shares this system has no local lot for"
+                        f"{self._worth(snapshot, symbol, qty, lead=', ')}. "
                         "Possibly traded outside this system -- not importing."
                     ),
                 )
             )
         for symbol, qty in report.missing_at_broker.items():
+            if self._reconciled(snapshot, symbol, qty, -qty, repairs):
+                continue
             discrepancies.append(
                 Discrepancy(
                     kind="POSITION_ONLY_LOCAL",
                     detail=(
-                        f"{symbol}: local records {qty} open shares the broker does not report. "
+                        f"{symbol}: local records {qty} open shares the broker does not report"
+                        f"{self._worth(snapshot, symbol, qty, lead=', ')}. "
                         "Not deleting local lots to match."
                     ),
                 )
             )
+
+    def _price(self, snapshot, symbol) -> float | None:
+        """What a share of SYMBOL is worth: the broker's mark, else the
+        dearest open lot's buy price (the higher value, so the further from
+        reconciling on its own), else unknown."""
+        price = (snapshot.prices or {}).get(symbol)
+        if price is not None and float(price) > 0:
+            return float(price)
+        bought = [
+            lot.buy_price for lot in self.store.load_ledger().open_lots if lot.symbol == symbol
+        ]
+        return max(bought) if bought else None
+
+    def _value(self, snapshot, symbol, shares) -> float | None:
+        price = self._price(snapshot, symbol)
+        return None if price is None else abs(shares) * price
+
+    def _worth(self, snapshot, symbol, shares, lead: str = ", ") -> str:
+        value = self._value(snapshot, symbol, shares)
+        return "" if value is None else f"{lead}worth ${value:,.2f}"
+
+    def _reconciled(self, snapshot, symbol, local, delta, repairs) -> bool:
+        """Reconcile SYMBOL's lots to the broker's count when the difference
+        is worth less than auto_reconcile_usd. Whether it did."""
+        price = self._price(snapshot, symbol)
+        if price is None or repairs is None or self.auto_reconcile_usd <= 0:
+            return False
+        value = abs(delta) * price
+        if value >= self.auto_reconcile_usd:
+            return False
+        note = (
+            f"{symbol}: local open lots total {local} shares, broker reports {local + delta} "
+            f"(delta {delta:+}, worth ${value:,.2f} at ${price:,.2f}): under the "
+            f"${self.auto_reconcile_usd:,.2f} limit, so the lots were reconciled to the "
+            "broker's count"
+        )
+        adjust = self._adjust_lots or getattr(self.store, "adjust_open_shares", None)
+        if adjust is None:
+            return False
+        try:
+            changed = adjust(symbol, delta, note)
+        except Exception as exc:  # whatever stops it, the difference halts as before
+            logger.error(f"AUTO-RECONCILE of {symbol} failed, halting instead: {exc}")
+            return False
+        lots = ", ".join(getattr(lot, "order_id", str(lot)) for lot in changed or ())
+        repairs.append(f"Auto-reconciled {note} (lots changed: {lots or 'none'})")
+        logger.warning(f"AUTO-RECONCILED {note}.")
+        return True
 
     def _reconcile_cash(self, snapshot, expected_cash, discrepancies) -> None:
         """ "Cash mismatch -> RECONCILIATION_REQUIRED; no trading from

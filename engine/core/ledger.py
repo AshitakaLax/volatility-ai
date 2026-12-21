@@ -347,6 +347,51 @@ class AssetLotLedger:
         if new_target < self._min_target_sell_price:
             self._min_target_sell_price = new_target
 
+    def adjust_open_shares(self, symbol: str, delta: float) -> list[Lot]:
+        """Move SYMBOL's open shares by DELTA to agree with the broker's count:
+        the reconciliation of a difference too small to halt for
+        (live.auto_reconcile_usd; engine/execution/reconciliation.py).
+
+        Newest lot first: a positive delta joins the newest open lot, a
+        negative one comes off the newest lots, closing any it empties. Each
+        lot keeps its buy price and exit target, so shares that come off
+        raise nothing and shares that join are held at their lot's cost --
+        no fill, sale or cash movement is recorded. Returns the lots changed
+        (a closed one with shares 0.0). Raises ValueError when the symbol has
+        no open lot, or holds less than a negative delta takes.
+        """
+        lots = [lot for lot in self.open_lots if lot.symbol == symbol]
+        if not lots:
+            raise ValueError(f"No open {symbol} lot to adjust")
+        if delta < 0 and -delta > sum(lot.shares for lot in lots) + SHARE_EPSILON:
+            raise ValueError(f"{symbol}'s open lots hold less than the {-delta:g} shares to remove")
+        if delta > 0:
+            # It opened with them too: a lot never holds more than it opened
+            # with (persistence.load_ledger refuses one that does).
+            lots[-1].shares += delta
+            lots[-1].original_shares = (lots[-1].original_shares or 0.0) + delta
+            self._total_open_shares += delta
+            return [lots[-1]]
+        changed: list[Lot] = []
+        remaining = -delta
+        for lot in reversed(lots):
+            if remaining <= 0:
+                break
+            take = min(lot.shares, remaining)
+            before = lot.shares
+            lot.shares -= take
+            remaining -= take
+            if lot.shares <= SHARE_EPSILON:
+                lot.shares = 0.0
+                self.open_lots.remove(lot)
+                self.closed_lots.append(lot)
+            self._total_open_shares -= before - lot.shares
+            changed.append(lot)
+        self._resync_if_flat()
+        if changed and self.open_lots:
+            self._min_target_sell_price = min(lot.target_sell_price for lot in self.open_lots)
+        return changed
+
     def close_lot(
         self,
         lot: Lot,

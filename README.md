@@ -444,7 +444,11 @@ Enforced by structure and tests, not convention.
    and the halt survives restarts.
 4. **Reconciliation never invents a transaction.** Auto-repair only applies
    a broker-confirmed fill to an order held under our own client order ID;
-   everything ambiguous halts.
+   everything ambiguous halts. One exception: a position difference worth
+   less than `live.auto_reconcile_usd` ($5 by default; 0 turns it off) is
+   reconciled to the broker's count, the newest open lots taking or giving
+   it at their own cost. No lot, fill or cash movement is created, and every
+   order discrepancy still halts, whatever its size.
 5. **Ambiguity is never retried.** A transport failure after submission is
    a distinct exception type routed to reconciliation by client order ID.
 6. **Credentials never reach logs.** `LiveCredentials` redacts its own
@@ -567,7 +571,8 @@ concatenated and compared directly.
 - **`live` exits `RECOVERY_REQUIRED`** — startup could not continue; stderr
   names the stage (missing or rejected credentials, unreadable ledger).
 - **`live` exits `RECONCILIATION_REQUIRED`** — local and broker state
-  disagree. Deliberately not self-healing; the halt survives restarts.
+  disagree by more than `live.auto_reconcile_usd` ($5), or on an order.
+  Deliberately not self-healing; the halt survives restarts.
 - **The loop runs but never trades** — market closed, IEX returning no bar,
   or a regime strategy (`ultimate*`) that has no warm-up history yet.
 - **Sweeps are slow** — `research/run_hf_sweep.py --n-jobs N`

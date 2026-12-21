@@ -670,7 +670,9 @@ live:
   each order's window, limit, what filled and at what price, and how it
   ended. When a window ends the trader audits it: every order gone at the
   venue and Fidelity's position equal to the ledger's, or new buys halt for
-  reconciliation, naming what disagrees.
+  reconciliation, naming what disagrees. A difference worth less than
+  `live.auto_reconcile_usd` ($5 by default) is reconciled to Fidelity's count
+  instead, which whole shares of RSP never are.
 - **A regular-session strategy** (`ultimate_rsp`) may start early: it sees
   and trades the regular session alone, so `sessions: [pre_market, regular]`
   only moves its readiness to before 07:00.

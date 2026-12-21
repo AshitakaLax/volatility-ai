@@ -70,7 +70,7 @@ class WindowBroker(FakeBroker):
         return self.unsupported.get(session)
 
     def snapshot(self):
-        return SimpleNamespace(positions={"TQQQ": self.held}, orders={}, cash=None)
+        return SimpleNamespace(positions={"TQQQ": self.held}, orders={}, cash=None, prices={})
 
 
 class RegularOnly(FixedPortfolioPercentage):
@@ -375,3 +375,41 @@ def test_an_audit_the_venue_could_not_answer_is_tried_again(store):
     clock.now = et(9, 32, 1)
     loop.run_once()
     assert loop.last_window["session"] == "pre_market" and "problem" not in loop.last_window
+
+
+def _window_with_a_lot(store, held, **live):
+    """A pre-market buy filled at 99 for 10 shares, the window ended, and the
+    venue reporting HELD shares at the audit."""
+    loop, clock, market, broker, _ = _loop(store, **live)
+    _buy_in_premarket(loop, clock, market)
+    cid = next(iter(loop.state.open_orders))
+    broker.fill(cid, 10.0, 99.0, status="filled")
+    clock.now = et(7, 7)
+    loop.run_once()
+    broker.held = held
+    clock.now = et(9, 31, 1)
+    market.bar(99.0, et(9, 31))
+    loop.run_once()
+    return loop
+
+
+def test_a_difference_under_the_limit_is_reconciled_after_the_window(store):
+    loop = _window_with_a_lot(store, 10.0 + 3e-9)
+    summary = loop.last_window
+    assert "problem" not in summary and "reconciled" in summary["reconciled"]
+    assert loop.circuit_breaker.state is not CircuitBreakerState.HALTED_NEW_BUYS
+    assert sum(lot.shares for lot in loop.ledger.open_lots) == pytest.approx(10.0 + 3e-9, abs=1e-12)
+    assert sum(lot.shares for lot in store.load_ledger().open_lots) == pytest.approx(
+        10.0 + 3e-9, abs=1e-12
+    ), "and persisted"
+
+
+def test_a_difference_worth_more_still_halts_after_the_window(store):
+    loop = _window_with_a_lot(store, 10.1)  # 0.1 share at the lot's $99: $9.90
+    assert "holds 10.1 TQQQ and the ledger 10" in loop.last_window["problem"]
+    assert loop.circuit_breaker.state is CircuitBreakerState.HALTED_NEW_BUYS
+
+
+def test_with_the_limit_off_any_difference_halts_after_the_window(store):
+    loop = _window_with_a_lot(store, 10.0 + 3e-9, auto_reconcile_usd=0)
+    assert "problem" in loop.last_window

@@ -1508,15 +1508,20 @@ class LiveTradingLoop:
         elif self.state.open_orders:
             summary["position"] = "not checked: orders of a later window are open"
         else:
-            held = float(self.broker.snapshot().positions.get(self.symbol, 0.0) or 0.0)
+            snapshot = self.broker.snapshot()
+            held = float(snapshot.positions.get(self.symbol, 0.0) or 0.0)
             booked = float(sum(lot.shares for lot in self.ledger.open_lots))
             summary["position"] = {"venue": held, "ledger": booked}
             if abs(held - booked) > SHARE_EPSILON:
-                problem = (
-                    f"after the {window.session} window the venue holds {held:g} {self.symbol} "
-                    f"and the ledger {booked:g}. Reconcile before buying again."
-                )
-                self._report_incident("accounting_discrepancies", problem)
+                reconciled = self._reconcile_small_difference(snapshot, held, booked, window)
+                if reconciled is not None:
+                    summary["reconciled"] = reconciled
+                else:
+                    problem = (
+                        f"after the {window.session} window the venue holds {held:g} {self.symbol} "
+                        f"and the ledger {booked:g}. Reconcile before buying again."
+                    )
+                    self._report_incident("accounting_discrepancies", problem)
         if problem is not None:
             summary["problem"] = problem
             logger.error(f"WINDOW AUDIT: {problem}")
@@ -1524,6 +1529,46 @@ class LiveTradingLoop:
         else:
             logger.warning(f"WINDOW AUDIT {window.session}: {summary}")
         self.last_window = summary
+
+    def _reconcile_small_difference(self, snapshot, held, booked, window) -> str | None:
+        """The ledger moved to the venue's count when the two differ by less
+        than live.auto_reconcile_usd (engine/execution/reconciliation.py),
+        valued at the venue's price, else the dearest open lot's. What was
+        done, or None when the difference is to halt for."""
+        limit = float(self.config.live.auto_reconcile_usd)
+        if limit <= 0:
+            return None
+        price = (getattr(snapshot, "prices", None) or {}).get(self.symbol)
+        if not price or float(price) <= 0:
+            price = max((lot.buy_price for lot in self.ledger.open_lots), default=None)
+        if price is None:
+            return None
+        delta = held - booked
+        value = abs(delta) * float(price)
+        if value >= limit or not self.ledger.open_lots:
+            return None
+        note = (
+            f"after the {window.session} window the venue holds {held:g} {self.symbol} and the "
+            f"ledger {booked:g} (delta {delta:+}, worth ${value:,.2f} at ${float(price):,.2f}): "
+            f"under the ${limit:,.2f} limit, so the lots were reconciled to the venue's count"
+        )
+        try:
+            self.adjust_open_shares(self.symbol, delta, note)
+        except Exception as exc:  # whatever stops it, the difference halts as before
+            logger.error(f"AUTO-RECONCILE failed, halting instead: {exc}")
+            return None
+        logger.warning(f"AUTO-RECONCILED {note}.")
+        return note
+
+    def adjust_open_shares(self, symbol: str, delta: float, reason: str) -> list:
+        """Move this loop's open lots by DELTA shares to agree with the
+        broker's count, and persist them (AssetLotLedger.adjust_open_shares):
+        a difference worth less than live.auto_reconcile_usd. Also what the
+        startup reconciliation calls when this loop was readied before its
+        broker connected (cli.py), so the ledger it trades is the one fixed."""
+        changed = self.ledger.adjust_open_shares(symbol, delta)
+        self.store.record_adjusted_lots(self.ledger, changed, reason)
+        return changed
 
     def _window_tally(self, window) -> dict:
         """The orders this process placed in `window`: how many, what filled

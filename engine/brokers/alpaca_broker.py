@@ -195,6 +195,21 @@ def _require_alpaca():
 #: Alpaca's code for a refused (403) order. Several refusals share it --
 #: insufficient buying power or quantity among them -- so a wash trade is
 #: told apart by its message, not by the code alone.
+def _position_prices(positions) -> dict:
+    """{symbol: the price Alpaca marks each position at}, for those it gives
+    one: what values a small difference between the lots and the position
+    (live.auto_reconcile_usd)."""
+    prices = {}
+    for position in positions or ():
+        try:
+            price = float(getattr(position, "current_price", None))
+        except (TypeError, ValueError):
+            continue
+        if price > 0:
+            prices[position.symbol] = price
+    return prices
+
+
 _FORBIDDEN_CODE = 40310000
 
 
@@ -687,7 +702,9 @@ class AlpacaBroker:
             }
 
         cash = float(account.cash) if account is not None and account.cash is not None else None
-        return BrokerSnapshot(positions=position_map, orders=order_map, cash=cash)
+        return BrokerSnapshot(
+            positions=position_map, orders=order_map, cash=cash, prices=_position_prices(positions)
+        )
 
     def ping(self) -> None:
         """Prove the connection and credentials actually work.

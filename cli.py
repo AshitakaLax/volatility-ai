@@ -919,7 +919,23 @@ def cmd_live(args: argparse.Namespace) -> int:
 
     store = LedgerStore(db_path)
     circuit_breaker = CircuitBreaker(store=store)
-    reconciler = Reconciler(store=store, circuit_breaker=circuit_breaker)
+
+    # A position difference worth less than live.auto_reconcile_usd is
+    # reconciled to the broker's count rather than halting. An engine readied
+    # before its broker connects (below) already holds the ledger, so it is
+    # that ledger the difference goes to, and the store with it.
+    def _adjust_lots(symbol, delta, reason):
+        loop = prepared.loop if prepared is not None else None
+        if loop is not None:
+            return loop.adjust_open_shares(symbol, delta, reason)
+        return store.adjust_open_shares(symbol, delta, reason)
+
+    reconciler = Reconciler(
+        store=store,
+        circuit_breaker=circuit_breaker,
+        auto_reconcile_usd=config.live.auto_reconcile_usd,
+        adjust_lots=_adjust_lots,
+    )
     from engine.trading.live_trading_loop import SHUTDOWN_SETTLE_SECONDS
 
     lifecycle = RuntimeLifecycle(

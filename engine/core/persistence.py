@@ -276,6 +276,51 @@ class LedgerStore:
                 raise PersistenceError(f"No persisted lot with order_id {lot.order_id!r} to update")
             return revision
 
+    def adjust_open_shares(self, symbol: str, delta: float, reason: str = "") -> list[Lot]:
+        """Move SYMBOL's persisted open lots by DELTA shares
+        (AssetLotLedger.adjust_open_shares) and record it: the
+        reconciliation of a difference too small to halt for. For a process
+        that holds no ledger of its own yet; one that does adjusts its own
+        and calls record_adjusted_lots."""
+        ledger = self.load_ledger()
+        changed = ledger.adjust_open_shares(symbol, delta)
+        self.record_adjusted_lots(ledger, changed, reason)
+        return changed
+
+    def record_adjusted_lots(self, ledger: AssetLotLedger, lots: list[Lot], reason: str) -> int:
+        """Persist lots AssetLotLedger.adjust_open_shares changed, each with
+        an `auto_reconcile` revision naming why, in one transaction. Returns
+        the last revision."""
+        revision = 0
+        with self._transaction() as conn:
+            for lot in lots:
+                status = "open" if lot in ledger.open_lots else "closed"
+                revision = self._next_revision(
+                    conn,
+                    "auto_reconcile",
+                    lot.order_id,
+                    f"shares={lot.shares},status={status}: {reason}",
+                )
+                cursor = conn.execute(
+                    "UPDATE ledger_lots SET shares = ?, status = ?, revision = ? WHERE order_id = ?",
+                    (lot.shares, status, revision, lot.order_id),
+                )
+                if cursor.rowcount == 0:
+                    raise PersistenceError(f"No persisted lot with order_id {lot.order_id!r}")
+                # Shares that joined a lot joined its opening size too.
+                cursor = conn.execute(
+                    "UPDATE ledger_lot_details SET original_shares = ? "
+                    "WHERE order_id = ? AND original_shares < ?",
+                    (lot.original_shares, lot.order_id, lot.original_shares),
+                )
+                if cursor.rowcount == 0:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO ledger_lot_details "
+                        "(order_id, original_shares, entry_tag) VALUES (?, ?, ?)",
+                        (lot.order_id, lot.original_shares, lot.entry_tag),
+                    )
+        return revision
+
     def sync_lot(self, ledger: AssetLotLedger, lot: Lot) -> int:
         """Convenience wrapper deriving is_open from the ledger itself,
         so callers can't get the flag backwards."""

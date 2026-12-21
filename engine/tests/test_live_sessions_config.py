@@ -70,3 +70,20 @@ def test_named_windows_round_trip():
 def test_bad_window_settings_are_named(live, message):
     with pytest.raises(ConfigurationError, match=message):
         _config(live).validate()
+
+
+def test_auto_reconcile_defaults_to_five_dollars_and_keeps_the_hash():
+    plain = _config()
+    plain.validate()
+    assert plain.live.auto_reconcile_usd == 5.0
+    assert "auto_reconcile_usd" not in plain.to_dict()["live"]
+    off = _config({"auto_reconcile_usd": 0})
+    off.validate()
+    assert off.live.auto_reconcile_usd == 0
+    assert off.to_dict()["live"]["auto_reconcile_usd"] == 0
+
+
+@pytest.mark.parametrize("value", [-1, "5", True, 5000])
+def test_a_bad_auto_reconcile_limit_is_named(value):
+    with pytest.raises(ConfigurationError, match="auto_reconcile_usd"):
+        _config({"auto_reconcile_usd": value}).validate()

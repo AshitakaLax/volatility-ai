@@ -1,5 +1,20 @@
 # Changelog
 
+## A rounding difference no longer halts a trader
+
+- **A position difference worth less than $5 is reconciled, not halted for** (the owner's rule,
+  `live.auto_reconcile_usd`, default 5.0; 0 halts on any). paper-ultimate's lots summed to 3e-9
+  shares fewer than Alpaca's position: a float residue worth a millionth of a cent. Every start
+  halted on it, from the 12-16 open through the 12-17 open, and a manual reset could not help,
+  because the next start found the same residue. The newest open lots now take or give such a
+  difference at their own buy price and exit target (`AssetLotLedger.adjust_open_shares`, an
+  `auto_reconcile` revision in the store). It is valued at the broker's price (Alpaca's
+  `current_price`), or at the dearest open lot's price where the broker gives none (Fidelity). The
+  rule applies at startup and in the after-window audit; an engine readied before its broker
+  connects has its own ledger adjusted. Unchanged: every order discrepancy halts, a larger
+  difference halts, and a position with no local lot is never imported (one too small to halt for
+  is noted).
+
 ## A refused order no longer stops the trader, and the phone names what trades
 
 - **Alpaca's wash-trade refusal skips that order, not the session.** The Forecast Window's paper
