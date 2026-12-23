@@ -38,6 +38,7 @@ from research.strategies.size_calculators import (
     RsiMomentumSizing,
     SizingStrategy,
 )
+from research.strategies.ultimate_blend_sizing import UltimateBlendSizing
 from research.strategies.ultimate_rsp_sizing import UltimateRspSizing
 from research.strategies.ultimate_sizing import UltimateSizing
 from research.strategies.ultimate_ursp_sizing import UltimateUrspSizing
@@ -127,6 +128,11 @@ STRATEGIES: dict[str, type[SizingStrategy]] = {
     # against buy-and-hold URSP's 11.2% at 88.5%. Signal exits on (server);
     # ~300 sessions of history (warm_up). URSP only.
     "ultimate_ursp": UltimateUrspSizing,
+    # Ultimate-Blend (docs/research/ultimate-blend.md): the same daily book on
+    # two timing signals under one bear gate -- Ultimate-RSP's votes plus how
+    # calm the fund is for itself -- for TQQQ. Signal exits on (server);
+    # ~300 sessions of history (warm_up).
+    "ultimate_blend": UltimateBlendSizing,
     # The research catalog's single-fund long-or-cash signals (Kalman, l1 and
     # spectral trend, KAMA, Supertrend, MACD, PSAR, TSMOM, tail-risk budgets,
     # ...: catalog_exposure_sizing.SIGNALS) on Ultimate-RSP's exposure book,
@@ -225,6 +231,7 @@ SIGNAL_EXIT_STRATEGIES: frozenset[str] = frozenset(
         "forecast_window",
         "ultimate_rsp",
         "ultimate_ursp",
+        "ultimate_blend",
         "catalog_exposure",
     }
 )

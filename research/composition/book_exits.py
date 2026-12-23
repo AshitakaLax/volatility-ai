@@ -95,6 +95,10 @@ class UltimateExit(UltimateSizing):
             return self.reversal_target
         return proposed
 
+    def lots_to_retarget(self, open_lots, context):
+        # Classing by tag is still only for a lot not seen before.
+        return super().lots_to_retarget(open_lots, context)
+
     def resume(self, open_lots) -> None:
         lots = list(open_lots)
         super().resume(lots)

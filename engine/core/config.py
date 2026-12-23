@@ -420,14 +420,14 @@ class SearchConfig:
 @dataclass(frozen=True)
 class ExecutionConfig:
     """on_flat_reentry maps to run_sweep (Task 3.3). intrabar_priority
-    maps to validate_finalists_intraday/simulate_single_intraday (Task
-    2.3) and, since fill_model was added, to run_sweep as well.
+    maps to run_sweep and validate_finalists_intraday: which phase goes
+    first on a bar that touched both a target and the trigger.
 
     fill_model selects how a bar produces fills: "close" (the
     original behavior -- a level must be reached by the bar's CLOSE)
     or "intrabar" (default here; a level TOUCHED during the bar fills,
     at that level, modelling the resting limit orders a grid strategy
-    actually uses). See OptimizationController._simulate_single for the
+    actually uses). See research/optimization/simulation.py for the
     measured difference -- roughly 1.85x more fills on both sides on
     this repo's own minute data.
 
@@ -536,6 +536,80 @@ class ExecutionConfig:
     # order would have filled. level -> open_or_level -> causal isolates
     # the booking effect, then the lookahead effect.
     intrabar_fill: str = "level"
+
+
+@dataclass(frozen=True)
+class CashInstrumentConfig:
+    """A second instrument that holds the book's idle cash: a T-bill ETF
+    such as SGOV or BIL. The first slice of engine/roadmap.md item 1.
+
+    At each session's first bar the book invests its spendable cash above
+    `reserve_pct` of equity in `symbol`. A buy that cash cannot cover sells
+    the instrument's oldest lots first, and each of those sales goes through
+    the no-loss guard (engine/trading/cash_instrument.py). Proceeds settle
+    like any sale (execution.settlement_days), so under T+1 the instrument
+    cannot pay for a same-day buy and only the reserve can.
+
+    The strategy never sees the instrument. Its value counts as cash in the
+    context a strategy sizes from, so every strategy's sizing and its
+    `equity - cash` exposure arithmetic are unchanged.
+
+    Live, it trades only on an Alpaca paper deployment in the regular session
+    (validate() refuses any other live config that names one).
+    Absent (None on BacktestConfig) means off, and a config without the
+    section serialises, hashes and simulates exactly as before.
+    """
+
+    symbol: str
+    # Fraction of equity kept as plain cash for buys, never invested.
+    reserve_pct: float = 0.02
+    # No order in the instrument below this value: a sweep or funding sale
+    # smaller than it is not made.
+    min_trade_value: float = 100.0
+    # Each side's cost in basis points of the price (a T-bill ETF trades at
+    # about a one-cent spread on $100).
+    slippage_bps: float = 1.0
+    # Whole shares only, for a broker that cannot trade fractions.
+    whole_shares: bool = False
+
+    def to_dict(self) -> dict:
+        return {
+            "symbol": self.symbol,
+            "reserve_pct": self.reserve_pct,
+            "min_trade_value": self.min_trade_value,
+            "slippage_bps": self.slippage_bps,
+            "whole_shares": self.whole_shares,
+        }
+
+    def build_cost_model(self) -> TransactionCostModel:
+        """The instrument's own costs: slippage only, no commission. Kept
+        apart from costs.* because the traded fund's model (a volatility-
+        scaled one, say) describes a leveraged fund, not a T-bill ETF."""
+        from engine.execution.cost_models import SlippageCommissionModel
+
+        return SlippageCommissionModel(commission_per_trade=0.0, slippage_bps=self.slippage_bps)
+
+
+def _parse_cash_instrument(data) -> CashInstrumentConfig | None:
+    """The cash_instrument section, or None when it is absent. Unknown
+    settings are refused; values are kept as given for validate() to name."""
+    if data is None:
+        return None
+    if not isinstance(data, dict):
+        raise ConfigurationError(f"cash_instrument must be a mapping, got {data!r}")
+    known = ("symbol", "reserve_pct", "min_trade_value", "slippage_bps", "whole_shares")
+    unknown = set(data) - set(known)
+    if unknown:
+        raise ConfigurationError(
+            f"cash_instrument has no setting(s) {sorted(unknown)}; known: {list(known)}"
+        )
+    if "symbol" not in data:
+        raise ConfigurationError("cash_instrument needs a symbol (a T-bill ETF such as SGOV)")
+    symbol = data["symbol"]
+    return CashInstrumentConfig(
+        symbol=symbol.strip().upper() if isinstance(symbol, str) else symbol,
+        **{k: data[k] for k in known[1:] if k in data},
+    )
 
 
 @dataclass(frozen=True)
@@ -1174,6 +1248,8 @@ class BacktestConfig:
     execution: ExecutionConfig = field(default_factory=ExecutionConfig)
     output: OutputConfig = field(default_factory=OutputConfig)
     live: LiveConfig = field(default_factory=LiveConfig)
+    # A second instrument for idle cash; None (the default) is off.
+    cash_instrument: CashInstrumentConfig | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> BacktestConfig:
@@ -1317,6 +1393,7 @@ class BacktestConfig:
             execution=execution,
             output=output,
             live=live,
+            cash_instrument=_parse_cash_instrument(data.get("cash_instrument")),
         )
 
     @classmethod
@@ -1395,6 +1472,8 @@ class BacktestConfig:
             "execution.intrabar_priority",
         )
         validate_one_of(self.execution.fill_model, ("close", "intrabar"), "execution.fill_model")
+        if self.cash_instrument is not None:
+            self._validate_cash_instrument(self.cash_instrument)
 
         # Live parameters are range-checked when SUPPLIED, but their
         # PRESENCE is not required here. LiveExecutionLoop takes step
@@ -1478,6 +1557,51 @@ class BacktestConfig:
                 )
             self._validate_fidelity_placing(self.live.fidelity)
             self._validate_fidelity_bridge(self.live.fidelity.bridge)
+
+    def _validate_cash_instrument(self, cash: CashInstrumentConfig) -> None:
+        """The cash_instrument section: a symbol other than the traded fund,
+        sane numbers, and no live deployment until the live loop can hold a
+        second instrument (its ledger, feed and reconciliation are not built)."""
+        if not isinstance(cash.symbol, str) or not cash.symbol.strip():
+            raise ConfigurationError(
+                f"cash_instrument.symbol must be a ticker such as SGOV, got {cash.symbol!r}"
+            )
+        if cash.symbol == str(self.backtest.symbol).upper():
+            raise ConfigurationError(
+                f"cash_instrument.symbol {cash.symbol!r} is the traded fund itself; "
+                "it must be a different instrument"
+            )
+        for name in ("reserve_pct", "min_trade_value", "slippage_bps"):
+            value = getattr(cash, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ConfigurationError(f"cash_instrument.{name} must be a number, got {value!r}")
+        validate_unit_interval(cash.reserve_pct, "cash_instrument.reserve_pct")
+        validate_non_negative(cash.min_trade_value, "cash_instrument.min_trade_value")
+        validate_non_negative(cash.slippage_bps, "cash_instrument.slippage_bps")
+        if cash.slippage_bps > 100:
+            raise ConfigurationError(
+                f"cash_instrument.slippage_bps is in basis points (1.0 is 0.01%); "
+                f"{cash.slippage_bps} is not a T-bill ETF's cost"
+            )
+        if not isinstance(cash.whole_shares, bool):
+            raise ConfigurationError(
+                f"cash_instrument.whole_shares must be true or false, got {cash.whole_shares!r}"
+            )
+        if self.live.enabled:
+            # The live loop holds one only on an Alpaca paper account in the
+            # regular session: real money waits for a paper trial of it, and
+            # the venue-window path (Fidelity, extended hours) has no orders
+            # for a second instrument.
+            if self.live.broker != "alpaca" or not self.live.paper_trading:
+                raise ConfigurationError(
+                    "cash_instrument trades only on an Alpaca paper deployment so far; real "
+                    "money waits for a paper trial of it (engine/roadmap.md item 1)"
+                )
+            if self.live.venue_clock or self.live.extended_hours:
+                raise ConfigurationError(
+                    "cash_instrument trades only in the regular session: remove live.sessions "
+                    "and live.extended_hours, or the cash_instrument section"
+                )
 
     @staticmethod
     def _validate_sessions(live: LiveConfig) -> None:
@@ -1788,6 +1912,12 @@ class BacktestConfig:
                     else {}
                 ),
             },
+            # Only when set, so every config written before it keeps its hash.
+            **(
+                {"cash_instrument": self.cash_instrument.to_dict()}
+                if self.cash_instrument is not None
+                else {}
+            ),
         }
 
     def to_run_sweep_kwargs(self, strategy_class) -> dict:
@@ -1838,4 +1968,11 @@ class BacktestConfig:
             "search_direction": self.search.direction,
             "rank_by": self.search.rank_by,
             "return_full_results": self.output.return_full_results,
+            # The caller attaches the instrument's bars to the controller
+            # (OptimizationController.attach_instrument) before the sweep.
+            **(
+                {"cash_instrument": self.cash_instrument}
+                if self.cash_instrument is not None
+                else {}
+            ),
         }

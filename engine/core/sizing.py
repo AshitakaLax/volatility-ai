@@ -70,9 +70,8 @@ class SizingStrategy(ABC):
         and fills AT the level, which is impossible to do from a
         boolean alone.
 
-        Before this existed, src/intraday_validation.py recomputed
-        `last_buy_price * (1 - grid_step)` inline -- which silently
-        hardcoded the DEFAULT formula and would have been wrong for any
+        Recomputing `last_buy_price * (1 - grid_step)` at a call site
+        would silently hardcode the DEFAULT formula, and be wrong for any
         strategy overriding the trigger (HighFrequencyLocalReferenceSizing
         measures its pullback from max(last_buy_price, rolling_high),
         not from last_buy_price). Overriding THIS method, rather than
@@ -114,6 +113,23 @@ class SizingStrategy(ABC):
         than writing peak-tracking by hand.
         """
         return None
+
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """The open lots adjust_profit_target must be asked about this bar.
+
+        Default: all of them. A strategy that KNOWS which lots can answer
+        (the ones it has not seen yet, the ones just part-sold) returns only
+        those, in the order given; a book of hundreds of lots is otherwise
+        asked lot by lot on every walk, which was most of a simulation's time.
+
+        A lot left out is a promise that adjust_profit_target would return
+        None for it and change no state. So a class that overrides
+        adjust_profit_target must override this too, or inherit the promise
+        its parent made about the parent's rule:
+        research/tests/test_lots_to_retarget.py holds every registered
+        strategy to that, and to the promise itself.
+        """
+        return open_lots
 
     def lots_to_liquidate(self, open_lots, context: MarketContext) -> list:
         """Open lots to close NOW for a reason unrelated to their price.

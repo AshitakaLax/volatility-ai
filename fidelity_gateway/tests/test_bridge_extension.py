@@ -262,7 +262,12 @@ def test_the_engine_refuses_an_extension_from_an_address_it_does_not_allow(make_
     server = make_server(allowed=("10.0.0.0/8",))
     extension = extensions(server)
     status = extension.wait_for_state("disconnected")
-    assert "Could not reach the engine" in status["detail"]
+    # A browser closes a refused socket at once. Node 22.23's WebSocket reports
+    # the error and never the close, so there the handshake timeout ends it.
+    assert (
+        "Could not reach the engine" in status["detail"]
+        or "did not complete the handshake" in status["detail"]
+    )
     assert not server.connected
 
 

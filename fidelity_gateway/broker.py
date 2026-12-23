@@ -612,6 +612,13 @@ class FidelityBroker:
                 return found
         return None
 
+    def never_sent(self, client_order_id: str) -> bool:
+        """Whether this decision's order certainly never went out: its confNum
+        is written down before anything is committed (placing_broker.place), so
+        without one nothing was. With one it may be live though the venue's
+        list does not show it yet, and only the list can say."""
+        return client_order_id not in self._decision_to_conf
+
     def _compare_with_extension(self, order: FidelityOrder) -> None:
         """Check this reading of an order against the browser extension's.
 

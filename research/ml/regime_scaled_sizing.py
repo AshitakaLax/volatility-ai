@@ -568,7 +568,7 @@ class MLRegimeScaledSizing(_BaselineScaledStrategy):
         _grid_trigger_level, and that is not a stylistic choice.
         _grid_trigger_level is called once per bar in the close-only
         path but is also called by the intrabar fill model
-        (research/optimization/intraday_validation.py) to price a resting
+        (research/optimization/simulation.py) to price a resting
         limit order; a method that mutated state would then produce a
         different grid depending on which fill model was running. Every
         state change in this class happens in record_tick, which

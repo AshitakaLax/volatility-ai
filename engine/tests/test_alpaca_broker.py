@@ -355,6 +355,9 @@ def test_snapshot_feeds_the_real_reconciler_without_adaptation():
     from engine.execution.reconciliation import Reconciler
 
     class Store:
+        def get_meta(self, key):
+            return None
+
         def has_processed(self, _):
             return False
 

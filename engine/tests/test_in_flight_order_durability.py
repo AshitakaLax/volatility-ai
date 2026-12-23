@@ -42,8 +42,8 @@ from engine.tests.test_live_trading_loop import (
     make_loop,
     store,  # noqa: F401  -- the LedgerStore fixture, reused deliberately
 )
-from engine.trading.live_trading_loop import _META_OPEN_ORDERS, _TrackedOrder
 from engine.trading.no_loss_guard import SellReason
+from engine.trading.tracked_orders import META_OPEN_ORDERS, TrackedOrder
 
 # --- the serialised form ---
 
@@ -51,7 +51,7 @@ from engine.trading.no_loss_guard import SellReason
 def test_round_trip_preserves_every_field():
     tracker = FillTracker("sell-1")
     tracker.apply_update(4.0, 25.0)
-    original = _TrackedOrder(
+    original = TrackedOrder(
         client_order_id="sell-1",
         kind="sell",
         tracker=tracker,
@@ -61,7 +61,7 @@ def test_round_trip_preserves_every_field():
         sell_reason=SellReason.SIGNAL_EXIT,
     )
 
-    restored = _TrackedOrder.from_dict(json.loads(json.dumps(original.to_dict())))
+    restored = TrackedOrder.from_dict(json.loads(json.dumps(original.to_dict())))
 
     assert restored.client_order_id == "sell-1"
     assert restored.kind == "sell"
@@ -81,9 +81,9 @@ def test_the_cumulative_baseline_survives_so_a_fill_is_not_booked_twice():
     """
     tracker = FillTracker("buy-1")
     tracker.apply_update(10.0, 50.0)
-    order = _TrackedOrder(client_order_id="buy-1", kind="buy", tracker=tracker)
+    order = TrackedOrder(client_order_id="buy-1", kind="buy", tracker=tracker)
 
-    restored = _TrackedOrder.from_dict(order.to_dict())
+    restored = TrackedOrder.from_dict(order.to_dict())
 
     assert restored.tracker.apply_update(10.0, 50.0).is_empty, (
         "a restart re-applied a fill that had already been booked"
@@ -97,14 +97,14 @@ def test_sell_reason_survives_so_a_restored_signal_exit_is_not_refused():
     """Losing the reason would default the fill to PROFIT_TARGET, the
     no-loss guard would refuse it, and the lot would stay open in our
     ledger after the broker had already sold it."""
-    order = _TrackedOrder(
+    order = TrackedOrder(
         client_order_id="sell-2",
         kind="sell",
         tracker=FillTracker("sell-2"),
         lot_order_id="lot-1",
         sell_reason=SellReason.SIGNAL_EXIT,
     )
-    assert _TrackedOrder.from_dict(order.to_dict()).sell_reason is SellReason.SIGNAL_EXIT
+    assert TrackedOrder.from_dict(order.to_dict()).sell_reason is SellReason.SIGNAL_EXIT
 
 
 # --- across a real restart ---
@@ -216,7 +216,7 @@ def test_corrupt_state_refuses_to_start_rather_than_defaulting_to_empty(store): 
     harvest, so this fails closed instead of quietly resuming.
     """
     make_loop(store, FakeBroker(), FakeMarketData())
-    store.set_meta(_META_OPEN_ORDERS, "{not json")
+    store.set_meta(META_OPEN_ORDERS, "{not json")
 
     with pytest.raises(PersistenceError, match="unreadable"):
         make_loop(store, FakeBroker(), FakeMarketData())
@@ -224,7 +224,7 @@ def test_corrupt_state_refuses_to_start_rather_than_defaulting_to_empty(store): 
 
 def test_a_malformed_entry_refuses_to_start(store):  # noqa: F811
     make_loop(store, FakeBroker(), FakeMarketData())
-    store.set_meta(_META_OPEN_ORDERS, json.dumps([{"kind": "sell"}]))
+    store.set_meta(META_OPEN_ORDERS, json.dumps([{"kind": "sell"}]))
 
     with pytest.raises(PersistenceError):
         make_loop(store, FakeBroker(), FakeMarketData())

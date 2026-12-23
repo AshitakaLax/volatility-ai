@@ -639,6 +639,17 @@ class DailyHarvestDrawdownSizing(ForecastHarvestSizing):
         finally:
             self.day_fraction, self._mode_prev = saved_fraction, saved_mode
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """Forecast Harvest's lots and the core's; every lot on a bar that
+        banks or trims."""
+        if self._bank_now or self._trim_now:
+            return open_lots
+        asked = super().lots_to_retarget(open_lots, context)
+        if asked is open_lots or not self._core_ids:
+            return asked
+        ids = {lot.order_id for lot in asked} | self._core_ids
+        return [lot for lot in open_lots if lot.order_id in ids]
+
     def harvest_quantity(self, lot, context: MarketContext) -> float:
         oid = lot.order_id
         if oid in self._bank_ids:

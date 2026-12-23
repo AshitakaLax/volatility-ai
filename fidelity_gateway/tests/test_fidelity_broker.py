@@ -808,6 +808,16 @@ def _tracked(order, reports=None):
     return broker
 
 
+def test_only_a_decision_without_a_conf_num_was_never_sent():
+    """The confNum is written down before the commit, so without one nothing
+    went out; with one the order may be live and not listed yet."""
+    broker = _tracked(FILLED)
+    broker._decision_to_conf["dec-2"] = "NOT-LISTED"
+    assert broker.get_order_by_client_id("dec-2") is None
+    assert not broker.never_sent("dec-2")
+    assert broker.never_sent("dec-3")
+
+
 def test_a_fill_the_extension_agrees_on_is_confirmed_once(caplog):
     broker = _tracked(FILLED, _Reports(_report("filled")))
     with caplog.at_level("WARNING", logger="Optimizer"):

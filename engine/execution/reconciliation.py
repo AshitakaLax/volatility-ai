@@ -40,9 +40,14 @@ import logging
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from engine.core.ledger import SHARE_EPSILON
+from engine.core.persistence import LEDGER_CASH_KEY
 from engine.execution.order_lifecycle import TERMINAL_STATES, OrderState
 
 logger = logging.getLogger("Optimizer")
+
+# The gap between the broker's cash and the ledger's when it was last noted.
+CASH_GAP_KEY = "reconcile.cash_gap"
 
 # What a fill of a known order does to the broker's position.
 _POSITION_SIGN = {"buy": 1.0, "sell": -1.0}
@@ -139,8 +144,9 @@ class Reconciler:
     and delegates.
     """
 
-    QTY_EPSILON = 1e-9
+    QTY_EPSILON = SHARE_EPSILON
     CASH_EPSILON = 0.01  # one cent
+    CASH_GAP_NOTED = 1.0  # a change in the cash gap worth a line in the log
 
     def __init__(
         self,
@@ -206,6 +212,8 @@ class Reconciler:
         )
         self._reconcile_positions(snapshot, discrepancies, in_flight, repairs, observations)
         self._reconcile_cash(snapshot, expected_cash, discrepancies)
+        if not discrepancies and not local_orders:
+            self._note_cash_gap(snapshot, observations)
 
         if discrepancies:
             report = ReconciliationReport(
@@ -337,6 +345,7 @@ class Reconciler:
                     OrderState.ACCEPTED,
                     OrderState.PARTIALLY_FILLED,
                     OrderState.SUBMITTED,
+                    OrderState.CREATED,
                 ):
                     repairs.append(
                         f"Order {client_order_id!r}: adopted broker-confirmed fill "
@@ -396,6 +405,21 @@ class Reconciler:
                 OrderState.EXPIRED,
             ):
                 continue  # settled and aged out of the broker's window -- expected
+            if local.state is OrderState.CREATED:
+                # Written down just before it was sent (LiveTradingLoop._place)
+                # by a process that then died, and the broker has no order by
+                # its id: it never left. Nothing diverged, and the loop drops it.
+                if observations is not None:
+                    observations.append(
+                        Discrepancy(
+                            kind="ORDER_NEVER_SENT",
+                            detail=(
+                                f"Order {client_order_id!r} was recorded before being sent and "
+                                "the broker has no record of it: it never arrived."
+                            ),
+                        )
+                    )
+                continue
             discrepancies.append(
                 Discrepancy(
                     kind="ORDER_ABSENT_AT_BROKER",
@@ -491,7 +515,11 @@ class Reconciler:
         bought = [
             lot.buy_price for lot in self.store.load_ledger().open_lots if lot.symbol == symbol
         ]
-        return max(bought) if bought else None
+        if bought:
+            return max(bought)
+        # A second instrument (the cash instrument) keeps its own lots.
+        instrument_price = getattr(self.store, "instrument_lot_price", None)
+        return instrument_price(symbol) if callable(instrument_price) else None
 
     def _value(self, snapshot, symbol, shares) -> float | None:
         price = self._price(snapshot, symbol)
@@ -528,6 +556,37 @@ class Reconciler:
         repairs.append(f"Auto-reconciled {note} (lots changed: {lots or 'none'})")
         logger.warning(f"AUTO-RECONCILED {note}.")
         return True
+
+    def _note_cash_gap(self, snapshot, observations) -> None:
+        """Say when the broker's cash and the ledger's have moved APART since
+        the last start with nothing in flight.
+
+        The gap itself is no difference: a deployment may trade part of an
+        account. A change in it is: a dividend, interest, a fee or a deposit
+        the ledger never hears of, or a fill it lost. Noted, never a halt: the
+        ledger's cash is what sizes the book, and a human decides whether it
+        is wrong."""
+        ours = self.store.get_meta(LEDGER_CASH_KEY)
+        if snapshot.cash is None or ours is None:
+            return
+        gap = float(snapshot.cash) - float(ours)
+        before = self.store.get_meta(CASH_GAP_KEY)
+        if before is not None and abs(gap - float(before)) < self.CASH_GAP_NOTED:
+            return
+        self.store.set_meta(CASH_GAP_KEY, str(gap))
+        cash = f"The broker has ${float(snapshot.cash):,.2f} in cash and the ledger ${float(ours):,.2f}"
+        observations.append(
+            Discrepancy(
+                kind="CASH_GAP",
+                detail=(
+                    f"{cash}. First compared now; from here a change is noted."
+                    if before is None
+                    else f"{cash}: the gap moved by ${gap - float(before):+,.2f} since it was "
+                    "last noted. A dividend, interest, a fee or a deposit -- or a fill the "
+                    "ledger missed."
+                ),
+            )
+        )
 
     def _reconcile_cash(self, snapshot, expected_cash, discrepancies) -> None:
         """ "Cash mismatch -> RECONCILIATION_REQUIRED; no trading from

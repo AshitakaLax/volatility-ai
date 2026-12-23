@@ -6419,7 +6419,7 @@ some recorded number should be read.
 | `run_hf_sweep` ignores YAML `cash_yield_pct`, `allow_signal_exit`, `settlement_days` | No interest on idle cash in any recorded run; YAML signal exits silently off | Made explicit, unchanged (0003); **decision open** |
 | `analyze_annual` hardcoded the strategy class | Gated rows would re-simulate as the champion | Fixed (0001) |
 | `analyze_annual` hardcoded the booking | Year-by-year in a different booking from the headline | Fixed (0003) |
-| `intraday_validation.py` computes the trigger inline | Legacy finalist re-check ignores every strategy's level | Flagged, not changed |
+| `intraday_validation.py` computes the trigger inline | Legacy finalist re-check ignores every strategy's level | Fixed 2026-12-23: the module is gone, and the re-check runs the one simulator |
 | Shooting-star reference script lookahead | Next-bar confirm + full-sample mean | Fixed in N4 |
 | README runs scripts by path | Fails without the repo root on `PYTHONPATH`; `python -m` works | Flagged |
 | `run_hf_sweep` leaderboard hid swept columns | Rows differing only in an unlisted parameter printed as identical | Fixed (0001) |

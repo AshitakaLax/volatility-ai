@@ -453,6 +453,13 @@ class UltimateSizing(GatedLocalReferenceSizing):
             return self.reversal_target
         return proposed
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """Only a lot not seen before is classed; a trailing target asks all."""
+        if super().wants_lot_retargeting():
+            return open_lots
+        known = self._known_ids
+        return [lot for lot in open_lots if lot.order_id not in known]
+
     def retain_lots(self, open_order_ids) -> None:
         parent = getattr(super(), "retain_lots", None)
         if parent is not None:

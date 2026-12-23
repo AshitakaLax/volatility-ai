@@ -108,6 +108,7 @@ a grid.
 |---|---|---|---|
 | `ultimate_rsp` | [Ultimate-RSP](ultimate-rsp.md) | Target = the average of PLUS_DM and ADOSC "in" votes, reached an hour into the session | 11.2% CAGR, 11.9% max DD (buy-and-hold 12.0%, 39.1%) |
 | `ultimate_ursp` | [Ultimate-URSP](ultimate-ursp.md) | The same votes × a bear gate graded from a 25% to a 55% drawdown, on 2× RSP simulated from 2004 | 11.7% CAGR, 28.0% max DD (buy-and-hold 11.2%, 88.5%) |
+| `ultimate_blend` | [Ultimate-Blend](ultimate-blend.md) | The votes plus how calm the fund is for itself (a rank, not a switch) × that gate, on TQQQ | Median of 23 fresh accounts opened 1999–2021: 30.8% CAGR, 34.8% max DD, the best of every book here |
 
 Around them: the [buy × sell composition](buy-sell-composition.md) framework (74 buy and 14 sell
 policies, any pair runnable from `cli.py matrix` or the web), 50 single-symbol `rk<N>_*` strategies
@@ -190,6 +191,15 @@ Each line is a measured result; follow the link for its evidence and caveats.
 
 **How results mislead**
 
+- **The grids' calm regime is one lucky lookback.** NATR(14) under its 100-session median is a peak of
+  the window it was chosen on: at 90 sessions Daily Harvest 60's drawdown goes from 23% to 39%, at 150
+  its CAGR from 42% to 25%. On a regime voted over 21 settings it makes 22%. Move every regime setting
+  before believing a book, and prefer a rank or an average to a threshold.
+  ([Ultimate-Blend](ultimate-blend.md#why-the-live-books-record-overstates-them))
+- **One start date is one test.** On accounts opened each January from 1999 to 2021, no grid book's
+  median CAGR passes 17%, against 42–48% on 2017–2026. STQQQ is a fair stage for this: redrawing
+  2016–2026's minutes as its early years are drawn moves no book by more than about two points.
+  ([Ultimate-Blend](ultimate-blend.md))
 - **2022 decides most numbers.** Report 2017–2021 and 2022 on apart: Daily Ultimate, the reserve,
   the governed reserve and Forecast Harvest all fall short of +0.1% a session from 2022 (0.076% to
   0.099%).
@@ -219,7 +229,7 @@ algorithm changes one of these, and the table says where each has been left open
 | Entry | Each pullback from a local reference; a reversal lot after a −8% session | Turn of the month (RK153); Connors RSI-2 (RK146) on TQQQ, though RSP rejected it standalone ([Ultimate-RSP](ultimate-rsp.md), A2); the composition library's 74 buy policies, whose matrix run is pending |
 | Exit | A target per lot, a day level from the report, the regime exit | The 14 sell policies; the TFT take-profit on RSP, a lead from one window |
 | Sizing | Fixed-dollar lots, a drawdown throttle or floor | Fractional Kelly (RK134); conformal risk bounds (RK127, RK132) |
-| Fund | TQQQ, or RSP alone | SOXL on the market's regime (Ultimate L15); rotation and HRP books (`tools/rotation.py`, `tools/portfolio_book.py`) built, unmeasured; a portfolio-level book needs the engine to see more than one symbol |
+| Fund | TQQQ, or RSP alone | SOXL on the market's regime (Ultimate L15); rotation and HRP books (`tools/rotation.py`, `tools/portfolio_book.py`) built, unmeasured; a portfolio-level book needs the engine to see more than one symbol. Backtests can now hold idle cash in a second fund (`cash_instrument`), the first step |
 | Information | The fund's bars, outside series, the morning forecast | TQQQ's option chain (IV, skew, dealer gamma), collected each trading day by the Fidelity bridge since extension 0.8.0; testable once months of it exist ([Risk governor, Open](risk-governor.md#open)) |
 | Session | The regular session | Fidelity's pre-market and after-hours, blocked on capturing its order ticket ([Fidelity extended hours](fidelity-extended-hours.md)) |
 
@@ -244,6 +254,7 @@ October; check each against the studies since before starting on one.
 | [Forecast Harvest](forecast-harvest.md) | Nov 23 | A whole-share TQQQ book that takes mostly daily profits, its reward set by the report | 0.144% a session at 24.5% max drawdown, banking on 54% of invested sessions | Built: `config/forecast_harvest_tqqq.yaml` |
 | [Daily Harvest](daily-harvest.md) | Nov 30 – Dec 1 | Four books held to 40, 50, 60 and 70% drawdowns, read from the morning forecast | Forecast Harvest under a drawdown floor; the 60% book makes 0.142% a session | Built: `config/daily_harvest_{40,50,60,70}_dd_forecast_tqqq.yaml` |
 | [Market-state signals](market-state-signals.md) | Dec 5 | Do the 24 outside signals of a round-2 candidate list that run on data here improve Daily Ultimate on TQQQ or RSP? | None changes a configuration; two are worth a study: an EPU buy pause (TQQQ Calmar 1.61 to 1.90, null rank 0.95, from 2022) and a bond variance-premium signal (the only decisive screen; its wider-step lever barely acted). Intraday replacements for NATR and most re-entry filters cost heavily | Measured |
+| [Ultimate-Blend](ultimate-blend.md) | Dec 23 | Which algorithm holds up on accounts opened in every year since 1999? | `ultimate_blend`, two timing signals under one gate: median 30.8% a year against 9.6–16.5% for the live books, at similar drawdowns; the live books' 2017–2026 record rests on one lookback | Built: `config/ultimate_blend_tqqq.yaml`; no paper trial yet |
 | [Governor votes](governor-votes.md) | Dec 5 | Do EPU (D39) and the bond variance premium (D45) improve the risk governor's buy pause? | Not past the bar: the rule's picks failed from 2022 on; "governor or EPU" and a wide 4-of-11 vote led on the plain book and in most stress paths, chosen after the fact; nothing moves RSP | Measured |
 | [Forecast Window](forecast-window-2027.md) | Dec 12 | The most profit from the Dec 12, 2026 forecast (Dec 14 2026 – Apr 30 2027), from the existing strategies | `forecast_window`: Daily Harvest capped by the forecast's branch and level (committed cost, trimmed in profit): +11.1% expected over the window on fresh draws of its four branches against −2 to +1% for every committed book; trails Ultimate on real corrections (+17 vs +22%) and loses 39–46% in busts past the forecast's floor | Measured |
 | [STQQQ pick replays](stqqq-pick-replays.md) | Dec 10 | How do the 904 TQQQ engine picks do on a simulated TQQQ back to 1999 (STQQQ)? | Median max drawdown 30% against 1.7% on TQQQ; 179 picks pass 90%; only regime-exit books (Ultimate, Daily Harvest DD) avoid wipe-outs; TQQQ and STQQQ CAGR ranks correlate about 0.25 | Measured |

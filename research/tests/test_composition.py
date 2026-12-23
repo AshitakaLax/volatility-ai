@@ -13,7 +13,6 @@ from engine.core.config import BacktestConfig, expand_strategy_params
 from engine.core.exceptions import ConfigurationError
 from research.composition import entries, exits
 from research.composition.composed_strategy import ComposedStrategy
-from research.optimization import intraday_validation
 from research.optimization.optimization_controller import OptimizationController
 from research.strategies.live_algorithm import build_strategy
 from research.strategies.param_schema import STRATEGY_DEFAULTS
@@ -136,20 +135,6 @@ def test_the_simple_buyers_with_a_fixed_target_are_themselves(ohlcv):
             {"id": strategy_id, "params": params},
             {"id": "fixed_target"},
         )
-
-
-def test_the_intraday_replay_sees_the_same_strategy(ohlcv):
-    plain = intraday_validation.simulate_single_intraday(
-        ohlcv, 0.002, 0.01, STRATEGIES["hf_local_reference"], HF
-    )
-    composed = intraday_validation.simulate_single_intraday(
-        ohlcv,
-        0.002,
-        0.01,
-        ComposedStrategy,
-        {"buy": {"id": "hf_local_reference", "params": HF}, "sell": {"id": "fixed_target"}},
-    )
-    assert plain == composed
 
 
 # --- what a composition refuses ----------------------------------------------

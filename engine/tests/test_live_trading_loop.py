@@ -20,6 +20,7 @@ from engine.core.exceptions import (
     DataValidationError,
     OrderRefusedError,
 )
+from engine.core.ledger import AssetLotLedger
 from engine.core.persistence import LedgerStore
 from engine.core.retry_policy import AmbiguousSubmissionError
 from engine.data.alpaca_market_data import LiveBar
@@ -997,7 +998,7 @@ def _snapshot(broker, position):
 
 def test_startup_recognises_a_fill_confirmed_after_the_last_process_stopped(store):
     from engine.execution.reconciliation import Reconciler
-    from engine.trading.live_trading_loop import in_flight_orders
+    from engine.trading.tracked_orders import in_flight_orders
 
     loop, broker, market, last = _last_tick_buys(store)
     loop.persist_state()  # the shutdown stopped without settling
@@ -1023,7 +1024,7 @@ def test_startup_recognises_a_fill_confirmed_after_the_last_process_stopped(stor
 
 def test_startup_still_halts_on_shares_the_in_flight_fill_does_not_explain(store):
     from engine.execution.reconciliation import Reconciler
-    from engine.trading.live_trading_loop import in_flight_orders
+    from engine.trading.tracked_orders import in_flight_orders
 
     loop, broker, _, last = _last_tick_buys(store)
     loop.persist_state()
@@ -1141,7 +1142,7 @@ def test_a_shutdown_whose_venue_expires_its_sell_90s_later_stops_cleanly(store, 
 
 
 def test_no_in_flight_orders_when_none_were_kept(store):
-    from engine.trading.live_trading_loop import in_flight_orders
+    from engine.trading.tracked_orders import in_flight_orders
 
     assert in_flight_orders(store, "TQQQ") == {}
     store.set_meta("live.open_orders", "not json")
@@ -1152,7 +1153,7 @@ def test_no_in_flight_orders_when_none_were_kept(store):
 #
 # The backtest decides and fills within one bar; live splits that across
 # ticks, so the REASON a sell was submitted has to survive the gap on
-# _TrackedOrder. These exercise the whole path -- _harvest submits, the
+# TrackedOrder. These exercise the whole path -- _harvest submits, the
 # broker fills later, _apply_sell_fill books it -- rather than asserting
 # that the source contains the right function names, which is all
 # engine/tests/test_signal_exit.py can do for this module.
@@ -1388,10 +1389,11 @@ def test_the_live_buy_gate_reads_the_same_quantity_the_backtest_does(store):
     still CLAIMED parity after _simulate_single had moved on."""
     import inspect
 
-    from research.optimization import optimization_controller
+    from research.optimization.simulation import Simulation
 
-    backtest = inspect.getsource(optimization_controller.OptimizationController._simulate_single)
-    live = inspect.getsource(LiveTradingLoop._maybe_buy)
+    backtest = inspect.getsource(Simulation)
+    # _maybe_buy wraps _decide_buy, which holds the gate.
+    live = inspect.getsource(LiveTradingLoop._decide_buy)
     spendable = inspect.getsource(LiveTradingLoop._spendable)
     assert "state.buying_power >= trade_value" in backtest
     # Settled buying power -- less what resting buys hold back, which only a
@@ -1924,3 +1926,129 @@ def test_the_shadow_replays_the_history_it_asks_for_from_one_fetch(store):
     assert loop.replayed_bars == 2
     assert shadow.resumed == (6, []) and strategy.resumed == (2, [])
     assert [bar["c"] for bar in loop.recent_bars] == closes
+
+
+# --- a process that dies, and what the next one finds (test_live_loop_fuzz.py
+# throws these together at random; here each is on its own) ---
+
+
+def _bought(store, broker, market, qty=10.0, price=100.0):
+    """A loop holding one lot from one filled buy."""
+    market.push(price, ts=BASE_TS)
+    loop = make_loop(store, broker, market)
+    loop.state.last_buy_price = price * 1.02
+    loop.run_once()
+    [(_, _, buy_id)] = broker.buys
+    broker.fill(buy_id, qty, price)
+    return loop, buy_id
+
+
+def test_a_fills_cash_is_saved_with_its_lot_not_at_the_ticks_end(store):
+    broker, market = FakeBroker(), FakeMarketData()
+    loop, _ = _bought(store, broker, market)
+    loop._poll_open_orders()  # and the process dies here, before the tick ends
+    again = make_loop(store, broker, market)
+    assert again.ledger.total_open_shares == 10.0
+    assert again.state.cash == pytest.approx(100_000.0 - 1_000.0)
+
+
+def test_a_buy_in_flight_holds_its_cash(store):
+    broker, market = FakeBroker(), FakeMarketData()
+    market.push(98.0, ts=BASE_TS)
+    loop = make_loop(store, broker, market, strategy=FixedPortfolioPercentage(allocation_pct=0.7))
+    loop.state.last_buy_price = 100.0
+    loop.run_once()
+    assert len(broker.buys) == 1 and loop._spendable() == pytest.approx(30_000.0)
+    market.push(97.0, ts=BASE_TS + timedelta(minutes=1))
+    loop.run_once()  # the trigger is still due, and the first buy has not filled
+    assert len(broker.buys) == 1
+
+
+def test_lots_come_back_in_the_order_they_were_bought(store):
+    ledger = AssetLotLedger()
+    for name in ("first", "second", "third"):
+        store.record_open_lot(ledger.register_buy(name, "TQQQ", 100.0, 1.0, 0.05))
+    ledger.open_lots[0].retarget(0.02)
+    store.record_open_lot(ledger.open_lots[0])  # written last, bought first
+    assert [lot.order_id for lot in store.load_ledger().open_lots] == ["first", "second", "third"]
+
+
+def test_an_order_is_on_record_before_the_broker_has_it(store):
+    """Killed between the broker taking an order and answering: the next
+    process books it. Killed before it left: the next drops it."""
+
+    class Dies(FakeBroker):
+        takes = True
+
+        def submit_buy(self, *args, **kwargs):
+            if self.takes:
+                super().submit_buy(*args, **kwargs)
+            raise KeyboardInterrupt
+
+    for takes in (True, False):
+        broker, market = Dies(), FakeMarketData()
+        broker.takes = takes
+        stamp = BASE_TS + timedelta(days=int(takes))
+        market.push(98.0, ts=stamp)
+        loop = make_loop(store, broker, market)
+        loop.state.last_buy_price = 100.0
+        held = loop.ledger.total_open_shares
+        with pytest.raises(KeyboardInterrupt):
+            loop.run_once()
+        if takes:
+            broker.fill(broker.buys[0][2], 5.0, 98.0)
+        again = make_loop(store, broker, market)
+        assert len(again.state.open_orders) == 1
+        again._poll_open_orders()
+        assert again.state.open_orders == {}
+        assert again.ledger.total_open_shares == held + (5.0 if takes else 0.0)
+
+
+def test_an_order_that_may_be_live_is_never_dropped(store):
+    """Fidelity finds an order in a list that may not show a new one yet: it
+    answers from what it wrote down before sending (never_sent)."""
+
+    class Listed(FakeBroker):
+        listed = False
+
+        def submit_buy(self, *args, **kwargs):
+            super().submit_buy(*args, **kwargs)
+            raise KeyboardInterrupt
+
+        def get_order_by_client_id(self, client_order_id):
+            return super().get_order_by_client_id(client_order_id) if self.listed else None
+
+        def never_sent(self, client_order_id):
+            return client_order_id not in self.orders
+
+    broker, market = Listed(), FakeMarketData()
+    market.push(98.0, ts=BASE_TS)
+    loop = make_loop(store, broker, market)
+    loop.state.last_buy_price = 100.0
+    with pytest.raises(KeyboardInterrupt):
+        loop.run_once()
+    again = make_loop(store, broker, market)
+    again._poll_open_orders()
+    assert len(again.state.open_orders) == 1, "sent, and not listed yet"
+    broker.listed = True
+    broker.fill(broker.buys[0][2], 5.0, 98.0)
+    again._poll_open_orders()
+    assert again.state.open_orders == {} and again.ledger.total_open_shares == 5.0
+
+
+def test_a_fill_larger_than_a_trimmed_lot_does_not_stop_the_trader(store):
+    """Reconciliation took a sliver off a lot (live.auto_reconcile_usd) while a
+    sell for its old size rested. The fill used to raise, and raised again at
+    every restart."""
+    broker, market = FakeBroker(), FakeMarketData()
+    loop, _ = _bought(store, broker, market)
+    market.push(100.2, ts=BASE_TS + timedelta(minutes=1))
+    loop.run_once()
+    market.push(101.0, ts=BASE_TS + timedelta(minutes=2))
+    loop.run_once()
+    [(_, qty, _, sell_id)] = broker.sells
+    cash = loop.state.cash
+    loop.adjust_open_shares("TQQQ", -0.01, "the broker holds a little less")
+    broker.fill(sell_id, qty, 101.0)
+    loop._poll_open_orders()
+    assert loop.ledger.open_lots == [] and loop.state.cash == pytest.approx(cash + qty * 101.0)

@@ -91,6 +91,9 @@ flag *and* a strategy hook.
     ([design log](docs/research/ultimate-algorithm.md))
   - `ultimate_rsp`, `ultimate_ursp` — daily-timed exposure books for RSP and
     a simulated 3x RSP
+  - `ultimate_blend` — the same kind of book on two timing signals under one
+    bear gate, for TQQQ: the best of every book here on accounts opened in
+    each year from 1999 to 2021 ([study](docs/research/ultimate-blend.md))
   - `ml_reachability_*`, `ml_regime_*` — learned sizing (LightGBM),
     research only
   - `ml_meta_label` — the champion grid with each buy skipped or shrunk by a
@@ -374,6 +377,9 @@ execution:
   enforce_no_loss: true
   allow_signal_exit: false          # true only for strategies with a regime exit
   cash_yield_pct: null              # null = historical money-market rate
+cash_instrument:                    # optional: idle cash in a second fund (live: Alpaca paper only)
+  symbol: SGOV                      # a T-bill ETF in the warehouse
+  reserve_pct: 0.02                 # of equity kept as plain cash for buys
 live:
   enabled: false
   broker: alpaca                    # or fidelity
@@ -382,6 +388,18 @@ live:
   profit_target: 0.3
   feed: iex
 ```
+
+`cash_instrument` holds the cash a strategy is not using in a second fund.
+At each session's first bar the cash is brought back to the reserve: spare
+cash is invested, or the fund is sold to refill it. A buy the reserve cannot
+cover sells the fund's oldest lots, each sale checked by the no-loss guard,
+and is decided again on the next bar: the live loop learns of the sale's fill
+on a later tick, and the backtest keeps the same timing. Under T+1
+(`execution.settlement_days: 1`) only the session's refill can use a sale's
+proceeds. The strategy counts the fund as cash, so its sizing does not change.
+Live, it runs only on an Alpaca paper deployment in the regular session. Its
+lots are kept in the trader's store apart from the grid's (`instrument_lots`)
+and are reconciled against the broker like any position.
 
 `live.step` / `live.profit_target` are never defaulted from `grid.*`: the
 grid lists are a search space, and letting sweep ordering pick what real

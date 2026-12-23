@@ -86,6 +86,14 @@ METRIC_KEYS = frozenset(
         "Overlay Mean Step Multiplier",
         "Overlay Buys Withheld",
         "Overlay Dollars Withheld",
+        # The cash instrument, on a run that names one
+        # (research/optimization/optimization_controller.py).
+        "Cash Instrument Final Value",
+        "Cash Instrument PnL",
+        "Cash Instrument Trades",
+        "Cash Instrument Avg Weight %",
+        "Cash Instrument Funding Sales",
+        "Cash Instrument Unfunded Buys",
     }
 )
 

@@ -120,6 +120,18 @@ def state_payload(path: str) -> dict[str, Any]:
         "lots": [lot_payload(lot) for lot in state.lots],
         "closed": [lot_payload(lot) for lot in state.closed_lots],
         "settling": [list(entry) for entry in state.pending_settlement],
+        # Idle cash held in a second fund: not in `cash`, but as good as it.
+        "cash_instrument": (
+            {
+                "symbol": state.cash_instrument.symbol,
+                "shares": state.cash_instrument.shares,
+                "price": state.cash_instrument.price,
+                "cost": state.cash_instrument.cost,
+                "value": state.cash_instrument.value,
+            }
+            if state.cash_instrument
+            else None
+        ),
         "write_age_s": state.last_write_age,
         "last_px": state.last_price,
         "last_tick": state.last_tick_at,

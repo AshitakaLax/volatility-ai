@@ -55,6 +55,7 @@ import pandas as pd
 # Keys written by the live loop and the circuit breaker. Imported by
 # NAME rather than re-typed, so a rename in either module breaks this at
 # import time instead of silently showing a blank dashboard.
+from engine.trading.live_cash_instrument import META_INSTRUMENT
 from engine.trading.live_trading_loop import (
     _META_CASH,
     _META_LAST_TICK,
@@ -89,6 +90,25 @@ class Lot:
 
 
 @dataclass(frozen=True)
+class InstrumentPosition:
+    """The cash instrument's open lots (config.CashInstrumentConfig): idle
+    cash held in a second fund, whose lots the ledger keeps apart from the
+    traded fund's."""
+
+    symbol: str
+    shares: float
+    cost: float
+    # The trader's last price for it; None before its first.
+    price: float | None = None
+
+    @property
+    def value(self) -> float:
+        """Marked at the last price, or at cost until there is one -- the
+        trader's own rule (LiveTradingLoop.instrument_value)."""
+        return self.shares * self.price if self.price else self.cost
+
+
+@dataclass(frozen=True)
 class DeploymentState:
     """Everything the dashboard shows, as plain data.
 
@@ -117,6 +137,8 @@ class DeploymentState:
     # Empty for a store from before the loop recorded it -- absent is a
     # normal state for an old file, not an error.
     parameters: dict[str, Any] = field(default_factory=dict)
+    # Idle cash held in a second fund; None for a deployment without one.
+    cash_instrument: InstrumentPosition | None = None
     exists: bool = True
 
     @property
@@ -141,7 +163,8 @@ class DeploymentState:
         return self.open_shares * price
 
     def equity(self, price: float | None) -> float | None:
-        """Cash plus marked-to-market lots, or None if unknowable.
+        """Cash (the cash instrument's holding included) plus
+        marked-to-market lots, or None if unknowable.
 
         Unsettled proceeds ARE equity -- they are yours, just not
         spendable yet -- so they are included.
@@ -154,10 +177,11 @@ class DeploymentState:
         """
         if self.cash is None:
             return None
+        cash = self.cash + (self.cash_instrument.value if self.cash_instrument else 0.0)
         if not self.lots:
-            return self.cash
+            return cash
         value = self.market_value(price)
-        return None if value is None else self.cash + value
+        return None if value is None else cash + value
 
     def drawdown(self, price: float | None) -> float | None:
         """Current equity against the persisted high-water mark.
@@ -290,6 +314,32 @@ def _float(value: str | None) -> float | None:
         return None
 
 
+def _instrument_position(conn: sqlite3.Connection) -> InstrumentPosition | None:
+    """The cash instrument's open lots, or None: a store from before the
+    table existed, or a deployment that holds none."""
+    exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'instrument_lots'"
+    ).fetchone()
+    row = (
+        exists
+        and conn.execute(
+            "SELECT symbol, SUM(shares), SUM(shares * buy_price) FROM instrument_lots "
+            "WHERE status = 'open' GROUP BY symbol ORDER BY 2 DESC"
+        ).fetchone()
+    )
+    if not row:
+        return None
+    symbol, shares, cost = str(row[0]), float(row[1]), float(row[2])
+    price = None
+    try:
+        saved = json.loads(_meta(conn, META_INSTRUMENT) or "{}")
+        if saved.get("symbol") == symbol:
+            price = _float(saved.get("price"))
+    except (TypeError, ValueError, AttributeError):
+        pass  # no readable price: valued at cost
+    return InstrumentPosition(symbol=symbol, shares=shares, cost=cost, price=price)
+
+
 def load_state(db_path: str) -> DeploymentState:
     """The current durable state of one deployment.
 
@@ -319,6 +369,7 @@ def load_state(db_path: str) -> DeploymentState:
             halt_reason = _meta(conn, HALT_REASON_KEY) or ""
             unsettled_raw = _meta(conn, _META_UNSETTLED)
             tick_raw = _meta(conn, _META_LAST_TICK)
+            instrument = _instrument_position(conn)
         except sqlite3.Error as exc:
             raise DashboardError(
                 f"{db_path} is not a ledger store ({exc}). It exists, but has none "
@@ -380,6 +431,7 @@ def load_state(db_path: str) -> DeploymentState:
             revision=int(revision or 0),
             pending_settlement=pending,
             parameters=parameters,
+            cash_instrument=instrument,
         )
     finally:
         conn.close()

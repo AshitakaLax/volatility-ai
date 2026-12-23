@@ -209,6 +209,12 @@ class DailyTakeProfit:
         market = self._goal.take_profit(lot, context)
         return proposed if market is None else market
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        # A harvest bar may sell any lot at the market.
+        if self._goal.harvest_now:
+            return open_lots
+        return super().lots_to_retarget(open_lots, context)
+
     def diagnostics(self) -> dict:
         out = super().diagnostics()
         out.update(self._goal.diagnostics())

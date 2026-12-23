@@ -483,6 +483,20 @@ class ForecastHarvestSizing(DailyUltimateSizing):
             return self._day_target(lot)
         return proposed
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """A lot not seen before (it is split), one whose day part just sold,
+        and every open day part on a bar that moves or closes them."""
+        asked = super().lots_to_retarget(open_lots, context)
+        if asked is open_lots:
+            return open_lots
+        also = set(self._split_pending)
+        if self._retarget_all or self._day_close_now:
+            also.update(self._day_parts)
+        if not also:
+            return asked
+        ids = {lot.order_id for lot in asked} | also
+        return [lot for lot in open_lots if lot.order_id in ids]
+
     def _swing_shares(self, oid: str, lot) -> float:
         """Shares the lot keeps once its day part has sold."""
         return self._held.get(oid, float(lot.shares)) - self._day_parts.get(oid, 0.0)

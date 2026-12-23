@@ -112,9 +112,9 @@ def test_simulate_single_applies_a_collided_fill_id_exactly_once(monkeypatch):
         def execute_sell(self, symbol, qty, price):
             return self._real.execute_sell(symbol, qty, price)
 
-    import research.optimization.optimization_controller as oc_module
+    import research.optimization.simulation as sim_module
 
-    monkeypatch.setattr(oc_module, "OrderManagementSystem", _FixedIdOMS)
+    monkeypatch.setattr(sim_module, "OrderManagementSystem", _FixedIdOMS)
 
     result = controller.run_sweep(
         grid_steps=[0.01],

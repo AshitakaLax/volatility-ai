@@ -156,7 +156,7 @@ import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from engine.core.config import BacktestConfig
 from engine.core.exceptions import (
@@ -169,6 +169,7 @@ from engine.core.exit_policy import floor_shares
 from engine.core.idempotency import compute_decision_id
 from engine.core.ledger import EXIT_AT_COST_TARGET, SHARE_EPSILON
 from engine.core.market_context import MarketContext
+from engine.core.persistence import LEDGER_CASH_KEY
 from engine.core.retry_policy import AmbiguousSubmissionError
 from engine.core.risk_overlay import session_step, session_target
 from engine.core.venue_sessions import AFTER_HOURS, PRE_MARKET, REGULAR
@@ -182,15 +183,21 @@ from engine.execution.cost_models import ZeroCostModel
 from engine.execution.fill_accounting import FillTracker, extract_alpaca_fill
 from engine.execution.order_lifecycle import (
     TERMINAL_STATES,
-    OrderRecord,
     OrderState,
     map_broker_status,
 )
 from engine.trading import decision_cycle
 from engine.trading.duplicate_order_guard import DecisionState, DuplicateOrderGuard
+from engine.trading.live_cash_instrument import META_INSTRUMENT, CashInstrumentTrading
 from engine.trading.live_history import EASTERN, last_sessions
 from engine.trading.no_loss_guard import NoLossViolation, SellReason, validate_sell
 from engine.trading.risk_manager import CircuitBreaker, RiskManager
+from engine.trading.tracked_orders import (
+    INSTRUMENT_BUY,
+    INSTRUMENT_SELL,
+    META_OPEN_ORDERS,
+    TrackedOrder,
+)
 
 logger = logging.getLogger("Optimizer")
 
@@ -223,7 +230,6 @@ _FINAL_EVENT = {
 
 
 def _seconds(value: float):
-    from datetime import timedelta
 
     return timedelta(seconds=float(value))
 
@@ -235,7 +241,7 @@ _floor_shares = floor_shares
 
 # Durable keys for the scalars that are not lots. Namespaced so they
 # cannot collide with Task 7.8's halt keys in the same meta table.
-_META_CASH = "live.cash"
+_META_CASH = LEDGER_CASH_KEY
 # Unsettled proceeds and their maturity sessions, as JSON. Persisted
 # because a restart that forgot them would treat unsettled money as
 # spendable and trade MORE aggressively than the backtest modelled --
@@ -246,7 +252,6 @@ _META_PEAK_EQUITY = "live.peak_equity"
 # heartbeat, unlike the store's file mtime, which cannot tell a
 # stopped loop from a closed market.
 _META_LAST_TICK = "live.last_tick"
-_META_OPEN_ORDERS = "live.open_orders"
 _META_PARAMETERS = "live.parameters"
 # The algorithm switch whose "what to do with the lots held" has been applied
 # (its changedAt stamp), so a restart does not apply it twice.
@@ -352,160 +357,6 @@ class TickOutcome:
 
 
 @dataclass
-class _TrackedOrder:
-    """One in-flight order and its cumulative-fill state.
-
-    Holds a FillTracker rather than a running total: the broker reports
-    cumulative figures, and converting them to increments is Task 7.2's
-    job, not something to re-derive here.
-    """
-
-    client_order_id: str
-    kind: str  # "buy" or "sell"
-    tracker: FillTracker
-    lot_order_id: str | None = None
-    trigger_price: float = 0.0
-    profit_target: float = 0.0
-    # A BUY's tag for the lot it opens (SizingStrategy.next_lot_tag), taken
-    # when the buy was decided -- the fill arrives ticks later, when the
-    # strategy's state has moved on.
-    entry_tag: str | None = None
-    # WHY the sell was submitted, carried from submission to fill.
-    # Unlike the backtest, live splits those into two ticks: the guard
-    # runs in _apply_sell_fill, long after _maybe_sell decided. Without
-    # this field the fill handler cannot tell a harvest from a signal
-    # exit, would refuse to book the loss, and would leave a position
-    # the broker has already sold still open in our ledger -- the exact
-    # divergence reconciliation exists to catch, manufactured by us.
-    sell_reason: SellReason = SellReason.PROFIT_TARGET
-    # A SIGNAL EXIT sells many lots in ONE order (_submit_exit): their ids,
-    # in the order fills are allocated to them. Empty for every other order.
-    exit_lot_ids: tuple[str, ...] = ()
-    # The shares still to sell of each of those lots, aligned with
-    # exit_lot_ids and reduced as fills are allocated: a partial exit asks
-    # for part of a lot. Empty means every lot whole, which is what every
-    # exit persisted before partial exits existed asked for.
-    exit_lot_qtys: list[float] = field(default_factory=list)
-    # The bar it was submitted on, and whether a cancel has been asked: an
-    # exit still resting on a later bar is cancelled and re-offered.
-    submitted_bar: str | None = None
-    cancel_requested: bool = False
-    # On the venue's windows (module docstring): the window it was placed in,
-    # when, its limit and size, when it must be gone by, the dollars a resting
-    # buy holds back from buying power, and why a cancel was asked.
-    session: str | None = None
-    submitted_at: str | None = None
-    expires_at: str | None = None
-    limit_price: float | None = None
-    qty: float | None = None
-    reserve: float = 0.0
-    cancel_reason: str | None = None
-
-    @property
-    def lot_ids(self) -> tuple[str, ...]:
-        """Every lot this order sells."""
-        if self.exit_lot_ids:
-            return self.exit_lot_ids
-        return (self.lot_order_id,) if self.lot_order_id is not None else ()
-
-    def to_dict(self) -> dict:
-        """Durable form, INCLUDING the tracker's cumulative counters.
-
-        The counters are the whole point. A restart that rebuilt this
-        table with fresh FillTrackers would read the broker's CUMULATIVE
-        figures against a zero baseline and book the entire fill again
-        as a new increment -- double-counting an execution that was
-        already applied. That is worse than the state it replaces, so
-        cumulative_qty and cumulative_notional travel with the order.
-        """
-        return {
-            "client_order_id": self.client_order_id,
-            "kind": self.kind,
-            "lot_order_id": self.lot_order_id,
-            "trigger_price": self.trigger_price,
-            "profit_target": self.profit_target,
-            "entry_tag": self.entry_tag,
-            "sell_reason": str(self.sell_reason),
-            "exit_lot_ids": list(self.exit_lot_ids),
-            "exit_lot_qtys": list(self.exit_lot_qtys),
-            "submitted_bar": self.submitted_bar,
-            "cancel_requested": self.cancel_requested,
-            "session": self.session,
-            "submitted_at": self.submitted_at,
-            "expires_at": self.expires_at,
-            "limit_price": self.limit_price,
-            "qty": self.qty,
-            "reserve": self.reserve,
-            "cancel_reason": self.cancel_reason,
-            "cumulative_qty": self.tracker.cumulative_qty,
-            "cumulative_notional": self.tracker.cumulative_notional,
-        }
-
-    @classmethod
-    def from_dict(cls, raw: dict) -> _TrackedOrder:
-        """Rebuild one tracked order, restoring the tracker's baseline."""
-        tracker = FillTracker(raw["client_order_id"])
-        tracker.restore(float(raw["cumulative_qty"]), float(raw["cumulative_notional"]))
-        return cls(
-            client_order_id=raw["client_order_id"],
-            kind=raw["kind"],
-            tracker=tracker,
-            lot_order_id=raw.get("lot_order_id"),
-            trigger_price=float(raw.get("trigger_price", 0.0)),
-            profit_target=float(raw.get("profit_target", 0.0)),
-            entry_tag=raw.get("entry_tag"),
-            sell_reason=SellReason(raw.get("sell_reason", SellReason.PROFIT_TARGET)),
-            exit_lot_ids=tuple(raw.get("exit_lot_ids") or ()),
-            exit_lot_qtys=[float(q) for q in raw.get("exit_lot_qtys") or ()],
-            submitted_bar=raw.get("submitted_bar"),
-            cancel_requested=bool(raw.get("cancel_requested", False)),
-            session=raw.get("session"),
-            submitted_at=raw.get("submitted_at"),
-            expires_at=raw.get("expires_at"),
-            limit_price=raw.get("limit_price"),
-            qty=raw.get("qty"),
-            reserve=float(raw.get("reserve") or 0.0),
-            cancel_reason=raw.get("cancel_reason"),
-        )
-
-
-def in_flight_orders(store, symbol: str) -> dict:
-    """The orders a store holds as still in flight, as startup reconciliation
-    reads them ({client_order_id: OrderRecord}): what they had filled when
-    the last process stopped, and their side.
-
-    With them a fill the broker confirmed after that process stopped, under
-    our own client order id, is explained rather than halting as a position
-    nobody booked; the loop books it from the broker at its first poll,
-    before it decides anything. Unreadable state answers {}: the position
-    check then halts on any gap as before, and building the loop refuses
-    that state with its own explanation (_restore_open_orders).
-    """
-    raw = store.get_meta(_META_OPEN_ORDERS)
-    if raw is None:
-        return {}
-    try:
-        tracked = [_TrackedOrder.from_dict(entry) for entry in json.loads(raw)]
-    except (TypeError, ValueError, KeyError):
-        return {}
-    records = {}
-    for order in tracked:
-        filled = float(order.tracker.cumulative_qty)
-        records[order.client_order_id] = OrderRecord(
-            client_order_id=order.client_order_id,
-            # A notional buy names no shares: what it asked for is unknown
-            # here, and reconciliation reads only what it filled.
-            requested_qty=float(order.qty or 0.0),
-            symbol=symbol,
-            state=OrderState.PARTIALLY_FILLED if filled > 0 else OrderState.SUBMITTED,
-            filled_qty=filled,
-            avg_fill_price=(order.tracker.cumulative_notional / filled) if filled > 0 else 0.0,
-            side=order.kind,
-        )
-    return records
-
-
-@dataclass
 class _LoopState:
     """The scalars that survive a restart, alongside the persisted lots."""
 
@@ -563,7 +414,7 @@ class _LoopState:
             self.unsettled = 0.0
 
 
-class LiveTradingLoop:
+class LiveTradingLoop(CashInstrumentTrading):
     """Drives live trading tick by tick.
 
     State ownership: this object owns the in-flight order table and the
@@ -659,8 +510,7 @@ class LiveTradingLoop:
         # from_csv parses ~700 rows, cheap once but wasteful at a
         # 60s poll interval over a multi-day deployment. Falls back to
         # None (no events) if the generated CSV is absent, matching
-        # optimization_controller.py's and intraday_validation.py's
-        # same fallback -- see EarningsEventTable._load_event_table's
+        # optimization_controller.py's same fallback -- see EarningsEventTable._load_event_table's
         # docstring pattern.
         try:
             from engine.core.exceptions import DataValidationError as _DataValidationError
@@ -748,10 +598,11 @@ class LiveTradingLoop:
             last_buy_price=store.load_last_buy_price(),
         )
         self._restore_settlement(store.get_meta(_META_UNSETTLED))
-        self._restore_open_orders(store.get_meta(_META_OPEN_ORDERS))
+        self._restore_open_orders(store.get_meta(META_OPEN_ORDERS))
         self._legacy: set[str] = {
             order_id for order_id, owner in store.lot_owners().items() if owner == LEGACY_OWNER
         }
+        self._init_cash_instrument(config, store)
         self._apply_transition(transition)
         self.replayed_bars = self._prepare_strategy(history_provider)
         logger.info(
@@ -983,14 +834,13 @@ class LiveTradingLoop:
             return
         try:
             restored = {
-                entry["client_order_id"]: _TrackedOrder.from_dict(entry)
-                for entry in json.loads(raw)
+                entry["client_order_id"]: TrackedOrder.from_dict(entry) for entry in json.loads(raw)
             }
         except (TypeError, ValueError, KeyError) as exc:
             raise PersistenceError(
                 f"In-flight order state is unreadable ({exc}). Refusing to start: an unknown "
                 "set of resting orders cannot be harvested against without risking a second "
-                f"sell of shares already sold. Inspect {_META_OPEN_ORDERS!r} in the store, "
+                f"sell of shares already sold. Inspect {META_OPEN_ORDERS!r} in the store, "
                 "reconcile against the broker, and clear it once the truth is known."
             ) from exc
 
@@ -1022,7 +872,7 @@ class LiveTradingLoop:
         max_sells_per_tick orders inside one tick.
         """
         self.store.set_meta(
-            _META_OPEN_ORDERS,
+            META_OPEN_ORDERS,
             json.dumps([order.to_dict() for order in self.state.open_orders.values()]),
         )
 
@@ -1129,6 +979,7 @@ class LiveTradingLoop:
                 self.state.advance_session(day)
 
         fills = self._poll_open_orders()
+        self._read_instrument(bar)
 
         context = self._build_context(bar, price)
         self.state.last_tick_price = float(price)
@@ -1159,7 +1010,11 @@ class LiveTradingLoop:
         self.circuit_breaker.evaluate(
             context.drawdown, self.risk_manager.halt_new_buys_if_drawdown_exceeds
         )
-        buys = self._maybe_buy(context) if self.circuit_breaker.allows_new_buys else 0
+        if self.circuit_breaker.allows_new_buys:
+            self._rebalance_instrument(context)
+            buys = self._maybe_buy(context)
+        else:
+            buys = 0
         self._describe(context)
 
         self.state.prev_close = price
@@ -1378,7 +1233,7 @@ class LiveTradingLoop:
 
     def _window_fields(self, *, limit: float | None, qty: float | None, reserve: float) -> dict:
         if self.window is None:
-            return {}
+            return {"reserve": float(reserve)}
         now = self._now()
         margin = _seconds(self.config.live.orders.session_close_margin_seconds)
         return {
@@ -1402,8 +1257,11 @@ class LiveTradingLoop:
             return None
 
     def reserved(self) -> float:
-        """Dollars held back by buys still resting: their limit x size, less
-        what has filled (which cash already reflects)."""
+        """Dollars held back by buys still in flight: their limit x size, less
+        what has filled (which cash already reflects). A market buy is one
+        too until its fill is polled, a tick later at best and much later in
+        a trading halt: without it the next tick could spend the same cash
+        again."""
         held = 0.0
         for tracked in self.state.open_orders.values():
             if tracked.kind == "buy" and tracked.reserve > 0:
@@ -1411,11 +1269,12 @@ class LiveTradingLoop:
         return held
 
     def _spendable(self) -> float:
-        """Settled buying power, less what resting buys hold back on the
-        venue's windows (where a buy can rest)."""
+        """Settled buying power, less what buys in flight hold back."""
         power = self.state.buying_power
-        if self.calendar is not None:
-            power = max(0.0, power - self.reserved())
+        power = max(0.0, power - self.reserved())
+        if self.cash_instrument is not None:
+            # A purchase of the cash instrument holds its cash until it fills.
+            power = max(0.0, power - self._instrument_reserved())
         return power
 
     def _expire_orders(self, now: datetime) -> None:
@@ -1566,6 +1425,10 @@ class LiveTradingLoop:
         a difference worth less than live.auto_reconcile_usd. Also what the
         startup reconciliation calls when this loop was readied before its
         broker connected (cli.py), so the ledger it trades is the one fixed."""
+        if self.holdings is not None and symbol == self.holdings.symbol:
+            changed = self.holdings.adjust(delta)
+            self.store.record_adjusted_holdings(self.holdings, changed, reason)
+            return changed
         changed = self.ledger.adjust_open_shares(symbol, delta)
         self.store.record_adjusted_lots(self.ledger, changed, reason)
         return changed
@@ -1592,7 +1455,7 @@ class LiveTradingLoop:
             "ended": ended,
         }
 
-    def _order_event(self, tracked: _TrackedOrder, event: str, **fields) -> None:
+    def _order_event(self, tracked: TrackedOrder, event: str, **fields) -> None:
         """One moment of an order's life, to the order listener and the
         window's tally. Never raises."""
         try:
@@ -1628,6 +1491,8 @@ class LiveTradingLoop:
                     "t": self._now().timestamp(),
                     "order": tracked.client_order_id,
                     "kind": tracked.kind,
+                    # Only the cash instrument's orders name their fund.
+                    **({"symbol": tracked.symbol} if tracked.symbol else {}),
                     "event": event,
                     "session": tracked.session,
                     "limit": tracked.limit_price,
@@ -1822,6 +1687,8 @@ class LiveTradingLoop:
             if overlay is not None:
                 # The session's step, widened by the enforced risk report.
                 self.decision["step"] = step
+            if self.cash_instrument is not None:
+                self.decision["cash_instrument"] = self._instrument_report()
             if self.calendar is not None:
                 upcoming = self.calendar.next_window(self._now())
                 self.decision["window"] = self.window.to_dict() if self.window else None
@@ -1929,9 +1796,16 @@ class LiveTradingLoop:
         Iterates a snapshot of the tracked orders because applying a
         fill can untrack the order it came from.
         """
-        applied = removed = 0
+        applied = 0
         for client_order_id, tracked in list(self.state.open_orders.items()):
             order = self.broker.get_order_by_client_id(client_order_id)
+            if order is None and not tracked.confirmed and self._never_sent(client_order_id):
+                logger.warning(
+                    f"Order {client_order_id!r} was written down by a process that died "
+                    "sending it, and the broker never got it. Dropped."
+                )
+                self._untrack(tracked)
+                continue
             if order is None:
                 # Claimed locally but absent at the broker. Not resolved
                 # by guessing -- reconciliation owns this, and until it
@@ -1943,28 +1817,50 @@ class LiveTradingLoop:
                 )
                 continue
 
+            tracked.confirmed = True
             filled_qty, filled_avg_price = extract_alpaca_fill(order)
-            delta = tracked.tracker.apply_update(filled_qty, filled_avg_price)
-            if not delta.is_empty:
-                if tracked.kind == "buy":
-                    self._apply_buy_fill(tracked, delta)
-                else:
-                    self._apply_sell_fill(tracked, delta)
-                applied += 1
-
             state = map_broker_status(order.status)
+            # The lots, the cash and how much of the order is booked, in one
+            # write. They used to land at three moments of the tick, the cash
+            # last: a process that died in between kept the lot and forgot
+            # paying for it.
+            with self.store.atomic():
+                delta = tracked.tracker.apply_update(filled_qty, filled_avg_price)
+                if not delta.is_empty:
+                    self._apply_fill(tracked, delta)
+                    applied += 1
+                if state in TERMINAL_STATES:
+                    self._untrack(tracked)
+                elif delta.is_empty:
+                    continue
+                else:
+                    self._persist_open_orders()
+                self._persist_cash()
             if state in TERMINAL_STATES:
-                self.state.open_orders.pop(client_order_id, None)
-                self.state.sells_in_flight.difference_update(tracked.lot_ids)
-                removed += 1
                 self._order_event(tracked, _FINAL_EVENT.get(state, str(state).lower()))
-            elif not delta.is_empty:
+            else:
                 self._order_event(tracked, "partially_filled")
-        if removed or applied:
-            self._persist_open_orders()
         return applied
 
-    def _apply_buy_fill(self, tracked: _TrackedOrder, delta) -> None:
+    def _never_sent(self, client_order_id: str) -> bool:
+        """Whether an order the broker cannot find certainly never reached it.
+        Alpaca looks orders up by our own id, so not found is never sent. A
+        broker that finds them in a list (Fidelity) may not show a new one
+        yet, and answers from what it wrote down before sending."""
+        ask = getattr(self.broker, "never_sent", None)
+        return bool(ask(client_order_id)) if callable(ask) else True
+
+    def _apply_fill(self, tracked: TrackedOrder, delta) -> None:
+        if tracked.kind == "buy":
+            self._apply_buy_fill(tracked, delta)
+        elif tracked.kind == INSTRUMENT_BUY:
+            self._apply_instrument_buy_fill(tracked, delta)
+        elif tracked.kind == INSTRUMENT_SELL:
+            self._apply_instrument_sell_fill(tracked, delta)
+        else:
+            self._apply_sell_fill(tracked, delta)
+
+    def _apply_buy_fill(self, tracked: TrackedOrder, delta) -> None:
         """Open (or add to) a lot from a confirmed buy increment.
 
         The fill's own average price is the per-share cost basis --
@@ -1974,9 +1870,7 @@ class LiveTradingLoop:
         different prices, and merging them would invent a blended basis
         no single execution ever had.
         """
-        lot_order_id = tracked.client_order_id
-        if any(lot.order_id == lot_order_id for lot in self.ledger.open_lots):
-            lot_order_id = f"{tracked.client_order_id}#{len(self.ledger.open_lots)}"
+        lot_order_id = self._new_lot_id(tracked.client_order_id, self.store.has_lot)
 
         lot = self.ledger.register_buy(
             lot_order_id,
@@ -2005,7 +1899,19 @@ class LiveTradingLoop:
             target_price=float(lot.target_sell_price),
         )
 
-    def _apply_exit_fill(self, tracked: _TrackedOrder, delta) -> None:
+    @staticmethod
+    def _new_lot_id(order_id: str, taken: Callable[[str], bool]) -> str:
+        """The order's id for its first fill's lot, then #1, #2... -- never one
+        used before, open or closed. Numbered by how many lots were open, two
+        increments with a sale between them shared an id, and the second
+        overwrote the first in the store."""
+        lot_id, increment = order_id, 0
+        while taken(lot_id):
+            increment += 1
+            lot_id = f"{order_id}#{increment}"
+        return lot_id
+
+    def _apply_exit_fill(self, tracked: TrackedOrder, delta) -> None:
         """Allocate one signal-exit fill increment across the lots it sold,
         oldest first: each closes as fully as the increment reaches, through
         the no-loss guard like any sale (which lets a signal exit realize a
@@ -2060,7 +1966,7 @@ class LiveTradingLoop:
             logger.error(detail)
             self._report_incident("accounting_discrepancies", detail, order=tracked.client_order_id)
 
-    def _apply_sell_fill(self, tracked: _TrackedOrder, delta) -> None:
+    def _apply_sell_fill(self, tracked: TrackedOrder, delta) -> None:
         """Close (or reduce) a lot from a confirmed sell increment.
 
         The no-loss guard runs against the ACTUAL fill price, not the
@@ -2085,10 +1991,22 @@ class LiveTradingLoop:
             self._report_incident("accounting_discrepancies", detail, order=tracked.client_order_id)
             return
 
+        # Reconciliation may have trimmed the lot while this order rested for
+        # its old size (live.auto_reconcile_usd). The fill is real: the lot
+        # gives what it holds, and the few dollars over are cash all the same.
+        qty = min(delta.qty, lot.shares)
+        over = (delta.qty - qty) * delta.avg_price
+        if over > max(float(self.config.live.auto_reconcile_usd), 0.01):
+            detail = (
+                f"Sell {tracked.client_order_id!r} filled {delta.qty} shares of a lot that held "
+                f"{qty}. Booked for what it held -- reconcile."
+            )
+            logger.error(detail)
+            self._report_incident("accounting_discrepancies", detail, order=tracked.client_order_id)
         try:
             economics = validate_sell(
                 lot,
-                delta.qty,
+                qty,
                 delta.avg_price,
                 self.cost_model,
                 prev_close=self.state.prev_close,
@@ -2103,15 +2021,15 @@ class LiveTradingLoop:
             )
             return
 
-        cost = lot.buy_price * delta.qty
-        self.state.credit_sale(economics.net_sell_proceeds, self.settlement_days)
-        self.ledger.close_lot(lot, sell_qty=delta.qty, execution_price=delta.avg_price)
+        cost = lot.buy_price * qty
+        self.state.credit_sale(economics.net_sell_proceeds + over, self.settlement_days)
+        self.ledger.close_lot(lot, sell_qty=qty, execution_price=delta.avg_price)
         self.store.sync_lot(self.ledger, lot)
         logger.info(
             f"SELL filled: {delta.qty} @ {delta.avg_price} "
             f"(net ${economics.net_sell_proceeds:.2f}); cash={self.state.cash:.2f}"
         )
-        self._report_sale(tracked, lot.order_id, delta.qty, delta.avg_price, economics, cost)
+        self._report_sale(tracked, lot.order_id, qty, delta.avg_price, economics, cost)
 
     def _report_sale(self, tracked, lot_id, qty, price, economics, cost) -> None:
         """A booked sale, with what it fetched against what the lot cost --
@@ -2139,7 +2057,10 @@ class LiveTradingLoop:
         before drawdown is measured against it.
         """
         open_assets = sum(lot.shares * price for lot in self.ledger.open_lots)
-        equity = self.state.cash + open_assets
+        # The cash instrument counts as cash to the strategy, as in the
+        # backtest (OptimizationController._simulate_single).
+        instrument_value = self.instrument_value()
+        equity = self.state.cash + open_assets + instrument_value
         if equity > self.state.peak_equity:
             self.state.peak_equity = equity
         drawdown = (
@@ -2163,7 +2084,7 @@ class LiveTradingLoop:
             bar.low,
             price,
             float(getattr(bar, "volume", 0.0) or 0.0),
-            cash=self.state.cash,
+            cash=self.state.cash + instrument_value,
             equity=equity,
             peak_equity=self.state.peak_equity,
             drawdown=drawdown,
@@ -2292,26 +2213,7 @@ class LiveTradingLoop:
         for order in harvest[: max(0, self.config.live.max_sells_per_tick - submitted)]:
             lot, qty = order.lot, order.quantity
             decision_id = self._decision_id("SELL", context.timestamp, lot.order_id)
-            try:
-                outcome = self._submit_once(
-                    decision_id,
-                    lambda cid, lot=lot, qty=qty: str(
-                        self.broker.submit_sell(
-                            self.symbol,
-                            qty,
-                            lot.target_sell_price,
-                            client_order_id=cid,
-                            **self._order_kwargs(),
-                        ).id
-                    ),
-                    event_kind="sell_submission",
-                )
-            except OrderRefusedError as exc:
-                self._order_refused("sell", exc)
-                continue
-            if not outcome.submitted_now:
-                continue
-            self.state.open_orders[decision_id] = _TrackedOrder(
+            tracked = TrackedOrder(
                 client_order_id=decision_id,
                 kind="sell",
                 tracker=FillTracker(decision_id),
@@ -2319,10 +2221,17 @@ class LiveTradingLoop:
                 sell_reason=SellReason.PROFIT_TARGET,
                 **self._window_fields(limit=lot.target_sell_price, qty=qty, reserve=0.0),
             )
-            self.state.sells_in_flight.add(lot.order_id)
-            self._persist_open_orders()
-            self._order_event(self.state.open_orders[decision_id], "placed")
-            submitted += 1
+            submitted += self._place(
+                tracked,
+                lambda cid, lot=lot, qty=qty: self.broker.submit_sell(
+                    self.symbol,
+                    qty,
+                    lot.target_sell_price,
+                    client_order_id=cid,
+                    **self._order_kwargs(),
+                ),
+                what="sell",
+            )
         return submitted
 
     def _whole_shares(self) -> bool:
@@ -2368,26 +2277,7 @@ class LiveTradingLoop:
                 buffer=self.config.live.exit_limit_buffer,
             ).price
         decision_id = self._decision_id("SELL", context.timestamp, "exit")
-        try:
-            outcome = self._submit_once(
-                decision_id,
-                lambda cid: str(
-                    self.broker.submit_sell(
-                        self.symbol, qty, price, client_order_id=cid, **self._order_kwargs()
-                    ).id
-                ),
-                event_kind="sell_submission",
-            )
-        except OrderRefusedError as exc:
-            return self._order_refused("signal exit", exc)
-        if not outcome.submitted_now:
-            return 0
-        logger.warning(
-            f"SIGNAL EXIT submitted: {len(lots)} lot(s), {qty} shares, limit {price:.4f} "
-            f"({self.config.live.exit_limit_buffer:.2%} through {context.price}). These "
-            "sales are permitted to realize a loss."
-        )
-        self.state.open_orders[decision_id] = _TrackedOrder(
+        tracked = TrackedOrder(
             client_order_id=decision_id,
             kind="sell",
             tracker=FillTracker(decision_id),
@@ -2397,10 +2287,20 @@ class LiveTradingLoop:
             submitted_bar=context.timestamp.isoformat(),
             **self._window_fields(limit=price, qty=qty, reserve=0.0),
         )
-        self.state.sells_in_flight.update(lot.order_id for lot in lots)
-        self._persist_open_orders()
-        self._order_event(self.state.open_orders[decision_id], "placed")
-        return 1
+        placed = self._place(
+            tracked,
+            lambda cid: self.broker.submit_sell(
+                self.symbol, qty, price, client_order_id=cid, **self._order_kwargs()
+            ),
+            what="signal exit",
+        )
+        if placed:
+            logger.warning(
+                f"SIGNAL EXIT submitted: {len(lots)} lot(s), {qty} shares, limit {price:.4f} "
+                f"({self.config.live.exit_limit_buffer:.2%} through {context.price}). These "
+                "sales are permitted to realize a loss."
+            )
+        return placed
 
     def _cancel_stale_exits(self, context: MarketContext) -> None:
         """Cancel a signal exit still resting on a later bar: the market
@@ -2439,6 +2339,22 @@ class LiveTradingLoop:
             self._persist_open_orders()
 
     def _maybe_buy(self, context: MarketContext) -> int:
+        """Evaluate the grid trigger and submit a buy if one is due
+        (_decide_buy). Cash a cash-instrument sale raised for a waiting buy
+        stays out of the session's rebalance until that buy has been decided
+        again after the sale filled: this decision, when it has."""
+        release = (
+            self._earmark > 0
+            and self._earmark_order is not None
+            and self._earmark_order not in self.state.open_orders
+        )
+        try:
+            return self._decide_buy(context)
+        finally:
+            if release:
+                self._earmark, self._earmark_order = 0.0, None
+
+    def _decide_buy(self, context: MarketContext) -> int:
         """Evaluate the grid trigger and submit a buy if one is due.
 
         Passes self.state.buying_power -- post-harvest, confirmed,
@@ -2454,19 +2370,26 @@ class LiveTradingLoop:
         than anything that had been simulated, in the one account type
         where that is a rule violation rather than a preference.
         """
+        # What the cash instrument can pay toward a buy: all of it when its
+        # sales settle at once, none under T+N -- as in the backtest.
+        fundable = self._instrument_fundable()
         decision = decision_cycle.evaluate_grid_decision(
             self.strategy,
             self.risk_manager,
             context,
             self.state.last_buy_price,
             self._session_step(context),
-            self.state.buying_power,
+            self.state.buying_power + fundable,
         )
         if not decision.triggered:
             return 0
 
         trade_value = decision.clamped_trade_value
-        if trade_value <= 0 or self._spendable() < trade_value:
+        if trade_value <= 0:
+            return 0
+        if self._spendable() < trade_value:
+            if fundable > 0:
+                self._fund_buy(trade_value, context)
             return 0
 
         # context.price IS the target buy price -- the grid trigger fired at
@@ -2497,43 +2420,31 @@ class LiveTradingLoop:
                 f"Lot of ${trade_value:.2f} rounded up to one whole share at ${limit_price:.2f}"
             )
             trade_value = limit_price
-        placed = {}
-
-        def submit(cid):
-            # Passed unconditionally: a regular-hours notional market buy
-            # ignores it, and an extended-hours buy cannot be placed without
-            # it, so the loop stays out of the business of knowing which
-            # shape the venue will take.
-            placed["order"] = self.broker.submit_buy(
-                self.symbol,
-                trade_value,
-                client_order_id=cid,
-                limit_price=limit_price,
-                **self._order_kwargs(),
-            )
-            return str(placed["order"].id)
-
         decision_id = self._decision_id("BUY", context.timestamp)
-        try:
-            outcome = self._submit_once(decision_id, submit, event_kind="buy_submission")
-        except OrderRefusedError as exc:
-            return self._order_refused("buy", exc)
-        if not outcome.submitted_now:
-            return 0
-
-        qty = getattr(placed.get("order"), "qty", None) or None
-        self.state.open_orders[decision_id] = _TrackedOrder(
+        tracked = TrackedOrder(
             client_order_id=decision_id,
             kind="buy",
             tracker=FillTracker(decision_id),
             trigger_price=context.price,
             profit_target=self._lot_target(context),
             entry_tag=decision_cycle.lot_tag(self.strategy),
-            **self._window_fields(limit=limit_price, qty=qty, reserve=trade_value),
+            **self._window_fields(limit=limit_price, qty=None, reserve=trade_value),
         )
-        self._persist_open_orders()
-        self._order_event(self.state.open_orders[decision_id], "placed")
-        return 1
+        return self._place(
+            tracked,
+            # limit_price is passed unconditionally: a regular-hours notional
+            # market buy ignores it, and an extended-hours buy cannot be placed
+            # without it, so the loop stays out of the business of knowing
+            # which shape the venue will take.
+            lambda cid: self.broker.submit_buy(
+                self.symbol,
+                trade_value,
+                client_order_id=cid,
+                limit_price=limit_price,
+                **self._order_kwargs(),
+            ),
+            what="buy",
+        )
 
     # --- the nightly risk report's overlay (engine/core/risk_overlay.py) ---
 
@@ -2614,6 +2525,59 @@ class LiveTradingLoop:
             )
         return limit_pricing.grid_buy(context.price, quote, max_spread=orders.max_spread)
 
+    def _track(self, tracked: TrackedOrder) -> None:
+        """Hold an order as in flight, durably."""
+        self.state.open_orders[tracked.client_order_id] = tracked
+        if tracked.kind == "sell":
+            self.state.sells_in_flight.update(tracked.lot_ids)
+        self._persist_open_orders()
+
+    def _untrack(self, tracked: TrackedOrder) -> None:
+        self.state.open_orders.pop(tracked.client_order_id, None)
+        self.state.sells_in_flight.difference_update(tracked.lot_ids)
+        self._persist_open_orders()
+
+    def _place(self, tracked: TrackedOrder, send, *, what: str) -> int:
+        """Send one order: every order this loop places leaves through here.
+        Returns how many went, 0 or 1.
+
+        WRITTEN DOWN BEFORE IT LEAVES. Recorded only after the broker answered,
+        an order whose process died in between went on filling with nobody
+        tracking it, and the next start halted on a position it could not
+        explain. Recorded first, the next start finds it at the broker by its
+        id and carries on, or finds the broker never got it and drops it
+        (_poll_open_orders; reconciliation.py reads it as CREATED).
+
+        A refusal and a broker that could not be reached both mean nothing was
+        sent, so the record goes. Any other failure leaves it, unconfirmed:
+        the order may exist."""
+
+        def submit(client_order_id: str) -> str:
+            tracked.confirmed = False
+            self._track(tracked)
+            try:
+                order = send(client_order_id)
+            except (OrderRefusedError, BrokerUnavailableError):
+                self._untrack(tracked)
+                raise
+            tracked.confirmed = True
+            if tracked.session is not None and tracked.qty is None:
+                # A buy names dollars; on the venue's windows its size is shown.
+                tracked.qty = getattr(order, "qty", None) or None
+            return str(order.id)
+
+        side = "buy" if tracked.kind in ("buy", INSTRUMENT_BUY) else "sell"
+        kind = f"{side}_submission" if tracked.symbol is None else f"instrument_{side}_submission"
+        try:
+            outcome = self._submit_once(tracked.client_order_id, submit, event_kind=kind)
+        except OrderRefusedError as exc:
+            return self._order_refused(what, exc)
+        if not outcome.submitted_now:
+            return 0
+        self._persist_open_orders()
+        self._order_event(tracked, "placed")
+        return 1
+
     def _submit_once(self, decision_id: str, submit, *, event_kind: str):
         """The duplicate guard's submit_once, remembering which decisions
         this process attempted."""
@@ -2683,14 +2647,9 @@ class LiveTradingLoop:
 
     # --- persistence ---
 
-    def persist_state(self) -> None:
-        """Write through the non-lot state.
-
-        Lots are persisted as they change (record_open_lot/sync_lot);
-        these two scalars have no natural event to hang off, so they are
-        written at the end of every tick. Cheap, and it means a crash
-        loses at most one tick of drift rather than a session's.
-        """
+    def _persist_cash(self) -> None:
+        """The cash and what of it is still settling: with each fill booked
+        (_poll_open_orders), and at every tick's end."""
         self.store.set_meta(
             _META_UNSETTLED,
             json.dumps(
@@ -2702,6 +2661,15 @@ class LiveTradingLoop:
             ),
         )
         self.store.set_meta(_META_CASH, str(self.state.cash))
+
+    def persist_state(self) -> None:
+        """Write through the non-lot state.
+
+        Lots are persisted as they change (record_open_lot/sync_lot), and the
+        cash with each fill booked; what is left has no event to hang off, so
+        it is written at the end of every tick.
+        """
+        self._persist_cash()
         # THE PARAMETERS THIS LOOP IS ACTUALLY TRADING. The store held
         # cash, lots and a halt, but nothing about the configuration
         # that produced them -- so a reader could see 94 lots sitting at
@@ -2732,6 +2700,19 @@ class LiveTradingLoop:
             ),
         )
         self.store.set_meta(_META_PEAK_EQUITY, str(self.state.peak_equity))
+        if self.cash_instrument is not None:
+            self.store.set_meta(
+                META_INSTRUMENT,
+                json.dumps(
+                    {
+                        "symbol": self.cash_instrument.symbol,
+                        "price": self.instrument_price,
+                        "session": self._instrument_session,
+                        "earmark": self._earmark,
+                        "earmark_order": self._earmark_order,
+                    }
+                ),
+            )
         # The price this tick saw, and when. The loop already knows both
         # and was discarding them, which left every reader downstream
         # with no mark to value the book at and no way to tell a running

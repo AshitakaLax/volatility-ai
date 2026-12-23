@@ -1,0 +1,44 @@
+# ULTIMATE-BLEND, TQQQ, recommended configuration
+# (docs/research/ultimate-blend.md -- read its caveats first).
+#
+# A pinned single-point config, not a search space and not a deployment.
+#
+# Once a session, an hour in, the book moves to a target share of equity:
+# Ultimate-RSP's votes plus how calm the fund is for itself, capped at all of
+# it, times a graded bear gate. Its cuts are signal exits; the profit target
+# is set out of reach.
+#
+# exposure_scale is the risk dial: 1.0 as below, 0.75 or 0.5 for less.
+#
+# Pinned to STRATEGY_DEFAULTS["ultimate_blend"] by
+# research/tests/test_ultimate_blend_sizing.py.
+strategy:
+  strategy_id: ultimate_blend
+  strategy_params:
+    pd_periods: "14,21,42"
+    pd_lookbacks: "100,250"
+    ad_params: "3/10,5/20,10/40"
+    ad_lookbacks: "100,250"
+    pd_weight: 0.5
+    calm_periods: "10,20"
+    calm_lookbacks: "120,250"
+    bear_window: 250
+    bear_gates: "0.25/0.5,0.3/0.6,0.35/0.55"
+    exposure_scale: 1.0
+    execute_minute: 60
+    rebalance_band: 0.10
+grid:
+  steps: [0.001]
+  profit_targets: [10.0]
+backtest: {symbol: TQQQ, initial_cash: 250000.0}
+costs: {model_type: dynamic_slippage, commission_per_trade: 0.0, base_bps: 0.5, vol_multiplier: 0.3}
+risk: {max_concurrent_lots: 6000, max_total_exposure: null}
+search: {strategy: grid, rank_by: Total Return %, direction: maximize, seed: 42}
+execution:
+  on_flat_reentry: stale_reference
+  intrabar_priority: sell_first
+  fill_model: intrabar
+  intrabar_fill: causal
+  enforce_no_loss: true
+  allow_signal_exit: true
+output: {return_full_results: false}

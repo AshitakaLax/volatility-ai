@@ -524,6 +524,8 @@ class TraderWatch:
         qty, price = _float(fill.get("qty")), _float(fill.get("price"))
         if side not in ("buy", "sell") or not qty or price is None:
             return
+        if fill.get("purpose") == "cash_instrument":
+            return  # idle cash moved between funds: not a trade, and in the book's value
         symbol = self.deployment.symbol or ""
         shares = _shares(qty)
         data: dict[str, Any] = {
@@ -569,7 +571,9 @@ class TraderWatch:
         side = event.get("kind") if event.get("kind") in ("buy", "sell") else "order"
         qty, limit = _float(event.get("qty")), _float(event.get("limit"))
         filled = _float(event.get("filled_qty")) or 0.0
-        symbol = self.deployment.symbol or ""
+        if event.get("symbol") and what != "rejected":
+            return  # the cash instrument's: news only when the broker refuses one
+        symbol = event.get("symbol") or self.deployment.symbol or ""
         summary = " ".join(part for part in (side, _shares(qty) if qty else "", symbol) if part)
         summary += f" at {_money(limit)} limit" if limit else ""
         session = _WINDOWS.get(str(event.get("session") or ""))

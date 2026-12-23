@@ -32,11 +32,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from research.optimization import intraday_validation
-from research.optimization.intraday_validation import (
-    IntradayValidationError,
-    simulate_single_intraday,
-)
+from engine.core.exceptions import ConfigurationError, DataValidationError
 from research.optimization.optimization_controller import OptimizationController
 from research.strategies.size_calculators import FixedPortfolioPercentage
 
@@ -105,35 +101,22 @@ def _to_df(rows):
     return df
 
 
-def test_intraday_pass_catches_reversal_daily_close_only_misses():
-    daily_df = _to_df(DAILY_ROWS)
-    daily_result = (
-        OptimizationController(historical_data=daily_df)
-        .run_sweep(
-            grid_steps=[GRID_STEP],
-            profit_targets=[PROFIT_TARGET],
-            strategy_class=FixedPortfolioPercentage,
-            strategy_params_grid=[{"allocation_pct": ALLOCATION_PCT}],
-        )
-        .iloc[0]
-    )
-    assert daily_result["Closed Trade Count"] == 0, (
-        "Daily close-only pass must NOT record the reversed sell"
-    )
-    assert daily_result["Open Trade Count"] == 1
+def _finalist():
+    return {
+        "grid_step": GRID_STEP,
+        "profit_target": PROFIT_TARGET,
+        "strategy_params": {"allocation_pct": ALLOCATION_PCT},
+    }
 
-    intraday_df = _to_df(INTRADAY_ROWS)
-    intraday_metrics = simulate_single_intraday(
-        intraday_data=intraday_df,
-        grid_step=GRID_STEP,
-        profit_target=PROFIT_TARGET,
+
+def _compare(intraday=None, **kwargs):
+    controller = OptimizationController(historical_data=_to_df(DAILY_ROWS))
+    return controller.validate_finalists_intraday(
+        finalist_params=[_finalist()],
+        intraday_data=_to_df(INTRADAY_ROWS) if intraday is None else intraday,
         strategy_class=FixedPortfolioPercentage,
-        strategy_params={"allocation_pct": ALLOCATION_PCT},
+        **kwargs,
     )
-    assert intraday_metrics["Closed Trade Count"] == 1, (
-        "Intraday pass must catch the intrabar touch via high"
-    )
-    assert intraday_metrics["Open Trade Count"] == 0
 
 
 def test_run_sweep_default_behavior_unaffected_by_intraday_module_existing():
@@ -160,71 +143,31 @@ def test_run_sweep_default_behavior_unaffected_by_intraday_module_existing():
         assert result[key] == expected
 
 
-def test_validate_finalists_intraday_surfaces_daily_vs_intraday_comparison():
-    daily_df = _to_df(DAILY_ROWS)
-    intraday_df = _to_df(INTRADAY_ROWS)
-    controller = OptimizationController(historical_data=daily_df)
-
-    comparison = controller.validate_finalists_intraday(
-        finalist_params=[
-            {
-                "grid_step": GRID_STEP,
-                "profit_target": PROFIT_TARGET,
-                "strategy_params": {"allocation_pct": ALLOCATION_PCT},
-            }
-        ],
-        intraday_data=intraday_df,
-        strategy_class=FixedPortfolioPercentage,
-    )
+def test_the_replay_catches_the_touch_the_daily_close_misses():
+    comparison = _compare()
     assert len(comparison) == 1
     row = comparison.iloc[0]
     assert row["Daily Closed Trades"] == 0
     assert row["Intraday Closed Trades"] == 1
-    assert row["Diverges"] == True  # noqa: E712 (explicit bool comparison reads clearer here)
+    assert bool(row["Diverges"])
 
 
-def test_missing_ohlc_columns_rejected():
+def test_bars_a_touch_cannot_be_read_from_are_refused():
     close_only = pd.DataFrame(
         {"close": [100.0, 101.0]}, index=pd.date_range("2024-01-01", periods=2, tz="UTC")
     )
-    with pytest.raises(IntradayValidationError, match="missing required columns"):
-        intraday_validation.validate_intraday_schema(close_only)
+    with pytest.raises(DataValidationError, match="missing required columns"):
+        _compare(close_only)
 
 
-def test_invalid_intrabar_priority_rejected():
-    intraday_df = _to_df(INTRADAY_ROWS)
-    with pytest.raises(ValueError, match="intrabar_priority"):
-        simulate_single_intraday(
-            intraday_data=intraday_df,
-            grid_step=GRID_STEP,
-            profit_target=PROFIT_TARGET,
-            strategy_class=FixedPortfolioPercentage,
-            strategy_params={"allocation_pct": ALLOCATION_PCT},
-            intrabar_priority="worst_first",
-        )
+def test_an_unknown_priority_is_refused():
+    with pytest.raises(ConfigurationError, match="intrabar_priority"):
+        _compare(intrabar_priority="worst_first")
 
 
 def test_sell_first_and_buy_first_agree_when_bar_is_unambiguous():
-    # Neither priority should change the outcome when a bar only ever
-    # touches one side (this fixture's bar 3 low stays above the
-    # post-bar-2 trigger level by design) -- order only matters on
-    # genuinely ambiguous bars.
-    intraday_df = _to_df(INTRADAY_ROWS)
-    sell_first = simulate_single_intraday(
-        intraday_data=intraday_df,
-        grid_step=GRID_STEP,
-        profit_target=PROFIT_TARGET,
-        strategy_class=FixedPortfolioPercentage,
-        strategy_params={"allocation_pct": ALLOCATION_PCT},
-        intrabar_priority="sell_first",
+    # This fixture's bar 3 low stays above the post-bar-2 trigger, so no bar
+    # touches both sides and the order cannot matter.
+    pd.testing.assert_frame_equal(
+        _compare(intrabar_priority="sell_first"), _compare(intrabar_priority="buy_first")
     )
-    buy_first = simulate_single_intraday(
-        intraday_data=intraday_df,
-        grid_step=GRID_STEP,
-        profit_target=PROFIT_TARGET,
-        strategy_class=FixedPortfolioPercentage,
-        strategy_params={"allocation_pct": ALLOCATION_PCT},
-        intrabar_priority="buy_first",
-    )
-    assert sell_first["Closed Trade Count"] == buy_first["Closed Trade Count"]
-    assert sell_first["Final Equity"] == buy_first["Final Equity"]

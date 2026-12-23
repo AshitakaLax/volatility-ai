@@ -509,6 +509,18 @@ STRATEGY_DEFAULTS["ultimate_ursp"] = {
     "bear_dd_full": 0.55,
 }
 
+# ultimate_blend: the constructor's defaults, which are docs/research/
+# ultimate-blend.md's configuration.
+STRATEGY_DEFAULTS["ultimate_blend"] = {
+    **{k: v for k, v in STRATEGY_DEFAULTS["ultimate_rsp"].items() if k != "rebalance_band"},
+    "calm_periods": "10,20",
+    "calm_lookbacks": "120,250",
+    "bear_window": 250,
+    "bear_gates": "0.25/0.5,0.3/0.6,0.35/0.55",
+    "exposure_scale": 1.0,
+    "rebalance_band": 0.10,
+}
+
 # catalog_exposure: the constructor's defaults -- a Kalman trend on
 # Ultimate-RSP's execution. Unmeasured; a starting point, not a choice.
 STRATEGY_DEFAULTS["catalog_exposure"] = {

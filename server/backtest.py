@@ -492,6 +492,14 @@ _GRID_TRIGGER: dict[str, dict[str, Any]] = {
         "window_param": None,
         "window_default": None,
     },
+    # The same book on two signals under one gate: same trigger.
+    "ultimate_blend": {
+        "methods": ["exposure_target"],
+        "default": "exposure_target",
+        "controlled_by": None,
+        "window_param": None,
+        "window_default": None,
+    },
     # The same book on a research-catalog signal: same trigger.
     "catalog_exposure": {
         "methods": ["exposure_target"],

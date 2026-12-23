@@ -108,7 +108,15 @@ export function OverviewCard({ deployment, state, fills }: Props) {
                   : "loss"
             }
           />
-          <Stat label="Cash" value={usd(cash, 0)} />
+          <Stat
+            label="Cash"
+            value={usd(cash, 0)}
+            hint={
+              state?.cash_instrument
+                ? `+ ${usd(state.cash_instrument.value, 0)} in ${state.cash_instrument.symbol}`
+                : undefined
+            }
+          />
           <Stat
             label="Today"
             value={fills === null ? "--" : `${today.buys} buys · ${today.sells} sells`}

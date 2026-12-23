@@ -8,7 +8,6 @@ import pandas as pd
 import pytest
 
 from engine.core.exit_policy import ExitOrder
-from research.optimization import intraday_validation
 from research.optimization.optimization_controller import OptimizationController
 from research.strategies.high_frequency_sizing import HighFrequencyLocalReferenceSizing
 from tests.fixtures import composition_baseline as fixture
@@ -140,14 +139,3 @@ def test_without_the_flag_a_partial_signal_exit_sells_nothing(ohlcv):
         ohlcv, HighFrequencyLocalReferenceSizing, fill_model="intrabar", intrabar_fill="causal"
     )
     assert gated.equals(plain)
-
-
-def test_the_intraday_replay_sells_the_ladder_too(ohlcv):
-    whole = intraday_validation.simulate_single_intraday(
-        ohlcv, 0.002, BASE_TARGET, HighFrequencyLocalReferenceSizing, dict(HF)
-    )
-    ladder = intraday_validation.simulate_single_intraday(
-        ohlcv, 0.002, BASE_TARGET, _Ladder, dict(HF)
-    )
-    assert ladder["Final Equity"] != whole["Final Equity"]
-    assert ladder["Realized PnL"] > 0

@@ -66,6 +66,16 @@ export interface LiveState {
   closed: Lot[];
   /** Proceeds not yet settled, as [settles_on_session, amount]. */
   settling: [session: number, amount: number][];
+  /** Idle cash held in a second fund (a T-bill ETF): not in `cash`, but the
+   * trader counts it as cash. `price` is null before its first, and `value`
+   * is then its cost. Null for a deployment without one. */
+  cash_instrument?: {
+    symbol: string;
+    shares: number;
+    price: number | null;
+    cost: number;
+    value: number;
+  } | null;
   /** Seconds since the store file was written -- an mtime proxy that
    * cannot tell "stopped" from "market closed". */
   write_age_s: number | null;

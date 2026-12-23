@@ -456,6 +456,23 @@ class ForecastWindowSizing(DailyHarvestDrawdownSizing):
         self._count_cost(lot)
         return result
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """Daily Harvest's lots and any whose cost is not counted yet; every
+        lot on a bar that trims a band. (A part-sold lot, whose cost changed,
+        is already among Forecast Harvest's.)"""
+        if self._band_trim_now:
+            return open_lots
+        asked = super().lots_to_retarget(open_lots, context)
+        if asked is open_lots:
+            return open_lots
+        ids = {lot.order_id for lot in asked}
+        counted, seeds = self._lot_cost, self._seed_ids
+        return [
+            lot
+            for lot in open_lots
+            if lot.order_id in ids or (lot.order_id not in counted and lot.order_id not in seeds)
+        ]
+
     def _adjust(self, lot, context: MarketContext) -> float | None:
         oid = lot.order_id
         if (

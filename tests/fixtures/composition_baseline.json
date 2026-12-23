@@ -187,22 +187,6 @@
    "symbol": "TQQQ"
   }
  },
- "champion-intraday-replay": {
-  "blotter": null,
-  "summary": {
-   "Capital Velocity Index": 0.867601246,
-   "Closed Trade Count": 557,
-   "Final Equity": 97985.0496,
-   "Harvest to Stuck Ratio": 6.55294118,
-   "Max Drawdown %": 3.85179364,
-   "Open Trade Count": 85,
-   "Realized PnL": 557.0,
-   "Signal Exit Count": 0,
-   "Stuck Capital Value": 0.0,
-   "Total Return %": -2.0149504,
-   "Trade Count": 642
-  }
- },
  "champion-trailing": {
   "blotter": {
    "rows": 9117,

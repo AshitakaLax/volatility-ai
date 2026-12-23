@@ -113,6 +113,7 @@ _SPECS: dict[str, EntrySpec] = {
     # Their rebalancing sales are the *_rebalance sell policies.
     "ultimate_rsp": EntrySpec("research.strategies.ultimate_rsp_sizing.UltimateRspSizing"),
     "ultimate_ursp": EntrySpec("research.strategies.ultimate_ursp_sizing.UltimateUrspSizing"),
+    "ultimate_blend": EntrySpec("research.strategies.ultimate_blend_sizing.UltimateBlendSizing"),
     "catalog_exposure": EntrySpec(
         "research.strategies.catalog_exposure_sizing.CatalogExposureSizing"
     ),

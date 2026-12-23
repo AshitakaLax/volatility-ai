@@ -81,9 +81,9 @@ def _run_one_bar_sweep_with_stub_oms(monkeypatch, df, buy_response=None, sell_re
             created.append(stub)
             return stub
 
-    import research.optimization.optimization_controller as oc_module
+    import research.optimization.simulation as sim_module
 
-    monkeypatch.setattr(oc_module, "OrderManagementSystem", _StubOMSFactory())
+    monkeypatch.setattr(sim_module, "OrderManagementSystem", _StubOMSFactory())
 
     controller = OptimizationController(historical_data=df)
     result = controller.run_sweep(

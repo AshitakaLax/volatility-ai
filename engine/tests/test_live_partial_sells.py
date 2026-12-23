@@ -188,13 +188,10 @@ def test_every_sell_site_asks_the_shared_helper_how_much():
     import inspect
 
     from engine.trading import live_trading_loop
-    from research.optimization import intraday_validation, optimization_controller
+    from research.optimization import simulation
 
     for name, source in {
-        "_simulate_single": inspect.getsource(
-            optimization_controller.OptimizationController._simulate_single
-        ),
-        "simulate_single_intraday": inspect.getsource(intraday_validation.simulate_single_intraday),
+        "Simulation": inspect.getsource(simulation.Simulation),
         "LiveTradingLoop._harvest": inspect.getsource(live_trading_loop.LiveTradingLoop._harvest),
     }.items():
         assert "decision_cycle.harvest_orders(" in source, name

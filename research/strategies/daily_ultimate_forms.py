@@ -98,6 +98,9 @@ class DailyUltimateForms(DailyUltimateSizing):
             return gain
         return proposed
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        return open_lots if self._tighten > 0.0 else super().lots_to_retarget(open_lots, context)
+
     def diagnostics(self) -> dict:
         out = super().diagnostics()
         out.update(

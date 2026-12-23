@@ -77,6 +77,10 @@ EXECUTION_FLAG_FIELDS = (
     "settlement_days",
     "cash_yield_pct",
     "intrabar_fill",
+    # Present only on a run that holds idle cash in a second instrument
+    # (CashInstrumentConfig); execution_flags() omits an absent field, so
+    # every run without one keeps the hash it always had.
+    "cash_instrument",
 )
 
 

@@ -8,11 +8,9 @@ can all bypass a convention. This is the enforcement point.
 
 SINGLE-GUARD CONTRACT: this is the ONE place the no-loss comparison is
 evaluated. Two independent inline implementations existed before this
-task -- one in optimization_controller._simulate_single (added by Task
-1.5, extended by Task 2.2) and one in
-intraday_validation.simulate_single_intraday. Both are now folded into
-calls to validate_sell(); neither retains its own copy of the formula,
-so they cannot silently drift apart.
+task, one per simulator, and had begun to drift apart. The simulator
+(research/optimization/simulation.py) and the live loop both call
+validate_sell(); neither keeps a copy of the formula.
 
 Formulas are taken verbatim from implementation_task_specs.md's
 "Canonical money/accounting formulas" (identical to

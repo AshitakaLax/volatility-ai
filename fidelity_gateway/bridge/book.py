@@ -155,19 +155,21 @@ def read_book(
 def _funds(state: Any, open_lots: list[dict], last: float | None) -> dict[str, Any] | None:
     """What the deployment's ledger holds: its cash, what of that is sales
     still settling (T+1 at Fidelity), what it can spend now (`available`,
-    DeploymentState.buying_power's rule), and its `value` -- the cash and
-    the open lots at the last price (DeploymentState.equity's rule: None
-    with lots open and no price, never the cash alone). None without a
-    ledger that has recorded its cash."""
+    DeploymentState.buying_power's rule), and its `value` -- the cash, idle
+    cash held in a second fund, and the open lots at the last price
+    (DeploymentState.equity's rule: None with lots open and no price, never
+    the cash alone). None without a ledger that has recorded its cash."""
     cash = getattr(state, "cash", None) if state is not None else None
     if cash is None:
         return None
     cash = float(cash)
     unsettled = float(getattr(state, "unsettled", 0.0) or 0.0)
+    parked = getattr(state, "cash_instrument", None)
+    held = cash + (float(parked.value) if parked is not None else 0.0)
     if not open_lots:
-        value: float | None = cash
+        value: float | None = held
     elif last:
-        value = cash + sum(lot["qty"] for lot in open_lots) * float(last)
+        value = held + sum(lot["qty"] for lot in open_lots) * float(last)
     else:
         value = None
     return {

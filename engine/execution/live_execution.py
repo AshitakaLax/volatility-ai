@@ -185,12 +185,11 @@ class LiveExecutionLoop:
 
         event_intensity, minutes_to_event and implied_vol_change are
         accepted here too. They were previously ABSENT from this
-        signature while the three other MarketContext construction sites
-        (optimization_controller, live_trading_loop, intraday_validation)
-        all populated them -- so a caller of this shim silently built a
+        signature while the other MarketContext construction sites (the
+        simulator, live_trading_loop) all populated them -- so a caller of this shim silently built a
         context blinder than the one every other path produces. That
         asymmetry is the bug this signature existed to avoid, so a new
-        field goes in all four places or none.
+        field goes in every one of them or none.
 
         qlib_regime_score/expected_volatility are the deliberate "none"
         case of that rule, and the reason is worth stating so the next

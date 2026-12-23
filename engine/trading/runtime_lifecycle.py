@@ -279,6 +279,9 @@ class RuntimeLifecycle:
             )
             if not report.ready:
                 return self._fail(RuntimeState.RECONCILIATION_REQUIRED, report.diagnostic())
+            if getattr(report, "observations", None):
+                # They were gathered and never shown on a start that succeeded.
+                logger.warning(report.diagnostic())
 
         self._enter(RuntimeState.VALIDATE_DATA_CLOCK)
         if validate_data_clock is not None:

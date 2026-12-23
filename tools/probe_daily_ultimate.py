@@ -444,10 +444,10 @@ def _regular_closes(fund: str):
     return pd.Series(bars["close"].to_numpy(float), index=idx).groupby(idx.normalize()).last()
 
 
-def score_start(sessions) -> str:
-    """The later of SCORE_FROM and the fund's 253rd session."""
+def score_start(sessions, score_from: str = SCORE_FROM) -> str:
+    """The later of `score_from` and the fund's 253rd session."""
     first_year = sessions[min(252, len(sessions) - 1)]
-    return max(SCORE_FROM, str(first_year.date()))
+    return max(score_from, str(first_year.date()))
 
 
 def daily_metrics(equity, goal: float = GOAL) -> dict:
@@ -565,10 +565,11 @@ def exposure_metrics(blotter, close, equity, scored_from) -> dict:
     }
 
 
-def run_one(spec: dict, prepare=None, on_result=None) -> dict:
+def run_one(spec: dict, prepare=None, on_result=None, load=None) -> dict:
     """One configuration, reduced to its metrics. `spec` may name a
     `stress` scenario (tools/stress_paths.py), a `start` other than START,
-    and an `end`, the last session it loads.
+    an `end`, the last session it loads, and a `score_from` other than
+    SCORE_FROM. `load(fund)` reads the bars, the warehouse's by default.
 
     `prepare(kwargs, frame)` may change the sweep's kwargs before it runs
     (tools/probe_risk_overlay.py hands the RiskManager a risk report
@@ -585,7 +586,7 @@ def run_one(spec: dict, prepare=None, on_result=None) -> dict:
     started = time.time()
     config = BacktestConfig.from_dict(spec["config"])
     cls = resolve_strategy(config.strategy.strategy_id)
-    bars = load_frame(spec["fund"])
+    bars = (load or load_frame)(spec["fund"])
     bars = bars[bars.index >= pd.Timestamp(spec.get("start") or START, tz="UTC")]
     if spec.get("end"):
         bars = bars[bars.index < pd.Timestamp(spec["end"], tz="UTC") + pd.Timedelta(days=1)]
@@ -610,7 +611,7 @@ def run_one(spec: dict, prepare=None, on_result=None) -> dict:
             daily = pd.Series(curve.to_numpy(float), index=idx).groupby(idx.normalize()).last()
             if len(daily) and row.get("Final Equity") is not None:
                 daily.iloc[-1] = float(row["Final Equity"])
-            start = score_start(daily.index)
+            start = score_start(daily.index, spec.get("score_from") or SCORE_FROM)
             scored = daily[daily.index >= pd.Timestamp(start)]
             out["metrics"] = daily_metrics(scored)
             out["trading"] = trading_metrics(sim_result.trade_blotter, scored.index, daily)

@@ -360,6 +360,29 @@ def test_an_orders_life_is_told_but_not_its_fill(setup):
     assert rejected.severity == "warning"
 
 
+def test_idle_cash_moving_between_funds_is_not_news_unless_refused(setup):
+    clock, trader, hub, watch, _ = setup
+    watch.poll(clock())
+    trader.inbox.record_fill(
+        {
+            "t": clock(),
+            "side": "buy",
+            "lot": "c1",
+            "qty": 9.0,
+            "price": 100.0,
+            "symbol": "SGOV",
+            "purpose": "cash_instrument",
+        }
+    )
+    trader.order("placed", kind="instrument_buy", symbol="SGOV")
+    watch.poll(clock())
+    assert _said(hub) == []
+    trader.order("rejected", kind="instrument_buy", symbol="SGOV", why="not tradable")
+    watch.poll(clock())
+    [refused] = hub.recent()
+    assert "SGOV" in refused.body and "TQQQ" not in refused.body
+
+
 def test_the_engine_is_news_when_its_state_changes_and_not_between_sessions(setup):
     clock, trader, hub, watch, _ = setup
     trader.status("starting")

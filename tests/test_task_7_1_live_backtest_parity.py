@@ -103,15 +103,13 @@ def test_both_paths_route_through_the_shared_decision_cycle_module():
     import inspect
 
     from engine.execution import live_execution
-    from research.optimization import optimization_controller
+    from research.optimization.simulation import Simulation
 
-    backtest_src = inspect.getsource(
-        optimization_controller.OptimizationController._simulate_single
-    )
+    backtest_src = inspect.getsource(Simulation)
     live_src = inspect.getsource(live_execution.LiveExecutionLoop.decision_cycle)
 
     for source, name in (
-        (backtest_src, "_simulate_single"),
+        (backtest_src, "Simulation"),
         (live_src, "LiveExecutionLoop.decision_cycle"),
     ):
         assert "decision_cycle.record_tick(" in source, (

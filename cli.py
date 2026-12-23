@@ -325,6 +325,30 @@ def _load_warehouse_bars(ticker: str) -> tuple[object | None, str | None]:
     return df, fingerprint(ticker)
 
 
+def _attach_cash_instrument(controller, config, dataset_version):
+    """Load the config's cash instrument (a second instrument holding idle
+    cash; CashInstrumentConfig) from the warehouse onto `controller`.
+
+    Returns (attached, dataset_version): the version extended with the
+    instrument's own fingerprint, since a run's result depends on both
+    funds' bars. attached is False when the instrument has no warehouse
+    data (the message is printed). A config without one is (True, as given)."""
+    cash = config.cash_instrument
+    if cash is None:
+        return True, dataset_version
+    bars, fingerprint = _load_warehouse_bars(cash.symbol)
+    if bars is None:
+        return False, dataset_version
+    controller.attach_instrument(cash.symbol, bars)
+    print(
+        f"Cash instrument: {cash.symbol} ({len(bars):,} bars from {bars.index[0]:%Y-%m-%d}); "
+        f"reserve {cash.reserve_pct:.1%} of equity"
+    )
+    if dataset_version is None:
+        return True, None
+    return True, f"{dataset_version}+{cash.symbol}:{fingerprint}"
+
+
 def cmd_backtest(args: argparse.Namespace) -> int:
     """Run a parameter sweep from a YAML config against the warehouse."""
     import pandas as pd
@@ -377,6 +401,9 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     from research.optimization.optimization_controller import OptimizationController
 
     controller = OptimizationController(historical_data=df)
+    attached, dataset_version = _attach_cash_instrument(controller, config, dataset_version)
+    if not attached:
+        return 2
     sweep_kwargs = config.to_run_sweep_kwargs(strategy_class)
 
     # Optional durable storage. Imported only when asked for: duckdb and
@@ -676,6 +703,9 @@ def cmd_search(args: argparse.Namespace) -> int:
             f"{config.backtest.end_date or 'file end'} ({len(df):,} bars)"
         )
     controller = OptimizationController(historical_data=df)
+    attached, dataset_version = _attach_cash_instrument(controller, config, dataset_version)
+    if not attached:
+        return 2
     cost_model = config.costs.build()
     risk_manager = config.risk.build()
 
@@ -720,6 +750,7 @@ def cmd_search(args: argparse.Namespace) -> int:
             fill_model=config.execution.fill_model,
             intrabar_priority=config.execution.intrabar_priority,
             enforce_no_loss=config.execution.enforce_no_loss,
+            cash_instrument=config.cash_instrument,
         )
         search.report(suggestion, sim_result)
         rows.append(row)
@@ -1009,7 +1040,7 @@ def cmd_live(args: argparse.Namespace) -> int:
     if fidelity:
         local_orders = None
     else:
-        from engine.trading.live_trading_loop import in_flight_orders
+        from engine.trading.tracked_orders import in_flight_orders
 
         local_orders = in_flight_orders(store, config.backtest.symbol)
 

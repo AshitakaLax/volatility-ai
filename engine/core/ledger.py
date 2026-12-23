@@ -31,8 +31,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-# Floating-point drift tolerance for share quantities (Task 7.2 step 5).
-SHARE_EPSILON = 1e-9
+# A share count this small is none: a millionth of a share, thousands of times
+# below the smallest order a venue takes. One number for closing a lot, for a
+# fill against its lot and for a position against the broker's. At the 1e-9 it
+# was, rounding left lots of a billionth of a share open, which no venue would
+# buy, and a fill could exceed its lot by as much and stop the trader.
+SHARE_EPSILON = 1e-6
 
 
 # A legacy lot's target when a switch asks them to exit at cost: the smallest

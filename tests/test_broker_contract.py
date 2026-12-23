@@ -227,6 +227,9 @@ class TestSnapshotContract:
 
     def test_the_real_reconciler_accepts_it_without_adaptation(self, build):
         class Store:
+            def get_meta(self, key):
+                return None
+
             def has_processed(self, _):
                 return False
 
@@ -282,7 +285,8 @@ def test_every_adapter_accepts_the_arguments_the_loop_passes_to_submit_buy(build
 
     from engine.trading.live_trading_loop import LiveTradingLoop
 
-    source = inspect.getsource(LiveTradingLoop._maybe_buy)
+    # _maybe_buy wraps _decide_buy, which places the buy.
+    source = inspect.getsource(LiveTradingLoop._decide_buy)
     assert "limit_price=" in source, (
         "the loop no longer passes limit_price; update this test to match "
         "whatever it passes now rather than deleting it"

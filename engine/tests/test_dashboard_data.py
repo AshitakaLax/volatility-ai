@@ -668,3 +668,27 @@ def test_the_chart_says_it_is_history_not_a_quote(demo_with_tick, monkeypatch):
 def test_the_header_reports_the_tick_not_the_file_write(demo_with_tick, monkeypatch):
     at = _app(demo_with_tick, monkeypatch=monkeypatch)
     assert any("last tick" in c.value for c in at.caption)
+
+
+def test_idle_cash_in_a_second_fund_is_part_of_the_books_worth(store, tmp_path):
+    """Without it a book with 98% of its cash in a T-bill fund read as a 98%
+    loss everywhere but in the trader."""
+    from engine.core.holdings import InstrumentHoldings
+
+    path = str(tmp_path / "live.db")
+    store.set_meta("live.cash", "2000.0")
+    assert load_state(path).cash_instrument is None
+    holdings = InstrumentHoldings("SGOV")
+    store.record_instrument_lot(holdings.buy(100.0, 900.0, lot_id="c1"))
+    store.record_instrument_lot(holdings.buy(100.5, 80.0, lot_id="c2"))
+
+    held = load_state(path).cash_instrument
+    assert (held.symbol, held.shares, held.price) == ("SGOV", 980.0, None)
+    assert held.value == held.cost == 900 * 100.0 + 80 * 100.5  # at cost, no price yet
+
+    store.set_meta("live.cash_instrument", '{"symbol": "SGOV", "price": 101.0}')
+    state = load_state(path)
+    assert state.cash_instrument.value == 980 * 101.0
+    assert state.equity(None) == 2_000.0 + 980 * 101.0
+    store.set_meta("live.cash_instrument", "{not json")
+    assert load_state(path).cash_instrument.value == held.cost

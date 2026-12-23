@@ -95,9 +95,9 @@ def test_custom_symbol_does_not_leak_hardcoded_tqqq(monkeypatch):
             calls["sell_symbols"].append(symbol)
             return self._real.execute_sell(symbol, qty, price)
 
-    import research.optimization.optimization_controller as oc_module
+    import research.optimization.simulation as sim_module
 
-    monkeypatch.setattr(oc_module, "OrderManagementSystem", RecordingOMS)
+    monkeypatch.setattr(sim_module, "OrderManagementSystem", RecordingOMS)
 
     df = _load_fixture()
     OptimizationController(historical_data=df).run_sweep(

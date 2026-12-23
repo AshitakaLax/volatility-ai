@@ -285,3 +285,13 @@ def test_a_real_journal_reads_through(tmp_path):
     inbox.record_fill({"t": NOW, "side": "buy", "lot": "a", "qty": 1.0, "price": 218.0})
     book = read_book(None, inbox, symbol="RSP", now=NOW)
     assert book["today"]["buys"] == 1
+
+
+def test_idle_cash_in_a_second_fund_is_in_the_value_but_not_the_cash(ledger):
+    from engine.data.dashboard_data import InstrumentPosition
+
+    state = State(cash=2_000.0, lots=[Lot("a", 50.0, 10.0, 55.0)], last_price=52.0)
+    state.cash_instrument = InstrumentPosition("SGOV", shares=980.0, cost=98_000.0, price=100.5)
+    funds = _book(ledger, state, Inbox())["funds"]
+    assert funds["cash"] == 2_000.0
+    assert funds["value"] == 2_000.0 + 980 * 100.5 + 10 * 52.0

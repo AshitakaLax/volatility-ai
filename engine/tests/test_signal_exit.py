@@ -326,13 +326,10 @@ def test_every_sell_site_routes_through_the_shared_helper():
     import inspect
 
     from engine.trading import live_trading_loop
-    from research.optimization import intraday_validation, optimization_controller
+    from research.optimization import simulation
 
     sites = {
-        "_simulate_single": inspect.getsource(
-            optimization_controller.OptimizationController._simulate_single
-        ),
-        "simulate_single_intraday": inspect.getsource(intraday_validation.simulate_single_intraday),
+        "Simulation": inspect.getsource(simulation.Simulation),
         "LiveTradingLoop._harvest": inspect.getsource(live_trading_loop.LiveTradingLoop._harvest),
     }
     for name, source in sites.items():
@@ -360,17 +357,10 @@ def test_every_sell_site_names_the_reason_it_is_selling():
     import re
 
     from engine.trading import live_trading_loop
-    from research.optimization import intraday_validation, optimization_controller
+    from research.optimization import simulation
 
     for name, source in (
-        (
-            "_simulate_single",
-            inspect.getsource(optimization_controller.OptimizationController._simulate_single),
-        ),
-        (
-            "simulate_single_intraday",
-            inspect.getsource(intraday_validation.simulate_single_intraday),
-        ),
+        ("Simulation", inspect.getsource(simulation)),
         (
             "LiveTradingLoop._apply_sell_fill",
             inspect.getsource(live_trading_loop.LiveTradingLoop._apply_sell_fill),
@@ -428,7 +418,7 @@ def test_a_buy_cannot_be_funded_from_unsettled_proceeds():
     test_settlement_is_not_monotonic_and_this_is_expected for why an
     aggregate cannot carry that claim.
     """
-    from research.optimization.optimization_controller import BacktestState
+    from research.optimization.simulation import BacktestState
 
     state = BacktestState(0.0, 50.0)
     state.advance_session(1000)
@@ -442,7 +432,7 @@ def test_a_buy_cannot_be_funded_from_unsettled_proceeds():
 def test_unsettled_proceeds_still_count_as_equity():
     """They are really yours -- they just cannot be SPENT yet. Excluding
     them from equity would understate the account and corrupt drawdown."""
-    from research.optimization.optimization_controller import BacktestState
+    from research.optimization.simulation import BacktestState
 
     state = BacktestState(1_000.0, 50.0)
     state.credit_sale(500.0, settlement_days=1)
@@ -454,7 +444,7 @@ def test_buying_power_floors_at_zero_rather_than_going_negative():
     """A buy debits total cash while unsettled is unchanged, so cash can
     legitimately fall below unsettled. That means nothing spendable, and
     a negative would silently invert the comparison at the buy gate."""
-    from research.optimization.optimization_controller import BacktestState
+    from research.optimization.simulation import BacktestState
 
     state = BacktestState(100.0, 50.0)
     state.credit_sale(900.0, settlement_days=1)
@@ -464,7 +454,7 @@ def test_buying_power_floors_at_zero_rather_than_going_negative():
 
 def test_proceeds_settle_on_a_later_session_not_a_later_bar():
     """T+1 means the next TRADING DAY, not the next minute."""
-    from research.optimization.optimization_controller import BacktestState
+    from research.optimization.simulation import BacktestState
 
     state = BacktestState(0.0, 50.0)
     state.advance_session(1000)

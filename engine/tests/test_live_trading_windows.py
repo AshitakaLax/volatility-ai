@@ -288,9 +288,9 @@ def test_the_broker_down_mid_window_still_feeds_the_strategy(store):
 
 def _tracked(cid):
     from engine.execution.fill_accounting import FillTracker
-    from engine.trading.live_trading_loop import _TrackedOrder
+    from engine.trading.tracked_orders import TrackedOrder
 
-    return _TrackedOrder(client_order_id=cid, kind="buy", tracker=FillTracker(cid))
+    return TrackedOrder(client_order_id=cid, kind="buy", tracker=FillTracker(cid))
 
 
 def test_an_engine_waiting_for_its_broker_watches_without_it(store):
@@ -394,13 +394,13 @@ def _window_with_a_lot(store, held, **live):
 
 
 def test_a_difference_under_the_limit_is_reconciled_after_the_window(store):
-    loop = _window_with_a_lot(store, 10.0 + 3e-9)
+    loop = _window_with_a_lot(store, 10.0 + 3e-5)
     summary = loop.last_window
     assert "problem" not in summary and "reconciled" in summary["reconciled"]
     assert loop.circuit_breaker.state is not CircuitBreakerState.HALTED_NEW_BUYS
-    assert sum(lot.shares for lot in loop.ledger.open_lots) == pytest.approx(10.0 + 3e-9, abs=1e-12)
+    assert sum(lot.shares for lot in loop.ledger.open_lots) == pytest.approx(10.0 + 3e-5, abs=1e-12)
     assert sum(lot.shares for lot in store.load_ledger().open_lots) == pytest.approx(
-        10.0 + 3e-9, abs=1e-12
+        10.0 + 3e-5, abs=1e-12
     ), "and persisted"
 
 
@@ -411,5 +411,5 @@ def test_a_difference_worth_more_still_halts_after_the_window(store):
 
 
 def test_with_the_limit_off_any_difference_halts_after_the_window(store):
-    loop = _window_with_a_lot(store, 10.0 + 3e-9, auto_reconcile_usd=0)
+    loop = _window_with_a_lot(store, 10.0 + 3e-5, auto_reconcile_usd=0)
     assert "problem" in loop.last_window

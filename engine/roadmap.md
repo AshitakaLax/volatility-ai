@@ -3,8 +3,8 @@
 Everything the engine still needs so that every algorithm in the ranked
 list (`docs/algorithm_ledger.md` §8C, and the catalog entries beside it) can
 trade. Each item gives the gap, the algorithms it blocks, the work, and how
-to know it is done. None of this is started, so nothing here changes how
-anything trades today.
+to know it is done. Only item 1 has begun (its Progress), and no deployment
+uses it yet, so nothing here changes how anything trades today.
 
 Where things stand:
 
@@ -93,6 +93,36 @@ It also blocks the rotation books of `tools/rotation.py` (X2, X3, HRP/A5).
 - A paper deployment runs `inverse_volatility` over three ETFs for a month.
 - Its decisions match a `portfolio_book.run_portfolio` replay of the same sessions exactly.
 - Every sale it made, or declined to make, appears in its journal.
+
+**Progress.** The first slice is a grid book with a second instrument beside
+it: a cash instrument, a T-bill ETF holding the cash the strategy is not
+using (`cash_instrument` in the config; README, Configuration).
+- Done:
+  - the config section, validated; live only on an Alpaca paper deployment in the regular
+    session;
+  - lots of a non-grid instrument (`engine/core/holdings.py`) and their own table in the
+    trader's store (`instrument_lots`), counted by the position check and adjusted by the $5 rule;
+  - the decisions (`engine/trading/cash_instrument.py`), shared by the backtest and the loop: at
+    a session's first bar, bring cash back to the reserve (invest what is spare, or sell to refill
+    it); a buy the reserve cannot cover sells the oldest lots the no-loss guard permits and waits
+    for the proceeds (a bar in the backtest, the fill's tick live);
+  - the simulator (`OptimizationController.attach_instrument`, `_simulate_single`) and
+    `cli.py backtest`/`search`;
+  - the live loop: the instrument's price each tick, its value counted as cash, the rebalance
+    and funding orders (tracked under their own symbol, restored after a restart), fills booked
+    to `instrument_lots`, and a `cash_instrument` part in the trader's report.
+- Next:
+  1. **Data.** The instrument's bars in the warehouse (SGOV from 2020, BIL from 2016 on
+     Alpaca), through the owner's fetch and ingest, then a measurement against
+     `execution.cash_yield_pct`.
+  2. **Distributions.** Backtests read dividend-adjusted bars, but a live price drops on the
+     ex-date and the cash arrives separately. The guard refuses a lot below its cost until the
+     price climbs back; oldest-first sales avoid most such lots. Whether distributions received
+     count toward cost is the owner's call.
+  3. **Status and UI.** The Live page showing the instrument's lots and value; the web form and
+     its dataset file carrying the instrument's bars; both sides of the wire contract.
+  4. **A paper trial.** A deployment config naming the instrument on paper-ultimate, then
+     `engine/promotion.py`'s record before any real money; Fidelity needs its own order path.
 
 ## 2. Adaptive order execution
 

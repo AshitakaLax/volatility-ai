@@ -160,12 +160,36 @@ def test_unsupported_fill_model_is_rejected():
         _run(df, fill_model="magic")
 
 
-def test_buy_first_with_intrabar_is_rejected_rather_than_silently_ignored():
-    """A config that asks for an ordering this path doesn't implement
-    must fail loudly, not run with the other ordering."""
-    df = _load_fixture()
-    with pytest.raises(ConfigurationError, match="buy_first"):
-        _run(df, fill_model="intrabar", intrabar_priority="buy_first")
+def _bars(rows):
+    index = pd.date_range("2024-01-02 14:30", periods=len(rows), freq="min", tz="UTC")
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=index).assign(
+        volume=1_000.0
+    )
+
+
+def test_buy_first_orders_a_bar_that_touched_both_levels():
+    """The bar touches the trigger (99) and the new lot's target (99.99).
+    Buying first, the lot bought on it sells on it; selling first, there was
+    nothing to sell yet. A bar that touches one side is the same either way."""
+    params = dict(
+        grid_steps=[0.01],
+        profit_targets=[0.01],
+        strategy_class=FixedPortfolioPercentage,
+        strategy_params_grid=[{"allocation_pct": 0.05}],
+        fill_model="intrabar",
+    )
+
+    def closed(bars, priority):
+        controller = OptimizationController(historical_data=bars)
+        row = controller.run_sweep(**params, intrabar_priority=priority).iloc[0]
+        return row["Closed Trade Count"], row["Open Trade Count"]
+
+    both = _bars([(100, 100, 100, 100), (100, 100.2, 98.9, 99.5)])
+    assert closed(both, "sell_first") == (0, 1)
+    assert closed(both, "buy_first") == (1, 0)
+
+    one = _bars([(100, 100, 100, 100), (100, 100, 98.9, 99.0), (99, 100.5, 99, 100)])
+    assert closed(one, "sell_first") == closed(one, "buy_first") == (1, 0)
 
 
 def test_buy_first_is_still_accepted_under_the_close_model():

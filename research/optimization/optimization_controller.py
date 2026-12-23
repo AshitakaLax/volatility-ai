@@ -5,17 +5,16 @@ OptimizationController owns one historical dataset and evaluates many
 parameter combinations against it. _simulate_single runs exactly one
 combination in isolation; run_sweep drives the search across many.
 
-This module is the backtest half of the system. Its live counterpart is
-src/live_execution.py, and the two deliberately share their strategy
-call sequence through src/decision_cycle.py (Task 7.1) and their
-exit-boundary loss check through src/no_loss_guard.py (Task 7.15)
-rather than keeping parallel copies that could drift apart.
+This module is the sweep: the dataset and its per-bar calendars, the search,
+the worker processes and the results table. One run's bar-by-bar loop is
+research/optimization/simulation.py, which shares its strategy call sequence
+with the live loop through engine/trading/decision_cycle.py and its loss
+check through engine/trading/no_loss_guard.py.
 """
 
 import concurrent.futures
 import contextlib
 import copy
-import dataclasses
 import logging
 import time
 from collections.abc import Callable
@@ -25,10 +24,8 @@ import pandas as pd
 
 from engine.core.config import INTRABAR_FILL_MODES
 from engine.core.exceptions import ConfigurationError, DataValidationError
-from engine.core.idempotency import ProcessedEventStore
-from engine.core.ledger import SHARE_EPSILON, AssetLotLedger
-from engine.core.market_context import MarketContext, SimulationResult
-from engine.core.risk_overlay import OverlaySchedule, SessionOverlay, session_step, session_target
+from engine.core.market_context import SimulationResult
+from engine.core.risk_overlay import OverlaySchedule
 from engine.core.validation import validate_run_sweep_config
 from engine.data import data_validation
 from engine.data.earnings_calendar import EARNINGS_REACTION_DATES
@@ -37,25 +34,10 @@ from engine.data.fomc_calendar import FOMC_DECISION_DATES
 from engine.data.intraday_profile import SESSION_MINUTES as _SESSION_MINUTES
 from engine.data.intraday_profile import SESSION_OPEN_MINUTE as _SESSION_OPEN_MINUTE
 from engine.execution.cost_models import TransactionCostModel, ZeroCostModel
-from engine.execution.order_management_system import OrderManagementSystem, OrderStatus
-from engine.trading import decision_cycle
-from engine.trading.no_loss_guard import (
-    NoLossViolation,
-    SellReason,
-    compute_sell_economics,
-    validate_sell,
-)
 from engine.trading.risk_manager import RiskManager
-from research.analysis.performance_analyzer import (
-    PerformanceAnalyzer,
-    annual_returns,
-    curve_metrics,
-    trade_metrics,
-)
-from research.optimization import intraday_validation
 from research.optimization.search_strategies import BayesianSearch, GridSearch, SearchStrategy
+from research.optimization.simulation import Simulation
 from research.strategies.size_calculators import SizingStrategy
-from research.strategies.sizing_indicators import WilderRSI
 
 logger = logging.getLogger("Optimizer")
 
@@ -69,97 +51,6 @@ logger = logging.getLogger("Optimizer")
 # NEW instance, so `is _UNLOADED` is False in the worker. The sentinel
 # itself was then returned as the series and every parallel combination
 # failed. A bool pickles by value and has no identity to lose.
-
-
-class BacktestState:
-    """Enforces isolated state management for simulation iterations."""
-
-    def __init__(self, initial_cash: float, start_price: float):
-        """Fresh mutable state for one combination.
-
-        A new instance per combination is what keeps sweeps independent:
-        cash, the grid reference price, and the running peak/drawdown all
-        start clean, so one combination's trades cannot influence
-        another's. start_price seeds last_buy_price so the first grid
-        trigger is measured from the dataset's opening price.
-        """
-        self.cash = initial_cash
-        self.last_buy_price = start_price
-        self.peak_equity = initial_cash
-        self.max_drawdown = 0.0
-
-        # T+N SETTLEMENT. `cash` stays TOTAL cash so equity is unaffected
-        # -- unsettled proceeds are really yours, they just cannot be
-        # spent yet. `unsettled` is the part of it that has not settled,
-        # and buying_power is the difference.
-        #
-        # This models the constraint a CASH ACCOUNT actually imposes, and
-        # the target deployment is one: a Traditional IRA where proceeds
-        # settle T+1 and buying with unsettled funds is a good-faith
-        # violation. Every recorded result in this project was produced
-        # with settlement_days=0, i.e. assuming proceeds redeploy
-        # instantly -- across roughly 2,000 trades a year.
-        self.unsettled = 0.0
-        self._pending: list[tuple[int, float]] = []
-        self.session = 0
-
-    @property
-    def buying_power(self) -> float:
-        """Cash that can actually be spent right now.
-
-        Floored at zero rather than allowed negative: a buy debits total
-        cash while unsettled is unchanged, so cash can legitimately fall
-        below unsettled. That means "nothing spendable", not "negative
-        spendable", and letting it go negative would silently invert
-        comparisons at the buy gate.
-        """
-        return max(0.0, self.cash - self.unsettled)
-
-    def credit_sale(self, amount: float, settlement_days: int) -> None:
-        """Book sale proceeds, settling `settlement_days` sessions later."""
-        self.cash += amount
-        if settlement_days <= 0:
-            return
-        self.unsettled += amount
-        # session is a day ORDINAL, so maturity is an ordinal too. A
-        # weekend or holiday between the trade and its settlement date
-        # therefore settles it on the next day PRESENT IN THE DATA rather
-        # than on a calendar day that never trades, because
-        # advance_session only fires on days the loop actually sees.
-        self._pending.append((self.session + settlement_days, amount))
-
-    def advance_session(self, session: int) -> None:
-        """Move to a new trading session and settle what has matured."""
-        self.session = session
-        if not self._pending:
-            return
-        still_pending = []
-        for settles_on, amount in self._pending:
-            if settles_on <= session:
-                self.unsettled -= amount
-            else:
-                still_pending.append((settles_on, amount))
-        self._pending = still_pending
-        # Floating-point residue only; a real imbalance would be a bug.
-        if not self._pending:
-            self.unsettled = 0.0
-
-    def accrue_daily_interest(self, daily_rate: float) -> None:
-        """Credit one day of money-market yield on the FULL cash balance.
-
-        Unsettled included, deliberately: a real cash-sweep account
-        (Fidelity's SPAXX core position, which is what this models --
-        see ExecutionConfig.cash_yield_pct) earns yield on money sitting
-        there regardless of settlement status. T+N settlement restricts
-        what can be SPENT, not what earns yield -- unlike buying_power,
-        this reads plain `cash`, not the settled subset.
-
-        Compounds `cash` in place rather than tracking accrued interest
-        separately: nothing downstream (buying_power, equity) needs to
-        distinguish principal from interest, and a strategy that then
-        buys with it is just spending real, already-credited cash.
-        """
-        self.cash *= 1.0 + daily_rate
 
 
 def _resolve_search_strategy(
@@ -206,21 +97,6 @@ def _validate_fill_model(fill_model: str, intrabar_priority: str) -> None:
         raise ConfigurationError(
             f"intrabar_priority must be 'sell_first' or 'buy_first', got {intrabar_priority!r}"
         )
-    if fill_model == "intrabar" and intrabar_priority == "buy_first":
-        # Raised rather than silently ignored. _simulate_single evaluates
-        # harvest-before-buy in fixed source order (the canonical
-        # execution sequence), so honoring "buy_first" would mean
-        # reordering the two phases -- a real change to a loop the whole
-        # suite pins, not a flag read. Accepting the value and then not
-        # applying it would be the worse failure: a config that says one
-        # thing and does another.
-        # OptimizationController.validate_finalists_intraday ->
-        # intraday_validation.simulate_single_intraday does support
-        # buy_first today, for the finalist replay pass.
-        raise ConfigurationError(
-            "fill_model='intrabar' currently supports intrabar_priority='sell_first' only "
-            "(got 'buy_first'). Use validate_finalists_intraday for a buy_first replay."
-        )
 
 
 def _validate_intrabar_fill(intrabar_fill: str) -> None:
@@ -243,9 +119,6 @@ def _validate_warm_up(warm_up_daily: pd.DataFrame | None, data: pd.DataFrame) ->
             f"warm_up_daily runs to {last}, past the data's first session {first}: it may "
             "hold only the sessions before the run"
         )
-
-
-_NO_SUPERSEDES: frozenset = frozenset()
 
 
 def risk_identity(risk_manager) -> dict:
@@ -276,40 +149,6 @@ def risk_identity(risk_manager) -> dict:
     return out
 
 
-class _OverlayStats:
-    """A run's account of the nightly risk report's overlay: how many
-    sessions it set, how many it paused, the mean step multiplier over them,
-    and the buys and dollars its sessions held back (every clamp on those
-    sessions, the lot cap and drawdown ramp included). Metrics, not
-    parameters (engine/warehouse/duckdb_sink.METRIC_KEYS)."""
-
-    def __init__(self) -> None:
-        self._sessions: dict = {}
-        self.withheld_buys = 0
-        self.withheld_dollars = 0.0
-
-    def see(self, session, overlay: SessionOverlay | None) -> None:
-        if overlay is not None and session not in self._sessions:
-            self._sessions[session] = overlay
-
-    def buy(self, proposed: float, approved: float) -> None:
-        if approved < proposed:
-            self.withheld_buys += 1
-            self.withheld_dollars += float(proposed) - float(approved)
-
-    def metrics(self) -> dict:
-        overlays = list(self._sessions.values())
-        return {
-            "Overlay Sessions": len(overlays),
-            "Overlay Paused Sessions": sum(1 for o in overlays if o.pause),
-            "Overlay Mean Step Multiplier": (
-                sum(o.step_multiplier for o in overlays) / len(overlays) if overlays else 1.0
-            ),
-            "Overlay Buys Withheld": self.withheld_buys,
-            "Overlay Dollars Withheld": round(self.withheld_dollars, 2),
-        }
-
-
 def _strategy_name(strategy_class) -> str:
     """Human-readable name for whatever run_sweep was handed.
 
@@ -320,6 +159,13 @@ def _strategy_name(strategy_class) -> str:
     call sites working and still yields something identifiable.
     """
     return getattr(strategy_class, "__name__", None) or type(strategy_class).__name__
+
+
+def _cash_instrument_flag(cash_instrument) -> dict:
+    """The result row's cash_instrument entry, or nothing when the run has
+    none. engine.warehouse.hashing.EXECUTION_FLAG_FIELDS names the key, so
+    it is part of a simulation's identity only when present."""
+    return {} if cash_instrument is None else {"cash_instrument": cash_instrument.to_dict()}
 
 
 def _run_one_combination(
@@ -341,6 +187,7 @@ def _run_one_combination(
     cash_yield_pct: float | None = 0.0,
     intrabar_fill: str = "level",
     warm_up_daily: pd.DataFrame | None = None,
+    cash_instrument=None,
 ):
     """
     Task 4.5. Module-level (not a method) so it, and everything passed
@@ -441,6 +288,7 @@ def _run_one_combination(
             intrabar_priority=intrabar_priority,
             cash_yield_pct=cash_yield_pct,
             intrabar_fill=intrabar_fill,
+            cash_instrument=cash_instrument,
         )
         # Strategy is identified by name rather than by the config's
         # strategy_id, because run_sweep takes a callable and never
@@ -468,6 +316,8 @@ def _run_one_combination(
             "settlement_days": settlement_days,
             "cash_yield_pct": cash_yield_pct,
             "intrabar_fill": intrabar_fill,
+            # Only when set, so a run without one keeps its hash.
+            **_cash_instrument_flag(cash_instrument),
         }
         result_row = {
             "Grid Step": step,
@@ -497,6 +347,7 @@ def _run_one_combination(
             "settlement_days": settlement_days,
             "cash_yield_pct": cash_yield_pct,
             "intrabar_fill": intrabar_fill,
+            **_cash_instrument_flag(cash_instrument),
             "error": str(e),
         }, None
 
@@ -520,6 +371,7 @@ def _lost_combination_row(suggestion: dict, task_args: tuple, exc: BaseException
         cash_yield_pct,
         intrabar_fill,
         _warm_up_daily,
+        cash_instrument,
     ) = task_args
     return {
         "Grid Step": suggestion["grid_step"],
@@ -536,6 +388,7 @@ def _lost_combination_row(suggestion: dict, task_args: tuple, exc: BaseException
         "settlement_days": settlement_days,
         "cash_yield_pct": cash_yield_pct,
         "intrabar_fill": intrabar_fill,
+        **_cash_instrument_flag(cash_instrument),
         "error": f"its worker process died twice ({exc!r}); out of memory is the likely cause",
     }
 
@@ -590,6 +443,12 @@ class OptimizationController:
         # recomputing it there would still need self.data["close"]'s
         # cummax(), which is not free either.
         self._buy_hold_cache = None
+        # A SECOND INSTRUMENT'S BARS (attach_instrument): the cash
+        # instrument's closes, by symbol. Shipped with the controller (it
+        # is source data, like self.data); the per-bar alignment derived
+        # from it is a cache and is not.
+        self.instruments: dict[str, pd.Series] = {}
+        self._instrument_closes_cache = None
         logger.info(
             f"OptimizationController initialized with historical dataset length: {len(historical_data)}"
         )
@@ -606,6 +465,7 @@ class OptimizationController:
         "_minutes_to_event_cache",
         "_implied_vol_change_cache",
         "_smart_cash_yield_pct_cache",
+        "_instrument_closes_cache",
     )
 
     def __getstate__(self):
@@ -633,6 +493,35 @@ class OptimizationController:
         for name in self._DERIVED_CACHES:
             state[name] = None
         return state
+
+    def attach_instrument(self, symbol: str, bars: pd.DataFrame) -> None:
+        """Give the controller a second instrument's bars: the cash
+        instrument a run names (CashInstrumentConfig). Only the closes are
+        kept. Validated like the traded fund's bars, so bad data fails here
+        rather than inside a combination."""
+        data_validation.validate(bars)
+        self.instruments[str(symbol).upper()] = bars["close"].astype(float)
+        self._instrument_closes_cache = None
+
+    def _instrument_closes(self, symbol: str):
+        """The instrument's price at each of this controller's bars: its
+        latest close at or before the bar's timestamp, NaN before its first
+        bar. Causal by construction (a backward as-of match), and the same
+        convention as the traded fund's own bar, whose close a decision on
+        that bar already uses."""
+        symbol = str(symbol).upper()
+        if self._instrument_closes_cache is None:
+            self._instrument_closes_cache = {}
+        if symbol not in self._instrument_closes_cache:
+            closes = self.instruments.get(symbol)
+            if closes is None:
+                raise ConfigurationError(
+                    f"cash_instrument {symbol!r} has no bars attached to this controller; "
+                    "load them from the warehouse and call attach_instrument first"
+                )
+            aligned = closes.reindex(self.data.index, method="ffill")
+            self._instrument_closes_cache[symbol] = aligned.to_numpy(dtype=float)
+        return self._instrument_closes_cache[symbol]
 
     @property
     def _fomc_flags(self):
@@ -894,6 +783,11 @@ class OptimizationController:
                         f"Money-market yield history {path} unusable ({exc}); "
                         "continuing with the smart-default floor rate."
                     )
+            else:
+                logger.warning(
+                    f"No money-market history at {path}: idle cash earns the 0.01% floor in "
+                    "this run. tools/refresh_external.py fetches it."
+                )
             self._smart_cash_yield_series_cache = series
             self._smart_cash_yield_series_loaded = True
         return self._smart_cash_yield_series_cache
@@ -930,712 +824,32 @@ class OptimizationController:
         settlement_days: int = 0,
         cash_yield_pct: float | None = 0.0,
         intrabar_fill: str = "level",
+        cash_instrument=None,
     ) -> SimulationResult:
-        """
-        Task 4.1. One isolated combination: fresh AssetLotLedger and
-        OrderManagementSystem every call, no state leaks between calls.
-        strategy_instance is already-constructed (run_sweep instantiates
-        it per combination, same as before extraction).
-
-        on_flat_reentry isn't in Task 4.1's illustrative signature but is
-        pre-existing behavior (Task 3.3) this extraction must preserve
-        unchanged, per this task's own Non-goals ("this task extracts
-        and unifies existing behavior -- it does not change ... logic").
-        Threaded through as an extra parameter rather than dropped.
-
-        --------------------------------------------------------------
-        fill_model: "close" (default) or "intrabar".
-
-        "close" is the original, unchanged behavior: a sell needs the
-        bar's CLOSE at or above the lot's target, a buy needs the CLOSE
-        at or below the trigger level, and a buy fills at the close.
-        Every pre-existing caller and config gets exactly this, which is
-        what tests/fixtures/regression_baseline.py pins.
-
-        "intrabar" models the resting LIMIT orders a grid strategy
-        actually works by: a level that the bar TOUCHED (high >= sell
-        target, or low <= buy trigger) fills, and it fills AT that
-        level, not at the close. Measured on this repo's 10-year TQQQ
-        minute data, the close-only model sees roughly HALF the fills
-        the touch model does -- 1.83x-1.91x fewer, consistently across
-        every threshold from 3bps to 50bps -- because median intrabar
-        range (14.5bps) is more than double median close-to-close
-        movement (6.8bps). For a strategy harvesting bps-scale moves
-        that difference is not a refinement, it is most of the
-        behavior.
-
-        This mirrors the fill convention src/intraday_validation.py
-        established for its opt-in replay pass (fill at the touched
-        level, not at high/low/close), so the two agree. Unlike that
-        module, this path routes through decision_cycle and the real
-        RiskManager, and asks the strategy for its own trigger LEVEL
-        (SizingStrategy._grid_trigger_level) rather than assuming the
-        default last_buy_price*(1-step) formula -- which that module
-        hardcodes and which is wrong for any strategy that overrides
-        the trigger.
-
-        intrabar_priority ("sell_first" default / "buy_first") decides
-        the order on bars where BOTH a sell target and a buy trigger
-        were touched and OHLC alone cannot establish which came first
-        -- 14.5% of bars on this dataset at representative thresholds,
-        so not a rare tie-break. Ignored entirely when
-        fill_model="close" (a close is a single price; no ambiguity
-        exists). Same contract and default as intraday_validation's.
-        """
+        """One isolated combination on this controller's data
+        (research/optimization/simulation.py says how). strategy_instance is
+        already constructed, one per call."""
         _validate_fill_model(fill_model, intrabar_priority)
         _validate_intrabar_fill(intrabar_fill)
-        if fill_model == "intrabar" and intrabar_fill == "causal":
-            # The level for bar t is compared with bar t's LOW below, so it
-            # may only use bars before t -- see ExecutionConfig.intrabar_fill.
-            strategy_instance.use_prior_bar_trigger(True)
-        ledger = AssetLotLedger()
-        # mode="SIMULATION" stays a bare string here (Task 4.3): a Mode
-        # enum would live in src/order_management_system.py, which isn't
-        # in this task's Files touched -- noted as a follow-up dependent
-        # on that file, per Task 4.3's own alternative wording, rather
-        # than extended here.
-        oms = OrderManagementSystem(mode="SIMULATION")
-
-        # Task 4.10: one store per combination run -- in-process is
-        # sufficient for SIMULATION mode per that task's own wording
-        # ("bounded by the run's lifetime, no restart to survive").
-        # See src/idempotency.py's docstring for the full ID-scheme
-        # contract (shared with Tasks 7.4/7.14).
-        event_store = ProcessedEventStore()
-
-        # Task 4.6: opt-in trade blotter / equity curve capture.
-        blotter_records = []
-        # RSI FOR REPORTING ONLY, WHICH IS WHY IT IS NOT ON MarketContext.
-        #
-        # `rsi_at_entry` is a column the UI filters executions by ("show
-        # trades entered under 30"). Putting RSI on MarketContext would
-        # instead make it available to every STRATEGY, which is a
-        # behaviour change gated by test_task_7_9_macro_signals_discovery
-        # and would need the four-part discovery block plus all four
-        # construction sites. A blotter column needs none of that: it
-        # describes what the market looked like when a fill happened and
-        # nothing reads it back.
-        #
-        # WilderRSI is the same class RsiMomentumSizing uses -- a second
-        # implementation would be free to disagree with the one the
-        # strategy trades on, and then the filter would be describing a
-        # different indicator than the chart it filters.
-        rsi_tracker = WilderRSI(period=14)
-        rsi_value: float | None = None
-        # Boxed in a list because _apply_sell_fill is a closure that has
-        # to MUTATE this, and it binds its per-iteration values as
-        # default arguments -- a plain int would be rebound locally and
-        # the count would stay zero. Incremented inside that closure, not
-        # at the call site, so a de-duplicated fill event (Task 4.10's
-        # apply_once) cannot count one exit twice.
-        signal_exit_count = [0]
-        equity_curve_timestamps = []
-        equity_curve_values = []
-
-        start_price = self.data["close"].iloc[0]
-        state = BacktestState(initial_cash=initial_cash, start_price=start_price)
-
-        # Task 7.5: the previous bar's close, fed to the cost model so
-        # volatility-aware slippage can scale by this bar's move. None
-        # on the first bar (no previous close exists) --
-        # DynamicSlippageModel falls back to base_bps in that case.
-        prev_close = None
-        # None means SMART: look up the real historical rate per day
-        # (money_market_yield.py's EFFR-proxy) instead of one fixed
-        # number for the whole run -- see _smart_cash_yield_pct. 0.0 (the
-        # default parameter here, matching every other flag in this
-        # function) means the feature is off entirely, which makes
-        # cash_yield_active False, so the day-boundary block below never
-        # runs and this path costs nothing beyond the one comparison per
-        # bar. A plain nonzero float is the explicit-override case,
-        # unchanged from before this smart mode existed: compounded into
-        # a daily rate once, outside the loop, since ** is not something
-        # to pay per bar for a value that never changes mid-run.
-        smart_cash_yield = cash_yield_pct is None
-        cash_yield_active = smart_cash_yield or cash_yield_pct != 0.0
-        daily_cash_yield_rate = (
-            (1.0 + cash_yield_pct) ** (1.0 / 365.0) - 1.0
-            if cash_yield_active and not smart_cash_yield
-            else 0.0
-        )
-        # Only built when actually needed: this triggers loading and
-        # expanding the EFFR-proxy series to one value per bar
-        # (self._smart_cash_yield_pct), which a fixed-override or
-        # feature-off run has no reason to pay for.
-        smart_cash_yield_pct_by_bar = self._smart_cash_yield_pct if smart_cash_yield else None
-        fomc_flags = self._fomc_flags
-        earnings_flags = self._earnings_flags
-        minute_flags = self._minutes_since_open
-        event_intensity = self._event_intensity
-        minutes_to_event = self._minutes_to_event
-        implied_vol_change = self._implied_vol_change
-        # THE NIGHTLY RISK REPORT (docs/daily_risk_report_plan.md): an
-        # enforced overlay per session, from the RiskManager's schedule --
-        # read once per session, not per bar. No schedule, or an advisory
-        # one, leaves every bar exactly as before: the step is the
-        # combination's, the context supersedes nothing, the clamp is today's.
-        overlay_of_bar = self._overlays_by_bar(getattr(risk_manager, "overlay", None))
-        overlay_stats = _OverlayStats() if overlay_of_bar is not None else None
-
-        for bar_index, row in enumerate(self.data.itertuples()):
-            timestamp = row.Index
-            current_price = row.close
-            # Updated at the TOP of the bar, so a fill recorded later in
-            # this same iteration reports the RSI as of the bar it
-            # executed on rather than the previous one. None until the
-            # 14-period window seeds, which is honest: an unseeded RSI is
-            # a partial average, and this project has already been caught
-            # once trading a moving average that had not warmed up.
-            rsi_value = rsi_tracker.update(current_price)
-
-            # SESSION BOUNDARY, for T+N settlement AND money-market
-            # accrual. Guarded on the flags so the default path (both
-            # off) pays one boolean check per bar rather than a date
-            # extraction over ~1M bars -- the same discipline
-            # wants_lot_retargeting exists for.
-            #
-            # Counts CALENDAR days present in the data, not sessions in
-            # the exchange sense. On a continuous minute series those are
-            # the same thing for settlement purposes: what matters is
-            # that a sale on one trading day is spendable on the next
-            # one, and a day absent from the data cannot host a trade.
-            # Interest for one day makes the same assumption: a day
-            # absent from the data (a weekend, a holiday) still elapses
-            # in the real account, but this only ever prices what the
-            # DATA can see, same as everything else here.
-            if settlement_days > 0 or cash_yield_active:
-                day = timestamp.toordinal()
-                if day != state.session:
-                    if cash_yield_active:
-                        if smart_cash_yield_pct_by_bar is not None:
-                            annual_pct = smart_cash_yield_pct_by_bar[bar_index]
-                            rate = (1.0 + annual_pct / 100.0) ** (1.0 / 365.0) - 1.0
-                        else:
-                            rate = daily_cash_yield_rate
-                        state.accrue_daily_interest(rate)
-                    state.advance_session(day)
-
-            # Peaks/drawdown every bar (B3), before constructing context,
-            # since MarketContext.equity/peak_equity/drawdown need this
-            # bar's values.
-            # price * total_shares, not sum(shares * price). Every lot is
-            # the same symbol at the same bar, so the price is a common
-            # factor, and the share total only changes on a fill. The
-            # generator form profiled at 65% of runtime here -- 62.7M
-            # steps over a ~522-lot book -- to compute a number that one
-            # multiply gives. See AssetLotLedger.total_open_shares.
-            open_assets_val = current_price * ledger.total_open_shares
-            total_equity = state.cash + open_assets_val
-            if total_equity > state.peak_equity:
-                state.peak_equity = total_equity
-            current_dd = (state.peak_equity - total_equity) / state.peak_equity
-            if current_dd > state.max_drawdown:
-                state.max_drawdown = current_dd
-
-            bar_overlay = overlay_of_bar[bar_index] if overlay_of_bar is not None else None
-            bar_step = session_step(step, bar_overlay) if bar_overlay is not None else step
-            if overlay_stats is not None:
-                overlay_stats.see(self._eastern_dates[bar_index], bar_overlay)
-            context = MarketContext(
-                timestamp=timestamp,
-                open=row.open,
-                high=row.high,
-                low=row.low,
-                close=current_price,
-                cash=state.cash,
-                equity=total_equity,
-                peak_equity=state.peak_equity,
-                drawdown=current_dd,
-                open_lot_count=len(ledger.open_lots),
-                bar_index=bar_index,
-                is_macro_event_day=fomc_flags[bar_index],
-                is_earnings_reaction_day=earnings_flags[bar_index],
-                time_of_day_flag=minute_flags[bar_index],
-                volume=float(getattr(row, "volume", 0.0) or 0.0),
-                event_intensity=float(event_intensity[bar_index]),
-                minutes_to_event=float(minutes_to_event[bar_index]),
-                implied_vol_change=float(implied_vol_change[bar_index]),
-                report_supersedes=(
-                    bar_overlay.supersedes if bar_overlay is not None else _NO_SUPERSEDES
-                ),
-            )
-
-            # Every bar, unconditionally -- B4. Routed through the shared
-            # canonical decision cycle (Task 7.1) so live and backtest
-            # provably call the same code, not two copies.
-            decision_cycle.record_tick(strategy_instance, context)
-
-            # Task 4.6: one equity-curve entry per bar, regardless of
-            # trade activity, using the bar's start-of-bar equity
-            # (matches context.equity's existing convention).
-            equity_curve_timestamps.append(context.timestamp)
-            equity_curve_values.append(context.equity)
-
-            # Trailing exits, if the strategy implements them. No-op by
-            # default, so a strategy that does not override
-            # adjust_profit_target reproduces prior results exactly.
-            decision_cycle.adjust_open_lot_targets(strategy_instance, ledger, context)
-
-            # 1. Harvest target checks. Under "intrabar", a resting
-            # limit sell fills if the bar's HIGH touched the target,
-            # not only if the close finished above it; the fill price
-            # is the target either way (oms.execute_sell below), so
-            # only the trigger price differs between the two models.
-            harvest_probe = context.price if fill_model == "close" else row.high
-            marketable = ledger.get_marketable_lots(harvest_probe)
-
-            # Signal exits, if the strategy asks for them AND config
-            # permits. Empty on both defaults, so this reproduces prior
-            # results exactly -- see decision_cycle.collect_liquidations
-            # for why both conditions are required.
-            #
-            # Ordered FIRST and de-duplicated against the harvest so a
-            # lot that is both condemned and marketable sells once. The
-            # sale that fires is this one, at context.price rather than
-            # at the target: a strategy saying "close this now" means
-            # now, and letting the harvest win would silently convert a
-            # signal exit into a price-contingent one that might never
-            # fill on a later bar.
-            liquidations = decision_cycle.collect_liquidations(
-                strategy_instance,
-                ledger,
-                context,
-                allow_signal_exit=allow_signal_exit,
-                as_orders=True,
-            )
-            exits = [
-                (order.lot, order.quantity, context.price, SellReason.SIGNAL_EXIT)
-                for order in liquidations
-            ]
-            if liquidations:
-                condemned = {order.lot.order_id for order in liquidations}
-                marketable = [lot for lot in marketable if lot.order_id not in condemned]
-            # How much of each marketable lot to sell: all of it unless the
-            # strategy sells in tranches (SizingStrategy.harvest_quantity).
-            harvest = decision_cycle.harvest_orders(strategy_instance, marketable, context)
-            if fill_model == "intrabar" and intrabar_fill in ("open_or_level", "causal"):
-                # The mirror of the buy side: a resting sell limit at the
-                # target fills at the OPEN when the bar opens at or above it.
-                exits.extend(
-                    (
-                        order.lot,
-                        order.quantity,
-                        max(order.lot.target_sell_price, row.open),
-                        SellReason.PROFIT_TARGET,
-                    )
-                    for order in harvest
-                )
-            else:
-                exits.extend(
-                    (
-                        order.lot,
-                        order.quantity,
-                        order.lot.target_sell_price,
-                        SellReason.PROFIT_TARGET,
-                    )
-                    for order in harvest
-                )
-
-            for lot, sell_quantity, sell_price, sell_reason in exits:
-                exec_res = oms.execute_sell(lot.symbol, sell_quantity, sell_price)
-                if exec_res.get("status") != OrderStatus.FILLED:
-                    logger.warning(
-                        f"Sell not filled for lot {lot.order_id}: status={exec_res.get('status')}"
-                    )
-                    continue
-
-                filled_qty = exec_res["filled_qty"]
-                filled_price = exec_res["filled_avg_price"]
-
-                # Task 7.15: the ONE no-loss guard. This block used to
-                # carry its own copy of the net_sell_proceeds /
-                # allocated_cost_basis comparison; it now calls the
-                # canonical implementation so the two cannot drift.
-                try:
-                    economics = validate_sell(
-                        lot,
-                        filled_qty,
-                        filled_price,
-                        cost_model,
-                        context=context,
-                        prev_close=prev_close,
-                        reason=sell_reason,
-                    )
-                except NoLossViolation:
-                    if enforce_no_loss:
-                        continue  # already logged by the guard
-                    # Guard disabled via execution.enforce_no_loss=false.
-                    # The sell proceeds, so the economics have to be
-                    # recomputed without the raise. compute_sell_economics
-                    # is the very formula validate_sell wraps -- it is
-                    # exposed separately for exactly this case -- so the
-                    # permitted path cannot drift from the guarded one.
-                    economics = compute_sell_economics(
-                        lot,
-                        filled_qty,
-                        filled_price,
-                        cost_model,
-                        context=context,
-                        prev_close=prev_close,
-                    )
-                net_sell_proceeds = economics.net_sell_proceeds
-
-                def _apply_sell_fill(
-                    lot=lot,
-                    sell_reason=sell_reason,
-                    context=context,
-                    net_sell_proceeds=net_sell_proceeds,
-                    filled_price=filled_price,
-                    filled_qty=filled_qty,
-                    realized_pnl=economics.realized_pnl,
-                    rsi_at_fill=rsi_value,
-                ):
-                    """Side effects of one confirmed sell, applied at most once.
-
-                    Wrapped as a closure so ProcessedEventStore.apply_once
-                    (Task 4.10) can guard it by order id -- a duplicated
-                    fill event must not credit cash or close a lot twice.
-
-                    Per-iteration values are bound as DEFAULT ARGUMENTS
-                    rather than captured by reference. apply_once happens
-                    to invoke this immediately, so late binding is not a
-                    bug today -- but if it ever deferred or batched, a
-                    free-variable capture would silently apply the wrong
-                    lot's economics. Binding removes that failure mode
-                    outright instead of relying on the caller's timing.
-                    """
-                    state.credit_sale(net_sell_proceeds, settlement_days)
-                    if filled_qty >= lot.shares - SHARE_EPSILON:
-                        ledger.close_lot(lot)  # the whole lot, booked as it always was
-                    else:
-                        # Part of the lot: the rest stays open at its cost basis.
-                        ledger.close_lot(lot, sell_qty=filled_qty, execution_price=filled_price)
-                    if sell_reason is SellReason.SIGNAL_EXIT:
-                        signal_exit_count[0] += 1
-                    blotter_records.append(
-                        {
-                            "timestamp": context.timestamp,
-                            "side": "sell",
-                            "price": filled_price,
-                            "qty": filled_qty,
-                            "equity": context.equity,
-                            # IDENTITY. lot_id is the same id the lot's BUY
-                            # row carries, which is the only thing that makes
-                            # the two joinable -- and joining them is what a
-                            # closed-cycle connector on a chart, an
-                            # open-vs-closed filter, and any per-trade metric
-                            # all require. Without it the blotter records that
-                            # a sale happened but not which position it ended.
-                            "lot_id": lot.order_id,
-                            "ticker": symbol,
-                            "bar_index": context.bar_index,
-                            "rsi": rsi_at_fill,
-                            "sell_reason": str(sell_reason),
-                            # economics.realized_pnl, not
-                            # (target - basis) * qty. A signal exit fills at
-                            # the market and MAY be a loss; the target-based
-                            # figure would report every trade as a winner.
-                            "profit_realized": realized_pnl,
-                        }
-                    )
-                    if len(ledger.open_lots) == 0 and on_flat_reentry == "reset_to_market":
-                        state.last_buy_price = context.price
-
-                event_store.apply_once(exec_res["id"], _apply_sell_fill, event_kind="sell_fill")
-
-            # 2. Step purchase checks -- delegated to the shared canonical
-            # decision cycle (Task 7.1), which live_execution.py also
-            # calls, so the trigger/sizing/clamp sequence exists in
-            # exactly one place. state.cash (not context.cash) is passed
-            # deliberately: it reflects this same bar's harvest proceeds,
-            # which have already landed by the time a buy is sized.
-            #
-            # Under "intrabar" the trigger is a TOUCH of the level by
-            # the bar's low, and both sizing and the fill happen at
-            # that level rather than at the close -- so the level is
-            # asked of the strategy itself (_grid_trigger_level) and
-            # passed through a context whose price is overridden to it.
-            # dataclasses.replace because MarketContext is frozen.
-            if fill_model == "close":
-                buy_fill_price = context.price
-                decision = decision_cycle.evaluate_grid_decision(
-                    strategy_instance,
-                    risk_manager,
-                    context,
-                    state.last_buy_price,
-                    bar_step,
-                    state.buying_power,
-                )
-            else:
-                trigger_level = strategy_instance._grid_trigger_level(
-                    context, state.last_buy_price, bar_step
-                )
-                buy_fill_price = trigger_level
-                if intrabar_fill in ("open_or_level", "causal"):
-                    # A resting buy limit at the level fills at the OPEN
-                    # when the bar opens at or below it -- book a price the
-                    # bar actually traded. See ExecutionConfig.intrabar_fill.
-                    buy_fill_price = min(trigger_level, row.open)
-                fill_context = dataclasses.replace(
-                    context, close=buy_fill_price, low=min(row.low, buy_fill_price)
-                )
-                decision = decision_cycle.evaluate_grid_decision(
-                    strategy_instance,
-                    risk_manager,
-                    context,
-                    state.last_buy_price,
-                    bar_step,
-                    state.cash,
-                    triggered=row.low <= trigger_level,
-                    sizing_context=fill_context,
-                )
-            if decision.triggered:
-                trade_value = decision.clamped_trade_value
-                if overlay_stats is not None and bar_overlay is not None:
-                    overlay_stats.buy(decision.proposed_trade_value, trade_value)
-
-                if state.buying_power >= trade_value and trade_value > 0:
-                    order = oms.execute_buy(symbol, trade_value, buy_fill_price)
-                    if order.get("status") != OrderStatus.FILLED:
-                        logger.warning(f"Buy not filled: status={order.get('status')}")
-                    else:
-                        filled_qty = order["filled_qty"]
-                        filled_price = order["filled_avg_price"]
-
-                        effective_price, buy_cost = cost_model.apply_buy(
-                            filled_price, filled_qty, context=context, prev_close=prev_close
-                        )
-                        total_buy_outlay = (effective_price * filled_qty) + buy_cost
-                        per_share_cost_basis = total_buy_outlay / filled_qty
-
-                        # The lot's target: the combination's, unless an
-                        # enforced overlay opts the session's lots into a
-                        # wider one (spacing.target_follows) and the buy is
-                        # not one it exempts -- as the live loop does.
-                        lot_target = (
-                            session_target(target, bar_overlay)
-                            if bar_overlay is not None
-                            and not decision_cycle.overlay_exempt(strategy_instance, bar_overlay)
-                            else target
-                        )
-
-                        def _apply_buy_fill(
-                            order=order,
-                            context=context,
-                            per_share_cost_basis=per_share_cost_basis,
-                            total_buy_outlay=total_buy_outlay,
-                            filled_price=filled_price,
-                            filled_qty=filled_qty,
-                            buy_fill_price=buy_fill_price,
-                            rsi_at_fill=rsi_value,
-                            lot_target=lot_target,
-                        ):
-                            """Side effects of one confirmed buy, applied at most once.
-
-                            Closure for the same reason as _apply_sell_fill:
-                            idempotency is enforced by order id, so a
-                            replayed fill cannot open a second lot or debit
-                            cash twice. Per-iteration values are likewise
-                            bound as default arguments so the closure is
-                            correct regardless of when it is invoked.
-                            """
-                            ledger.register_buy(
-                                order["id"],
-                                symbol,
-                                per_share_cost_basis,
-                                filled_qty,
-                                lot_target,
-                                entry_tag=decision_cycle.lot_tag(strategy_instance),
-                            )
-                            state.cash -= total_buy_outlay
-                            # The grid reference advances to where this buy
-                            # ACTUALLY filled -- the close under "close",
-                            # the touched limit level under "intrabar".
-                            # Using the close in the intrabar case would
-                            # ratchet the ladder from a price no order
-                            # transacted at, letting the next rung trigger
-                            # from the wrong reference.
-                            state.last_buy_price = buy_fill_price
-                            blotter_records.append(
-                                {
-                                    "timestamp": context.timestamp,
-                                    "side": "buy",
-                                    "price": filled_price,
-                                    "qty": filled_qty,
-                                    "equity": context.equity,
-                                    # The id register_buy is about to give the
-                                    # lot, so the eventual sell row can name it.
-                                    "lot_id": order["id"],
-                                    "ticker": symbol,
-                                    "bar_index": context.bar_index,
-                                    "rsi": rsi_at_fill,
-                                }
-                            )
-
-                        event_store.apply_once(order["id"], _apply_buy_fill, event_kind="buy_fill")
-
-            # End of bar: this bar's close becomes the next bar's
-            # prev_close. At the loop's own indentation so it advances
-            # every bar, not only on triggering ones (Task 7.5).
-            prev_close = current_price
-
-        final_price = self.data["close"].iloc[-1]
-        open_assets_val = sum(lot.shares * final_price for lot in ledger.open_lots)
-        final_portfolio_value = state.cash + open_assets_val
-
-        metrics = PerformanceAnalyzer.calculate_metrics(
-            ledger, final_portfolio_value, initial_cash, mark_price=final_price
-        )
-        metrics["Max Drawdown %"] = state.max_drawdown * 100.0
-        # Reported ALWAYS, not only when the feature is on. A column that
-        # appears conditionally is one an analysis script silently reads
-        # as absent-means-zero; a constant 0 says "measured, none
-        # happened". These are the only sells in the system that can
-        # realize a loss, so a results row that did not name them would
-        # make a strategy quietly dumping inventory look like one that
-        # simply performed worse.
-        metrics["Signal Exit Count"] = signal_exit_count[0]
-        if overlay_stats is not None:
-            metrics.update(overlay_stats.metrics())
-        # Assigned here rather than in PerformanceAnalyzer for the same
-        # reason "Max Drawdown %" is: it is derived from the drawdown
-        # this loop tracks per bar, and computing it in two places would
-        # risk two figures under one key.
-        #
-        # Exists so a search can rank on something that PRICES the
-        # drawdown it takes on. Ranking by "Total Return %" alone is
-        # measured to walk straight into the corner of the space where
-        # drawdown saturates near 80% on this dataset, because return
-        # alone has no term pulling the other way.
-        #
-        # A zero-drawdown run is not penalized by a NaN (which
-        # na_position="last" would sink to the bottom of a ranking,
-        # exactly backwards): a positive return with no drawdown is the
-        # best possible outcome and sorts as +inf, while a run that
-        # neither gained nor drew down is a flat 0.0.
-        drawdown_pct = metrics["Max Drawdown %"]
-        total_return_pct = metrics["Total Return %"]
-        if drawdown_pct > 0.0:
-            metrics["Return/Drawdown"] = total_return_pct / drawdown_pct
-        elif total_return_pct > 0.0:
-            metrics["Return/Drawdown"] = float("inf")
-        else:
-            metrics["Return/Drawdown"] = 0.0
-
-        # Annualized (compound) return. Ranking by this is IDENTICAL to
-        # ranking by Total Return % over a fixed dataset -- it is a
-        # monotonic transform of it -- so this exists to be READ, not to
-        # change any ordering. It is reported because "192.91% over ten
-        # and a half years" and "10.64% a year" are the same fact, and
-        # only the second one can be compared against a benchmark, a
-        # bond yield, or an expectation without arithmetic in the reader's
-        # head.
-        #
-        # Span comes from the data's own index rather than a constant, so
-        # it stays correct if the dataset is extended or a shorter slice
-        # is passed.
-        span_days = (self.data.index[-1] - self.data.index[0]).days
-        years = span_days / 365.25 if span_days > 0 else 0.0
-        growth = 1.0 + total_return_pct / 100.0
-        if years > 0.0 and growth > 0.0:
-            metrics["CAGR %"] = ((growth ** (1.0 / years)) - 1.0) * 100.0
-        else:
-            # A total loss (growth <= 0) has no real annualized rate, and
-            # a zero-length span has no rate at all. -100% is the honest
-            # reading of the first; the second cannot arise from a
-            # validated dataset but must not raise here.
-            metrics["CAGR %"] = -100.0 if growth <= 0.0 else 0.0
-
-        # THE BAR THAT MATTERS: what buying this fund at the window's
-        # first close and never selling would have returned. Cached at
-        # the controller level (self._buy_hold) since it depends only on
-        # self.data, not on this combination's step/target/strategy.
-        metrics.update(self._buy_hold)
-
-        # Built once here and reused for SimulationResult.equity_curve
-        # below, rather than constructed twice from the same lists.
-        equity_curve = pd.Series(
-            data=equity_curve_values, index=pd.Index(equity_curve_timestamps, name="timestamp")
-        )
-
-        # Calendar-year returns, alongside the single whole-period CAGR
-        # above. CAGR alone hides exactly the thing a grid/harvest
-        # strategy needs shown: it is one smoothed number over a span
-        # that can contain both a strategy's best regime and its worst,
-        # and two runs with the same CAGR can have gotten there by wildly
-        # different paths -- one steady, one one great year carrying ten
-        # flat ones. Average/best/worst make that visible without having
-        # to re-run analyze_annual.py's full year-by-year table.
-        #
-        # "Average Annual Return %" is the plain mean of calendar-year
-        # returns, NOT a second annualization of the total -- it can
-        # legitimately differ from CAGR %, and that gap is itself
-        # informative (a mean pulled up by one outlier year while CAGR
-        # stays modest says something CAGR alone cannot).
-        #
-        # A single-year dataset produces one calendar-year return, which
-        # is simultaneously the average, the best, and the worst -- not a
-        # bug, just what "best" and "worst" mean over one data point.
-        yearly_returns = annual_returns(equity_curve)
-        if len(yearly_returns) > 0:
-            metrics["Average Annual Return %"] = float(yearly_returns.mean())
-            metrics["Best Year Return %"] = float(yearly_returns.max())
-            metrics["Worst Year Return %"] = float(yearly_returns.min())
-        else:
-            # Only reachable with an empty dataset, which validation
-            # rejects upstream -- guarded rather than assumed unreachable.
-            metrics["Average Annual Return %"] = 0.0
-            metrics["Best Year Return %"] = 0.0
-            metrics["Worst Year Return %"] = 0.0
-
-        # Task 4.6. params captures every input _simulate_single itself
-        # actually received -- the strategy's own constructor-derived
-        # attributes (e.g. allocation_pct) are merged in via vars(),
-        # since a "what configured this run" record that omitted the
-        # strategy's own settings would be missing exactly the thing
-        # someone re-inspecting a specific combination's blotter would
-        # want to know. This isn't literally specified (the task only
-        # says "set params"), documented here as a deliberate choice.
-        params = {
-            "step": step,
-            "target": target,
-            "symbol": symbol,
-            "initial_cash": initial_cash,
-            "on_flat_reentry": on_flat_reentry,
-            "fill_model": fill_model,
-            "enforce_no_loss": enforce_no_loss,
-            "allow_signal_exit": allow_signal_exit,
-            "settlement_days": settlement_days,
-            "cash_yield_pct": cash_yield_pct,
-            "intrabar_fill": intrabar_fill,
-            # Underscore-prefixed attributes are excluded deliberately.
-            # The intent above is "the strategy's own constructor-derived
-            # attributes"; a stateful strategy's rolling indicator state
-            # is not that. Without the filter, a strategy holding a
-            # bounded price deque or posterior object would attach it to
-            # every SimulationResult, which is both misleading as a
-            # "what configured this run" record and a real memory cost
-            # across a sweep held in return_full_results.
-            **{k: v for k, v in vars(strategy_instance).items() if not k.startswith("_")},
-        }
-
-        blotter = pd.DataFrame(blotter_records)
-        # Computed HERE rather than inside calculate_metrics because
-        # they need the blotter and the equity curve, and that function
-        # receives neither -- it takes a ledger and two scalars, which
-        # is exactly why its own docstring says Sharpe and Sortino are
-        # not computable there. Both are folded into the same metrics
-        # dict so every consumer, the results table included, sees one
-        # flat row.
-        metrics.update(trade_metrics(blotter))
-        metrics.update(curve_metrics(equity_curve))
-
-        return SimulationResult(
-            metrics=metrics,
-            trade_blotter=blotter,
-            equity_curve=equity_curve,
-            params=params,
-        )
+        return Simulation(
+            self,
+            strategy_instance,
+            step=step,
+            target=target,
+            symbol=symbol,
+            initial_cash=initial_cash,
+            cost_model=cost_model,
+            risk_manager=risk_manager,
+            on_flat_reentry=on_flat_reentry,
+            fill_model=fill_model,
+            intrabar_priority=intrabar_priority,
+            enforce_no_loss=enforce_no_loss,
+            allow_signal_exit=allow_signal_exit,
+            settlement_days=settlement_days,
+            cash_yield_pct=cash_yield_pct,
+            intrabar_fill=intrabar_fill,
+            cash_instrument=cash_instrument,
+        ).run()
 
     def _run_on_shared_pool(self, pool, n_jobs, search, task_args, finished) -> None:
         """run_sweep's parallel loop on a worker_pool.SharedPool.
@@ -1745,6 +959,7 @@ class OptimizationController:
         warm_up_daily: pd.DataFrame | None = None,
         risk_overlay=None,
         executor=None,
+        cash_instrument=None,
     ) -> pd.DataFrame:
         """
         Creates a parametric multi-dimensional sweep.
@@ -1857,6 +1072,10 @@ class OptimizationController:
             warm_up_sessions. The last row may be the first session's own
             earlier bars; anything later is refused. None (default) calls
             nothing -- exactly today's behavior.
+        :param cash_instrument: Optional CashInstrumentConfig: a second
+            instrument (a T-bill ETF) that holds the cash the strategy is not
+            using -- see _simulate_single. Its bars must be attached first
+            (attach_instrument). None (default) is exactly today's behavior.
         """
         # Task 4.9: validate everything up front, before building
         # combinations or running anything -- a bad config fails
@@ -1880,6 +1099,10 @@ class OptimizationController:
         _validate_fill_model(fill_model, intrabar_priority)
         _validate_intrabar_fill(intrabar_fill)
         _validate_warm_up(warm_up_daily, self.data)
+        if cash_instrument is not None:
+            # Fail before any combination runs: aligning the bars here also
+            # warms the cache a sequential sweep reuses.
+            self._instrument_closes(cash_instrument.symbol)
         cost_model = cost_model if cost_model is not None else ZeroCostModel()
         risk_manager = risk_manager if risk_manager is not None else RiskManager()
         if risk_overlay is not None:
@@ -1971,6 +1194,7 @@ class OptimizationController:
                     cash_yield_pct,
                     intrabar_fill,
                     warm_up_daily,
+                    cash_instrument,
                 )
                 elapsed_ms = int((time.perf_counter() - started_at) * 1000)
                 resolved_search_strategy.report(suggestion, sim_result)
@@ -2022,6 +1246,7 @@ class OptimizationController:
                     cash_yield_pct,
                     intrabar_fill,
                     warm_up_daily,
+                    cash_instrument,
                 ),
                 _finished,
             )
@@ -2060,6 +1285,7 @@ class OptimizationController:
                         cash_yield_pct,
                         intrabar_fill,
                         warm_up_daily,
+                        cash_instrument,
                     )
                     in_flight[future] = (s, time.perf_counter())
                     return True
@@ -2143,68 +1369,51 @@ class OptimizationController:
         intrabar_priority: str = "sell_first",
         allow_signal_exit: bool = False,
     ) -> pd.DataFrame:
-        """
-        Task 2.3 (F2). Re-runs each finalist combination -- typically a
-        short list picked from a prior daily-close run_sweep() -- against
-        minute-bar intraday_data, using high/low to catch any intrabar
-        sell-target or grid-trigger touch the daily pass would have
-        missed. Strictly additive: run_sweep()'s own behavior is
-        unaffected by this method existing or being called.
+        """Re-run each finalist of a daily-close sweep against minute bars
+        with the intrabar fill model, to catch the targets and triggers a bar
+        touched and gave back before the close.
 
         :param finalist_params: list of {"grid_step": float, "profit_target": float,
             "strategy_params": dict} -- one entry per finalist combination to re-check.
-        :param intraday_data: minute-bar OHLC data (needs open/high/low/close),
-            same index conventions as run_sweep's historical_data.
-        :param cost_model: applied identically to both the daily comparison run
-            and the intraday replay, so the comparison isolates the intrabar
-            effect rather than mixing it with a cost-model difference.
-        :param allow_signal_exit: threaded to BOTH runs, for the same reason
-            cost_model is. Without it a strategy implementing
-            lots_to_liquidate could not be intraday-validated at all: both
-            sides would silently run with signal exits off, and the
-            comparison would describe a configuration nobody intends to
-            trade. Defaults False, so every existing caller is unchanged.
+        :param intraday_data: minute-bar OHLC data, same index conventions as
+            run_sweep's historical_data.
+        :param cost_model: applied to both runs, so the comparison isolates the
+            intrabar effect. allow_signal_exit goes to both for the same reason.
+        :param intrabar_priority: which phase goes first on a bar that touched
+            both a target and the trigger. "buy_first" bounds the other order.
         """
-        intraday_validation.validate_intraday_schema(intraday_data)
-
+        missing = {"open", "high", "low", "close"} - set(intraday_data.columns)
+        if intraday_data.empty or missing:
+            raise DataValidationError(
+                f"intraday_data missing required columns: {sorted(missing)}"
+                if missing
+                else "intraday_data is empty."
+            )
+        replay = OptimizationController(historical_data=intraday_data)
         rows = []
         for finalist in finalist_params:
-            grid_step = finalist["grid_step"]
-            profit_target = finalist["profit_target"]
-            strategy_params = finalist.get("strategy_params", {})
-
-            daily_result = self.run_sweep(
-                grid_steps=[grid_step],
-                profit_targets=[profit_target],
-                strategy_class=strategy_class,
-                strategy_params_grid=[strategy_params],
-                cost_model=cost_model,
-                allow_signal_exit=allow_signal_exit,
+            combination = {
+                "grid_steps": [finalist["grid_step"]],
+                "profit_targets": [finalist["profit_target"]],
+                "strategy_class": strategy_class,
+                "strategy_params_grid": [finalist.get("strategy_params", {})],
+                "cost_model": cost_model,
+                "allow_signal_exit": allow_signal_exit,
+            }
+            daily = self.run_sweep(**combination).iloc[0]
+            intraday = replay.run_sweep(
+                **combination, fill_model="intrabar", intrabar_priority=intrabar_priority
             ).iloc[0]
-
-            intraday_metrics = intraday_validation.simulate_single_intraday(
-                intraday_data=intraday_data,
-                grid_step=grid_step,
-                profit_target=profit_target,
-                strategy_class=strategy_class,
-                strategy_params=strategy_params,
-                cost_model=cost_model,
-                intrabar_priority=intrabar_priority,
-                allow_signal_exit=allow_signal_exit,
-            )
-
             rows.append(
                 {
-                    "Grid Step": grid_step,
-                    "Profit Target": profit_target,
-                    **strategy_params,
-                    "Daily Closed Trades": daily_result["Closed Trade Count"],
-                    "Intraday Closed Trades": intraday_metrics["Closed Trade Count"],
-                    "Daily Final Equity": daily_result["Final Equity"],
-                    "Intraday Final Equity": intraday_metrics["Final Equity"],
-                    "Diverges": daily_result["Closed Trade Count"]
-                    != intraday_metrics["Closed Trade Count"],
+                    "Grid Step": finalist["grid_step"],
+                    "Profit Target": finalist["profit_target"],
+                    **finalist.get("strategy_params", {}),
+                    "Daily Closed Trades": daily["Closed Trade Count"],
+                    "Intraday Closed Trades": intraday["Closed Trade Count"],
+                    "Daily Final Equity": daily["Final Equity"],
+                    "Intraday Final Equity": intraday["Final Equity"],
+                    "Diverges": daily["Closed Trade Count"] != intraday["Closed Trade Count"],
                 }
             )
-
         return pd.DataFrame(rows)

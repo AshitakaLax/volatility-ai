@@ -488,12 +488,12 @@ def _open_shares(store, symbol="TQQQ"):
     return {lot.order_id: lot.shares for lot in store.load_ledger().open_lots}
 
 
-def test_a_rounding_residue_is_reconciled_to_the_brokers_count(store, caplog):
-    """2026-12-15/17: the lots held 3e-9 shares fewer than Alpaca's position,
-    and every start halted on it -- a human reset could not clear it."""
+def test_a_small_difference_is_reconciled_to_the_brokers_count(store, caplog):
+    """The owner's $5 rule, on a difference too small to matter and large
+    enough to be one."""
     _seed_lots(store, 2339.0, 0.672295322)
     breaker = CircuitBreaker(store=store)
-    broker_shares = 2339.672295325
+    broker_shares = 2339.672325322
     with caplog.at_level("WARNING", logger="Optimizer"):
         report = Reconciler(store, breaker, auto_reconcile_usd=5.0).reconcile(
             BrokerSnapshot(positions={"TQQQ": broker_shares}, prices={"TQQQ": 43.29})
@@ -516,6 +516,36 @@ def test_a_rounding_residue_is_reconciled_to_the_brokers_count(store, caplog):
         .ready
     ), "the next start finds nothing to reconcile"
     assert any("AUTO-RECONCILED TQQQ" in r.getMessage() for r in caplog.records)
+
+
+def test_a_rounding_residue_is_no_difference_at_all(store):
+    """2026-12-15/17: the lots held 3e-9 shares fewer than Alpaca's position,
+    and every start halted on it -- a human reset could not clear it."""
+    _seed_lots(store, 2339.0, 0.672295322)
+    report = Reconciler(store).reconcile(BrokerSnapshot(positions={"TQQQ": 2339.672295325}))
+    assert report.ready and report.repairs_applied == []
+
+
+def test_an_order_recorded_and_never_sent_is_noted_and_one_that_was_is_adopted(store):
+    """LiveTradingLoop._place writes an order down before it leaves."""
+    ours = {
+        cid: OrderRecord(
+            client_order_id=cid,
+            requested_qty=0.0,
+            symbol="TQQQ",
+            state=OrderState.CREATED,
+            side="buy",
+        )
+        for cid in ("never-left", "arrived")
+    }
+    arrived = {"state": OrderState.FILLED, "filled_qty": 4.0, "avg_fill_price": 50.0}
+    report = Reconciler(store).reconcile(
+        BrokerSnapshot(positions={"TQQQ": 4.0}, orders={"arrived": {**arrived, "symbol": "TQQQ"}}),
+        local_orders=ours,
+    )
+    assert report.ready, report.diagnostic()
+    assert [o.kind for o in report.observations] == ["ORDER_NEVER_SENT"]
+    assert "'arrived': adopted broker-confirmed fill 0.0 -> 4.0" in report.repairs_applied[0]
 
 
 def test_shares_the_broker_does_not_hold_come_off_the_newest_lots(store):
@@ -545,7 +575,7 @@ def test_a_difference_worth_the_limit_or_more_still_halts(store):
 def test_with_no_limit_any_difference_halts(store):
     _seed_lots(store, 10.0)
     report = Reconciler(store).reconcile(
-        BrokerSnapshot(positions={"TQQQ": 10.000000003}, prices={"TQQQ": 43.29})
+        BrokerSnapshot(positions={"TQQQ": 10.00003}, prices={"TQQQ": 43.29})
     )
     assert not report.ready and report.discrepancies[0].kind == "POSITION_MISMATCH"
 
@@ -614,3 +644,33 @@ def test_a_failed_adjustment_halts_as_before(store):
         BrokerSnapshot(positions={"TQQQ": 10.01}, prices={"TQQQ": 43.0})
     )
     assert not report.ready and report.discrepancies[0].kind == "POSITION_MISMATCH"
+
+
+def _started(store, broker_cash, ledger_cash, **kwargs):
+    store.set_meta("live.cash", str(ledger_cash))
+    report = Reconciler(store).reconcile(BrokerSnapshot(cash=broker_cash), **kwargs)
+    assert report.ready, "a cash gap is never a halt"
+    return [o.detail for o in report.observations if o.kind == "CASH_GAP"]
+
+
+def test_a_change_in_the_cash_gap_is_noted_and_the_gap_itself_is_not(store):
+    [first] = _started(store, 150_000.0, 50_000.0)  # a book of part of an account
+    assert "First compared" in first
+    assert _started(store, 149_000.0, 49_000.0) == []  # both paid for a buy
+    assert _started(store, 149_000.4, 49_000.0) == []  # cents
+    [moved] = _started(store, 149_035.0, 49_000.0)  # a dividend the ledger never hears of
+    assert "$+35.00" in moved
+    assert _started(store, 149_035.0, 49_000.0) == []  # said once
+
+
+def test_the_cash_is_not_compared_while_an_order_is_in_flight(store):
+    order = OrderRecord(
+        client_order_id="o", requested_qty=0.0, symbol="TQQQ", state=OrderState.SUBMITTED
+    )
+    live = {"state": OrderState.ACCEPTED, "filled_qty": 0.0, "avg_fill_price": 0.0}
+    store.set_meta("live.cash", "1000.0")
+    report = Reconciler(store).reconcile(
+        BrokerSnapshot(cash=900.0, orders={"o": {**live, "symbol": "TQQQ"}}),
+        local_orders={"o": order},
+    )
+    assert report.ready and report.observations == []

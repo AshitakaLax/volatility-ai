@@ -145,10 +145,8 @@ def test_selling_the_full_quantity_uses_the_whole_basis():
 def test_only_one_no_loss_comparison_exists_in_the_codebase():
     """Scans src/ and the controller for a second copy of the formula.
 
-    Two independent inline implementations existed before this task
-    (optimization_controller._simulate_single and
-    intraday_validation.simulate_single_intraday); both were folded
-    into validate_sell. This test fails if one is ever reintroduced.
+    Two independent inline implementations existed once and were folded into
+    validate_sell. This test fails if one is ever reintroduced.
     """
     comparison = re.compile(r"net_sell_proceeds\s*<\s*allocated_cost_basis")
     offenders = []
@@ -172,13 +170,9 @@ def test_only_one_no_loss_comparison_exists_in_the_codebase():
     assert offenders == [], f"Duplicate no-loss comparison found in: {offenders}"
 
 
-def test_both_former_inline_sites_now_call_the_guard():
-    for filename in (
-        "research/optimization/optimization_controller.py",
-        "research/optimization/intraday_validation.py",
-    ):
-        source = (REPO_ROOT / filename).read_text()
-        assert "validate_sell(" in source, f"{filename} no longer calls the canonical guard"
+def test_the_simulator_calls_the_guard():
+    source = (REPO_ROOT / "research/optimization/simulation.py").read_text()
+    assert "validate_sell(" in source
 
 
 def test_the_guard_uses_the_canonical_formulas():

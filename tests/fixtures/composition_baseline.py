@@ -14,8 +14,8 @@ never move it) and records:
 The cases cover every sell path the plan changes: whole-lot harvests at a
 target under both fill models, trailing and decaying targets (the
 retargeting path), signal exits of every lot and of a fraction of them
-(harvest_sleeve), Ultimate's regime exit with its reversal lots, the
-exposure books' rebalancing exits, and the intraday-validation replay.
+(harvest_sleeve), Ultimate's regime exit with its reversal lots, and the
+exposure books' rebalancing exits.
 
 Regenerate ONLY when a change is meant to move these results, and say why
 in the commit:
@@ -119,7 +119,6 @@ class Case:
     step: float = 0.002
     target: float = 0.01
     sweep: dict = field(default_factory=dict)
-    intraday: bool = False  # run through intraday_validation instead of run_sweep
 
 
 def _cls(path: str) -> Callable[[], type]:
@@ -201,7 +200,6 @@ CASES: tuple[Case, ...] = (
         target=10.0,
         sweep=SIGNAL,
     ),
-    Case("champion-intraday-replay", HF_CLS, lambda df: dict(HF), intraday=True),
 )
 
 
@@ -250,20 +248,10 @@ def _summary(row: dict) -> dict:
 
 
 def run_case(case: Case, df: pd.DataFrame) -> dict:
-    from research.optimization import intraday_validation
     from research.optimization.optimization_controller import OptimizationController
 
     strategy = case.strategy()
     params = case.params(df)
-    if case.intraday:
-        metrics = intraday_validation.simulate_single_intraday(
-            intraday_data=df,
-            grid_step=case.step,
-            profit_target=case.target,
-            strategy_class=strategy,
-            strategy_params=params,
-        )
-        return {"summary": _summary(metrics), "blotter": None}
     summary, full = OptimizationController(historical_data=df).run_sweep(
         grid_steps=[case.step],
         profit_targets=[case.target],

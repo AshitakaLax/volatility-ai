@@ -1609,12 +1609,15 @@ class TestWorkerSelection:
         # A one-configuration run on a tiny fixture must report serial.
         assert report["jobs"] == 1
 
-    def test_on_the_shared_pool_a_run_may_queue_the_whole_pool(self):
+    def test_on_the_shared_pool_a_run_may_queue_the_whole_pool(self, monkeypatch):
         """research/optimization/worker_pool.py: the pool, not the run, has
         to stay busy, so a run's window is the pool's size, not its lane's
         share -- still never more than its grid, and still serial when small."""
+        from server import backtest as module
         from server.backtest import DEFAULT_JOBS, choose_jobs
 
+        # The host's core count caps every answer; a CI runner has four.
+        monkeypatch.setattr(module, "MAX_JOBS", 64)
         assert choose_jobs(1_000_000, 200, None, pool_workers=56) == 56
         assert choose_jobs(1_000_000, 9, None, pool_workers=56) == 9
         assert choose_jobs(1_000_000, 200, None) == DEFAULT_JOBS

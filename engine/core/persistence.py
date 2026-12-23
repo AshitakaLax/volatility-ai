@@ -47,6 +47,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 from engine.core.exceptions import PersistenceError, ReconciliationError
+from engine.core.holdings import HoldingLot, InstrumentHoldings
 from engine.core.ledger import SHARE_EPSILON, AssetLotLedger, Lot
 
 SCHEMA_VERSION = 1
@@ -109,6 +110,21 @@ CREATE TABLE IF NOT EXISTS ledger_lot_details (
     original_shares REAL NOT NULL,
     entry_tag       TEXT
 );
+
+-- Lots of a second instrument the grid does not trade: the cash instrument
+-- (engine/core/holdings.py). Apart from ledger_lots so the grid's lots and
+-- every reader of them are untouched, and an existing ledger gains it with no
+-- migration. opened_revision orders them oldest first, the order they sell.
+CREATE TABLE IF NOT EXISTS instrument_lots (
+    lot_id          TEXT PRIMARY KEY,
+    symbol          TEXT NOT NULL,
+    buy_price       REAL NOT NULL,
+    shares          REAL NOT NULL,
+    status          TEXT NOT NULL CHECK (status IN ('open', 'closed')),
+    opened_revision INTEGER NOT NULL,
+    schema_version  INTEGER NOT NULL,
+    revision        INTEGER NOT NULL
+);
 """
 
 
@@ -140,6 +156,10 @@ class ReconciliationReport:
             )
 
 
+# The trader's cash, in ledger_meta (LiveTradingLoop writes it).
+LEDGER_CASH_KEY = "live.cash"
+
+
 class LedgerStore:
     """SQLite-backed durable store for AssetLotLedger state.
 
@@ -161,6 +181,7 @@ class LedgerStore:
         self._conn = sqlite3.connect(db_path)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA foreign_keys = ON")
+        self._joined = False  # inside a transaction: see atomic
         with self._transaction() as conn:
             conn.executescript(_SCHEMA)
             conn.execute(
@@ -182,12 +203,27 @@ class LedgerStore:
 
     @contextmanager
     def _transaction(self) -> Iterator[sqlite3.Connection]:
-        """One logical state transition = one atomic transaction."""
+        """One logical state transition = one atomic transaction. Opened
+        inside another (atomic), it is part of that one."""
+        if self._joined:
+            yield self._conn
+            return
+        self._joined = True
         try:
             with self._conn:
                 yield self._conn
         except sqlite3.Error as e:
             raise PersistenceError(f"Durable write failed and was rolled back: {e}") from e
+        finally:
+            self._joined = False
+
+    @contextmanager
+    def atomic(self) -> Iterator[None]:
+        """Every write inside lands together or not at all: a fill is a lot,
+        the cash it cost and how much of its order is booked, and a process
+        killed between two of them restarts on books that never existed."""
+        with self._transaction():
+            yield
 
     # --- revisions ---
 
@@ -250,6 +286,13 @@ class LedgerStore:
             )
             return revision
 
+    def has_lot(self, order_id: str) -> bool:
+        """Whether a lot was ever recorded under `order_id`, open or closed."""
+        row = self._conn.execute(
+            "SELECT 1 FROM ledger_lots WHERE order_id = ?", (order_id,)
+        ).fetchone()
+        return row is not None
+
     def record_lot_shares(self, lot: Lot, is_open: bool) -> int:
         """Persist a lot's current share count and open/closed status --
         used after a full OR partial close (Task 7.2).
@@ -281,7 +324,17 @@ class LedgerStore:
         (AssetLotLedger.adjust_open_shares) and record it: the
         reconciliation of a difference too small to halt for. For a process
         that holds no ledger of its own yet; one that does adjusts its own
-        and calls record_adjusted_lots."""
+        and calls record_adjusted_lots.
+
+        A symbol held only as a second instrument (instrument_lots) adjusts
+        those lots instead (InstrumentHoldings.adjust)."""
+        if symbol in self.instrument_symbols() and not any(
+            lot.symbol == symbol for lot in self.load_ledger().open_lots
+        ):
+            holdings = self.load_holdings(symbol)
+            changed = holdings.adjust(delta)
+            self.record_adjusted_holdings(holdings, changed, reason)
+            return changed
         ledger = self.load_ledger()
         changed = ledger.adjust_open_shares(symbol, delta)
         self.record_adjusted_lots(ledger, changed, reason)
@@ -320,6 +373,111 @@ class LedgerStore:
                         (lot.order_id, lot.original_shares, lot.entry_tag),
                     )
         return revision
+
+    # --- a second instrument's lots (instrument_lots) ---
+
+    def has_instrument_lot(self, lot_id: str) -> bool:
+        """Whether a cash-instrument lot was ever recorded under `lot_id`."""
+        row = self._conn.execute(
+            "SELECT 1 FROM instrument_lots WHERE lot_id = ?", (lot_id,)
+        ).fetchone()
+        return row is not None
+
+    def record_instrument_lot(self, lot: HoldingLot) -> int:
+        """Persist a newly bought lot of a second instrument; returns its
+        revision. Re-recording the same lot_id is refused: a second purchase
+        under one id would be a double-booked fill."""
+        with self._transaction() as conn:
+            revision = self._next_revision(
+                conn, "open_instrument_lot", lot.lot_id, f"{lot.symbol} shares={lot.shares}"
+            )
+            try:
+                conn.execute(
+                    "INSERT INTO instrument_lots (lot_id, symbol, buy_price, shares, status, "
+                    "opened_revision, schema_version, revision) VALUES (?, ?, ?, ?, 'open', ?, ?, ?)",
+                    (
+                        lot.lot_id,
+                        lot.symbol,
+                        lot.buy_price,
+                        lot.shares,
+                        revision,
+                        SCHEMA_VERSION,
+                        revision,
+                    ),
+                )
+            except sqlite3.IntegrityError as e:
+                raise PersistenceError(f"Instrument lot {lot.lot_id!r} is already recorded") from e
+            return revision
+
+    def record_instrument_shares(self, lot: HoldingLot, is_open: bool, operation: str = "") -> int:
+        """Persist a second instrument's lot after a sale (or an adjustment):
+        its shares and open/closed status."""
+        status = "open" if is_open else "closed"
+        with self._transaction() as conn:
+            return self._update_instrument_lot(
+                conn, lot, status, operation or "update_instrument_lot", ""
+            )
+
+    def record_adjusted_holdings(
+        self, holdings: InstrumentHoldings, lots: list[HoldingLot], reason: str
+    ) -> int:
+        """Persist the lots InstrumentHoldings.adjust changed, each with an
+        `auto_reconcile` revision naming why, in one transaction."""
+        revision = 0
+        with self._transaction() as conn:
+            for lot in lots:
+                status = "open" if holdings.is_open(lot) else "closed"
+                revision = self._update_instrument_lot(conn, lot, status, "auto_reconcile", reason)
+        return revision
+
+    def _update_instrument_lot(self, conn, lot: HoldingLot, status: str, operation, reason) -> int:
+        detail = f"{lot.symbol} shares={lot.shares},status={status}"
+        revision = self._next_revision(
+            conn, operation, lot.lot_id, f"{detail}: {reason}" if reason else detail
+        )
+        cursor = conn.execute(
+            "UPDATE instrument_lots SET shares = ?, status = ?, revision = ? WHERE lot_id = ?",
+            (lot.shares, status, revision, lot.lot_id),
+        )
+        if cursor.rowcount == 0:
+            raise PersistenceError(f"No persisted instrument lot {lot.lot_id!r} to update")
+        return revision
+
+    def load_holdings(self, symbol: str) -> InstrumentHoldings:
+        """A second instrument's open lots, oldest first. Idempotent."""
+        holdings = InstrumentHoldings(symbol)
+        rows = self._conn.execute(
+            "SELECT lot_id, buy_price, shares FROM instrument_lots "
+            "WHERE symbol = ? AND status = 'open' ORDER BY opened_revision ASC",
+            (symbol,),
+        ).fetchall()
+        for row in rows:
+            holdings.lots.append(
+                HoldingLot(
+                    lot_id=row["lot_id"],
+                    symbol=symbol,
+                    buy_price=row["buy_price"],
+                    shares=row["shares"],
+                )
+            )
+        holdings._shares = sum(lot.shares for lot in holdings.lots)
+        return holdings
+
+    def instrument_symbols(self) -> set[str]:
+        """Every symbol with an open lot in instrument_lots."""
+        rows = self._conn.execute(
+            "SELECT DISTINCT symbol FROM instrument_lots WHERE status = 'open'"
+        ).fetchall()
+        return {row["symbol"] for row in rows}
+
+    def instrument_lot_price(self, symbol: str) -> float | None:
+        """The dearest open lot's cost per share: what a difference is valued
+        at when the broker gives no price (reconciliation's fallback)."""
+        row = self._conn.execute(
+            "SELECT MAX(buy_price) AS p FROM instrument_lots WHERE symbol = ? AND status = 'open'",
+            (symbol,),
+        ).fetchone()
+        return row["p"] if row is not None else None
 
     def sync_lot(self, ledger: AssetLotLedger, lot: Lot) -> int:
         """Convenience wrapper deriving is_open from the ledger itself,
@@ -389,7 +547,12 @@ class LedgerStore:
         rows = self._conn.execute(
             "SELECT l.*, d.original_shares AS original_shares, d.entry_tag AS entry_tag "
             "FROM ledger_lots l LEFT JOIN ledger_lot_details d ON d.order_id = l.order_id "
-            "ORDER BY l.revision ASC"
+            # In the order they were bought. l.revision is a lot's LAST write: a
+            # lot retargeted or part-sold went to the back of the queue at every
+            # restart, and oldest-first sales took other lots than a backtest's.
+            # A details row is written once, at opening (NULL, first: a lot from
+            # before the table existed).
+            "ORDER BY d.rowid ASC, l.revision ASC"
         ).fetchall()
         for row in rows:
             lot = Lot(
@@ -504,13 +667,19 @@ class LedgerStore:
         local: dict = {}
         for lot in ledger.open_lots:
             local[lot.symbol] = local.get(lot.symbol, 0.0) + lot.shares
+        # A second instrument's lots are positions at the broker too.
+        for row in self._conn.execute(
+            "SELECT symbol, SUM(shares) AS shares FROM instrument_lots "
+            "WHERE status = 'open' GROUP BY symbol"
+        ).fetchall():
+            local[row["symbol"]] = local.get(row["symbol"], 0.0) + row["shares"]
 
         missing_locally = {s: q for s, q in broker_positions.items() if s not in local}
         missing_at_broker = {s: q for s, q in local.items() if s not in broker_positions}
         quantity_mismatches = {
             s: {"local": local[s], "broker": broker_positions[s]}
             for s in set(local) & set(broker_positions)
-            if abs(local[s] - broker_positions[s]) > 1e-9
+            if abs(local[s] - broker_positions[s]) > SHARE_EPSILON
         }
         agrees = not (missing_locally or missing_at_broker or quantity_mismatches)
         return ReconciliationReport(

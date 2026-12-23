@@ -158,11 +158,12 @@ def adjust_open_lot_targets(
         return []
 
     changed = []
-    open_ids = set()
     # list() because retarget mutates lots while we iterate, and a
     # caller is free to close lots in the harvest that follows.
-    for lot in list(ledger.open_lots):
-        open_ids.add(lot.order_id)
+    open_lots = list(ledger.open_lots)
+    # Only the lots the strategy says can answer (all of them by default).
+    select = getattr(strategy, "lots_to_retarget", None)
+    for lot in open_lots if select is None else select(open_lots, context):
         if lot.order_id in skip_order_ids:
             continue
         proposed = hook(lot, context)
@@ -176,12 +177,11 @@ def adjust_open_lot_targets(
     # Let a strategy holding per-lot state release what has closed. A
     # trailing policy keeps one peak per lot it has ever seen, and a
     # live daemon closes lots indefinitely -- without this the map is a
-    # slow leak for exactly the deployment that runs longest. Collected
-    # from the loop above rather than a second pass, so this costs a set
-    # insert per open lot and changes no asymptotics.
+    # slow leak for exactly the deployment that runs longest. Every open
+    # lot is named here, whichever were asked about above.
     retain = getattr(strategy, "retain_lots", None)
     if retain is not None:
-        retain(open_ids)
+        retain({lot.order_id for lot in open_lots})
 
     # Tell the ledger a target moved DOWN. get_marketable_lots keeps a
     # lower bound on every open target so it can skip scanning the book

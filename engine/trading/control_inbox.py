@@ -125,6 +125,8 @@ _LOCK = threading.Lock()
 # "incidents" is what the promotion gate counts and nothing else journals:
 # each a row of one of INCIDENT_KINDS, plus a WATCHING row each time a trader
 # starts a session with the journal wired -- the proof its zeros were measured.
+# A fill's `purpose` when it moved idle cash, not the algorithm's position.
+CASH_INSTRUMENT = "cash_instrument"
 JOURNALS = ("bars", "fills", "events", "orders", "quotes", "incidents")
 JOURNAL_SESSIONS = 10
 _KEEP = {"events": 14, "incidents": 60}
@@ -504,9 +506,15 @@ class ControlInbox:
             latest[row["t"]] = row
         return [latest[t] for t in sorted(latest)]
 
-    def fills(self, sessions: int = 1) -> list[dict]:
-        """The last `sessions` sessions' fills, oldest first."""
-        return sorted(self._journal("fills", sessions), key=lambda row: row["t"])
+    def fills(self, sessions: int = 1, *, cash_instrument: bool = False) -> list[dict]:
+        """The last `sessions` sessions' fills of the traded fund, oldest
+        first. The cash instrument's own (idle cash moving into and out of a
+        T-bill fund) only when asked for: every reader counts and charts the
+        algorithm's trades, and those are not."""
+        rows = self._journal("fills", sessions)
+        if not cash_instrument:
+            rows = [row for row in rows if row.get("purpose") != CASH_INSTRUMENT]
+        return sorted(rows, key=lambda row: row["t"])
 
     def _session(self, seconds: float) -> date:
         return datetime.fromtimestamp(seconds, _EASTERN).date()

@@ -1,5 +1,99 @@
 # Changelog
 
+## One simulator, a faster walk, and a book tested on every year since 1999
+
+- **`ultimate_blend`, a daily exposure book on two timing signals under one bear gate**
+  ([study](docs/research/ultimate-blend.md)). Every book a deployment may run was chosen on
+  2017-2026. Measured on fresh accounts opened each January from 1999 to 2021, their median CAGR is
+  8-17%, and their calm regime turns out to sit on one lucky lookback. The blend's median is 30.8% at
+  a similar drawdown, and moving its settings barely moves it. Seventeen candidates for a third signal
+  were tested by a rule fixed beforehand, and none earned a place. It is not the best book on 2017-2026
+  alone, its drawdowns are deep (42-44%), and a crash on a calm day costs it more than the grids.
+  Nothing trades it: a deployment needs an image that has it, then a paper trial.
+- **`tools/probe_ultimate_blend.py`** reruns the comparison for every live profile, and
+  **`tools/screen_daily_exposure.py`** screens hundreds of daily exposure rules in seconds, with the
+  selection statistics and a shifted-signal null.
+- **One simulator.** `research/optimization/simulation.py` holds the bar-by-bar loop, split into the
+  phases the live tick has; it was an 855-line method of `OptimizationController`. The second replay
+  engine, `intraday_validation.py`, is gone: it computed its own buy level, so it ignored every
+  strategy's, and it skipped the risk clamp. `validate_finalists_intraday` now runs the one simulator,
+  which gained the only thing the other could do (`intrabar_priority: buy_first`). Results are
+  unchanged: 39 runs of thirteen books on real bars, 2007 to 2026, match trade for trade.
+- **`SizingStrategy.lots_to_retarget`.** On a retargeting walk every open lot was asked for a new
+  target, though only a lot not seen before or just part-sold can answer: 19 million calls in three
+  years of bars, about 70% of a simulation's time and the same waste on each live tick. A strategy
+  now names the lots that can answer. The slowest books simulate up to three times faster, with the
+  same trades. A test stops a subclass from inheriting its parent's answer for its own rule.
+- **The live loop survives an exchange that behaves badly.** `engine/tests/test_live_loop_fuzz.py` runs
+  it against one that fills late, in pieces and at moving prices, refuses, goes unreachable, and
+  kills the process at any write or with an order taken and not yet answered. After every tick the
+  books must be the exchange's, and every restart must pass the real reconciliation. It found these,
+  all fixed:
+  - **A crash could forget a payment.** A fill's lot was saved at once and its cash at the tick's end.
+    The lot, the cash and the order are now one write (`LedgerStore.atomic`).
+  - **A crash while sending lost the order.** It was recorded only after the broker answered, so one
+    whose process died in between filled with nobody tracking it. Every order now leaves through
+    `LiveTradingLoop._place`, which writes it down first; the next start finds it at the broker by its
+    id, or drops it when it certainly never left (Fidelity answers that from the confNum it writes
+    before committing: an order that may be live is never dropped).
+  - **The same cash could be spent twice.** A buy still unfilled at the next tick held nothing back
+    outside the venue-window deployments; the broker refuses the second, which stops the trader.
+  - **The $5 rule could stop the trader for good.** Reconciliation trimming a lot by a hair while a
+    sell for its old size rested made that fill raise, and raise again at every restart. A fill now
+    takes what the lot holds.
+  - **Two open lots could share an id.** A partial fill's lot was numbered by how many lots were open,
+    so a sale between two fills repeated a number and the second lot overwrote the first in the store.
+  - **Lots changed places at every restart.** They were reloaded in order of their last write, so one
+    retargeted or part-sold went to the back, and oldest-first and newest-first sales took other lots
+    live than in a backtest.
+  - **Lots of a billionth of a share stayed open.** A share count under a millionth is now none
+    (`SHARE_EPSILON`): one number for closing a lot, booking a fill and comparing positions.
+- **A start says when the broker's cash and the ledger's have moved apart** since the last one: a
+  dividend, a fee, a deposit, or a fill the ledger lost. Logged, never a halt. Reconciliation's other
+  notes, gathered before and never shown on a start that succeeded, are logged too.
+- **One way out for an order.** Five copies of the code that sends one are `LiveTradingLoop._place`.
+  The in-flight order (`engine/trading/tracked_orders.py`) and the cash instrument's side of the loop
+  (`live_cash_instrument.py`) have their own modules, so the loop is no longer than before it had one.
+- **CI is green-able again.** It had failed on `main` since at least December 12: lint ran over
+  installed third-party skills, and a test assumed this machine's 64 cores. The bridge test that failed
+  locally waited for a `close` event Node 22.23 no longer sends for a refused socket.
+- **A backtest says when idle cash earns nothing** because the rate history is missing. It fell back to
+  0.01% without a word.
+- **The Live page, the phone app's book and its notices know the cash instrument.** They valued a book
+  at its cash plus the traded fund's lots, so 98% of it parked in a T-bill fund would have read as a
+  98% loss, and its purchases as trades in the fund.
+
+## A book can hold its idle cash in a second fund
+
+- **`cash_instrument`, the first slice of a book with more than one instrument** (`engine/roadmap.md`
+  item 1). The books sit in cash on most sessions: no fill on 54% of them, and paper-ultimate held
+  about 83% of its account in cash in December. Interest on idle cash was the one slow-day lever
+  that paid (+1.2 points of CAGR and 1.5 points less drawdown on Forecast Harvest), and every
+  untested idea on the "Fund" axis needs a second instrument first. A book now keeps
+  `reserve_pct` of equity as cash and holds the rest in a named fund (a T-bill ETF such as SGOV),
+  brought back to the reserve at each session's first bar. A buy the reserve cannot cover sells
+  that fund's oldest lots, each sale permitted by the no-loss guard, and waits a bar for the
+  proceeds; when the permitted sales cannot cover it, nothing is sold and the buy is not made.
+  Under T+1 only the session's refill can use a sale's proceeds.
+- **The buy waits a bar, in the backtest too.** The live loop learns of a fill when it polls on a
+  later tick, so a sale placed this minute cannot pay for a buy this minute; the backtest keeps the
+  same timing so the two decide alike. The cash a funding sale raised is held out of the next
+  session's rebalance until the buy has been decided again: without that, a sale on a session's
+  last bar was swept straight back at the next open and the buy never came (found on daily bars,
+  where every buy stalled).
+- **The strategy never sees it.** The fund's value counts as cash in the context a strategy sizes
+  from, so every strategy's sizing and its `equity - cash` exposure are unchanged. A test pins
+  this: with a fund that never moves and costs nothing, a run is the run without it, to the cent.
+- **Live on Alpaca paper only.** The trader reads the fund's price each tick, places the session's
+  rebalance and the funding sales (instrument orders tracked like any other, under their own
+  symbol), books their fills to a new `instrument_lots` table, and reconciles that position with
+  the $5 rule; its report gains a `cash_instrument` part. `BacktestConfig.validate` refuses it on
+  real money, Fidelity and the extended-hours windows. No deployment config names one yet.
+- No result changes: without the section, configs serialise, hash, simulate and trade as before.
+  `cli.py backtest`/`search` load the fund from the warehouse; the web form and the Live page do not
+  show it yet. Rows gain `Cash Instrument *` metrics, and the warehouse hash includes the setting
+  when it is present.
+
 ## A rounding difference no longer halts a trader
 
 - **A position difference worth less than $5 is reconciled, not halted for** (the owner's rule,

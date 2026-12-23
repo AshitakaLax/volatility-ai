@@ -749,7 +749,7 @@ def algorithm_summary(algorithm: dict, symbol: str | None = None) -> str:
     params = dict(algorithm.get("strategy_params") or {})
     step, target = algorithm.get("step"), algorithm.get("profit_target")
     what = symbol or "the fund"
-    if strategy_id in ("ultimate_rsp", "ultimate_ursp", "catalog_exposure"):
+    if strategy_id in ("ultimate_rsp", "ultimate_ursp", "ultimate_blend", "catalog_exposure"):
         minute = _param(strategy_id, params, "execute_minute")
         band = _param(strategy_id, params, "rebalance_band")
         vote = (
