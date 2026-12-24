@@ -726,3 +726,102 @@ def test_the_extensions_assisted_sign_in_is_journaled_told_and_kept_from_the_tra
     finally:
         trader.stop()
         extension.close()
+
+
+# -- 2026-12-23: signed in at 09:36, refused until midnight -----------------------------
+
+SIGN_IN = "https://digital.fidelity.com/prgw/digital/signin/retail"
+TRADER_PLUS = "https://digital.fidelity.com/ftgw/digital/traderplus"
+
+
+def _remembered(host: BridgeHost) -> list[dict]:
+    return [data for name, data in host._replay() if name == "request"]
+
+
+def test_signing_out_forgets_the_headers_of_the_session_that_ended(host):
+    """Kept, yesterday's token was replayed into every check after the next
+    sign-in, and the check never loaded a page for a new one because it had
+    some."""
+    extension = _extension(host)
+    try:
+        _event(extension, "request", HEADERS)
+        assert _wait_until(lambda: _remembered(host))
+        _event(extension, "tab", {"url": TRADER_PLUS})  # moving about the site keeps them
+        _event(extension, "tab", {"url": SIGN_IN})
+        assert _wait_until(lambda: not _remembered(host))
+        _event(extension, "tab", {"url": TRADER_PLUS})
+        _event(extension, "request", HEADERS)
+        assert _wait_until(lambda: _remembered(host)), "the new session's are kept"
+    finally:
+        extension.close()
+
+
+class _Tab:
+    """The Fidelity tab as a check sees it: it sends its headers when it loads."""
+
+    def __init__(self, url: str = TRADER_PLUS) -> None:
+        self.url, self.loads, self._handler = url, 0, None
+
+    def on(self, _event, handler) -> None:
+        self._handler = handler
+        self._requests("stale")
+
+    def _requests(self, token: str) -> None:
+        from fidelity_gateway.bridge.page import BridgeRequest
+
+        url = "https://digital.fidelity.com/ftgw/digital/activityapi/x"
+        self._handler(BridgeRequest(url, {"x-csrf-token": token}))
+
+    def goto(self, url: str) -> None:
+        self.loads += 1
+        self._requests("fresh")
+
+    def wait_for_load_state(self, _state) -> None: ...
+
+    def wait_for_timeout(self, _ms) -> None: ...
+
+
+def _checker(monkeypatch, *, works_with: str, clock=lambda: 0.0):
+    """account_checker over a venue that answers one token only."""
+    from fidelity_gateway.bridge.host import account_checker
+    from fidelity_gateway.broker import FidelityBroker
+    from fidelity_gateway.session import FidelitySessionExpired
+
+    def orders(self):
+        if self._session.csrf_token != works_with:
+            raise FidelitySessionExpired("returned 403")
+        return []
+
+    monkeypatch.setattr(FidelityBroker, "_orders", orders)
+    monkeypatch.setattr(FidelityBroker, "_positions", lambda self: {"RSP": 114.0})
+    monkeypatch.setattr(FidelityBroker, "_cash", lambda self: 100.0)
+    return account_checker(lambda: (_fidelity(), "RSP"), clock)
+
+
+def test_a_check_refused_on_a_signed_in_tab_loads_it_afresh_and_reads_again(monkeypatch):
+    tab = _Tab()
+    check = _checker(monkeypatch, works_with="fresh")
+    assert "RSP 114 share(s)" in check(tab, may_navigate=True)
+    assert tab.loads == 1
+
+
+def test_a_check_that_keeps_failing_reloads_the_tab_only_now_and_then(monkeypatch):
+    from fidelity_gateway.bridge.host import RELOAD_SECONDS
+
+    now = [0.0]
+    tab, check = _Tab(), _checker(monkeypatch, works_with="never", clock=lambda: now[0])
+    for now[0], loads in ((0.0, 1), (120.0, 1), (RELOAD_SECONDS - 1, 1), (RELOAD_SECONDS, 2)):
+        with pytest.raises(RuntimeError, match="403"):
+            check(tab, may_navigate=True)
+        assert tab.loads == loads
+
+
+def test_the_tab_is_never_moved_under_a_trader_or_a_sign_in(monkeypatch):
+    check = _checker(monkeypatch, works_with="fresh")
+    trading = _Tab()
+    with pytest.raises(RuntimeError, match="403"):
+        check(trading, may_navigate=False)
+    signing_in = _Tab(SIGN_IN)
+    with pytest.raises(RuntimeError, match="sign-in page"):
+        check(signing_in, may_navigate=True)
+    assert trading.loads == signing_in.loads == 0

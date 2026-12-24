@@ -1,5 +1,19 @@
 # Changelog
 
+## A new sign-in reaches the Fidelity trader
+
+- **The bridge forgets a session's headers when Fidelity signs it out.** On 2026-12-23 the tab was
+  signed in at 09:36 ET and the trader stayed "waiting for the broker" until midnight. The bridge
+  keeps the last request headers the extension reported and replays them into every account check;
+  the new session's page made no request of that kind, so each check sent yesterday's token and was
+  refused, and never took its own step of loading a page for new ones, because it had some. They are
+  now dropped when the tab reaches the sign-in page.
+- **A failing check loads the tab afresh.** When a read fails on a signed-in tab with nothing trading,
+  the check reloads Trader+, takes the headers it sends and reads once more, at most every ten
+  minutes. That covers a token the venue no longer takes and a tab that has stopped answering, which
+  280 plain retries that day did not. It never moves the tab under a trading loop or on the sign-in
+  page. Needs the `fidelity-bridge` service redeployed.
+
 ## One simulator, a faster walk, and a book tested on every year since 1999
 
 - **`ultimate_blend`, a daily exposure book on two timing signals under one bear gate**

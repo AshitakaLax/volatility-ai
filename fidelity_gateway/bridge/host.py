@@ -100,6 +100,7 @@ from fidelity_gateway.bridge.server import (
     BridgeUnavailable,
 )
 from fidelity_gateway.bridge.signin import SESSION_HOURS, SignInWatch, assisted_notice
+from fidelity_gateway.session import tab_state
 
 EASTERN = ZoneInfo("America/New_York")
 OPEN = day_time(9, 30)
@@ -115,6 +116,8 @@ CHECK_BEFORE_OPEN_MINUTES = (30, 10)
 # A connection that must be read before trading (module docstring, READ
 # BEFORE TRADING) and failed its check is checked again this often.
 CHECK_RETRY_SECONDS = 120.0
+# At most this often, a failing check loads Trader+ afresh (account_checker).
+RELOAD_SECONDS = 600.0
 # COLLECT: option-market readings (fidelity_gateway/options_live.py), once a
 # trading day after its close. Tried again this often, this many times, and
 # not at all once the close is this far behind.
@@ -504,6 +507,13 @@ class BridgeHost:
                     self._requests.popitem(last=False)
             elif name == "tab":
                 self._tab_event = data
+                url = data.get("url")
+                if tab_state(url if isinstance(url, str) else None) == "signed_out":
+                    # Their session has ended, and its token with it. Kept, they
+                    # were replayed into every check after the next sign-in,
+                    # each refused, and the check never loaded a page for new
+                    # ones because it had some (2026-12-23, all day).
+                    self._requests.clear()
             elif name == "permissions":
                 self._permissions_event = data
             elif name == "orders":
@@ -1386,19 +1396,30 @@ def _notify_side(bridge) -> Any:
     return bridge.notifications
 
 
-def account_checker(symbol_of: Callable[[], tuple[Any, str]]) -> Checker:
+def account_checker(
+    symbol_of: Callable[[], tuple[Any, str]], clock: Callable[[], float] = time.monotonic
+) -> Checker:
     """The host's read-only account check: auth headers (navigating to
     Trader+ for them only when `may_navigate` -- never while a trading loop
     is attached), then the account's orders, positions and settled cash.
-    FidelitySession's defaults allow neither previews nor orders."""
+    FidelitySession's defaults allow neither previews nor orders.
+
+    A read that fails on a signed-in tab is tried once more on a freshly
+    loaded one: a token the venue no longer takes and a tab that has stopped
+    answering look like this, and both outlive any number of plain retries.
+    At most every RELOAD_SECONDS, and never on the sign-in page, where it
+    would pull the form out from under whoever is filling it in."""
+    reloaded_at: float | None = None
 
     def check(page, *, may_navigate: bool) -> str:
+        nonlocal reloaded_at
         from fidelity_gateway.broker import FidelityBroker
         from fidelity_gateway.session import FidelitySession, FidelitySessionError
 
         fidelity, symbol = symbol_of()
         session = FidelitySession(page)
         session.attach()
+        fresh = False  # the tab was loaded for this very check
         try:
             session.wait_for_credentials(timeout_seconds=10)
         except FidelitySessionError:
@@ -1409,6 +1430,7 @@ def account_checker(symbol_of: Callable[[], tuple[Any, str]]) -> Checker:
                 ) from None
             session.prime()
             session.wait_for_credentials(timeout_seconds=60)
+            fresh = True
         session.assert_authenticated()
         broker = FidelityBroker(
             session,
@@ -1417,13 +1439,29 @@ def account_checker(symbol_of: Callable[[], tuple[Any, str]]) -> Checker:
             symbol=symbol,
             account_name=fidelity.account_name,
         )
-        orders = broker._orders()
-        positions = broker._positions()
-        cash = broker._cash()
-        held = float(positions.get(symbol, 0.0) or 0.0)
-        return f"{len(orders)} order(s) listed, {symbol} {held:g} share(s), settled cash " + (
-            "unknown" if cash is None else f"${cash:,.2f}"
-        )
+
+        def read() -> str:
+            orders = broker._orders()
+            positions = broker._positions()
+            cash = broker._cash()
+            held = float(positions.get(symbol, 0.0) or 0.0)
+            return f"{len(orders)} order(s) listed, {symbol} {held:g} share(s), settled cash " + (
+                "unknown" if cash is None else f"${cash:,.2f}"
+            )
+
+        try:
+            return read()
+        except FidelitySessionError:
+            now = clock()
+            recently = reloaded_at is not None and now - reloaded_at < RELOAD_SECONDS
+            if fresh or recently or not may_navigate or tab_state(str(page.url)) != "signed_in":
+                raise
+            reloaded_at = now
+            session.forget_headers()
+            session.prime()
+            session.wait_for_credentials(timeout_seconds=60)
+            session.assert_authenticated()
+            return read()
 
     return check
 

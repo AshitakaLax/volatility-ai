@@ -376,6 +376,11 @@ class FidelitySession:
         """
         return dict(self._headers.get(service_of(path), {}))
 
+    def forget_headers(self) -> None:
+        """Drop everything sniffed: the session it belonged to is over, or the
+        venue refused it. The page's next requests teach the new ones."""
+        self._headers.clear()
+
     @property
     def observed_services(self) -> tuple[str, ...]:
         """Backends whose headers have been seen. Useful in diagnostics."""
