@@ -131,6 +131,12 @@ class TrailingTargetPolicy:
         self._peaks[lot.order_id] = peak
         return peak
 
+    def unmoved(self, lot, price: float) -> bool:
+        """Whether `price` leaves this lot's peak, and so its target, where a
+        call already put them."""
+        peak = self._peaks.get(lot.order_id)
+        return peak is not None and price <= peak
+
     def propose(self, lot, price: float) -> float | None:
         """The profit_target this lot should now carry, or None to leave
         it alone.

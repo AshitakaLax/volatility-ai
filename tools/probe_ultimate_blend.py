@@ -26,7 +26,10 @@ Stages (--stage, rows appended to <out>/<stage>.jsonl and never run twice):
              catalog signal, and each buy policy with each sell policy, at its
              committed defaults on two grids, over three hard windows
   finalists  the 23 windows for whatever came within FINALIST_MARGIN of the
-             blend's median Sharpe in `library` (a rule fixed before it ran)
+             blend's median Sharpe in `library`, and for what ran out of time
+             there. To win, one must beat the blend on median Sharpe AND on its
+             one-in-ten bad window's CAGR. Both rules were fixed before either
+             stage ran; one that can no longer win is not run further
   report     the tables, from whatever has run
 
     .venv/bin/python tools/probe_ultimate_blend.py --stage windows --out DIR --jobs 50
@@ -74,7 +77,12 @@ STAGES = (
 GRIDS_TRIED = ((0.00075, 0.30), (0.005, 0.05))
 HARD_YEARS = (2006, 2016, 1999)
 FINALIST_MARGIN = 0.15
-RUN_SECONDS = 1200  # a run past this is recorded as too slow, not waited for
+# A run past this is recorded as failed, not waited for.
+RUN_SECONDS = {"library": 1200, "finalists": 5400}
+# The finalists' windows, those that rule most out first (by the blend's own
+# and the grids' worst starts).
+FINAL_YEARS = (2011, 2004, 2012, 2003, 2010, 2001, 2013, 2000, 2005, 2002, 2007)
+FINAL_YEARS += (2017, 2021, 2020, 2018, 2019, 2008, 2009, 2014, 2015, 2006, 2016, 1999)
 FUNDS = ("QQQ", "SPY", "RSP", "IWM", "EEM", "XBI", "SOXL", "URSP_SIM")
 # The risk governor's profile needs outside series that do not reach 1999, and
 # forecast_window is Daily Harvest 60 outside its window.
@@ -295,12 +303,11 @@ def plan(stage: str, out: Path) -> list[dict]:
             for year in HARD_YEARS
         ]
     if stage == "finalists":
-        chosen = finalists(load(out / "library.jsonl"))
-        everything = library()
+        rows, everything = load(out / "library.jsonl"), library()
         return [
             _window(stage, name, everything[name], year)
-            for name in chosen
-            for year in range(1999, 2022)
+            for name in finalists(rows) + timed_out(rows)
+            for year in FINAL_YEARS
         ]
     raise ValueError(f"unknown stage {stage!r}")
 
@@ -328,18 +335,42 @@ def library() -> dict[str, Book]:
             out[strategy_id] = (strategy_id, params, 0.001, 10.0)
             continue
         for step, target in GRIDS_TRIED:
-            out[f"{strategy_id} {step:g}/{target:g}"] = (strategy_id, params, step, target)
+            own = {**params, **_same_target(strategy_id, target)}
+            out[f"{strategy_id} {step:g}/{target:g}"] = (strategy_id, own, step, target)
     for name in CATALOG_SIGNALS:
         params = {**STRATEGY_DEFAULTS["catalog_exposure"], "catalog_signal": name}
         out[f"catalog {name}"] = ("catalog_exposure", params, 0.001, 10.0)
     for buy, sell in itertools.product(entries.entry_ids(), exits.EXITS):
-        params = {
-            side: {"id": policy, "params": catalog.defaults_for(side, policy)}
-            for side, policy in (("buy", buy), ("sell", sell))
-        }
         for step, target in GRIDS_TRIED:
+            buying = {**catalog.defaults_for("buy", buy), **_same_target(buy, target)}
+            params = {
+                "buy": {"id": buy, "params": buying},
+                "sell": {"id": sell, "params": catalog.defaults_for("sell", sell)},
+            }
             out[f"{buy} x {sell} {step:g}/{target:g}"] = ("composed", params, step, target)
     return out
+
+
+def _same_target(strategy_id: str, target: float) -> dict:
+    """bayesian_dual_scale estimates the chance of reaching its own target and
+    refuses to run on a grid with another."""
+    return {"target_return": target} if strategy_id == "bayesian_dual_scale" else {}
+
+
+def timed_out(rows: list[dict]) -> list[str]:
+    """Pairs that failed though each half was measured in another pair: they
+    lack no data, only time."""
+    measured = {row["name"] for row in rows if not row.get("error")}
+
+    def halves(name: str) -> tuple[str, str]:
+        buy, _, rest = name.partition(" x ")
+        return buy, rest.split(" ")[0]
+
+    buys, sells = zip(*(halves(n) for n in measured if " x " in n), strict=True)
+    failed = {row["name"] for row in rows if row.get("error") and " x " in row["name"]}
+    return sorted(
+        n for n in failed - measured if halves(n)[0] in set(buys) and halves(n)[1] in set(sells)
+    )
 
 
 def finalists(rows: list[dict]) -> list[str]:
@@ -358,7 +389,7 @@ def key(row: dict) -> str:
 def _run(spec: dict) -> dict:
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")
-    signal.alarm(RUN_SECONDS)
+    signal.alarm(RUN_SECONDS.get(spec["stage"], 0))
     try:
         row = runner.run_one(spec, load=frame)
     except Exception as exc:
@@ -366,18 +397,24 @@ def _run(spec: dict) -> dict:
     finally:
         signal.alarm(0)
     row.pop("params", None)
-    if spec["stage"] == "library":
+    if spec["stage"] in RUN_SECONDS:
         row.pop("equity", None)  # thousands of runs: the figures are enough
     same = {k: spec.get(k) for k in ("stage", "name", "fund", "start", "stress")}
     return {**row, **same, "key": key(spec)}
 
 
 def _too_slow(_signum, _frame) -> None:
-    raise TimeoutError(f"longer than {RUN_SECONDS} s")
+    raise TimeoutError("past RUN_SECONDS")
 
 
 def run_stage(stage: str, out: Path, jobs: int) -> None:
     specs = plan(stage, out)
+    if stage == "finalists":
+        for year in FINAL_YEARS:
+            lost = _cannot_win(out)
+            window = [s for s in specs if s["start"][:4] == str(year) and s["name"] not in lost]
+            _run_specs(stage, window, out, jobs, known=load(out / "library.jsonl"))
+        return
     if stage != "library":
         _run_specs(stage, specs, out, jobs)
         return
@@ -401,10 +438,26 @@ def _hopeless(rows: list[dict]) -> set[str]:
     return failed | set(misses[misses >= 2].index)
 
 
-def _run_specs(stage: str, specs: list[dict], out: Path, jobs: int) -> None:
+def _cannot_win(out: Path) -> set[str]:
+    """Finalists that no remaining window can save: the bad-window CAGR of 23
+    lies between the third and fourth lowest, and their median is the twelfth,
+    so four CAGRs under the blend's or twelve Sharpes under its median end it."""
+    windows = _table(load(out / "windows.jsonl"))
+    blend = windows[windows["name"] == "blend"]
+    rows = load(out / "library.jsonl") + load(out / "finalists.jsonl")
+    table = _table(rows).drop_duplicates(["name", "start"])
+    bad = (table["cagr"].fillna(-100) < blend["cagr"].quantile(0.1)).groupby(table["name"]).sum()
+    weak = (table["sharpe"].fillna(-9) < blend["sharpe"].median()).groupby(table["name"]).sum()
+    slow = {r["name"] for r in load(out / "finalists.jsonl") if r.get("error")}
+    return slow | set(bad[bad >= 4].index) | set(weak[weak >= 12].index)
+
+
+def _run_specs(
+    stage: str, specs: list[dict], out: Path, jobs: int, known: list[dict] | None = None
+) -> None:
     signal.signal(signal.SIGALRM, _too_slow)
     path = out / f"{stage}.jsonl"
-    done = {row["key"] for row in load(path) if not row.get("error")}
+    done = {row["key"] for row in load(path) + (known or []) if not row.get("error")}
     todo = [spec for spec in specs if key(spec) not in done]
     print(f"{stage}: {len(todo)} to run, {len(done)} done", flush=True)
     random.Random(1).shuffle(todo)  # so a part of a long stage is a fair sample of it
@@ -441,7 +494,11 @@ def report(out: Path) -> str:
     """The study's tables, as Markdown-ready text, for the stages that ran."""
     parts: list[str] = []
     for stage in STAGES:
-        table = _table(load(out / f"{stage}.jsonl"))
+        rows = load(out / f"{stage}.jsonl")
+        if stage == "finalists":  # three of their 23 windows were the library's
+            names = {row["name"] for row in rows}
+            rows += [row for row in load(out / "library.jsonl") if row["name"] in names]
+        table = _table(rows)
         if table.empty:
             continue
         parts.append(f"## {stage}\n")
@@ -464,6 +521,8 @@ def report(out: Path) -> str:
             summary["cagr_from_1999_2010"] = table[early].groupby("name")["cagr"].median()
             summary["cagr_from_2011_2021"] = table[~early].groupby("name")["cagr"].median()
             shown = summary.sort_values("median_sharpe", ascending=False)
+            if stage == "finalists":  # the rest were stopped once they could not win
+                shown = shown[shown["windows"] == len(FINAL_YEARS)]
         elif stage == "rsp":
             fresh = table["name"].str.endswith("| fresh")
             shown = table[~fresh].set_index("name").drop(columns=["fund", "start", "stress"])

@@ -183,6 +183,19 @@ class ComposedStrategy(SizingStrategy):
             self._entry.adjust_profit_target(lot, context)  # its bookkeeping; the target is not its
         return self._exit.adjust_profit_target(lot, context) if self._exit_wants else None
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """Every lot a side that wants the walk must be asked about."""
+        ids: set[str] = set()
+        for side, wants in ((self._exit, self._exit_wants), (self._entry, self._entry_wants)):
+            if not wants:
+                continue
+            select = getattr(side, "lots_to_retarget", None)
+            asked = open_lots if select is None else select(open_lots, context)
+            if asked is open_lots:
+                return open_lots
+            ids.update(lot.order_id for lot in asked)
+        return [lot for lot in open_lots if lot.order_id in ids]
+
     def retain_lots(self, open_order_ids) -> None:
         if self._exit_wants:
             self._exit.retain_lots(open_order_ids)

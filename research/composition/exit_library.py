@@ -309,6 +309,9 @@ class ScaleOut(ExitPolicy):
         self.min_tranche_notional = float(min_tranche_notional)
         if self.min_tranche_notional < 0:
             raise ConfigurationError("min_tranche_notional must be >= 0")
+        # The shares a lot held when its target was last set: until some sell,
+        # it is on the same rung.
+        self._set_at: dict[str, float] = {}
 
     def rung(self, lot) -> int:
         sold = lot.sold_fraction
@@ -322,7 +325,16 @@ class ScaleOut(ExitPolicy):
 
     def adjust_profit_target(self, lot, context: MarketContext) -> float | None:
         target = self._rungs[self.rung(lot)][1]
+        self._set_at[lot.order_id] = lot.shares
         return target if abs(target - float(lot.profit_target)) > 1e-12 else None
+
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        set_at = self._set_at
+        return [lot for lot in open_lots if set_at.get(lot.order_id) != lot.shares]
+
+    def retain_lots(self, open_order_ids) -> None:
+        if len(self._set_at) > 2 * len(open_order_ids) + 64:
+            self._set_at = {k: v for k, v in self._set_at.items() if k in open_order_ids}
 
     def harvest_quantity(self, lot, context: MarketContext) -> float:
         index = self.rung(lot)
@@ -367,6 +379,8 @@ class ScaleOutTrail(ExitPolicy):
         self.min_profit_target = min_profit_target
         self._trailing = TrailingTargetPolicy(trail_pct, min_profit_target=min_profit_target)
         self._runners: set[str] = set()
+        # Runners whose target was just lifted: the trail has yet to be asked.
+        self._lifted: set[str] = set()
 
     def _is_runner(self, lot) -> bool:
         return lot.sold_fraction >= self.first_fraction - RUNG_TOLERANCE
@@ -381,8 +395,23 @@ class ScaleOutTrail(ExitPolicy):
             return target if abs(target - float(lot.profit_target)) > 1e-12 else None
         if lot.order_id not in self._runners:
             self._runners.add(lot.order_id)
+            self._lifted.add(lot.order_id)
             return self.runner_target
+        self._lifted.discard(lot.order_id)
         return self._trailing.propose(lot, float(context.price))
+
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """A lot at a new high, one whose first tranche just sold, and one
+        whose target was lifted for the trail last time."""
+        price, unmoved = float(context.price), self._trailing.unmoved
+        runners, lifted = self._runners, self._lifted
+        return [
+            lot
+            for lot in open_lots
+            if not unmoved(lot, price)
+            or lot.order_id in lifted
+            or (lot.order_id not in runners and self._is_runner(lot))
+        ]
 
     def harvest_quantity(self, lot, context: MarketContext) -> float:
         if self._is_runner(lot):
@@ -391,6 +420,7 @@ class ScaleOutTrail(ExitPolicy):
 
     def retain_lots(self, open_order_ids) -> None:
         self._trailing.retain_lots(open_order_ids)
+        self._lifted &= open_order_ids
         if len(self._runners) > 2 * len(open_order_ids) + 64:
             self._runners &= set(open_order_ids)
 

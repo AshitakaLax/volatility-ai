@@ -13,6 +13,9 @@
   minutes. That covers a token the venue no longer takes and a tab that has stopped answering, which
   280 plain retries that day did not. It never moves the tab under a trading loop or on the sign-in
   page. Needs the `fidelity-bridge` service redeployed.
+- **Buy and sell pairs walk only the lots that can answer**, as the live books do since yesterday:
+  `ComposedStrategy` passes `lots_to_retarget` to its sides, and the trailing and scale-out sells
+  answer it. Those pairs simulate about twice as fast, with the same trades (20 pairs on real bars).
 
 ## One simulator, a faster walk, and a book tested on every year since 1999
 

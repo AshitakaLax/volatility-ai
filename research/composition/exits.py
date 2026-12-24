@@ -59,6 +59,12 @@ class ExitPolicy:
     def adjust_profit_target(self, lot, context: MarketContext) -> float | None:
         return None
 
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        """The lots adjust_profit_target must be asked about this bar
+        (SizingStrategy.lots_to_retarget): all of them, unless the policy
+        knows which can answer."""
+        return open_lots
+
     def retain_lots(self, open_order_ids) -> None:
         """Forget per-lot state for lots no longer open."""
 
@@ -95,6 +101,10 @@ class Trailing(ExitPolicy):
 
     def adjust_profit_target(self, lot, context: MarketContext) -> float | None:
         return self._trailing.propose(lot, context.price)
+
+    def lots_to_retarget(self, open_lots, context: MarketContext):
+        price, unmoved = context.price, self._trailing.unmoved
+        return [lot for lot in open_lots if not unmoved(lot, price)]
 
     def retain_lots(self, open_order_ids) -> None:
         self._trailing.retain_lots(open_order_ids)

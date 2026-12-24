@@ -13,7 +13,9 @@ import pandas as pd
 import pytest
 
 from engine.core.sizing import SizingStrategy
+from research.composition import catalog
 from research.composition.book_exits import DailyUltimateExit, UltimateExit
+from research.composition.composed_strategy import ComposedStrategy
 from research.optimization.optimization_controller import OptimizationController
 from research.strategies.daily_ultimate_forms import DailyUltimateForms
 from research.strategies.strategy_registry import STRATEGIES
@@ -103,3 +105,21 @@ def test_the_narrowed_walk_trades_exactly_as_the_full_one(strategy_id, monkeypat
     pd.testing.assert_frame_equal(narrowed.trade_blotter, full.trade_blotter)
     pd.testing.assert_series_equal(narrowed.equity_curve, full.equity_curve)
     assert 0 < asked["narrowed"] < asked["all"]
+
+
+@pytest.mark.parametrize("buy", ["hf_local_reference", "ultimate"])
+@pytest.mark.parametrize("sell", ["trailing", "scale_out", "scale_out_trail", "ultimate_exit"])
+def test_a_pairs_narrowed_walk_trades_exactly_as_the_full_one(buy, sell, monkeypatch):
+    ohlcv = fixture.load_ohlcv()
+    params = {
+        side: {"id": policy, "params": catalog.defaults_for(side, policy)}
+        for side, policy in (("buy", buy), ("sell", sell))
+    }
+    params["buy"]["params"]["bars_per_day"] = fixture.BARS_PER_DAY
+    narrowed = _run(ohlcv, ComposedStrategy, params)
+    monkeypatch.setattr(
+        ComposedStrategy, "lots_to_retarget", lambda self, open_lots, context: open_lots
+    )
+    full = _run(ohlcv, ComposedStrategy, params)
+    pd.testing.assert_frame_equal(narrowed.trade_blotter, full.trade_blotter)
+    pd.testing.assert_series_equal(narrowed.equity_curve, full.equity_curve)
