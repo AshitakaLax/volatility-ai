@@ -167,7 +167,9 @@ disks, the queue's remaining work and its ETA, the newest backup).
 ### The Live tab: every deployment, and its controls
 
 The deployments are `config/deployments.yaml`'s (ids, configs, ledgers,
-control directories as `web` sees them). Each shows the state its trader
+control directories as `web` sees them) and, beside it, this machine's own
+paper accounts ([adding one](ALPACA_SETUP.md#adding-a-paper-account) is one
+command). Each shows the state its trader
 reports -- Trading, Buys paused, Winding down, Waiting for open, Waiting
 for the broker (with why), Disabled, Not running -- and offers:
 
@@ -222,8 +224,8 @@ its keys in `.env.ultimate` (same format as `.env`, `chmod 600`), then:
 
 ```bash
 # preflight in paper-ultimate's own container: its keys, its config, its ledger
-docker compose --profile ultimate run --rm --entrypoint python paper-ultimate tools/preflight.py
-docker compose --profile ultimate up -d paper-ultimate
+docker compose run --rm --entrypoint python paper-ultimate tools/preflight.py
+docker compose up -d paper-ultimate
 docker compose logs -f paper-ultimate
 ```
 

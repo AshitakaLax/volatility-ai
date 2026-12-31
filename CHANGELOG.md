@@ -1,5 +1,24 @@
 # Changelog
 
+## Paper accounts in one command, and notes on candidates
+
+- **`tools/paper_account.py add NAME` adds a paper account.** It took edits in about eight places: a
+  key file, a config, the registry, a service, two volumes, and mounts in four other services, which
+  then had to be recreated. Now every added account lives in one pair of volumes mounted once, its
+  trader extends `paper-ultimate`'s service with its own keys and folders, and this machine's accounts
+  are listed in a git-ignored `config/deployments.local.yaml` beside the committed registry. The tool
+  checks the keys with Alpaca first, and refuses live keys, an account something here already trades,
+  and one that holds positions.
+- **One reader for the registry** (`engine/core/deployments.py`). The web server and the phone notifier
+  each had a copy. The tracking service now finds an account added while it runs.
+- **An exposure book can be tried on paper.** `ultimate_blend` and its kind never sell at a target, so
+  their backtests carry one out of reach (10.0). The check on a live change took that for a percentage
+  typed as a fraction and refused it, so no candidate of one could start a trial. They alone may now
+  carry it (`target_out_of_reach`).
+- **Notes on a candidate.** The Algorithms page keeps your own words about each one, editable at every
+  stage. A save over a note changed in another tab is refused. They stay in the library, out of the
+  published profile, which is committed.
+
 ## The Fidelity check leaves a sign-in alone
 
 - **A check no longer reloads the sign-in page.** The change below dropped every captured header at a

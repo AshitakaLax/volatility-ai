@@ -17,6 +17,9 @@ Two more things live here that are not `BacktestConfig`s:
   config does not exist yet -- its `broker` (`alpaca` or `fidelity`), so the
   page can place it in its section and say how to set it up.
   `tools/tests/test_compose_deployment.py` holds it to `docker-compose.yml`.
+  `deployments.local.yaml` beside it is this machine's own (git-ignored), read with it
+  by `engine/core/deployments.py`: the paper accounts `tools/paper_account.py` adds, whose
+  configs are `paper_accounts/<id>.yaml`, made from `paper_account.yaml.example`.
 - `live_profiles/<id>.yaml` — the committed algorithms a deployment may
   switch to from the Live page (`research/strategies/live_profiles.py`):
   strategy, parameters, step and target, with the evidence behind them.

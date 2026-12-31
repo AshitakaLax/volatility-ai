@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/primitives";
 import { useNow } from "@/hooks/useNow";
+import { ADD_PAPER_ACCOUNT } from "@/lib/algorithms";
 import { algorithmName, byBroker, chip, sharedAccounts, type BrokerSection } from "@/lib/control";
 import { signInLine, verdict } from "@/lib/fidelity";
 import { cn, usd } from "@/lib/utils";
@@ -85,6 +86,12 @@ function Section({
             />
           ))}
         </div>
+      )}
+      {fidelity ? null : (
+        <p className="mt-3 text-xs text-muted-foreground">
+          To add another paper account, run <code>{ADD_PAPER_ACCOUNT}</code> on the server. It asks
+          for the keys, and the account appears here by itself.
+        </p>
       )}
     </section>
   );

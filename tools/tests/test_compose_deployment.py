@@ -72,6 +72,7 @@ def test_up_starts_what_must_keep_running_and_nothing_else(compose):
         "ingest",
         "backtest",
         "research",
+        "account-folders",
     }
 
 

@@ -17,8 +17,9 @@ own keys:
 
 | service | account | env file |
 |---|---|---|
-| `paper` | paper, the champion grid | `.env` |
-| `paper-ultimate` | a **second** paper account, the Ultimate algorithm | `.env.ultimate` |
+| `paper-ultimate` | paper, the main paper trader | `.env.ultimate` |
+| `paper-NAME` | each further paper account, added as below | `.env.paper-NAME` |
+| `paper` | paper, the champion grid (off unless asked for) | `.env` |
 | `live` | the live account, **real money** | `.env.production` |
 
 In the Alpaca dashboard, open the account (paper accounts are listed
@@ -28,6 +29,41 @@ a password manager. A key pair is as good as the account's password.
 Paper and live keys authenticate against different hosts, and live keys
 under a paper config **trade real money**. Preflight checks the account
 number the venue reports, so it catches this.
+
+## Adding a paper account
+
+Alpaca allows several paper accounts under one login. Make one in the
+dashboard, open its **API Keys**, then on the server:
+
+```bash
+.venv/bin/python tools/paper_account.py add blend
+```
+
+It asks which algorithm to start with (a published profile, or a candidate
+from the Algorithms page) and for the key and secret, checks them with
+Alpaca, and starts the trader. The deployment `paper-blend` is on the Live
+page at once, and the Algorithms page offers it for paper trials on its fund.
+Nothing else is edited or restarted, except the phone notifier when it runs;
+add the account in the app at `/notifications/paper-blend`.
+
+| Command | What it does |
+|---|---|
+| `add NAME` | above; `--algorithm ID`, `--fund TQQQ`, `--label "..."`, `--no-start` |
+| `list` | the accounts added here, and whether each trader runs |
+| `check NAME` | preflight, in its own container; places no orders |
+| `start NAME` | start or recreate its trader, after a failed start |
+| `remove NAME` | stop it and take it off the pages; its keys and ledger are kept |
+
+It refuses live keys, an account another key file here already trades, a fund
+Alpaca does not trade, and an account that already holds something: a new
+ledger starts empty. Everything it writes stays on this machine, git-ignored:
+`.env.paper-NAME`, `config/paper_accounts/`, `config/deployments.local.yaml`
+and `docker-compose.override.yml`, which `docker compose` reads by itself. So
+`docker compose up -d --build` updates these traders with the rest. What a new
+account starts with, apart from its algorithm, is
+[`config/paper_account.yaml.example`](../config/paper_account.yaml.example).
+
+The rest of this page sets up the committed services by hand.
 
 ## 2. Write the env files
 
@@ -66,17 +102,16 @@ For the other accounts, run the same checks in their own containers, so
 they read their own keys:
 
 ```bash
-docker compose --profile ultimate run --rm --entrypoint python paper-ultimate tools/preflight.py
+docker compose run --rm --entrypoint python paper-ultimate tools/preflight.py
 docker compose --profile production run --rm --entrypoint python live tools/preflight.py
 ```
 
 ## 4. Start
 
 ```bash
-docker compose up -d paper                       # champion, paper
-docker compose --profile ultimate up -d paper-ultimate
-docker compose logs -f paper
-docker compose stop paper                        # finishes its tick, settles, exits
+docker compose up -d paper-ultimate
+docker compose logs -f paper-ultimate
+docker compose stop paper-ultimate               # finishes its tick, settles, exits
 ```
 
 Each session the supervisor waits for the open, replays the strategy's

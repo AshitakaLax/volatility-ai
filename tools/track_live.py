@@ -1037,11 +1037,11 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(f"--daily wants HH:MM, got {args.daily!r}")
 
     def deployments() -> list:
-        # Re-read each run: a config written since the service started is picked up.
+        # Re-read each run: a config written, or an account added
+        # (tools/paper_account.py), since the service started is picked up.
         found = live_registry.registry()
-        return [
-            found[name] for name in wanted if name in found and found[name].config_path.exists()
-        ]
+        names = list(found) if args.all or not args.deployment else wanted
+        return [found[name] for name in names if name in found and found[name].config_path.exists()]
 
     def once() -> bool:
         now = datetime.now(UTC)

@@ -131,3 +131,9 @@ config/fidelity_live.yaml
 server.log
 
 *.zip
+
+# This machine's own paper accounts (tools/paper_account.py). Their keys are
+# in .env.paper-*, ignored above.
+/config/deployments.local.yaml
+/config/paper_accounts/
+/docker-compose.override.yml

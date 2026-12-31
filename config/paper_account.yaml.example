@@ -1,0 +1,40 @@
+# What tools/paper_account.py gives every paper account it adds. It fills in
+# the rest: `strategy`, `grid` and live.step / live.profit_target from the
+# profile chosen, backtest.symbol from its fund, and backtest.initial_cash from
+# the account's real cash. Edit this to change what the NEXT account starts
+# with; an account already added keeps its own config/paper_accounts/<id>.yaml.
+#
+# No drawdown throttle, unlike config/ultimate_paper.yaml: it holds back buys
+# whatever algorithm trades, so a candidate's trial would not be its backtest.
+costs: {model_type: dynamic_slippage, commission_per_trade: 0.0, base_bps: 0.5, vol_multiplier: 0.3}
+risk:
+  max_concurrent_lots: 6000
+  max_total_exposure: null
+  # The nightly risk report is shown and shadowed; it changes no trade.
+  overlay: {mode: advisory}
+execution:
+  on_flat_reentry: stale_reference
+  intrabar_priority: sell_first
+  fill_model: intrabar
+  intrabar_fill: causal
+  enforce_no_loss: true
+  # The Ultimate family's regime exit, and any candidate whose sell may
+  # realise a loss, needs it: without it the trader refuses their trial.
+  allow_signal_exit: true
+  settlement_days: 0
+output: {return_full_results: false}
+live:
+  enabled: true
+  paper_trading: true
+  feed: iex
+  extended_hours: false
+  poll_interval_seconds: 60.0
+  max_sells_per_tick: 25
+  exit_limit_buffer: 0.005
+  # A paper account, so the Live page may change everything.
+  control:
+    resume_buys: true
+    enable_disable: true
+    algorithm_changes: true
+    ledger_reset: true
+    risk_reports: true

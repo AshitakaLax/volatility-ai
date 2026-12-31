@@ -64,6 +64,7 @@ from typing import Any
 
 import yaml
 
+from engine.core.deployments import read_entries, registry_path, resolve
 from engine.core.exceptions import ConfigurationError
 from engine.trading.control_inbox import ControlInbox
 from fidelity_gateway.bridge.algorithm_feed import AlgorithmFeed, reported_part
@@ -89,8 +90,6 @@ DEFAULT_NOTIFIER_HOST = "127.0.0.1"
 DEFAULT_NOTIFIER_PORT = 8767
 #: How often each deployment's files are read.
 POLL_SECONDS = 2.0
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REGISTRY = _REPO_ROOT / "config" / "deployments.yaml"
 # server/live.py's rule for a trader that stopped reporting: three heartbeats,
 # and never under this. The same words on the Live page and the phone.
 _STALE_FLOOR_SECONDS = 90.0
@@ -178,19 +177,6 @@ class WatchedDeployment:
         return _BROKER_NAMES.get(self.broker, self.broker)
 
 
-def registry_path() -> Path:
-    """$VAI_DEPLOYMENTS, else config/deployments.yaml -- as the server reads it."""
-    configured = os.environ.get("VAI_DEPLOYMENTS")
-    return Path(configured) if configured else DEFAULT_REGISTRY
-
-
-def _resolve(value: Any) -> Path | None:
-    if not value:
-        return None
-    path = Path(str(value))
-    return path if path.is_absolute() else _REPO_ROOT / path
-
-
 def _config_facts(path: Path | None) -> tuple[str | None, bool | None, str | None]:
     """(live.broker, live.paper_trading, backtest.symbol) from a deployment's
     config, with the engine's defaults for what it leaves out (alpaca, paper).
@@ -221,12 +207,9 @@ def load_deployments(
     `only`, or else every Alpaca deployment with a control directory."""
     path = path or registry_path()
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        entries = read_entries(path)
     except FileNotFoundError as exc:
         raise ConfigurationError(f"No deployment registry at {path}.") from exc
-    entries = data.get("deployments") if isinstance(data, dict) else None
-    if not isinstance(entries, dict):
-        raise ConfigurationError(f"{path}: `deployments` must be a mapping of id -> entry.")
     unknown = [name for name in only if name not in entries]
     if unknown:
         raise ConfigurationError(
@@ -236,9 +219,8 @@ def load_deployments(
     for deployment_id, entry in entries.items():
         if only and deployment_id not in only:
             continue
-        entry = entry if isinstance(entry, dict) else {}
-        control_dir = _resolve(entry.get("control_dir"))
-        broker, paper, symbol = _config_facts(_resolve(entry.get("config")))
+        control_dir = resolve(entry.get("control_dir"))
+        broker, paper, symbol = _config_facts(resolve(entry.get("config")))
         broker = broker or entry.get("broker") or "alpaca"
         if not only and broker != "alpaca":
             continue
@@ -256,7 +238,7 @@ def load_deployments(
                 paper=paper,
                 symbol=symbol,
                 control_dir=control_dir,
-                state_db=_resolve(entry.get("state_db")),
+                state_db=resolve(entry.get("state_db")),
             )
         )
     if not chosen:

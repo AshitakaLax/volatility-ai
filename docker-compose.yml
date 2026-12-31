@@ -38,6 +38,14 @@
 #                           docker compose run --rm backtest --config /app/config/ultimate_tqqq.yaml
 #                           docker compose run --rm research tools/train_qlib_regime.py ...
 #
+# ANOTHER PAPER ACCOUNT needs no edit here:
+#
+#     .venv/bin/python tools/paper_account.py add NAME
+#
+# asks for its keys, checks them with Alpaca, writes its config and starts
+# its trader, from docker-compose.override.yml -- which `docker compose` reads
+# beside this file by itself, and which git ignores (docs/ALPACA_SETUP.md).
+#
 # ONE LOOP PER ALPACA ACCOUNT. Each trading service has its own account
 # (its env file) and its own ledger (its named volume); StateStoreLock is a
 # file lock and cannot see another machine trading the same account. Stop
@@ -137,6 +145,11 @@ services:
       - control_champion:/app/controls/paper
       - control_production:/app/controls/live
       - control_fidelity:/app/controls/fidelity
+      # The paper accounts tools/paper_account.py adds: one volume for all
+      # their ledgers and one for all their controls, a folder an account, so
+      # adding one recreates nothing here.
+      - state_accounts:/app/state-accounts:ro
+      - control_accounts:/app/controls/accounts
       # The backup service's archives, READ-ONLY: the Warehouse tab reports
       # the newest one's age.
       - ${VAI_BACKUP_DIR:-/workspace/backups}:/app/backups:ro
@@ -341,6 +354,8 @@ services:
       - control_ultimate:/app/controls/paper-ultimate:ro
       - control_champion:/app/controls/paper:ro
       - control_production:/app/controls/live:ro
+      - state_accounts:/app/state-accounts:ro
+      - control_accounts:/app/controls/accounts:ro
 
   # Daily at VAI_BACKUP_AT: every ledger and the warehouse catalogs into
   # VAI_BACKUP_DIR (default /workspace/backups, this host's separate backup
@@ -369,6 +384,7 @@ services:
       - state_ultimate:/app/state-ultimate:ro
       - state_production:/app/state-production:ro
       - state_fidelity:/app/state-fidelity:ro
+      - state_accounts:/app/state-accounts:ro
       - ./warehouse:/app/warehouse:ro
       - ./output:/app/output:ro
       - ${VAI_BACKUP_DIR:-/workspace/backups}:/app/backups
@@ -510,6 +526,8 @@ services:
       - control_champion:/app/controls/paper:ro
       - control_production:/app/controls/live:ro
       - control_fidelity:/app/controls/fidelity:ro
+      - state_accounts:/app/state-accounts:ro
+      - control_accounts:/app/controls/accounts:ro
     restart: unless-stopped
     mem_limit: 4g
     cpu_shares: 256
@@ -550,6 +568,18 @@ services:
     volumes:
       - ./config:/app/config:ro
       - state:/app/state
+
+  # The folders of a paper account tools/paper_account.py adds, made before
+  # its trader starts: it mounts its own two and no other's, and Docker does
+  # not create a volume's subfolder. That tool runs this; nobody else needs to.
+  account-folders:
+    <<: *app
+    profiles: [tools]
+    entrypoint: ["mkdir", "-p"]
+    network_mode: none
+    volumes:
+      - state_accounts:/app/state-accounts
+      - control_accounts:/app/controls/accounts
 
   # qlib and the ML training tools: the `research` image target -- the app
   # plus pyqlib, never the deployed image. Models land in ./data/ml/models,
@@ -612,6 +642,9 @@ volumes:
   state_ultimate:
   state_production:
   state_fidelity:
+  # Every paper account added with tools/paper_account.py: a folder each.
+  state_accounts:
+  control_accounts:
   # Each deployment's Live-page commands, results and status: the audit
   # trail of who paused, resumed, disabled or switched what, and why.
   control_ultimate:
