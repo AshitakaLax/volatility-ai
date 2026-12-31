@@ -29,6 +29,30 @@
 - **Buy and sell pairs walk only the lots that can answer**, as the live books do since yesterday:
   `ComposedStrategy` passes `lots_to_retarget` to its sides, and the trailing and scale-out sells
   answer it. Those pairs simulate about twice as fast, with the same trades (20 pairs on real bars).
+- **A sweep in which every combination fails says why.** It used to report `rank_by column 'Total
+  Return %' not found`, naming the metric no run had reached instead of what stopped them. The sweep
+  and the web server share the one check (`require_ranking_columns`).
+- **A run of one configuration no longer simulates inside the web server.** Only sweeps went to the
+  shared worker pool, so 900 one-configuration runs shared the server's interpreter 16 at a time: one
+  core busy out of 64, 72 runs done in five hours, and pages timing out meanwhile. Every run now uses
+  the pool; `jobs: 1` still asks for the server's own process.
+- **A reader waits longer for a warehouse being written, and says when it gives up.** While the server
+  saved a busy book's trade log, another process waited 10 s and then reported a warehouse with no
+  funds in it. It now waits up to a minute and logs why it could not open.
+- **The study is in Run History.** `tools/queue_ultimate_blend.py` queues its books, the race's
+  finalists and the library as browser runs, which the server records in the warehouse.
+- **Every algorithm raced against `ultimate_blend`**
+  ([study](docs/research/ultimate-blend.md#results)): 2,797 configurations tried and 1,955 measured,
+  57 buy rules crossed with 16 sell rules among them, on accounts opened each January from 1999 to
+  2021; the rest need a trained model or data the warehouse lacks. Two beat it on both
+  numbers fixed beforehand, Ultimate-URSP's buying with `signal_take_profit` or `regime_exit_partial`,
+  and their neighbouring settings do too. The blend stays the pick: they lose 58-61% at worst against
+  its 44%, and held to its drawdown they earn 16-19% a year against 23%.
+- **A study keeps its bars.** A dividend rescaled TQQQ's whole history in the middle of that race and
+  moved results by up to 2.6 points of CAGR in one window. `tools/probe_ultimate_blend.py` now saves
+  the bars it first loads beside its results, and its `rescaled` stage measures how much of a gap is
+  only that. `SignalTakeProfit`'s description said it sells a high; it sells the first bounce out of a
+  dip.
 
 ## One simulator, a faster walk, and a book tested on every year since 1999
 

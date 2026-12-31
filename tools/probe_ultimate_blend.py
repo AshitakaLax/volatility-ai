@@ -30,7 +30,21 @@ Stages (--stage, rows appended to <out>/<stage>.jsonl and never run twice):
              there. To win, one must beat the blend on median Sharpe AND on its
              one-in-ten bad window's CAGR. Both rules were fixed before either
              stage ran; one that can no longer win is not run further
+  nearby     whether what beat the blend in `finalists` was skill or the best of
+             2,797 draws: each race winner, and the blend, with one setting
+             moved at a time, over the 23 windows. A winner stands only if its
+             neighbours' median beats the blend's neighbours' on both numbers
+             (fixed after `finalists` and before this ran). The winners also
+             run in windows, full, synthetic, stress, funds and rsp
+  rescaled   the blend and the winners over the 23 windows on RESCALES copies of
+             the fund, each multiplied through by a constant and rounded as
+             the vendor does after a dividend: how far a result moves when
+             nothing about the market has changed
   report     the tables, from whatever has run
+
+A fund's bars are saved in <out>/bars the first time a stage loads them and read
+from there afterwards: the nightly refresh rescales a fund's whole history when
+it pays a dividend, and rows from before and after one are not comparable.
 
     .venv/bin/python tools/probe_ultimate_blend.py --stage windows --out DIR --jobs 50
 """
@@ -71,7 +85,11 @@ STAGES = (
     "rsp",
     "library",
     "finalists",
+    "nearby",
+    "rescaled",
 )
+RESCALES = 10
+_pinned: Path | None = None  # where this study keeps its bars (pin_bars)
 # The library's (step, target) grids: Ultimate's own, and a plain one. Its
 # windows: into the 2000 bust, into 2008, and 2017-2021.
 GRIDS_TRIED = ((0.00075, 0.30), (0.005, 0.05))
@@ -119,6 +137,81 @@ def blend(**params) -> Book:
     return "ultimate_blend", params, 0.001, 10.0
 
 
+def _winner(sell: dict, buy: dict | None = None, step: float = 0.00075, target: float = 0.3):
+    """Ultimate-URSP's buying, its pinned settings, with another way of selling."""
+    from research.composition import catalog
+
+    defaults = catalog.defaults_for("sell", sell["id"])
+    params = {
+        "buy": {"id": "ultimate_ursp", "params": catalog.defaults_for("buy", "ultimate_ursp")},
+        "sell": {"id": sell["id"], "params": {**defaults, **sell["params"]}},
+    }
+    params["buy"]["params"].update(buy or {})
+    return "composed", params, step, target
+
+
+# What beat the blend in `finalists`, by the rule fixed before it ran.
+RACE_WINNERS = {
+    "ursp + bounce take-profit": "signal_take_profit",
+    "ursp + partial regime exit": "regime_exit_partial",
+}
+URSP_NEIGHBOURS: dict[str, dict] = {
+    "band 0.1": {"rebalance_band": 0.1},
+    "band 0.3": {"rebalance_band": 0.3},
+    "at the open": {"execute_minute": 0},
+    "minute 180": {"execute_minute": 180},
+    "gate 0.2/0.5": {"bear_dd_start": 0.2, "bear_dd_full": 0.5},
+    "gate 0.3/0.6": {"bear_dd_start": 0.3, "bear_dd_full": 0.6},
+    "bear window 125": {"bear_window": 125},
+    "bear window 500": {"bear_window": 500},
+    "votes PLUS_DM only": {"pd_weight": 1.0},
+    "votes ADOSC only": {"pd_weight": 0.0},
+    "vote lookbacks 60,150": {"pd_lookbacks": "60,150", "ad_lookbacks": "60,150"},
+    "vote lookbacks 150,350": {"pd_lookbacks": "150,350", "ad_lookbacks": "150,350"},
+}
+SELL_NEIGHBOURS: dict[str, dict[str, dict]] = {
+    "signal_take_profit": {
+        "min gain 0.5%": {"min_gain": 0.005},
+        "min gain 2%": {"min_gain": 0.02},
+        "sells half": {"fraction": 0.5},
+        "dip 1.5 deviations": {"signal_params": "k=1.5"},
+        "dip 2.5 deviations": {"signal_params": "k=2.5"},
+        "window 40": {"signal_params": "window=40"},
+        "at the mean": {"signal": "bollinger"},
+    },
+    "regime_exit_partial": {
+        "sells a quarter": {"fraction": 0.25},
+        "sells three quarters": {"fraction": 0.75},
+        "NATR period 14": {"natr_period": 14},
+        "NATR period 20": {"natr_period": 20},
+        "NATR lookback 60": {"natr_lookback": 60},
+        "NATR lookback 200": {"natr_lookback": 200},
+    },
+}
+GRID_NEIGHBOURS = {
+    "step 0.05%": (0.0005, 0.3),
+    "step 0.2%": (0.002, 0.3),
+    "step 0.5%": (0.005, 0.3),
+    "target 10%": (0.00075, 0.1),
+    "target 20%": (0.00075, 0.2),
+    "target 50%": (0.00075, 0.5),
+}
+
+
+def nearby() -> dict[str, Book]:
+    """The blend and each race winner, with one setting moved at a time."""
+    out = {f"blend | {n}": blend(**p) for n, p in NEIGHBOURS.items()}
+    for name, sell in RACE_WINNERS.items():
+        rule = {"id": sell, "params": {}}
+        for label, buy in URSP_NEIGHBOURS.items():
+            out[f"{name} | {label}"] = _winner(rule, buy)
+        for label, params in SELL_NEIGHBOURS[sell].items():
+            out[f"{name} | {label}"] = _winner({"id": sell, "params": params})
+        for label, (step, target) in GRID_NEIGHBOURS.items():
+            out[f"{name} | {label}"] = _winner(rule, step=step, target=target)
+    return out
+
+
 BLENDS = {
     "blend": blend(),
     "blend x0.75": blend(exposure_scale=0.75),
@@ -148,26 +241,55 @@ def books(fund: str = "TQQQ") -> dict[str, Book]:
             grid["steps"][0],
             grid["profit_targets"][0],
         )
-    return {k: v for k, v in out.items() if v[0] != "ultimate_blend"} | BLENDS
+    winners = {n: _winner({"id": sell, "params": {}}) for n, sell in RACE_WINNERS.items()}
+    return {k: v for k, v in out.items() if v[0] != "ultimate_blend"} | BLENDS | winners
+
+
+def pin_bars(out: Path) -> None:
+    global _pinned
+    _pinned = out / "bars"
+    _pinned.mkdir(parents=True, exist_ok=True)
+    frame.cache_clear()
+
+
+def _stored(fund: str):
+    """`fund`'s bars as this study first saw them."""
+    import pandas as pd
+
+    from engine.warehouse.bars import load_frame
+
+    kept = _pinned / f"{fund}.pkl" if _pinned else None
+    if kept is not None and kept.exists():
+        return pd.read_pickle(kept)
+    bars = load_frame(fund)
+    if bars.empty:
+        raise RuntimeError(f"no {fund} bars in the warehouse (or it is locked): try again")
+    if kept is not None:
+        bars.to_pickle(kept)
+    return bars
 
 
 @functools.cache
 def frame(fund: str):
     """A fund's regular-session bars. TQQQ27 is spliced; SYNTH<n> is TQQQ
-    with every session's minutes redrawn from its own daily bar."""
+    with every session's minutes redrawn from its own daily bar;
+    <fund>*<n> is the fund at another scale (`rescaled`)."""
     import pandas as pd
 
-    from engine.warehouse.bars import load_frame
-
+    if "*" in fund:
+        whole, _, n = fund.partition("*")
+        bars, prices = frame(whole).copy(), ["open", "high", "low", "close"]
+        bars[prices] *= random.Random(int(n)).uniform(0.95, 1.0)
+        real = bars.index >= pd.Timestamp(SPLICE, tz="UTC")
+        bars.loc[real, prices] = bars.loc[real, prices].round(3)  # the vendor's precision
+        return bars
     if fund == FUND:
         cut = pd.Timestamp(SPLICE, tz="UTC")
         simulated, real = frame("STQQQ"), frame("TQQQ")
         return pd.concat([simulated[simulated.index < cut], real[real.index >= cut]])
     if fund.startswith("SYNTH"):
         return _resynthesised(int(fund.removeprefix("SYNTH")))
-    bars = load_frame(fund)
-    if bars.empty:
-        raise RuntimeError(f"no {fund} bars in the warehouse (or it is locked): try again")
+    bars = _stored(fund)
     local = bars.index.tz_convert(runner.TZ)
     minute = local.hour * 60 + local.minute
     return bars[(minute >= 570) & (minute < 960)]
@@ -309,6 +431,19 @@ def plan(stage: str, out: Path) -> list[dict]:
             for name in finalists(rows) + timed_out(rows)
             for year in FINAL_YEARS
         ]
+    if stage == "nearby":
+        return [
+            _window(stage, name, book, year)
+            for name, book in nearby().items()
+            for year in FINAL_YEARS
+        ]
+    if stage == "rescaled":
+        return [
+            {**_window(stage, name, every[name], year), "fund": f"{FUND}*{n}"}
+            for name in ("blend", *RACE_WINNERS)
+            for n in range(1, RESCALES + 1)
+            for year in FINAL_YEARS
+        ]
     raise ValueError(f"unknown stage {stage!r}")
 
 
@@ -359,7 +494,7 @@ def _same_target(strategy_id: str, target: float) -> dict:
 
 def timed_out(rows: list[dict]) -> list[str]:
     """Pairs that failed though each half was measured in another pair: they
-    lack no data, only time."""
+    lack no data, only time (or are refused as a pair, and fail again at once)."""
     measured = {row["name"] for row in rows if not row.get("error")}
 
     def halves(name: str) -> tuple[str, str]:
@@ -506,7 +641,7 @@ def report(out: Path) -> str:
             wide = table.pivot(index="name", columns="start", values=["cagr", "max_dd", "sharpe"])
             wide["median sharpe"] = wide["sharpe"].median(axis=1)
             shown = wide.sort_values("median sharpe", ascending=False).head(40)
-        elif stage in ("windows", "voted", "finalists"):
+        elif stage in ("windows", "voted", "finalists", "nearby"):
             early = table["start"] < "2011"
             by = table.groupby("name")
             summary = by.agg(
@@ -523,6 +658,10 @@ def report(out: Path) -> str:
             shown = summary.sort_values("median_sharpe", ascending=False)
             if stage == "finalists":  # the rest were stopped once they could not win
                 shown = shown[shown["windows"] == len(FINAL_YEARS)]
+            if stage == "nearby":
+                of = shown.index.str.split(" | ", regex=False).str[0]
+                medians = shown.groupby(of).median().round(3)
+                parts.append(f"Each book's neighbours, median:\n{medians.to_string()}\n")
         elif stage == "rsp":
             fresh = table["name"].str.endswith("| fresh")
             shown = table[~fresh].set_index("name").drop(columns=["fund", "start", "stress"])
@@ -544,7 +683,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=8)
     args: Any = parser.parse_args(argv)
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    pin_bars(out)
     for stage in args.stage:
         if stage == "report":
             print(report(out))

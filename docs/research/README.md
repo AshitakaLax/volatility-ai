@@ -108,7 +108,7 @@ a grid.
 |---|---|---|---|
 | `ultimate_rsp` | [Ultimate-RSP](ultimate-rsp.md) | Target = the average of PLUS_DM and ADOSC "in" votes, reached an hour into the session | 11.2% CAGR, 11.9% max DD (buy-and-hold 12.0%, 39.1%) |
 | `ultimate_ursp` | [Ultimate-URSP](ultimate-ursp.md) | The same votes × a bear gate graded from a 25% to a 55% drawdown, on 2× RSP simulated from 2004 | 11.7% CAGR, 28.0% max DD (buy-and-hold 11.2%, 88.5%) |
-| `ultimate_blend` | [Ultimate-Blend](ultimate-blend.md) | The votes plus how calm the fund is for itself (a rank, not a switch) × that gate, on TQQQ | Median of 23 fresh accounts opened 1999–2021: 30.8% CAGR, 34.8% max DD, the best of every book here |
+| `ultimate_blend` | [Ultimate-Blend](ultimate-blend.md) | The votes plus how calm the fund is for itself (a rank, not a switch) × that gate, on TQQQ | Median of 23 fresh accounts opened 1999–2021: 30.8% CAGR, 34.8% max DD, the best return for its drawdown of every book here |
 
 Around them: the [buy × sell composition](buy-sell-composition.md) framework (74 buy and 14 sell
 policies, any pair runnable from `cli.py matrix` or the web), 50 single-symbol `rk<N>_*` strategies
@@ -200,6 +200,14 @@ Each line is a measured result; follow the link for its evidence and caveats.
   median CAGR passes 17%, against 42–48% on 2017–2026. STQQQ is a fair stage for this: redrawing
   2016–2026's minutes as its early years are drawn moves no book by more than about two points.
   ([Ultimate-Blend](ultimate-blend.md))
+- **A win on Sharpe can hide the drawdown.** Two pairs from the whole library beat Ultimate-Blend on
+  median Sharpe and on the bad window, and so did their neighbours. Held small enough to fall no
+  further than it does, they make 16–19% a year against its 23%. Put the worst drawdown in the rule
+  before the race, not after. ([Ultimate-Blend](ultimate-blend.md#results))
+- **Pin the bars for the length of a study.** The nightly refresh rescales a fund's whole history after
+  a dividend. Nothing about the market changes, yet one six-year account moved by up to 1.9 points of
+  CAGR. `tools/probe_ultimate_blend.py` saves its bars beside its results.
+  ([Ultimate-Blend](ultimate-blend.md#caveats))
 - **2022 decides most numbers.** Report 2017–2021 and 2022 on apart: Daily Ultimate, the reserve,
   the governed reserve and Forecast Harvest all fall short of +0.1% a session from 2022 (0.076% to
   0.099%).
@@ -254,7 +262,7 @@ October; check each against the studies since before starting on one.
 | [Forecast Harvest](forecast-harvest.md) | Nov 23 | A whole-share TQQQ book that takes mostly daily profits, its reward set by the report | 0.144% a session at 24.5% max drawdown, banking on 54% of invested sessions | Built: `config/forecast_harvest_tqqq.yaml` |
 | [Daily Harvest](daily-harvest.md) | Nov 30 – Dec 1 | Four books held to 40, 50, 60 and 70% drawdowns, read from the morning forecast | Forecast Harvest under a drawdown floor; the 60% book makes 0.142% a session | Built: `config/daily_harvest_{40,50,60,70}_dd_forecast_tqqq.yaml` |
 | [Market-state signals](market-state-signals.md) | Dec 5 | Do the 24 outside signals of a round-2 candidate list that run on data here improve Daily Ultimate on TQQQ or RSP? | None changes a configuration; two are worth a study: an EPU buy pause (TQQQ Calmar 1.61 to 1.90, null rank 0.95, from 2022) and a bond variance-premium signal (the only decisive screen; its wider-step lever barely acted). Intraday replacements for NATR and most re-entry filters cost heavily | Measured |
-| [Ultimate-Blend](ultimate-blend.md) | Dec 23 | Which algorithm holds up on accounts opened in every year since 1999? | `ultimate_blend`, two timing signals under one gate: median 30.8% a year against 9.6–16.5% for the live books, at similar drawdowns; the live books' 2017–2026 record rests on one lookback | Built: `config/ultimate_blend_tqqq.yaml`; no paper trial yet |
+| [Ultimate-Blend](ultimate-blend.md) | Dec 23 | Which algorithm holds up on accounts opened in every year since 1999? | `ultimate_blend`, two timing signals under one gate: median 30.8% a year against 9.6–16.5% for the live books, at similar drawdowns; the live books' 2017–2026 record rests on one lookback. Of the library's 1,955 measurable configurations two beat it on Sharpe and the bad window, and both lose 58–61% at worst against its 44% | Built: `config/ultimate_blend_tqqq.yaml`; no paper trial yet |
 | [Governor votes](governor-votes.md) | Dec 5 | Do EPU (D39) and the bond variance premium (D45) improve the risk governor's buy pause? | Not past the bar: the rule's picks failed from 2022 on; "governor or EPU" and a wide 4-of-11 vote led on the plain book and in most stress paths, chosen after the fact; nothing moves RSP | Measured |
 | [Forecast Window](forecast-window-2027.md) | Dec 12 | The most profit from the Dec 12, 2026 forecast (Dec 14 2026 – Apr 30 2027), from the existing strategies | `forecast_window`: Daily Harvest capped by the forecast's branch and level (committed cost, trimmed in profit): +11.1% expected over the window on fresh draws of its four branches against −2 to +1% for every committed book; trails Ultimate on real corrections (+17 vs +22%) and loses 39–46% in busts past the forecast's floor | Measured |
 | [STQQQ pick replays](stqqq-pick-replays.md) | Dec 10 | How do the 904 TQQQ engine picks do on a simulated TQQQ back to 1999 (STQQQ)? | Median max drawdown 30% against 1.7% on TQQQ; 179 picks pass 90%; only regime-exit books (Ultimate, Daily Harvest DD) avoid wipe-outs; TQQQ and STQQQ CAGR ranks correlate about 0.25 | Measured |

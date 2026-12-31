@@ -501,11 +501,13 @@ class SignalTakeProfit(_GateTakeProfit):
     pause -- sell `fraction` of every lot already up at least
     `min_gain`, at the market (_GateTakeProfit).
 
-    Which gate matters: a mean-reversion gate (zscore, bollinger -- the
-    default is zscore) shuts when price is stretched HIGH, which is when a
-    take-profit has lots in profit to sell; a trend gate (supertrend,
-    ma_cross) shuts in a downtrend, when most lots are underwater and the
-    policy mostly does nothing."""
+    Which gate matters. The default, zscore, is open only while price is
+    stretched LOW (its close 2 deviations under its 20-candle mean) and shuts
+    as soon as it is not: this sells the lots in profit on the first bounce
+    out of a dip. bollinger opens there too and shuts at the mean, so it sells
+    later in the rebound. A trend gate (supertrend, ma_cross) shuts in a
+    downtrend, when most lots are underwater and the policy mostly does
+    nothing."""
 
     exit_id = "signal_take_profit"
     label = "Take profit on a bearish signal"

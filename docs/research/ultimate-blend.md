@@ -124,6 +124,75 @@ room than the count suggests. Picking the best of them on half the history would
 (PBO 0.56). The blend's own out-of-sample rank has a median of 0.96 and a tenth percentile of 0.76
 over 12,870 splits: it was chosen for being an average, not for being first.
 
+**The whole library.** 2,797 configurations were tried on the same accounts and 1,955 could be
+measured: every sizing strategy and exposure book that runs here, and 57 buy rules crossed with 16 sell
+rules, on two grids. A first round of three
+hard windows (accounts opened in 1999, 2006 and 2016) kept 728: whatever came within 0.15 of the blend's
+Sharpe, or ran out of time. The second gave those all 23 windows and stopped each one once it could no
+longer win. The
+rule was fixed before either round: beat the blend on median Sharpe **and** on the one-in-ten bad
+window. Two did, both Ultimate-URSP's buying with another way of selling. The race's own bars were
+since rescaled by a dividend, so these are reruns on one saved copy of the bars, the blend's included:
+
+| Book | Median Sharpe | 1-in-10 bad window | Median CAGR | Median max DD | Worst max DD | Median Calmar |
+|---|---:|---:|---:|---:|---:|---:|
+| `ultimate_blend` | 0.875 | 8.3% | 30.5% | 36.9% | 43.5% | 0.79 |
+| `ultimate_ursp` x `signal_take_profit` | 0.905 | 12.2% | 30.4% | 40.3% | 60.5% | 0.55 |
+| `ultimate_ursp` x `regime_exit_partial` | 0.894 | 11.5% | 30.3% | 43.7% | 58.4% | 0.61 |
+
+They are not flukes of one setting. A second rule, fixed after the race and before this ran, asked
+whether each one's neighbours (one setting moved at a time) beat the blend's neighbours on the same
+two numbers. They do: 0.902 and 11.8% for the first, 0.883 and 11.4% for the second, 0.879 and 6.9%
+for the blend. On ten rescaled copies of the fund ([caveats](#caveats)) the first keeps its lead on
+Sharpe in all ten and the second in nine. Over 23 windows the first has the better Sharpe in 17 and the second in 15, mostly
+accounts opened from 1999 to 2010.
+
+**The blend stays the pick, for the drawdown.** Neither rule looked at it, and the
+[brief](README.md#the-brief) asks for return against the drawdown taken. This reading was made after
+seeing the results, so it is a judgement and not a test passed:
+
+- **At the same worst drawdown they earn less.** From 1999 to 2026 the blend makes 23.3% a year at
+  43.5%. Held at the 63% and 67% of an account that keep their worst fall to that, the other two make
+  16.3% and 18.5%.
+- **The damage is two episodes.** Both were still fully invested on Christmas Eve 2018, 58% down; the
+  blend was about a quarter invested through that December and lost 37%. The first also held about a
+  quarter of its account through the autumn of 2008, having never sold below cost, and ended 60% down;
+  the blend was in cash by then, 42% down at its worst.
+- **No setting fixes it.** None of their 49 neighbours has a median Calmar as good as the blend's or a
+  worst drawdown as shallow.
+- **They are particular to TQQQ.** On the eight other funds the blend has the better Sharpe on seven.
+  On RSP their drawdowns are 38% and 33% against its 13%, on simulated URSP 81% and 64% against 42%.
+- **A slow decline hurts the first badly:** 15% a year at a 72% drawdown in the grinding stress path,
+  the blend 30% at 42%.
+
+What speaks for them: over the whole history they have the better Sharpe (0.82 and 0.83 against 0.75),
+and the first never realised a loss in 27 years, which the blend does on 2.4% of days. An owner who
+can sit through a 60% fall could reasonably choose it.
+
+**A rerun changes the winners, not the pick.** The same finalists as [browser runs](#reproducing-it), on
+the wholly simulated fund and without trading costs: neither winner beats the blend there, and three
+other pairs do.
+
+| Pair | Sharpe, 1-in-10 bad window: study | The same, browser | Worst drawdown, browser |
+|---|---:|---:|---:|
+| `ultimate_blend` | 0.87, 8.3% | 0.91, 8.5% | 47.7% |
+| `ultimate_ursp` x `signal_take_profit` | **0.90, 12.2%** | 0.83, 10.6% | 60.7% |
+| `ultimate_ursp` x `regime_exit_partial` | **0.89, 11.5%** | 0.88, 11.9% | 59.5% |
+| `ultimate_ursp` x `daily_ultimate_exit` | 0.79, 15.1% | **0.92, 16.5%** | 57.1% |
+| `daily_ultimate` x `ursp_rebalance` | 0.79, 10.3% | **0.92, 13.2%** | 37.4% |
+| `rk115_ema_pullback` x `regime_exit` | 0.89, 7.7% | **0.94, 12.0%** | 63.2% |
+
+No pair beats the blend in both, so what separates the leaders is smaller than what the setting moves.
+Between the simulated and the real fund over the same five years (seven windows from 2016), the
+blend's yearly return moves by 2.5 points on average and the first winner's by 6.7. Of the three,
+`daily_ultimate` x `ursp_rebalance` is the lead worth keeping: its drawdown is shallower than the
+blend's in all 23 windows, for about 9 points less return, and trading costs take its Sharpe lead away.
+
+What could not be measured: twenty of the 77 buy rules and one of the 17 sell rules. Twelve machine-learning rules each take a model of
+one fund and there is none for TQQQ here, `ml_tft` and `tft_take_profit` have no trained model either, and seven signals read
+outside series the warehouse does not hold. Six pairs of `bayesian_dual_scale` with a
+retargeting sell are refused by design, since those sells replace the target it estimates.
+
 **No third signal earned a place.** Seventeen were tried beside the two (VIX level, term structure
 and skew, credit and high-yield spreads, financial conditions, policy uncertainty, news sentiment,
 yields, the dollar, gold, semiconductors' and small caps' relative strength, the turn of the month, a
@@ -149,6 +218,20 @@ without that rule would have reported.
 - **The windows overlap**, so 23 is not 23 independent tests. 2000-2002 and 2008 are two bears.
 - **In a long bull market it does not beat holding.** On NDX 1987-1999, in close-only form and at 3x,
   it made 23% a year at a 52% drawdown against 41% at 85%, a lower Sharpe (0.69 against 0.85).
+- **The bars move under a study.** The nightly refresh rescales a fund's whole history when it pays a
+  dividend, as TQQQ did on 2026-12-23 (x0.996, rounded to a tenth of a cent). Books that trade on
+  thresholds then trade slightly differently: over ten made-up rescales one window's CAGR moved by up
+  to 1.9 points, a book's median Sharpe by up to 0.025. Smaller gaps than that are noise. The
+  probe now saves its bars with its results. Only the library race's tables come from saved bars; the
+  others predate the rescale, which is why the blend reads 30.8% in one and 30.5% in the other.
+- **The browser's figures differ a little.** [Run History](#reproducing-it)'s copy of the study has no
+  trading costs, starts with $100,000 and uses the simulated fund to 2026: 24.5% a year at a 47.7%
+  drawdown for the blend over the whole history. Free trading flatters the books that trade most: the
+  champion grid's median gains 4 points and Aggressive Forecast Harvest's 3. Compare books by this page.
+- **Drawdowns here are at daily closes; the browser's are minute by minute.** On the same prices the
+  blend's worst fall in 2011-2015 is 34.7% at the close and 43.3% during August 24, 2015, whose low is
+  real and whose minutes are simulated.
+  Its median over the 23 windows is 36.9% here and 43.3% there.
 - **Selling below cost.** Every cut is a signal exit and may realise a loss, as `ultimate_rsp`'s do.
 
 ## Open
@@ -163,9 +246,21 @@ without that rule would have reported.
 ```bash
 .venv/bin/python tools/probe_ultimate_blend.py --stage windows full neighbours lookback voted \
     synthetic stress funds rsp --out output/ultimate_blend --jobs 50
+# the whole library, then the winners' neighbours and the rescaled copies (about 12,000 runs, a day)
+.venv/bin/python tools/probe_ultimate_blend.py --stage library finalists nearby rescaled \
+    --out output/ultimate_blend --jobs 50
 .venv/bin/python tools/probe_ultimate_blend.py --stage report --out output/ultimate_blend
 # the daily screen, the selection statistics, the shifted copies and the third signals (about a minute)
 .venv/bin/python tools/screen_daily_exposure.py --stage screen selection skill third
 ```
 
-The bars are the warehouse's to 2026-12-22. The first command is about 1,100 runs.
+To see it on the backtest page, queue it on the server; the runs are named "blend study | ...", and one
+window ("STQQQ 2007-2011") ranks the algorithms on it:
+
+```bash
+.venv/bin/python tools/queue_ultimate_blend.py                  # the books and the race's finalists
+.venv/bin/python tools/queue_ultimate_blend.py --round library  # everything else that can be measured
+```
+
+The bars are the warehouse's to 2026-12-22, and to 2026-12-23 for the library race's reruns. The first
+command is about 1,100 runs.
