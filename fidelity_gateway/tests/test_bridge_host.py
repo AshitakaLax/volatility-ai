@@ -738,20 +738,28 @@ def _remembered(host: BridgeHost) -> list[dict]:
     return [data for name, data in host._replay() if name == "request"]
 
 
-def test_signing_out_forgets_the_headers_of_the_session_that_ended(host):
-    """Kept, yesterday's token was replayed into every check after the next
-    sign-in, and the check never loaded a page for a new one because it had
-    some."""
+def test_signing_out_forgets_the_token_of_the_session_that_ended(host):
+    """Kept, yesterday's was replayed into every check after the next sign-in,
+    and the check never loaded a page for a new one because it had one. The
+    appid is the site's own, not the session's, and the page may not show it
+    again for hours: it stays."""
     extension = _extension(host)
+    seen = {
+        "url": "https://digital.fidelity.com/ftgw/digital/activityapi/x",
+        "headers": {"x-csrf-token": "old", "appid": "AP1"},
+    }
+    token_only = {**seen, "url": f"{seen['url']}/y", "headers": {"x-csrf-token": "old"}}
     try:
-        _event(extension, "request", HEADERS)
-        assert _wait_until(lambda: _remembered(host))
+        _event(extension, "request", seen)
+        _event(extension, "request", token_only)
+        assert _wait_until(lambda: len(_remembered(host)) == 2)
         _event(extension, "tab", {"url": TRADER_PLUS})  # moving about the site keeps them
         _event(extension, "tab", {"url": SIGN_IN})
-        assert _wait_until(lambda: not _remembered(host))
+        assert _wait_until(lambda: len(_remembered(host)) == 1)
+        assert _remembered(host)[0]["headers"] == {"appid": "AP1"}
         _event(extension, "tab", {"url": TRADER_PLUS})
-        _event(extension, "request", HEADERS)
-        assert _wait_until(lambda: _remembered(host)), "the new session's are kept"
+        _event(extension, "request", token_only)
+        assert _wait_until(lambda: len(_remembered(host)) == 2), "the new session's are kept"
     finally:
         extension.close()
 
@@ -759,12 +767,13 @@ def test_signing_out_forgets_the_headers_of_the_session_that_ended(host):
 class _Tab:
     """The Fidelity tab as a check sees it: it sends its headers when it loads."""
 
-    def __init__(self, url: str = TRADER_PLUS) -> None:
-        self.url, self.loads, self._handler = url, 0, None
+    def __init__(self, url: str = TRADER_PLUS, *, seen: bool = True) -> None:
+        self.url, self.loads, self._handler, self._seen = url, 0, None, seen
 
     def on(self, _event, handler) -> None:
         self._handler = handler
-        self._requests("stale")
+        if self._seen:
+            self._requests("stale")
 
     def _requests(self, token: str) -> None:
         from fidelity_gateway.bridge.page import BridgeRequest
@@ -821,7 +830,10 @@ def test_the_tab_is_never_moved_under_a_trader_or_a_sign_in(monkeypatch):
     trading = _Tab()
     with pytest.raises(RuntimeError, match="403"):
         check(trading, may_navigate=False)
-    signing_in = _Tab(SIGN_IN)
-    with pytest.raises(RuntimeError, match="sign-in page"):
-        check(signing_in, may_navigate=True)
-    assert trading.loads == signing_in.loads == 0
+    # With no headers left too: from 2026-12-29 a check loaded the page again
+    # every two minutes for as long as Fidelity was signed out.
+    for signing_in in (_Tab(SIGN_IN), _Tab(SIGN_IN, seen=False)):
+        with pytest.raises(RuntimeError, match="sign-in page"):
+            check(signing_in, may_navigate=True)
+        assert signing_in.loads == 0
+    assert trading.loads == 0

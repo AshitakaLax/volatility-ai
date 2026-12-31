@@ -100,7 +100,7 @@ from fidelity_gateway.bridge.server import (
     BridgeUnavailable,
 )
 from fidelity_gateway.bridge.signin import SESSION_HOURS, SignInWatch, assisted_notice
-from fidelity_gateway.session import tab_state
+from fidelity_gateway.session import tab_state, without_token
 
 EASTERN = ZoneInfo("America/New_York")
 OPEN = day_time(9, 30)
@@ -118,6 +118,8 @@ CHECK_BEFORE_OPEN_MINUTES = (30, 10)
 CHECK_RETRY_SECONDS = 120.0
 # At most this often, a failing check loads Trader+ afresh (account_checker).
 RELOAD_SECONDS = 600.0
+# How long a freshly loaded Trader+ is given to call the order list's backend.
+HEADERS_WAIT_SECONDS = 10.0
 # COLLECT: option-market readings (fidelity_gateway/options_live.py), once a
 # trading day after its close. Tried again this often, this many times, and
 # not at all once the close is this far behind.
@@ -509,11 +511,16 @@ class BridgeHost:
                 self._tab_event = data
                 url = data.get("url")
                 if tab_state(url if isinstance(url, str) else None) == "signed_out":
-                    # Their session has ended, and its token with it. Kept, they
-                    # were replayed into every check after the next sign-in,
-                    # each refused, and the check never loaded a page for new
-                    # ones because it had some (2026-12-23, all day).
-                    self._requests.clear()
+                    # The session has ended, and its token with it. Kept, it
+                    # was replayed into every check after the next sign-in,
+                    # each refused, and the check never loaded a page for a new
+                    # one because it had one (2026-12-23, all day). The rest
+                    # names the site's software and outlives the session.
+                    self._requests = OrderedDict(
+                        (key, {**seen, "headers": kept})
+                        for key, seen in self._requests.items()
+                        if (kept := without_token(seen.get("headers") or {}))
+                    )
             elif name == "permissions":
                 self._permissions_event = data
             elif name == "orders":
@@ -1413,12 +1420,20 @@ def account_checker(
 
     def check(page, *, may_navigate: bool) -> str:
         nonlocal reloaded_at
-        from fidelity_gateway.broker import FidelityBroker
+        from fidelity_gateway.broker import PENDING_PATH, FidelityBroker
         from fidelity_gateway.session import FidelitySession, FidelitySessionError
 
         fidelity, symbol = symbol_of()
         session = FidelitySession(page)
         session.attach()
+        session.assert_authenticated()  # signed out: nothing to wait or load a page for
+
+        def load() -> None:
+            session.prime()
+            session.wait_for_credentials(timeout_seconds=60)
+            session.assert_authenticated()
+            session.wait_for_headers(PENDING_PATH, HEADERS_WAIT_SECONDS)
+
         fresh = False  # the tab was loaded for this very check
         try:
             session.wait_for_credentials(timeout_seconds=10)
@@ -1428,10 +1443,8 @@ def account_checker(
                     "no Fidelity auth headers seen yet, and a trading session is attached: not "
                     "moving its tab"
                 ) from None
-            session.prime()
-            session.wait_for_credentials(timeout_seconds=60)
+            load()
             fresh = True
-        session.assert_authenticated()
         broker = FidelityBroker(
             session,
             fidelity.account,
@@ -1457,10 +1470,8 @@ def account_checker(
             if fresh or recently or not may_navigate or tab_state(str(page.url)) != "signed_in":
                 raise
             reloaded_at = now
-            session.forget_headers()
-            session.prime()
-            session.wait_for_credentials(timeout_seconds=60)
-            session.assert_authenticated()
+            session.forget_token()
+            load()
             return read()
 
     return check

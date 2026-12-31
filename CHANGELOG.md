@@ -1,5 +1,18 @@
 # Changelog
 
+## The Fidelity check leaves a sign-in alone
+
+- **A check no longer reloads the sign-in page.** The change below dropped every captured header at a
+  sign-out. A check with none loads Trader+ to get some, and that path did not look at where the tab
+  was: on December 29 and 30 it reloaded the sign-in page every two minutes for as long as Fidelity was
+  signed out, which wipes a form being filled in. `FidelitySession.prime` now refuses to move a tab off that
+  page, whoever asks. The test for this had used a tab that still had headers.
+- **Signing out forgets the token only.** Each backend's `appid` names Fidelity's own software, not a
+  session. On December 29 a sign-in at 08:02 ET was followed by ten hours of `400 Bad Request` on the
+  order list. A missing `appid` is a possible cause and not a proven one: a freshly loaded page is now
+  given ten seconds to show it, and a refusal says when it was sent without. Needs the
+  `fidelity-bridge` service redeployed.
+
 ## A new sign-in reaches the Fidelity trader
 
 - **The bridge forgets a session's headers when Fidelity signs it out.** On 2026-12-23 the tab was

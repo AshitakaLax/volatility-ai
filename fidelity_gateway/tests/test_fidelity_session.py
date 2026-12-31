@@ -249,6 +249,47 @@ def test_prime_navigates_to_traderplus_to_provoke_a_request():
     assert page.goto_urls == [f"{FIDELITY_ORIGIN}/ftgw/digital/traderplus"]
 
 
+def test_prime_never_moves_a_tab_off_the_sign_in_page():
+    page = FakePage(url=SIGNIN)
+    with pytest.raises(FidelitySessionExpired, match="sign-in page"):
+        FidelitySession(page).prime()
+    assert page.goto_urls == []
+
+
+def test_forgetting_the_token_keeps_what_names_the_backend():
+    page = FakePage()
+    session = FidelitySession(page)
+    session.attach()
+    headers = {"x-csrf-token": "old", "appid": "AP1"}
+    page.emit_request(headers, url=ACTIVITY_URL)
+    session.forget_token()
+    assert not session.has_credentials
+    assert session.headers_for(PENDING) == {"appid": "AP1"}
+
+
+def test_waiting_for_a_backends_headers_ends_when_the_page_shows_them():
+    class Loading(FakePage):
+        def wait_for_timeout(self, ms):
+            self.emit_request({"appid": "AP1"}, url=ACTIVITY_URL)
+
+    session = FidelitySession(Loading())
+    session.attach()
+    assert session.wait_for_headers(PENDING, 5.0) is True
+    assert FidelitySession(FakePage()).wait_for_headers(PENDING, 0.0) is False
+
+
+def test_a_refusal_says_when_the_backends_headers_were_never_seen():
+    page = FakePage(result={"status": 400, "body": "malformed", "url": ""})
+    session = FidelitySession(page)
+    session.attach()
+    page.emit_request({"x-csrf-token": "t"})  # another backend's
+    with pytest.raises(FidelitySessionError, match=r"without 'activityapi' headers.*malformed"):
+        session.post_json(PENDING, {})
+    page.emit_request({"appid": "AP1"}, url=ACTIVITY_URL)
+    with pytest.raises(FidelitySessionError, match="returned 400: malformed"):
+        session.post_json(PENDING, {})
+
+
 # -- the order-endpoint gate -------------------------------------------
 
 

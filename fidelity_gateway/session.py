@@ -175,12 +175,18 @@ ORDER_ENDPOINTS = PREVIEW_ENDPOINTS | PLACE_ENDPOINTS
 # x-csrf-token, and activityapi does not send one. Its headers were
 # therefore never observable at all, so no amount of browsing would have
 # fixed the replay.
-_SNIFFED_HEADERS = ("x-csrf-token", "appid", "appname")
+_TOKEN_HEADER = "x-csrf-token"
+_SNIFFED_HEADERS = (_TOKEN_HEADER, "appid", "appname")
 
 # The path segment after /ftgw/digital/ names the backend. Anything that
 # does not match keeps its own bucket under the full prefix rather than
 # being lumped in with a service it has nothing to do with.
 _SERVICE_PREFIX = "/ftgw/digital/"
+
+
+def without_token(headers: dict) -> dict:
+    """Sniffed headers less the one that belongs to a session."""
+    return {k: v for k, v in headers.items() if str(k).lower() != _TOKEN_HEADER}
 
 
 def service_of(path_or_url: str) -> str:
@@ -376,10 +382,13 @@ class FidelitySession:
         """
         return dict(self._headers.get(service_of(path), {}))
 
-    def forget_headers(self) -> None:
-        """Drop everything sniffed: the session it belonged to is over, or the
-        venue refused it. The page's next requests teach the new ones."""
-        self._headers.clear()
+    def forget_token(self) -> None:
+        """Drop every sniffed CSRF token: the session it belonged to is over,
+        or the venue refused it. The page's next requests teach the new one.
+        Each backend's appid and appname stay: they name the site's own
+        software, not a session, and the page may not show them again soon."""
+        for headers in self._headers.values():
+            headers.pop(_TOKEN_HEADER, None)
 
     @property
     def observed_services(self) -> tuple[str, ...]:
@@ -439,12 +448,26 @@ class FidelitySession:
             "or interact with Trader+ so it issues a request."
         )
 
+    def wait_for_headers(self, path: str, timeout_seconds: float) -> bool:
+        """Give the page a moment to show the headers of `path`'s own backend.
+        A token from any backend ends wait_for_credentials, and on a page
+        still loading that can be before the one about to be called is seen.
+        False when it was not: the call may still work."""
+        deadline = time.monotonic() + timeout_seconds
+        while not self.headers_for(path) and (left := deadline - time.monotonic()) > 0:
+            self._page.wait_for_timeout(min(0.5, left) * 1000)
+        return bool(self.headers_for(path))
+
     def prime(self, url: str | None = None) -> None:
         """Provoke an authenticated request so headers can be sniffed.
 
         Navigating is the least surprising way to do it: it is what the
         human would do, and it is what the page is built to respond to.
+        NEVER FROM THE SIGN-IN PAGE: it cannot work there, and it would wipe
+        the form of whoever is filling it in (2026-12-29 and 30: a check did
+        so every two minutes for as long as Fidelity was signed out).
         """
+        self.assert_authenticated()
         target = url or f"{FIDELITY_ORIGIN}/ftgw/digital/traderplus"
         self._page.goto(target)
         with contextlib.suppress(Exception):
@@ -604,7 +627,12 @@ class FidelitySession:
                 "log in again."
             )
         if status >= 400:
-            raise FidelitySessionError(f"{verb} {path} returned {status}: {body[:300]}")
+            unseen = verb == "POST" and not self.headers_for(path)
+            raise FidelitySessionError(
+                f"{verb} {path} returned {status}"
+                + (f" (sent without {service_of(path)!r} headers: none seen yet)" if unseen else "")
+                + f": {body[:300]}"
+            )
 
         try:
             return json.loads(body)
