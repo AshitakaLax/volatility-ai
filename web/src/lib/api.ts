@@ -377,6 +377,10 @@ export const api = {
   addCandidate: (body: CandidateRequest) => post<Candidate>("/api/algorithms/candidates", body),
   deleteCandidate: (id: string) =>
     del<{ deleted: string }>(`/api/algorithms/candidates/${encodeURIComponent(id)}`),
+  /** Save a candidate's notes; blank text removes them. `seen` is the
+   * `updated_at` of the ones being edited: 409 if they changed meanwhile. */
+  writeNotes: (id: string, body: { text: string; operator: string; seen: string | null }) =>
+    post<Candidate>(`/api/algorithms/${encodeURIComponent(id)}/notes`, body),
   startTrial: (id: string, body: TrialRequest) =>
     post<Candidate & { warning?: string | null }>(
       `/api/algorithms/${encodeURIComponent(id)}/trial`,

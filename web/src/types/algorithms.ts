@@ -49,6 +49,13 @@ export interface Trial {
   window?: TrialWindow;
 }
 
+/** The operator's own words about a candidate, kept in the library only. */
+export interface CandidateNotes {
+  text: string;
+  updated_at: string;
+  updated_by: string | null;
+}
+
 export interface Candidate {
   id: string;
   label: string;
@@ -60,6 +67,7 @@ export interface Candidate {
   evidence: { backtest?: Record<string, string | number | null> };
   created_at: string;
   created_by: string;
+  notes?: CandidateNotes | null;
   trial: Trial | null;
   promotion: Promotion | null;
   published?: { at: string; by: string };

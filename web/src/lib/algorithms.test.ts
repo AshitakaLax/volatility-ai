@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { actionsFor, pickLabel, promotionKind, trialBlocker, trialLine } from "@/lib/algorithms";
+import {
+  actionsFor,
+  notesStamp,
+  pickLabel,
+  promotionKind,
+  trialBlocker,
+  trialLine,
+} from "@/lib/algorithms";
 import type { Candidate } from "@/types/algorithms";
 
 const base = {
@@ -25,7 +32,7 @@ describe("what a candidate can do next", () => {
     expect(actionsFor(base)).toContain("trial");
     const none = { ...base, paper_deployments: [] };
     expect(actionsFor(none)).not.toContain("trial");
-    expect(trialBlocker(none)).toMatch(/No paper deployment trades TQQQ/);
+    expect(trialBlocker(none)).toMatch(/No paper account trades TQQQ.* add NAME --algorithm fixed-tqqq-abc123-0/);
     expect(trialBlocker(base)).toBeNull();
   });
 
@@ -93,5 +100,13 @@ describe("pickLabel", () => {
     expect(pickLabel({ ...pick, added: true, m: {}, grid: null })).toBe(
       "TQQQ · ultimate · step -- / target 10% · CAGR -- · DD -- · (added)",
     );
+  });
+});
+
+describe("a candidate's notes", () => {
+  it("names who saved them only when that is known", () => {
+    const notes = { text: "watch 2022", updated_at: "2026-12-31T12:00:00.000+00:00", updated_by: "Lee" };
+    expect(notesStamp(notes)).toMatch(/^Saved .*2026.* by Lee\.$/);
+    expect(notesStamp({ ...notes, updated_by: null })).not.toMatch(/ by /);
   });
 });

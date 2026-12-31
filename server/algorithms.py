@@ -371,6 +371,45 @@ def delete_candidate(candidate_id: str) -> dict[str, Any]:
     return {"deleted": candidate_id}
 
 
+# -- the operator's notes --------------------------------------------------------------
+
+
+class NotesRequest(BaseModel):
+    """`seen` is the `updated_at` of the note the page was editing, None when
+    there was none: a save over somebody else's newer note is refused."""
+
+    text: str = Field(..., max_length=20_000)
+    operator: str = Field("", max_length=80)
+    seen: str | None = Field(None, max_length=40)
+
+
+@router.post("/{candidate_id}/notes", dependencies=[Depends(live_control.same_origin)])
+def write_notes(candidate_id: str, body: NotesRequest) -> dict[str, Any]:
+    """Keep the operator's own words about a candidate, at any stage. Blank
+    text removes them. They stay in the library: publishing copies the
+    algorithm and its evidence into config/, which is committed, never these."""
+    candidate = _read(candidate_id)
+    current = (candidate.get("notes") or {}).get("updated_at")
+    if current != body.seen:
+        raise HTTPException(
+            status_code=409,
+            detail="These notes changed since you opened them. Copy your text, cancel, and "
+            "edit the newer ones.",
+        )
+    text = body.text.strip()
+    candidate["notes"] = (
+        {
+            "text": text,
+            "updated_at": datetime.now(UTC).isoformat(timespec="milliseconds"),
+            "updated_by": body.operator.strip() or None,
+        }
+        if text
+        else None
+    )
+    _save(candidate)
+    return _wire(candidate)
+
+
 # -- the paper trial -------------------------------------------------------------------
 
 

@@ -318,6 +318,48 @@ def test_a_candidate_on_trial_or_published_cannot_be_deleted(client, deployments
     assert other not in [c["id"] for c in client.get("/api/algorithms").json()["candidates"]]
 
 
+def write_notes(client, candidate_id, text, seen=None):
+    return client.post(
+        f"/api/algorithms/{candidate_id}/notes",
+        json={"text": text, "operator": "tester", "seen": seen},
+    )
+
+
+def test_notes_are_kept_edited_and_removed_at_any_stage(client):
+    candidate_id = add(client).json()["id"]
+    saved = write_notes(client, candidate_id, "  Deep in 2022.\nTry it at half size. ").json()
+    assert saved["notes"]["text"] == "Deep in 2022.\nTry it at half size."
+    assert saved["notes"]["updated_by"] == "tester"
+    promote(client, candidate_id)
+    publish(client, candidate_id)
+    (row,) = client.get("/api/algorithms").json()["candidates"]
+    assert row["stage"] == "published" and row["notes"] == saved["notes"]
+    seen = row["notes"]["updated_at"]
+    assert write_notes(client, candidate_id, " ", seen).json()["notes"] is None
+    assert write_notes(client, "no-such-candidate", "x").status_code == 404
+    assert write_notes(client, candidate_id, "x" * 20_001).status_code == 422
+
+
+def test_notes_never_overwrite_newer_ones(client):
+    candidate_id = add(client).json()["id"]
+    first = write_notes(client, candidate_id, "mine").json()["notes"]["updated_at"]
+    assert write_notes(client, candidate_id, "from a page that saw none").status_code == 409
+    assert write_notes(client, candidate_id, "edited", first).status_code == 200
+    assert write_notes(client, candidate_id, "from a stale tab", first).status_code == 409
+    (row,) = client.get("/api/algorithms").json()["candidates"]
+    assert row["notes"]["text"] == "edited"
+
+
+def test_notes_stay_out_of_the_published_profile(client, tmp_path):
+    """config/live_profiles is committed; the notes are the operator's own."""
+    candidate_id = add(client).json()["id"]
+    write_notes(client, candidate_id, "PRIVATE")
+    promote(client, candidate_id)
+    publish(client, candidate_id)
+    for path in (tmp_path / "profiles").rglob("*"):
+        assert path.is_dir() or "PRIVATE" not in path.read_text()
+
+
 def test_the_library_and_profiles_are_the_only_places_it_writes(client, tmp_path):
     candidate_id = add(client).json()["id"]
     promote(client, candidate_id)

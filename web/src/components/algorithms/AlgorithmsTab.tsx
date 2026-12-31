@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { CandidateNotes } from "@/components/algorithms/CandidateNotes";
 import {
   Badge,
   Button,
@@ -326,6 +327,7 @@ function CandidateRow({ candidate, onChanged }: { candidate: Candidate; onChange
           Signed off by {candidate.promotion.by}: {candidate.promotion.reason}
         </p>
       ) : null}
+      <CandidateNotes candidate={candidate} onChanged={onChanged} />
       <div className="flex flex-wrap gap-2">
         {actionsFor(candidate).map((action) => (
           <Button
@@ -381,7 +383,11 @@ function CandidateRow({ candidate, onChanged }: { candidate: Candidate; onChange
               />
             </>
           ) : null}
-          {open === "delete" ? <p>Remove this candidate from the library?</p> : null}
+          {open === "delete" ? (
+            <p>
+              Remove this candidate{candidate.notes ? " and your notes on it" : ""} from the library?
+            </p>
+          ) : null}
           <Input
             placeholder="Your name"
             value={operator}

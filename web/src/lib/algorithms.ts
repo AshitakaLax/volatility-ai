@@ -1,5 +1,5 @@
 /** The Algorithms tab's pure logic: where a candidate stands, and what it can do next. */
-import type { AlgorithmStage, Candidate, EnginePick } from "@/types/algorithms";
+import type { AlgorithmStage, Candidate, CandidateNotes, EnginePick } from "@/types/algorithms";
 
 export const STAGE_LABEL: Record<AlgorithmStage, string> = {
   candidate: "Candidate",
@@ -10,6 +10,10 @@ export const STAGE_LABEL: Record<AlgorithmStage, string> = {
 
 /** Section order on the page: the way a candidate travels. */
 export const STAGES: AlgorithmStage[] = ["candidate", "paper_trial", "promoted", "published"];
+
+/** The one command that adds a paper account (tools/paper_account.py). It asks for
+ * the account's keys, which never pass through this page or its server. */
+export const ADD_PAPER_ACCOUNT = ".venv/bin/python tools/paper_account.py add NAME";
 
 export type CandidateAction = "trial" | "evaluate" | "override" | "publish" | "delete";
 
@@ -55,7 +59,7 @@ export function trialBlocker(candidate: Candidate): string | null {
       .map((entry) => `${entry.deployment} — ${entry.reason}`)
       .join("; ")}`;
   }
-  return `No paper deployment trades ${candidate.symbols.join(", ")}: a trial needs one (a paper account for that fund).`;
+  return `No paper account trades ${candidate.symbols.join(", ")}, and a trial needs one. Add one on the server: ${ADD_PAPER_ACCOUNT} --algorithm ${candidate.id}`;
 }
 
 /** Where the trial stands, in a line: when its algorithm traded and, once it
@@ -80,6 +84,15 @@ export function trialLine(candidate: Candidate): string | null {
 export function promotionKind(candidate: Candidate): string | null {
   if (!candidate.promotion?.passed) return null;
   return candidate.promotion.manual ? "owner sign-off (manual)" : "paper trial";
+}
+
+/** When a candidate's notes were last saved, and by whom when that is known. */
+export function notesStamp(notes: CandidateNotes): string {
+  const when = new Date(notes.updated_at).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  return `Saved ${when}${notes.updated_by ? ` by ${notes.updated_by}` : ""}.`;
 }
 
 export function percent(value: unknown): string {
