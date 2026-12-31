@@ -90,10 +90,11 @@ def _empty_frame() -> pd.DataFrame:
 
 # Another process writing the warehouse holds DuckDB's file lock, and a
 # read-only open fails outright until it lets go. The server records sweep
-# results a batch at a time (engine/warehouse/result_writer.py), each in a
-# second or two, so a read that lands on one waits it out rather than
-# answering "no data" for a fund that is there.
-_LOCK_RETRY_SECONDS = 10.0
+# results a batch at a time (engine/warehouse/result_writer.py), so a read that
+# lands on one waits it out rather than answering "no data" for a fund that is
+# there. Most take a second or two; a busy book's trade log on a hard disk has
+# held it past the 10 s this once waited.
+_LOCK_RETRY_SECONDS = 60.0
 _LOCK_RETRY_INTERVAL = 0.25
 
 
@@ -122,6 +123,8 @@ def _connect(
             return open_warehouse(root, read_only=True, threads=threads)
         except Exception as e:
             if "lock" not in str(e).lower() or clock() >= deadline:
+                # "No data" to the caller, but not silently: it is there.
+                logger.warning(f"Could not open the warehouse at {root}: {e}")
                 if errors is not None:
                     errors.append(str(e))
                 return None

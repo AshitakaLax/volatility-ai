@@ -393,6 +393,34 @@ def _lost_combination_row(suggestion: dict, task_args: tuple, exc: BaseException
     }
 
 
+def require_ranking_columns(rows: list[dict], rank_by: str, tie_break_by: str | None) -> None:
+    """Refuse to rank `rows` by a column none of them has. When that is because
+    no run got as far as a metric, say what stopped them: the missing column's
+    name is true and tells nobody anything."""
+    wanted = {"rank_by": rank_by, "tie_break_by": tie_break_by}
+    missing = [
+        (setting, column)
+        for setting, column in wanted.items()
+        if column is not None and not any(column in row for row in rows)
+    ]
+    if not missing:
+        return
+    failures = [str(row["error"]) for row in rows if row.get("error")]
+    if rows and len(failures) == len(rows):
+        reasons = list(dict.fromkeys(failures))
+        more = f"; and {len(reasons) - 3} other reasons" if len(reasons) > 3 else ""
+        raise ConfigurationError(
+            f"every combination failed ({len(rows)} of {len(rows)}): "
+            + "; ".join(reasons[:3])
+            + more
+        )
+    setting, column = missing[0]
+    raise ConfigurationError(
+        f"{setting} column {column!r} not found in results. "
+        f"Available columns: {sorted({key for row in rows for key in row})}"
+    )
+
+
 class OptimizationController:
     """Runs parameter sweeps of the grid strategy over one historical dataset.
 
@@ -1014,9 +1042,10 @@ class OptimizationController:
             pool of its own, as before. A research.optimization.worker_pool
             .SharedPool instead sends its configurations to that pool, which
             other sweeps in this process share: up to n_jobs of this sweep's
-            are queued there at once, and the bars travel once per worker as
-            a dataset file instead of once per configuration. The rows are
-            the same either way.
+            are queued there at once (one at a time for n_jobs=1, still in a
+            worker and not in this process), and the bars travel once per
+            worker as a dataset file instead of once per configuration. The
+            rows are the same either way.
         :param return_full_results: False (default) returns a single summary
             DataFrame, exactly today's behavior -- return type unchanged.
             True additionally returns the list of per-combination
@@ -1164,7 +1193,7 @@ class OptimizationController:
                 result_sink.record(row=row, sim_result=sim_result, elapsed_ms=elapsed_ms)
 
         idx = 0
-        if n_jobs == 1:
+        if n_jobs == 1 and executor is None:
             while True:
                 suggestion = resolved_search_strategy.suggest()
                 if suggestion is None:
@@ -1319,16 +1348,7 @@ class OptimizationController:
 
         summary_df = pd.DataFrame(results)
 
-        if rank_by not in summary_df.columns:
-            available = sorted(summary_df.columns.tolist())
-            raise ConfigurationError(
-                f"rank_by column {rank_by!r} not found in results. Available columns: {available}"
-            )
-        if tie_break_by is not None and tie_break_by not in summary_df.columns:
-            available = sorted(summary_df.columns.tolist())
-            raise ConfigurationError(
-                f"tie_break_by column {tie_break_by!r} not found in results. Available columns: {available}"
-            )
+        require_ranking_columns(results, rank_by, tie_break_by)
 
         missing_rank_count = summary_df[rank_by].isna().sum()
         if missing_rank_count > 0:

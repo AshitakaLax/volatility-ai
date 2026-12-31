@@ -58,7 +58,10 @@ from engine.warehouse.bars import available_tickers, load_frame
 from research.composition.catalog import catalog as composition_catalog
 from research.composition.catalog import with_defaults as composition_with_defaults
 from research.optimization import worker_pool
-from research.optimization.optimization_controller import OptimizationController
+from research.optimization.optimization_controller import (
+    OptimizationController,
+    require_ranking_columns,
+)
 from research.optimization.search_strategies import BayesianSearch, GridSearch, SearchStrategy
 from research.strategies.natr_regime import daily_bars
 
@@ -317,9 +320,9 @@ class RunRequest(BaseModel):
     end: str | None = Field(default=None, description="ISO date, inclusive of the whole day.")
     limit: int | None = Field(default=10_000_000, ge=500, le=10_000_000)
     # None means "decide for me" -- DEFAULT_JOBS. Explicit 1 forces the
-    # sequential path, which is worth keeping reachable: a single
-    # configuration gains nothing from a process pool and pays the cost
-    # of pickling the frame to a worker.
+    # sequential path, in the server's own process. Leave it None: even one
+    # configuration belongs on the shared pool when there is one, or it
+    # takes the interpreter from the API.
     jobs: int | None = Field(default=None, ge=1, le=64)
     # THIS MACHINE ONLY. A remote shard never claims a run that sets it; the
     # run waits for this server's own worker (server/jobs.py). For a sweep
@@ -681,8 +684,7 @@ def build_config(request: RunRequest) -> BacktestConfig:
 
     # CONSTRUCT IT HERE, where the caller is still waiting. Left to the
     # worker, a missing argument surfaces as every combination erroring
-    # and then a confusing "rank_by column not found" -- twenty seconds
-    # later, naming a column rather than the argument that was missing.
+    # twenty seconds later, after the form has gone.
     params = dict(config.strategy.strategy_params)
 
     # A SWEPT target_return WOULD BE SILENTLY DISCARDED BELOW, not run:
@@ -1304,7 +1306,10 @@ def run_backtest(
             pool_workers=pool.workers if pool and not isinstance(inner, BayesianSearch) else None,
         )
         kwargs["n_jobs"] = jobs
-        if pool is not None and jobs > 1:
+        # One configuration goes to the pool too. In this process it shares the
+        # interpreter with the API and the other lanes: 900 one-configuration
+        # runs once ran 16 at a time on a single core, and the pages timed out.
+        if pool is not None and parsed.jobs != 1:
             kwargs["executor"] = pool
         controller = OptimizationController(historical_data=frame)
         search = _ResumableSearch(inner, skip, should_stop)
@@ -1370,13 +1375,7 @@ def run_backtest(
 
         # run_sweep's own rank_by / tie_break_by checks, applied to the
         # combined rows since the ranking now happens here.
-        for column in (rank_by, tie_break_by):
-            if column is not None and not any(column in row for row in rows):
-                available_columns = sorted({key for row in rows for key in row})
-                raise ConfigurationError(
-                    f"rank_by column {column!r} not found in results. "
-                    f"Available columns: {available_columns}"
-                )
+        require_ranking_columns(rows, rank_by, tie_break_by)
         order = sorted(range(len(rows)), key=lambda i: _rank_key(rows[i], rank_by, tie_break_by))
         summary = pd.DataFrame([rows[i] for i in order])
         failed = [row for row in rows if _failed(row)]

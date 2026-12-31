@@ -1623,7 +1623,16 @@ class TestWorkerSelection:
         assert choose_jobs(1_000_000, 200, None) == DEFAULT_JOBS
         assert choose_jobs(13_260, 12, None, pool_workers=56) == 1
 
-    def test_a_sweep_is_handed_the_shared_pool_when_one_is_configured(self, monkeypatch):
+    @pytest.mark.parametrize(
+        ("grid", "requested", "jobs", "pooled"),
+        [([0.01, 0.02], 4, 4, True), ([0.01], None, 1, True), ([0.01], 1, 1, False)],
+    )
+    def test_a_sweep_is_handed_the_shared_pool_when_one_is_configured(
+        self, monkeypatch, grid, requested, jobs, pooled
+    ):
+        """A run of one configuration too: simulated in the server's own
+        process it takes the interpreter from the API and the other lanes.
+        Only an explicit `jobs: 1` stays there."""
         from server import backtest as module
         from server.backtest import run_backtest
 
@@ -1643,15 +1652,16 @@ class TestWorkerSelection:
             run_backtest(
                 {
                     "tickers": ["TESTQ"],
-                    "grid_steps": [0.01, 0.02],
-                    "targets": [0.005, 0.01],
+                    "grid_steps": grid,
+                    "targets": [0.005, 0.01] if len(grid) > 1 else [0.005],
                     "model": "fixed",
                     "params": {"allocation_pct": 0.05},
-                    "jobs": 4,
+                    "jobs": requested,
                 },
                 lambda fraction, note: None,
             )
-        assert seen["n_jobs"] == 4 and seen["executor"] is pool
+        assert seen["n_jobs"] == jobs
+        assert seen.get("executor") is (pool if pooled else None)
 
 
 class TestBacktestExecution:

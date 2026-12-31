@@ -281,7 +281,9 @@ class TestAWarehouseBeingWritten:
         naps = []
         assert bars._connect(tmp_path, sleep=naps.append) is None and naps == []
 
-    def test_a_lock_that_outlasts_the_wait_is_no_data(self, tmp_path, frame, monkeypatch):
+    def test_a_lock_that_outlasts_the_wait_is_no_data_and_says_so(
+        self, tmp_path, frame, monkeypatch, caplog
+    ):
         import engine.warehouse.connection as connection
 
         _write_warehouse(tmp_path, frame)
@@ -290,7 +292,8 @@ class TestAWarehouseBeingWritten:
             raise RuntimeError("Could not set lock on file")
 
         monkeypatch.setattr(connection, "open_warehouse", always_locked)
-        now = iter([0.0, 5.0, 11.0])
+        now = iter([0.0, 5.0, bars._LOCK_RETRY_SECONDS + 1.0])
         naps = []
-        assert bars._connect(tmp_path, sleep=naps.append, clock=lambda: next(now)) is None
-        assert len(naps) == 1
+        with caplog.at_level("WARNING", logger=bars.logger.name):
+            assert bars._connect(tmp_path, sleep=naps.append, clock=lambda: next(now)) is None
+        assert len(naps) == 1 and "Could not set lock" in caplog.text

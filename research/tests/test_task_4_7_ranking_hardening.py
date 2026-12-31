@@ -14,7 +14,10 @@ import pytest
 
 from engine.core.exceptions import ConfigurationError
 from engine.core.market_context import MarketContext
-from research.optimization.optimization_controller import OptimizationController
+from research.optimization.optimization_controller import (
+    OptimizationController,
+    require_ranking_columns,
+)
 from research.strategies.size_calculators import FixedPortfolioPercentage, SizingStrategy
 from tests.fixtures.regression_baseline import BASELINE
 
@@ -130,3 +133,23 @@ def test_rank_by_and_full_results_stay_paired_with_error_rows_present():
             assert sim_result is None
         else:
             assert sim_result is not None
+
+
+def test_when_every_combination_fails_the_error_says_why():
+    with pytest.raises(ConfigurationError, match=r"every combination failed.*division by zero"):
+        OptimizationController(historical_data=_load_fixture()).run_sweep(
+            grid_steps=[0.01],
+            profit_targets=[0.005, 0.01],
+            strategy_class=_ExplodingStrategy,
+            strategy_params_grid=[{"divisor": 0.0}],
+        )
+
+
+def test_the_ranking_check_names_each_reason_once_and_the_missing_column_otherwise():
+    rows = [{"error": reason} for reason in ("a", "b", "a", "c", "d")]
+    with pytest.raises(ConfigurationError) as refused:
+        require_ranking_columns(rows, "Return", None)
+    assert str(refused.value) == "every combination failed (5 of 5): a; b; c; and 1 other reasons"
+    with pytest.raises(ConfigurationError, match="tie_break_by column 'Sharpe' not found"):
+        require_ranking_columns([*rows, {"Return": 1.0}], "Return", "Sharpe")
+    require_ranking_columns([*rows, {"Return": 1.0}], "Return", None)

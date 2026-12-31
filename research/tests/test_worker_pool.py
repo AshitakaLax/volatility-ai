@@ -129,6 +129,15 @@ def test_a_sweep_on_the_shared_pool_gives_the_rows_it_gives_on_its_own(tmp_path:
     assert not list(tmp_path.glob("dataset-*"))  # released when the sweep ended
 
 
+def test_one_job_still_runs_in_the_pool_it_was_given(tmp_path: Path):
+    """A server's one-configuration run must not simulate in the server."""
+    pool = _FakePool(tmp_path, lambda _i, _args: "run")
+    controller = OptimizationController(historical_data=_fixture())
+    rows = controller.run_sweep(**GRID, n_jobs=1, executor=pool)
+    assert len(pool.submitted) == len(rows) == 12
+    pd.testing.assert_frame_equal(_sorted(rows), _sorted(controller.run_sweep(**GRID, n_jobs=1)))
+
+
 class _FakePool:
     """Runs a configuration in this process when `outcome` says so; leaves it
     pending ("pending") or breaks it ("broken") otherwise."""
