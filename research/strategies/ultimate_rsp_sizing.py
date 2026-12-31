@@ -290,6 +290,11 @@ class UltimateRspSizing(SizingStrategy):
     # deployment on its venue's windows (live.sessions) its buys cross to the
     # ask, capped (engine/execution/limit_pricing.py), not rest at the bar.
     marketable_orders = True
+    # Its lots leave when the book is cut, never at a price: the run's profit
+    # target is set out of reach (10.0, +1000%), and a live change may say so
+    # (live_algorithm.AlgorithmControl), where for any other strategy a target
+    # of 1 or more is a percentage typed as a fraction.
+    target_out_of_reach = True
     # Sessions replayed past the votes' own minimum, so PLUS_DM's smoothing
     # and ADOSC's averages have settled from their seeds to where a run
     # started years earlier has them (as ultimate's regime settles).

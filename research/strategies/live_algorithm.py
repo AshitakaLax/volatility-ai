@@ -545,7 +545,12 @@ class AlgorithmControl:
         if not isinstance(params, dict) or len(params) > _MAX_PARAMS:
             raise ConfigurationError("strategy_params must be an object of at most 64 values.")
         step = _fraction(args.get("step"), "step")
-        profit_target = _fraction(args.get("profit_target"), "profit_target")
+        if getattr(self._registry[strategy_id], "target_out_of_reach", False):
+            profit_target = _number(args.get("profit_target"), "profit_target")
+            if profit_target <= 0:
+                raise ConfigurationError(f"profit_target must be above 0, got {profit_target}")
+        else:
+            profit_target = _fraction(args.get("profit_target"), "profit_target")
 
         if strategy_id == "composed":
             # A buy and a sell policy, each checked against its own schema

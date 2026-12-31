@@ -20,6 +20,7 @@ from engine.core.exceptions import ConfigurationError
 from research.strategies.live_algorithm import (
     OVERRIDE_FILENAME,
     AlgorithmControl,
+    algorithm_summary,
     build_strategy,
     check_target_return,
     override_path,
@@ -636,3 +637,33 @@ def test_daily_harvest_says_its_core_and_its_budget():
         }
     )
     assert "its calm lots are kept" in kept and "holds" not in kept and "drawdown" not in kept
+
+
+# -- a book that exits by its own signal ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "strategy_id", ["ultimate_rsp", "ultimate_ursp", "ultimate_blend", "catalog_exposure"]
+)
+def test_an_exposure_book_may_carry_a_target_out_of_reach(tmp_path, strategy_id):
+    """Its backtests ran at 10.0, so a candidate of one could never be tried on
+    a paper account while every target of 1 or more was refused."""
+    from research.strategies.param_schema import STRATEGY_DEFAULTS
+
+    base = _base(execution={"allow_signal_exit": True})
+    control = _control(tmp_path, base=base)
+    change = _change(
+        strategy_id=strategy_id,
+        strategy_params=dict(STRATEGY_DEFAULTS[strategy_id]),
+        step=0.001,
+        profit_target=10.0,
+    )
+    control.check(change)
+    assert "out of reach on purpose" in algorithm_summary(change)
+    with pytest.raises(ConfigurationError, match="above 0"):
+        control.check({**change, "profit_target": 0})
+
+
+def test_any_other_strategy_still_refuses_a_percentage_typed_as_a_fraction(tmp_path):
+    with pytest.raises(ConfigurationError, match="between 0 and 1"):
+        _control(tmp_path).check(_change(profit_target=5))
